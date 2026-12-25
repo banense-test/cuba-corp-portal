@@ -116,8 +116,11 @@ jobs:
           set -euo pipefail
           rm -f CubaCorpPortal.sln CubaCorpPortal.slnx
           dotnet new sln -n CubaCorpPortal
-          SLN="$(ls CubaCorpPortal.sln CubaCorpPortal.slnx 2>/dev/null | head -n1)"
-          if [ -z "$SLN" ]; then
+          if [ -f CubaCorpPortal.sln ]; then
+            SLN=CubaCorpPortal.sln
+          elif [ -f CubaCorpPortal.slnx ]; then
+            SLN=CubaCorpPortal.slnx
+          else
             echo "no solution file was generated" >&2
             exit 1
           fi
@@ -159,8 +162,11 @@ jobs:
           set -euo pipefail
           rm -f CubaCorpPortal.sln CubaCorpPortal.slnx
           dotnet new sln -n CubaCorpPortal
-          SLN="$(ls CubaCorpPortal.sln CubaCorpPortal.slnx 2>/dev/null | head -n1)"
-          if [ -z "$SLN" ]; then
+          if [ -f CubaCorpPortal.sln ]; then
+            SLN=CubaCorpPortal.sln
+          elif [ -f CubaCorpPortal.slnx ]; then
+            SLN=CubaCorpPortal.slnx
+          else
             echo "no solution file was generated" >&2
             exit 1
           fi

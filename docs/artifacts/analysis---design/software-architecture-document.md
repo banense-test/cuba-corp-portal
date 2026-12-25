@@ -130,7 +130,6 @@ participant "Retry Buffer\nCOMP-001" as BUF
 participant "Clocking Record\nCOMP-002" as DAY
 participant "Audit Trail\nCOMP-006" as AUD
 database "Portal Data Store\nCOMP-008" as DB
-participant "Directory and Person Identity\nCOMP-005" as DIR
 participant "Access Guard\nCOMP-007" as GUARD
 
 EMP -> UI : opens the main screen

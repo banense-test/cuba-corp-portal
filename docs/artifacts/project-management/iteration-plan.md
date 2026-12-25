@@ -5,7 +5,6 @@
 - Milestone Target: LCO (end of Inception) — not yet achieved
 
 ## Iteration Objectives
-
 This is Inception iteration 1 — the project's first iteration and the only one Inception plans. It establishes the baseline the LCO milestone review inspects.
 
 | Objective | Basis | Evidence that closes it |
@@ -15,7 +14,7 @@ This is Inception iteration 1 — the project's first iteration and the only one
 | Put the project under active risk management | R001 – R007 scored on the IARI scale, each with a strategy, a mitigation and a contingency | Risk List |
 | Fix a candidate architecture good enough to start Elaboration | The 3 architecturally significant UCs (UC-001, UC-003, UC-010) analysed against CON-002/CON-016, NFR-002 and NFR-004 | Software Architecture Document |
 | Leave a working build environment behind | One repository, CI and a build the next iteration pushes code into | Implementation Model in the SCM |
-| Declare how the portal reaches the estate Infrastructure operates | CON-005, COND-007 | `docs/DEPLOYMENT_STRATEGY.md` |
+| Declare how the portal reaches the estate Infrastructure operates | CON-005, CON-007 | `docs/DEPLOYMENT_STRATEGY.md` |
 | Declare the branching and baseline scheme | Iteration-close PR, baseline tags | `docs/BRANCHING_STRATEGY.md` |
 
 No use case is implemented in Inception: this iteration delivers the baseline the milestone is judged on, not a working slice of the portal.

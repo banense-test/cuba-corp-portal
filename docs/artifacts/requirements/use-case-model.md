@@ -238,6 +238,38 @@ stop
 
 **Risk this UC carries:** R001 — if the LDAP attributes are not consistently filled across the three offices, the directory shows gaps.
 
+```plantuml
+@startuml
+title FCU-010 - Search employee directory (UC-010)
+
+start
+:employee enters a name,\na department or an office;
+:query Active Directory over LDAP,\nread-only (CON-002);
+if (Active Directory answers?) then (no)
+  :report that the directory\ncannot be read now;\nno local copy exists to fall back on (CON-002);
+  stop
+else (yes)
+endif
+:for each matching user, resolve the worker category\nfrom the local link AD user id to category (CON-016);
+:show per entry: name, job title, department,\noffice, email, extension phone, worker category;
+note right
+  The six AD-sourced fields are read-only:
+  no edit form, no local copy (CON-002).
+  An employee with no category is listed
+  with that column blank (CON-009).
+  Corporate data only - no private
+  personal information.
+  R001: attribute completeness over
+  the three offices is the risk.
+end note
+if (the employee opens an entry?) then (yes)
+  :show the entry detail;
+else (no)
+endif
+stop
+@enduml
+```
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |

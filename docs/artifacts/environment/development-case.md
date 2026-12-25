@@ -5,7 +5,6 @@
 - Milestone Target: LCO (Inception close) — not yet achieved
 
 ## Tailoring Overview
-
 This project runs the IARI DC baseline unchanged except for the deltas recorded in the sections below. The baseline's 26-role roster, 16 CORE artifacts, artifact ownership and intensity matrix are inherited as given; nothing in this document redefines them.
 
 ```plantuml
@@ -143,12 +142,12 @@ end note
 
 | Finding | Fact the tailoring rests on | Consequence |
 |---|---|---|
-| Process maturity | Bare repository at Inception open: no artifacts, no process documents, one repository, no prior iteration to measure. | The process starts at baseline level and is configured in one pass; no assessment backlog to replay. |
-| Active roles per iteration | 9 working roles in Inception plus 4 review lenses; the roster spans one cycle. | No coordination structure, no standing board and no additional role is added: the Change Control Manager alone decides on change requests. |
+| Process maturity | No artifacts and no process document exist at Inception open; one repository, no prior iteration to measure. | The process is configured in one pass from the baseline; there is no assessment backlog to replay and no inherited deviation to honour. |
+| Active roles per iteration | 9 working roles in Inception plus 4 review lenses, each role taking its stage for the discipline the phase puts at work. | No coordination structure is added: the Change Control Manager alone decides on change requests, and no standing board is constituted. |
 | Architectural complexity | One .NET application on the estate Infrastructure runs (CON-005), one PostgreSQL 18 instance on that same estate (NFR-004), one corporate network (CON-007), three offices that are network locations and not deployment nodes. | Analysis & Design at the canonical level is sufficient; no deployment-topology artefact, no proof-of-concept in Inception. |
 | External dependencies | Keycloak and Active Directory are operated by Infrastructure (STK-004); the OIDC client is already registered and its credentials are with the development team (CON-003). | No human gate is opened by the process for authentication: login is testable from the first iteration, and no queue-time risk is registered for it. |
-| Risk profile | R001 (P=3, I=3, Significant) — LDAP attributes inconsistently filled across the three offices; R002 (P=3, I=2, Moderate) — adoption. | Neither risk is retired by ceremony. R001 is retired by early validation of the AD read, R002 by the portal being usable at first release; both stay in the Risk List with the treatment named there. The process does not add review gates for them. |
-| Tooling | CI is the Integrator's (`.github/workflows/`); code style is enforced by `.editorconfig`; no project-specific lint, build or test tool is configured by this document. | The Development Case references these paths and names their owners; their content is authored by the owning role, never here. |
+| Risk profile | R001 (P=3, I=3, Significant) — LDAP attributes inconsistently filled across the three offices; R002 (P=3, I=2, Moderate) — adoption. | Neither risk is retired by ceremony. R001 is retired by early validation of the AD read, R002 by the portal being usable at first release; the treatment of each stays in the Risk List. The process adds no review gate for either. |
+| Tooling | CI and code style are not authored by this document: `.github/workflows/` and `.editorconfig` are the Integrator's, and the Development Case names the path and its owner only. | No project-specific lint, build or test tool is configured here. A tooling need is a change request to the role that owns the path. |
 | Domain vocabulary | Fixed by the declared constraints — the four worker categories (CON-001), the clocking pair (CON-006), EmployeeId as sAMAccountName (CON-008). | No stakeholder-validated glossary: terms are defined where they are used, in the Supplementary Specification. |
 | Design input | `docs/inputs/employee-portal-design.html` is a mandatory stakeholder input to the UI visual layer and to the target stack (.NET 10, Razor Pages, Chrome and Edge). | It is a stakeholder input, not a project artifact: it is never upserted and never replaced by an OPTIONAL artifact; Designer, User Interface Designer and Implementer work from it, and a change to it is a Change Request. |
 

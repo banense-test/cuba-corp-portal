@@ -111,6 +111,48 @@ end note
 | Navigation | Home, Clocking, News, Directory for every employee; publishing news, clocking report and worker categories for the HR Administrator only — the design input's sidebar. No permission administration screen exists (CON-011). |
 
 ## Reliability
+The only offline behaviour in scope is the browser-held clocking retry; its boundary is where the availability commitment ends and the retry begins:
+
+```plantuml
+@startuml
+title Reliability - the browser-held clocking retry (the only offline behaviour in scope)
+
+start
+:Employee presses Clock In / Clock Out;
+:Portal records the clocking;
+if (Request reached the portal?) then (yes)
+  :Browser shows the confirmation;
+else (no - network request failed)
+  :Browser holds the press;
+  :Browser retries for up to 5 minutes;
+  if (Retry delivered within 5 minutes?) then (yes)
+    :Portal records the clocking once;
+    :Browser shows the confirmation;
+    note right
+      The retry must not produce a second record
+      for a press whose first request did arrive.
+      Idempotency of the retried press is a design
+      obligation carried into Elaboration.
+    end note
+  else (no)
+    :The press is not recorded;
+    note right
+      No PWA, no service worker, no installable app,
+      no client cache of the directory or the news.
+      Nothing else is held offline.
+    end note
+  endif
+endif
+stop
+@enduml
+```
+
+| Aspect | Requirement |
+|---|---|
+| Availability window (NFR-003) | Available during extended working hours Monday–Friday 07:00–19:00, with fault tolerance within the corporate network. 24/7 is not required. |
+| Offline behaviour | The only offline behaviour in scope is the browser-held clocking retry of up to 5 minutes. No PWA, no service worker, no installable app, no client cache of the directory or the news. |
+| Recoverability | A clocking whose network request fails is held in the browser for up to 5 minutes and retried. The retry must not produce a second record for a press whose first request did arrive — the idempotency of the retried press is a design obligation carried into Elaboration. |
+| Network reachability (CON-007) | The portal is accessible only from the internal corporate network. Loss of the corporate network is outside the availability commitment. |
 | Data integrity | A clocking record is immutable: the original is never overwritten in place and never deleted; only HR corrects or inserts, and each change is audited (CON-010). A news item is edited or unpublished, never deleted (CON-012). |
 
 ## Performance

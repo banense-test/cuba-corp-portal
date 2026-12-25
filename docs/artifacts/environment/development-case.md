@@ -272,7 +272,6 @@ No artifact primary ownership is reassigned, no role is merged, and no role is a
 Contributors per project artifact: as the baseline's ownership rule assigns. The one project-specific contributor statement: the Development Case is authored by the Process Engineer, and the guideline content it points at is authored by the role that owns each referenced file — `docs/CONTRIBUTING.md` by the Process Engineer, `docs/BRANCHING_STRATEGY.md` by the Configuration Manager, `docs/DEPLOYMENT_STRATEGY.md` by the Deployment Manager, `.github/workflows/` and `.editorconfig` by the Integrator.
 
 ## Guidelines and Procedures
-
 ### Measurement policy
 
 The process measures two quantities and no others: tokens consumed, and elapsed time split into agent time and human queue time. What this project does with each:
@@ -346,10 +345,10 @@ Guideline content is not duplicated here. Each source is referenced by path and 
 | Path | Owner | What the team reads there |
 |---|---|---|
 | `docs/CONTRIBUTING.md` | Process Engineer | How a change is requested, labelled and reviewed; the label vocabulary; pointers to the branching and deployment documents; code and test conventions; what a review checks. This file holds over any other guide in the repository. |
-| `.github/workflows/` | Integrator | The CI configuration the project builds and tests on. |
-| `.editorconfig` | Integrator | Code style enforcement for the .NET sources. |
-| `docs/BRANCHING_STRATEGY.md` | Configuration Manager | Branch naming, integration line, baselines and tags. |
-| `docs/DEPLOYMENT_STRATEGY.md` | Deployment Manager | How a build reaches the estate Infrastructure operates. |
+| `.github/workflows/` | Integrator | The CI configuration. Authored and configured by the Integrator; this document names the path and its owner only. |
+| `.editorconfig` | Integrator | The repository's code-style configuration; its content is the Integrator's. |
+| `docs/BRANCHING_STRATEGY.md` | Configuration Manager | Branch naming, integration line, baselines and tags; its content is the Configuration Manager's. |
+| `docs/DEPLOYMENT_STRATEGY.md` | Deployment Manager | How a build reaches the estate Infrastructure operates; its content is the Deployment Manager's. |
 | `docs/inputs/employee-portal-design.html` | Stakeholder (mandatory design input) | The UI visual layer — layout, components, states, palette, typography, the three views — and the target stack (.NET 10, Razor Pages, Chrome and Edge). |
 
 A convention is stated by its source, not by this document: where no source establishes one, the convention comes with the architecture in Elaboration and is written into `docs/CONTRIBUTING.md` by its owner.
@@ -411,3 +410,4 @@ The Development Case is revised only against observed data — a finding in the 
 ### Procedure: UI work against the mandatory design input
 
 Designer, User Interface Designer and Implementer work from `docs/inputs/employee-portal-design.html` for the visual layer and the target stack. A departure from it — a layout, a component, a state, a palette token or a stack choice — is a Change Request with `impact:architectural`, decided by the Software Architect before approval. No User-Interface Prototype is produced to renegotiate a visual layer the stakeholder already fixed.
+

@@ -105,7 +105,6 @@ Baseline-level elaboration of the Process and Implementation views, class design
 **Consequences.** The store's constraints are visible in the schema and reviewable, which is what makes the ADR above enforceable. `Microsoft.Extensions.*` abstractions arrive with Npgsql and are not added separately.
 
 ## Use-Case View
-
 The three architecturally significant use cases of Inception, and the decision each forces. This is the prioritization the Project Manager plans from.
 
 | UC | Forced decision | Architecture element it validates | Risk carried |
@@ -126,31 +125,30 @@ Elaborating order for Elaboration 1 follows the Risk List: R003 first (UC-001), 
 title UC-001 - Clock in / out on the candidate architecture: the retried press records one row (R003)
 
 actor "Employee" as EMP
-participant "Portal Web UI" as UI
-participant "Browser retry buffer" as BUF
-participant "Clock Day Record" as DAY
-participant "Audit Record" as AUD
-database "Local data store" as DB
-participant "Directory Lookup" as DIR
-participant "Access Guard" as GUARD
+participant "Portal Web Surface\nCOMP-001" as UI
+participant "Retry Buffer\nCOMP-001" as BUF
+participant "Clocking Record\nCOMP-002" as DAY
+participant "Audit Trail\nCOMP-006" as AUD
+database "Portal Data Store\nCOMP-008" as DB
+participant "Directory and Person Identity\nCOMP-005" as DIR
+participant "Access Guard\nCOMP-007" as GUARD
 
 EMP -> UI : opens the main screen
-UI -> GUARD : session identity
-GUARD --> UI : sAMAccountName + HR-group membership
-UI -> DAY : today's status for this employee
+UI -> GUARD : ISessionIdentity
+GUARD --> UI : sAMAccountName + HR-group membership (CON-008, CON-011)
+UI -> DAY : IClockDay - today's status for this employee
 DAY -> DB : read the day's clocking row
 DB --> DAY : none, or the open clock-in
-DAY --> UI : state: no clocking / open pair / pair complete (CON-006)
+DAY --> UI : no clocking / open pair / pair complete (CON-006)
 UI --> EMP : button Clock In, Clock Out, or the recorded pair
 
 == the press, and the network that is not there ==
 EMP -> UI : presses the button
-create "pressId" as ID
-UI -> ID : generate one press identifier for this press
-UI -> DAY : submit the press with pressId, no confirmation yet
+UI -> UI : generate one pressId for this press
+UI -> DAY : IClockDay - submit the press with pressId
 
 alt the request reaches the portal
-  DAY -> DB : insert the clocking row keyed by (employee, date, pressId)
+  DAY -> DB : insert keyed by (employee, workDate, pressId)
   DB --> DAY : inserted, first time seen
   DAY --> UI : confirmation + new state
   UI --> EMP : confirmation
@@ -158,11 +156,11 @@ else the request cannot reach the portal - offline retry, up to 5 minutes
   UI -> BUF : hold the press (pressId, no server timestamp)
   UI --> EMP : the press is held, not yet recorded
   loop until delivered or 5 minutes elapsed
-    BUF -> DAY : replay the same pressId
+    BUF -> DAY : IClockDay - replay the same pressId
   end
   alt replayed within 5 minutes
     DAY -> DB : insert keyed by the same pressId
-    DB --> DAY : already present, no second row (R003 avoided)
+    DB --> DAY : key already present - no second row (R003 avoided)
     DAY --> UI : confirmation for the original press
     UI --> EMP : confirmation
   else past 5 minutes
@@ -172,18 +170,19 @@ else the request cannot reach the portal - offline retry, up to 5 minutes
 end
 
 note right of DB
-  The uniqueness of (employee, calendar date, pressId)
-  is an index in the store, not a check in the caller:
-  a second request for the same press is rejected by the
-  store even when two requests are in flight at once.
+  The uniqueness of (adUserId, workDate, pressId) is an index
+  in the store, not a check in the caller: a second request
+  for the same press is rejected by the store even when two
+  requests are in flight at once.
   The time recorded is the server's UTC time at the first
   accepted request - never a time the browser supplies.
   CON-010: a row is never updated in place, never deleted.
 end note
 
 note right of AUD
-  An HR correction (UC-004) appends a new record through
-  this same audited-write boundary; the original stays.
+  An HR correction (UC-004) appends a new clocking row and its
+  audit row in the same transaction through IAuditedWrite;
+  the original row stands.
 end note
 @enduml
 ```

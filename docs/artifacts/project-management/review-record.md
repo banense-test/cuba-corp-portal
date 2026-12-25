@@ -754,8 +754,6 @@ UCM --> BRL : confirms
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
-<!-- review: Inception I1 -->
-
 **Conditional — the LCO milestone is not yet sanctioned.** The five LCO exit criteria of this lens are met on the evidence and the project management artifacts hold, but two Major findings recorded at this milestone stand open: Software Architecture Document#F1 (the subsystem partition rests on a volatility the Use-Case Model does not carry) and Test Evaluation Summary#F1 (a test-effort figure with no stakeholder source). While a Major finding is open the milestone is not sanctioned, and the sanction question is not put to the stakeholder. No Critical finding is recorded in this phase.
 
 This review does not record the milestone verdict on iteration: the sanction step follows a satisfactory moderation by the Review Coordinator.

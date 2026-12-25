@@ -154,6 +154,7 @@ stop
 | Recoverability | A clocking whose network request fails is held in the browser for up to 5 minutes and retried. The retry must not produce a second record for a press whose first request did arrive — the idempotency of the retried press is a design obligation carried into Elaboration. |
 | Network reachability (CON-007) | The portal is accessible only from the internal corporate network. Loss of the corporate network is outside the availability commitment. |
 | Data integrity | A wrong clocking is corrected by HR through an audited superseding record, never by overwriting the original (CON-010). A wrong news item is edited or unpublished, never deleted (CON-012). |
+
 ## Performance
 The two thresholds of NFR-002 and the boundary at which each is measured:
 

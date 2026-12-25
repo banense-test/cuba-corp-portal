@@ -157,8 +157,6 @@ end note
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
-<!-- review: Inception I1 -->
-
 Review point: Lifecycle Milestone (LCO, end of Inception) — the question is exit criteria, not Elaboration completeness. The Project Approval Review and the Project Planning Review are held inside this LCO review: the sanction question put to the stakeholder once the review is satisfactory IS the project's approval, so neither is verified as a prior record and neither is a finding.
 
 Three artifacts are inspected against the list `get_inspection_checklist` returns for each — Vision (12 points), Risk List (11), Iteration Plan (13): 36 points, each answered from the artifact, from the artifacts that declare the elements it cites, and from the registered trace graph.
@@ -171,7 +169,7 @@ Three artifacts are inspected against the list `get_inspection_checklist` return
 | Software Architecture Document, Test Evaluation Summary (through the Reviewer lens findings) | The two Major findings recorded at this milestone that hold the sanction |
 | `model_query_traces` R001 – R007 | The 23 trace edges the Risk List declares — every one registered, none NO TRACE, none SUSPECT |
 | `read_artifact_findings(projectId)` | Prior findings of all lenses: none carries `reviewerRole == ManagementReviewer` — nothing of this lens to reconcile at this milestone |
-| Development Case §"Disciplines and Intensity", "Optional Artifact Triggers" | Project Management intensity per canonical matrix; no OPTIONAL trigger fired |
+| Development Case, "Disciplines and Intensity" and "Optional Artifact Triggers" | Project Management intensity per canonical matrix; no OPTIONAL trigger fired |
 | Milestone Facts (Work Order) | Declared requirements nothing traces to: none. Trace links awaiting review: none. |
 
 ```plantuml

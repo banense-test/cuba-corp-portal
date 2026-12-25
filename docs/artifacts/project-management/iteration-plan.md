@@ -195,7 +195,7 @@ The next iteration is Elaboration 1. Its fine plan is built at its open, from th
 | Entry | Boundary fixed now |
 |---|---|
 | Phase open | The Requirements stages of Elaboration 1: Use-Case Specification (System Analyst), Use-Case Detail & NFR Thresholds (Requirements Specifier), Use-Case Storyboard (User Interface Designer) — the remaining 8 use cases detailed against the mandatory design input `docs/inputs/employee-portal-design.html`. |
-| Risk confronted first | R001 and R006: the live read-only LDAP read exercised against the three offices and measured end to end against NFR-002's 3 seconds; R003, R004 and R005 decided in the Design Model. |
+| Risk confronted first | R003 (P3 × I5 = 15, High) — the idempotent clocking press decided in the Design Model before any clocking code exists. Then R006 on the directory read path (SAD, against NFR-002's 3 s), R004 and R005 in the Design Model, and R001 in the Tester's Architecture Test Execution. |
 | Process Engineer re-evaluates | The six OPTIONAL triggers at the open of the iteration — the Architectural Proof-of-Concept condition (`Elaboration phase + at least one technical risk requiring empirical validation`) is the one that can newly hold, with R001 as the candidate. |
 | Fine plan | Not written here: it is built at the open of Elaboration 1 from the LCO review findings and the spend this closed iteration actually delivered. |
 

@@ -90,7 +90,6 @@ The system boundary is the rectangle. Inside it: eleven use cases in the three d
 Two actor types are deliberately absent because the declared scope excludes them: no time-based trigger exists (no scheduled report, no batch job — the monthly export is HR-initiated, FR-005), and no hardware device exists (no biometric clocking; AD username/password only). There is no administrative actor beyond HR: no permission administration screen and no role matrix exists (CON-011).
 
 ## Use-Case Survey
-
 Priority is MoSCoW. Volatility is assessed on two axes: does this change for Cuba Corp over time, and does it differ across the three offices today.
 
 | UC | Name | Primary actor | Source | Priority | Volatility |
@@ -125,6 +124,10 @@ Inception details 10–20 % of the model. These three force architectural decisi
 | UC-001 | The offline retry, the status-dependent button and the under-1-second response (NFR-002) — plus the session/attribute contract with Keycloak and AD. |
 | UC-003 | The exact CSV contract, the Europe/Madrid boundary and the empty-not-zero rule — a data-read contract whose wrong implementation silently corrupts HR's report. |
 | UC-010 | A live, read-only LDAP read on every search over 3 offices, with the AD user id → category link (CON-016) joined in, and R001 hanging over attribute completeness. |
+
+### Declared area tags
+
+The declared scope groups its requirements into three areas it labels `UC01` (clocking), `UC02` (news) and `UC03` (directory). Those are grouping tags of the declared input, not use-case identifiers. The use cases of this model are numbered `UC-001`..`UC-011`; the declared area is carried in the Survey's group column and nowhere else. A reference of the form `UC01` is an area; `UC-001` is a use case.
 
 ## Use-Case Specifications
 

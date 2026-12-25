@@ -29,6 +29,22 @@
 - Prior findings of this lens reconciled at this milestone: none; no finding of this lens predates this review
 - Sanction: not put to the stakeholder at this review — the single question follows a satisfactory moderation by the Review Coordinator
 
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+- Phase: Inception
+- Status: Draft
+- Milestone Target: LCO (end of Inception) — not yet achieved
+
+- Moderation round: 1 of at most 3
+- Lens participation in this review: Reviewer EXECUTED; Business Reviewer EXECUTED — nothing to inspect; Management Reviewer EXECUTED
+- Inspection coverage in this review: Reviewer 8 of 8 assigned artifacts; Management Reviewer 3 of 3 assigned artifacts; Business Reviewer 0 of 0 assigned artifacts
+- Concerns raised in this round: 0
+- Open findings at this milestone: 14 — 0 Critical, 2 Major, 12 Minor
+- Milestone verdict: not achieved — two open Major findings hold the sanction
+
 ## Review Scope and Criteria
 ### Reviewer lens
 <!-- review: Inception I1 -->

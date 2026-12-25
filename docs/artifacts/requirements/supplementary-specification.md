@@ -192,6 +192,7 @@ stop
 | NFR-002 | Clock in / out response | Under 1 second | The same end-to-end measure. Server response time is the engineering target that makes this achievable, not a substitute for the check. |
 
 No throughput, concurrency or resource-usage figure is declared. The declared population is 200 employees in 3 offices; no scaling requirement beyond that is stated, and none is invented.
+
 ## Supportability
 
 | Aspect | Requirement |

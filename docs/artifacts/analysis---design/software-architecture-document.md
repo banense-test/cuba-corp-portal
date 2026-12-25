@@ -194,14 +194,14 @@ end note
 title UC-010 - Search the employee directory: the live LDAP read path fixed against NFR-002 (R001, R006)
 
 actor "Employee" as EMP
-participant "Portal Web UI" as UI
-participant "Directory Lookup" as DIR
-participant "Worker Category Link" as CAT
-database "Local data store" as DB
-participant "Active Directory" as AD
+participant "Portal Web Surface\nCOMP-001" as UI
+participant "Directory and Person Identity\nCOMP-005\nIPersonLookup" as DIR
+participant "Directory and Person Identity\nCOMP-005\nICategoryLink" as CAT
+database "Portal Data Store\nCOMP-008" as DB
+participant "Active Directory\nLDAP, read-only" as AD
 
 EMP -> UI : search by name, department or office
-UI -> DIR : search(term, department, office, category)
+UI -> DIR : IPersonLookup.search(term, department, office, category)
 DIR -> AD : one LDAP query, server-side filter, paged\nprojected to the six identity attributes only
 AD --> DIR : matching entries (may be partial: R001)
 
@@ -209,7 +209,7 @@ alt Active Directory does not answer
   DIR --> UI : directory unavailable
   UI --> EMP : cannot read the directory now\nno local copy exists to fall back on (CON-002)
 else Active Directory answers
-  DIR -> CAT : categories for the matched AD user ids
+  DIR -> CAT : ICategoryLink.forUserIds(matched ids)
   CAT -> DB : select the category links for that id set
   DB --> CAT : id -> category, or nothing
   CAT --> DIR : category per user id, blank when absent (CON-009)

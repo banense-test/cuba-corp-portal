@@ -368,3 +368,49 @@ SCM state at this milestone: no open pull request, no branch carrying `ready-for
 | Is the LCO milestone achieved? | Not by this lens — two Major findings are open and hold the sanction. |
 
 Findings closed by this lens at this milestone: 0. Findings recorded: 9. Inspections recorded: 8 of 8 artifacts.
+
+### Business Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+**Verdict: [BR-OK-INACTIVE] — Discipline NOT APPLICABLE per DC §4**
+
+DC §4 classification recorded by the Process Engineer: the project is not business-process-led. Stated rationale: the declared scope carries 11 functional requirements realising three discrete employee self-service areas — clock in/out with HR correction and monthly CSV export, HR news publication consumed read-only, and an employee directory read from Active Directory. No business process is modelled, automated end to end or optimized, and no business rule beyond the declared CON-001 and CON-011 constraints drives the design, so Business Modeling is inactive and the BusinessProcessAnalyst takes no stage.
+
+Conclusion: BPA + BR are correctly INACTIVE for this engagement. No findings, no recommendations. Downstream reviewers (MR, RC) may treat the BM discipline as out-of-scope for the LCO milestone.
+
+```plantuml
+@startuml
+title Business Modeling disposition - LCO milestone, Business Reviewer lens
+
+object "DC 4 classification" as DC4
+object "Declared scope" as SCOPE
+object "Use-Case Model" as UCM
+object "Business Modeling lens" as BRL
+
+DC4 : isBusinessProcessLed = false
+DC4 : isRealTimeSystem = false
+DC4 : recorded by the Process Engineer
+
+SCOPE : FR-001 .. FR-011 in three declared areas
+SCOPE : no end-to-end business process chain
+SCOPE : no business process modelled or optimised
+
+UCM : business sections = 0
+UCM : 11 system use cases, UC-001 .. UC-011
+UCM : no business actor, business worker,
+UCM : business entity or business use case
+UCM : no Glossary produced (trigger not fired)
+
+BRL : Verdict BR-OK-INACTIVE
+BRL : findings = 0
+BRL : inspections at this milestone = 0
+BRL : BusinessProcessAnalyst takes no stage
+BRL : downstream MR and RC may treat BM as out of scope
+
+DC4 --> BRL : governs
+SCOPE --> BRL : confirms
+UCM --> BRL : confirms
+@enduml
+```

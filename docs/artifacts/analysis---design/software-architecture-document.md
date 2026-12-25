@@ -118,6 +118,75 @@ UC-002 and UC-005 – UC-008, UC-011 force no architectural decision: they run o
 
 Elaborating order for Elaboration 1 follows the Risk List: R003 first (UC-001), then the directory read path (UC-010), then the export contract (UC-003) and the audited write (UC-004).
 
+### UC-001 realization — the retried press records one row
+
+```plantuml
+@startuml
+title UC-001 - Clock in / out on the candidate architecture: the retried press records one row (R003)
+
+actor "Employee" as EMP
+participant "Portal Web Surface\nCOMP-001" as UI
+participant "Retry Buffer\nCOMP-001" as BUF
+participant "Clocking Record\nCOMP-002" as DAY
+participant "Audit Trail\nCOMP-006" as AUD
+database "Portal Data Store\nCOMP-008" as DB
+participant "Directory and Person Identity\nCOMP-005" as DIR
+participant "Access Guard\nCOMP-007" as GUARD
+
+EMP -> UI : opens the main screen
+UI -> GUARD : ISessionIdentity
+GUARD --> UI : sAMAccountName + HR-group membership (CON-008, CON-011)
+UI -> DAY : IClockDay - today's status for this employee
+DAY -> DB : read the day's clocking row
+DB --> DAY : none, or the open clock-in
+DAY --> UI : no clocking / open pair / pair complete (CON-006)
+UI --> EMP : button Clock In, Clock Out, or the recorded pair
+
+== the press, and the network that is not there ==
+EMP -> UI : presses the button
+UI -> UI : generate one pressId for this press
+UI -> DAY : IClockDay - submit the press with pressId
+
+alt the request reaches the portal
+  DAY -> DB : insert keyed by (employee, workDate, pressId)
+  DB --> DAY : inserted, first time seen
+  DAY --> UI : confirmation + new state
+  UI --> EMP : confirmation
+else the request cannot reach the portal - offline retry, up to 5 minutes
+  UI -> BUF : hold the press (pressId, no server timestamp)
+  UI --> EMP : the press is held, not yet recorded
+  loop until delivered or 5 minutes elapsed
+    BUF -> DAY : IClockDay - replay the same pressId
+  end
+  alt replayed within 5 minutes
+    DAY -> DB : insert keyed by the same pressId
+    DB --> DAY : key already present - no second row (R003 avoided)
+    DAY --> UI : confirmation for the original press
+    UI --> EMP : confirmation
+  else past 5 minutes
+    BUF -> BUF : discard the held press
+    UI --> EMP : the press is not recorded; HR resolves it (UC-004)
+  end
+end
+
+note right of DB
+  The uniqueness of (adUserId, workDate, pressId) is an index
+  in the store, not a check in the caller: a second request
+  for the same press is rejected by the store even when two
+  requests are in flight at once.
+  The time recorded is the server's UTC time at the first
+  accepted request - never a time the browser supplies.
+  CON-010: a row is never updated in place, never deleted.
+end note
+
+note right of AUD
+  An HR correction (UC-004) appends a new clocking row and its
+  audit row in the same transaction through IAuditedWrite;
+  the original row stands.
+end note
+@enduml
+```
+
 ## Logical View
 Five domain subsystems, two platform mechanisms and one delivery surface. Each subsystem encapsulates one decision likely to change; the boundary of each is an interface, so a caller depends on the interface and never on the implementation. A use case is realized by a collaboration of these elements; the Traceability table records which.
 

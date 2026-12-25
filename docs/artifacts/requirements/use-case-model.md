@@ -79,11 +79,10 @@ end note
 The system boundary is the rectangle. Inside it: eleven use cases in the three declared areas — clocking (UC01), news (UC02), directory (UC03). Outside it: three actors on the boundary line. `Active Directory` is read over LDAP and never written. `Keycloak` authenticates every session; it is not a use case (a cross-cutting mechanism), and its constraint lives in the Supplementary Specification.
 
 ## Actors
-
 | Actor | Type | Who / what | How it uses the portal | Declared in |
 |---|---|---|---|---|
 | Employee | Human, primary | Any of the 200 Cuba Corp employees in the three offices, authenticated with corporate credentials | Clocks in and out, views their own month's clockings, reads and filters news, searches the directory | STK-002, FR-007, FR-004, FR-008, FR-006 |
-| HR staff | Human, primary | A member of the HR AD group (two authorization levels, CON-011) — the HR Director is one of them | Runs every employee use case, plus exports the monthly CSV, corrects or inserts clockings, publishes, edits, unpublishes and features news, assigns or clears worker categories | STK-003, CON-011, FR-009, FR-005, FR-011, FR-003, FR-001, FR-010, FR-002 |
+| HR staff | Human, primary | A member of the HR AD group (two authorization levels, CON-011) — the HR Director is one of them. Named `HR Administrator` in the mandatory design input; the same actor under two labels | Runs every employee use case, plus exports the monthly CSV, corrects or inserts clockings, publishes, edits, unpublishes and features news, assigns or clears worker categories | STK-003, CON-011, FR-009, FR-005, FR-011, FR-003, FR-001, FR-010, FR-002 |
 | Active Directory | External system | LDAP directory operated by the Infrastructure team (STK-004) | Supply of the six identity fields of the directory; resolver of the AD user id behind a worker-category link. Read-only for the portal | CON-002, CON-016, STK-004 |
 | Keycloak | External system | OIDC provider federating Active Directory, operated by STK-004, its client already registered | Authenticates every session before any use case runs. Not a use case; a cross-cutting constraint | CON-003, STK-004 |
 

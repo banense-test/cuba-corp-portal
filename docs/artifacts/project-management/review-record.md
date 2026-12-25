@@ -616,8 +616,6 @@ SCM state at this milestone: no open pull request, no branch carrying `ready-for
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
-<!-- review: Inception I1 -->
-
 `read_artifact_findings(projectId)` returns no finding carrying `reviewerRole == ManagementReviewer`: this is the first milestone review of the cycle, so this lens closes no prior finding and re-records none under a `findingKey`. The five findings above are new and all open. No finding of the Reviewer or Business Reviewer lens is touched — each is closed only by the lens that raised it.
 
 ```plantuml
@@ -664,7 +662,6 @@ note bottom
   Artifacts inspected 3 of 3, points 36, Pass 31, Fail 5, NotApplicable 1
   Findings that hold this milestone are the Reviewer lens's two Major
   findings: Software Architecture Document#F1, Test Evaluation Summary#F1
-  Held outside this lens's own findings: no Critical in the phase
 end note
 @enduml
 ```

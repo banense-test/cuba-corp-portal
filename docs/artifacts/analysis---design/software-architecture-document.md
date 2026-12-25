@@ -21,7 +21,6 @@ A Data View sketch is included because the declared constraints (CON-006, CON-01
 Baseline-level elaboration of the Process and Implementation views, class design of the subsystems, and the full 4+1 treatment are Elaboration work. The Designer refines the subsystems defined here into classes; the Implementer builds against the interfaces named here.
 
 ## Architectural Goals and Constraints
-
 | Goal | Source | Architectural consequence |
 |---|---|---|
 | The page is usable and the clocking answers fast on the corporate network | NFR-002 (page load under 3 s, clocking under 1 s) | One LDAP query per directory search with a projected attribute set, no per-entry lookup; the clocking write is one insert and one read; nothing is cached locally (CON-002 forbids the cache, not the speed). |
@@ -48,7 +47,7 @@ Baseline-level elaboration of the Process and Implementation views, class design
 
 **Context.** Three areas of change carry the declared scope: the clocking day, the news lifecycle, and the boundary around a person. The mandatory design input fixes .NET 10 and Razor Pages with no SPA.
 
-**Decision.** One ASP.NET Core process. It is decomposed into five domain subsystems — Clocking Record, Clocking Report, News Publishing, Directory and Person Identity, Audit Trail — each encapsulating a decision likely to change, plus two platform mechanisms (the data store, the corporate clock) and a delivery surface. Every boundary between them is an interface. Layering (web surface → subsystems → store) is the *packaging*, not the decomposition.
+**Decision.** One ASP.NET Core process, decomposed into nine elements: five domain subsystems — Clocking Record, Clocking Report, News Publishing, Directory and Person Identity, Audit Trail — each encapsulating a decision likely to change; Access Guard for identity and the two authorization levels; two platform mechanisms (Portal Data Store, Corporate Clock); and the Portal Web Surface as delivery surface. Every boundary between them is an interface. Layering (web surface → subsystems → store) is the *packaging*, not the decomposition.
 
 **Alternatives.** (a) Decomposition by layer only — Presentation / Application / Domain / Infrastructure — rejected: any change to the clocking day, the export contract or the AD boundary then ripples across all four layers. (b) A SPA with a separate API — rejected: the mandatory design input names Razor Pages and no SPA; it also doubles the surface for no declared requirement. (c) Services per area — rejected: 200 employees, one application node, one database. No declared requirement justifies distribution, and it would add the failure modes NFR-002 and NFR-003 do not ask for.
 

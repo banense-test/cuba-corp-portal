@@ -156,6 +156,60 @@ end note
 @enduml
 ```
 
+### Management Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+Review point: Lifecycle Milestone (LCO, end of Inception) — the question is exit criteria, not Elaboration completeness. The Project Approval Review and the Project Planning Review are held inside this LCO review: the sanction question put to the stakeholder once the review is satisfactory IS the project's approval, so neither is verified as a prior record and neither is a finding.
+
+Three artifacts are inspected against the list `get_inspection_checklist` returns for each — Vision (12 points), Risk List (11), Iteration Plan (13): 36 points, each answered from the artifact, from the artifacts that declare the elements it cites, and from the registered trace graph.
+
+| Input consulted | What it settled |
+|---|---|
+| Vision, Risk List, Iteration Plan (read in full) | The three artifacts of this lens at this milestone |
+| Use-Case Model, Development Case (read in full) | The artifacts these three cite: UC-001 – UC-011, the volatility each owns, the tailoring and the six OPTIONAL trigger verdicts |
+| Iteration Assessment | The Project Manager's record of the iteration, its variances and its adjustments |
+| Software Architecture Document, Test Evaluation Summary (through the Reviewer lens findings) | The two Major findings recorded at this milestone that hold the sanction |
+| `model_query_traces` R001 – R007 | The 23 trace edges the Risk List declares — every one registered, none NO TRACE, none SUSPECT |
+| `read_artifact_findings(projectId)` | Prior findings of all lenses: none carries `reviewerRole == ManagementReviewer` — nothing of this lens to reconcile at this milestone |
+| Development Case §"Disciplines and Intensity", "Optional Artifact Triggers" | Project Management intensity per canonical matrix; no OPTIONAL trigger fired |
+| Milestone Facts (Work Order) | Declared requirements nothing traces to: none. Trace links awaiting review: none. |
+
+```plantuml
+@startuml
+title Management Reviewer lens - artifacts inspected at LCO, points by verdict
+
+object "Vision" as VIS
+object "Risk List" as RSK
+object "Iteration Plan" as ITP
+
+VIS : points = 12
+VIS : Pass = 11
+VIS : Fail = 1  IARI-COPY  -> Vision#F1
+VIS : NotApplicable = 0
+
+RSK : points = 11
+RSK : Pass = 10
+RSK : Fail = 1  RSK-SCALE  -> Risk List#F1
+RSK : NotApplicable = 0
+
+ITP : points = 13
+ITP : Pass = 10
+ITP : Fail = 3
+ITP :   IARI-COPY -> Iteration Plan#F1
+ITP :   ITP-RISKS -> Iteration Plan#F2
+ITP :   ITP-UNITS -> Iteration Plan#F3
+ITP : NotApplicable = 1  ITP-ACCEPTANCE (no AC-NNN declared)
+
+note bottom
+  TOTAL 36 points - Pass 31 - Fail 5 - NotApplicable 1
+  Five failing points carry five findings, all of severity Minor.
+  No point of any of the three lists is left without a verdict.
+end note
+@enduml
+```
+
 ## Findings
 ### Reviewer lens
 <!-- review: Inception I1 -->

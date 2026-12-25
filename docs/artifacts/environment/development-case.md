@@ -347,8 +347,8 @@ title Measurement policy - the two measures, and what this project does with the
 hide empty members
 
 class "Tokens consumed" as M1 <<measure>>
-class "Elapsed time\ntechnical-agent time" as M2 <<measure>>
-class "Elapsed time\nhuman queue time" as M3 <<measure>>
+class "Elapsed time - agent time" as M2 <<measure>>
+class "Elapsed time - human queue time" as M3 <<measure>>
 
 class "Iteration Assessment" as D1 <<artifact>>
 class "Iteration Plan" as D2 <<artifact>>
@@ -366,11 +366,11 @@ M2 --> D1
 M2 --> D2
 M3 --> D4
 
-D1 --> R1 : reads
-D1 --> S1 : reads
+D1 --> R1 : is read by
+D1 --> S1 : is read by
 D2 --> R1 : is read by
-D3 --> R2 : reads and tailors
-D4 --> R1 : reads and escalates
+D3 --> R2 : is read and tailored by
+D4 --> R1 : is read and escalated by
 
 note bottom of M1
   No token budget is declared for this project.

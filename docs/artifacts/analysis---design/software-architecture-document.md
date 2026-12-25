@@ -243,7 +243,6 @@ end note
 ```
 
 ## Logical View
-
 Five domain subsystems, two platform mechanisms and one delivery surface. Each subsystem encapsulates one decision likely to change; the boundary of each is an interface, so a caller depends on the interface and never on the implementation. A use case is realized by a collaboration of these elements; the Traceability table records which.
 
 ```plantuml
@@ -379,7 +378,7 @@ end note
 | COMP-008 Portal Data Store | The persistence mechanism and the invariants it holds | `IPortalStore` |
 | COMP-009 Corporate Clock | The timezone boundary between storage and display | `ICorporateClock` |
 
-No subsystem holds a reference to another's implementation: each dependency in the diagram runs to an interface. Two pairs share a decision and were kept separate deliberately — Clocking Record and Clocking Report (one writes the day, the other reads the month through a contract HR owns), and Directory and Person Identity holding both the read and the single write because both are the same decision: what the portal knows about a person.
+No subsystem holds a reference to another's implementation: each dependency in the diagram runs to an interface. Clocking Record and Clocking Report are kept separate even though both read the same table, because they encapsulate different decisions — one writes the day under the immutability rule, the other reads a month under a column contract HR owns. Directory and Person Identity hold the live LDAP read and the category link in one subsystem because both answer the same question: what the portal knows about a person.
 
 ## Process View
 

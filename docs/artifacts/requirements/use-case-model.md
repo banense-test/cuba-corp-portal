@@ -89,45 +89,21 @@ The system boundary is the rectangle. Inside it: eleven use cases in the three d
 Two actor types are deliberately absent because the declared scope excludes them: no time-based trigger exists (no scheduled report, no batch job — the monthly export is HR-initiated, FR-005), and no hardware device exists (no biometric clocking; AD username/password only). There is no administrative actor beyond HR: no permission administration screen and no role matrix exists (CON-011).
 
 ## Use-Case Survey
-Priority is MoSCoW. Volatility is assessed on two axes: does this change for Cuba Corp over time, and does it differ across the three offices today.
+Priority is MoSCoW. Volatility is assessed on two axes: does this change for Cuba Corp over time, and does it differ across the three offices today. `Area` is the declared grouping tag of the requirement (`UC01` clocking, `UC02` news, `UC03` directory) — a grouping of the declared input, not a use-case identifier.
 
-| UC | Name | Primary actor | Source | Priority | Volatility |
-|---|---|---|---|---|---|
-| UC-001 | Clock in / Clock out | Employee | Source: FR-007 | Must | Medium |
-| UC-002 | View own clocking history (current month) | Employee | Source: FR-004 | Must | Low |
-| UC-003 | Export monthly clocking report (CSV) | HR staff | Source: FR-005 | Must | Medium |
-| UC-004 | Correct or insert a clocking | HR staff | Source: FR-009 | Must | Low |
-| UC-005 | Read and filter news | Employee | Source: FR-008 | Must | Low |
-| UC-006 | Publish news | HR staff | Source: FR-011 | Must | Low |
-| UC-007 | Edit published news | HR staff | Source: FR-003 | Must | Low |
-| UC-008 | Unpublish news | HR staff | Source: FR-001 | Must | Low |
-| UC-009 | Feature or unfeature news | HR staff | Source: FR-010 | Must | Low |
-| UC-010 | Search employee directory | Employee | Source: FR-006 | Must | Medium |
-| UC-011 | Assign or clear worker category | HR staff | Source: FR-002 | Must | Low |
-
-### Volatility notes
-
-| UC | Why the volatility is what it is |
-|---|---|
-| UC-001 | The clocking definition is fixed today (CON-006: one pair per employee per calendar day, never crossing midnight) but the offline retry of up to five minutes is the one behaviour whose boundary — a browser-held buffer — is the most likely thing to be revisited. |
-| UC-003 | The column contract is fixed verbatim in FR-005 and the timezone is fixed in CON-004, but the export's format is the artefact most exposed to HR's evolving reporting habit — the place where a change request would arrive first. |
-| UC-010 | The six fields are fixed by CON-002, but which LDAP attributes are actually populated is exactly risk R001 and may differ per office — a volatility the data, not the requirement, carries. |
-| All others | The declared constraint fixes them: the four categories (CON-001), the immutable clocking record (CON-010), the two-level authorization (CON-011), the no-delete news rule (CON-012), the single-featured invariant (CON-013), the descriptive-only category (CON-014). |
-
-### Architecturally significant use cases — detailed in Inception
-
-Inception details 10–20 % of the model. These three force architectural decisions:
-
-| UC | What it forces |
-|---|---|
-| UC-001 | The offline retry, the status-dependent button and the under-1-second response (NFR-002) — plus the session/attribute contract with Keycloak and AD. |
-| UC-003 | The exact CSV contract, the Europe/Madrid boundary and the empty-not-zero rule — a data-read contract whose wrong implementation silently corrupts HR's report. |
-| UC-010 | A live, read-only LDAP read on every search over 3 offices, with the AD user id → category link (CON-016) joined in, and R001 hanging over attribute completeness. |
-
-### Declared area tags
-
-The declared scope groups its requirements into three areas it labels `UC01` (clocking), `UC02` (news) and `UC03` (directory). Those are grouping tags of the declared input, not use-case identifiers. The use cases of this model are numbered `UC-001`..`UC-011`; the declared area is carried in the Survey's group column and nowhere else. A reference of the form `UC01` is an area; `UC-001` is a use case.
-
+| UC | Area | Name | Primary actor | Source | Priority | Volatility |
+|---|---|---|---|---|---|---|
+| UC-001 | UC01 | Clock in / Clock out | Employee | Source: FR-007 | Must | Medium |
+| UC-002 | UC01 | View own clocking history (current month) | Employee | Source: FR-004 | Must | Low |
+| UC-003 | UC01 | Export monthly clocking report (CSV) | HR staff | Source: FR-005 | Must | Medium |
+| UC-004 | UC01 | Correct or insert a clocking | HR staff | Source: FR-009 | Must | Low |
+| UC-005 | UC02 | Read and filter news | Employee | Source: FR-008 | Must | Low |
+| UC-006 | UC02 | Publish news | HR staff | Source: FR-011 | Must | Low |
+| UC-007 | UC02 | Edit published news | HR staff | Source: FR-003 | Must | Low |
+| UC-008 | UC02 | Unpublish news | HR staff | Source: FR-001 | Must | Low |
+| UC-009 | UC02 | Feature or unfeature news | HR staff | Source: FR-010 | Must | Low |
+| UC-010 | UC03 | Search employee directory | Employee | Source: FR-006 | Must | Medium |
+| UC-011 | UC03 | Assign or clear worker category | HR staff | Source: FR-002 | Must | Low |
 ## Use-Case Specifications
 
 ### UC-001 — Clock in / Clock out

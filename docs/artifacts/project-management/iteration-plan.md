@@ -248,18 +248,28 @@ No use case is implemented in Inception. This iteration addresses the model and 
 Declared scope coverage: FR-001 – FR-011 all realised by a use case, 1:1, with no use case outside the declared scope and no cross-cutting mechanism (authentication, the offline retry, auditing) turned into a use case.
 
 ## Evaluation Criteria
-
 No `AC-NNN` acceptance criterion is declared in this work order, so the declared-criterion layer of this section is empty: no criterion is invented here.
 
 ### This iteration's exit criteria — LCO
 
-| # | Exit criterion | Where it is evidenced |
+| # | Exit criterion | Where it is evidenced | Status at this point in the iteration |
+|---|---|---|---|
+| E1 | Stakeholders agree the scope: every declared FR realised by a use case, nothing in the model outside the declared scope | Use-Case Model survey and traceability — UC-001 – UC-011; Vision scope and exclusions | Evidenced — the Use-Case Model and Vision are written |
+| E2 | The project is viable: a candidate architecture exists that satisfies CON-002, CON-003, CON-005, CON-016, NFR-002 and NFR-004 | Software Architecture Document | Pending — the Software Architect's stage is still to run |
+| E3 | Initial risks are identified and classified: every registered risk scored on the IARI scale, its magnitude is its exposure's band, and its strategy, mitigation and contingency are recorded | Risk List — R001 – R007 | Evidenced |
+| E4 | Every accepted Significant risk carries the stakeholder's grant | Risk List — R001 accepted under the Riskpolicy grant recorded for STK-003 | Evidenced |
+| E5 | Every declared constraint and NFR threshold is captured with its identifier | Supplementary Specification; Vision constraints table — CON-001 – CON-016, NFR-001 – NFR-004 | Evidenced |
+| E6 | The process that governs the work is recorded, and the tool references are named with their owners | Development Case; `docs/CONTRIBUTING.md`, `docs/BRANCHING_STRATEGY.md`, `docs/DEPLOYMENT_STRATEGY.md` | Partly evidenced — the Development Case is written; the three repository documents are the stages of the Deployment Manager and the Configuration Manager, still to run |
+| E7 | The iteration closed with its own record, written before the milestone review reads it | Iteration Assessment | Pending — written at the iteration's close, after the Integrator tags the baseline |
+| E8 | Every plan item with no work to record (Test Evaluation Summary, Change Request) is absent because its condition is unmet, not missing | This plan, work items 6 and 9 | Evidenced |
+
+### LCO readiness assessment — Project Manager
+
+| Question the milestone asks | Answer | Basis |
 |---|---|---|
-| E1 | Stakeholders agree the scope: every declared FR realised by a use case, nothing in the model outside the declared scope | Use-Case Model survey and traceability — UC-001 – UC-011; Vision scope and exclusions |
-| E2 | The project is viable: a candidate architecture exists that satisfies CON-002, CON-003, CON-005, CON-016, NFR-002 and NFR-004 | Software Architecture Document |
-| E3 | Initial risks are identified and classified: every registered risk scored on the IARI scale, its magnitude is its exposure's band, and its strategy, mitigation and contingency are recorded | Risk List — R001 – R007 |
-| E4 | Every accepted Significant risk carries the stakeholder's grant | Risk List — R001 accepted under the Riskpolicy grant recorded for STK-003 |
-| E5 | Every declared constraint and NFR threshold is captured with its identifier | Supplementary Specification; Vision constraints table — CON-001 – CON-016, NFR-001 – NFR-004 |
-| E6 | The process that governs the work is recorded and the tool references are named with their owners | Development Case; `docs/CONTRIBUTING.md`, `docs/BRANCHING_STRATEGY.md`, `docs/DEPLOYMENT_STRATEGY.md` |
-| E7 | The iteration closed with its own record, written before the milestone review reads it | Iteration Assessment |
-| E8 | Every plan item with no work to record (Test Evaluation Summary, Change Request) is absent because its condition is unmet, not missing | This plan, work items 6 and 9 |
+| Is the scope agreed and bounded? | Yes, on the model | 11 declared FRs realised 1:1 by UC-001 – UC-011; the declared exclusions are carried into the Vision; no use case and no requirement sits outside the declared scope. |
+| Is the project viable? | Assessment withheld until the Software Architect's stage completes | Viability turns on the candidate architecture satisfying CON-002/CON-016 (live LDAP read, no local copy) against NFR-002's 3 seconds and NFR-004's PostgreSQL 18 — E2. The evidence does not exist yet. |
+| Are the initial risks identified and classified? | Yes | R001 – R007 scored on the IARI scale, each with a strategy and a treatment; R001 accepted under the stakeholder's Riskpolicy grant; R003 – R006 avoided by an Elaboration stage named against each. |
+| Is anything blocking the move to Elaboration? | No known blocker | No Critical finding is open against this plan or the Risk List; no `[SCOPE_QUESTION]` is open; no consequential assumption is left to the stakeholder. |
+| Is the milestone achieved? | Not yet | E2, E6 and E7 are pending. The LCO milestone is not achieved at this point in the iteration and is not marked as such here; the milestone review decides it. |
+

@@ -1011,3 +1011,26 @@ This review does not record the milestone verdict on iteration: the sanction ste
 The disposition moves to Go when the two Major findings are closed by their lens, the Review Coordinator finds the review satisfactory, and the stakeholder confirms what this milestone reviews and sanctions advancing to Elaboration — the single question the Management Reviewer puts to the stakeholder at that point. If the Major findings are not closed in this cycle, the phase iterates.
 
 Nothing in this record marks the milestone, the iteration or the phase as achieved.
+
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+**Moderation round 1 of at most 3: SATISFACTORY. Milestone: NOT ACHIEVED — the sanction is withheld.**
+
+| Question the moderation asks | Answer | Basis |
+|---|---|---|
+| Did each lens that was assigned artifacts inspect them? | Yes | Reviewer 8 of 8 artifacts, 113 verdicts; Management Reviewer 3 of 3 artifacts, 36 verdicts; no point of any list left without a verdict |
+| Did the lens with nothing to inspect record that, not a verdict? | Yes | Business Reviewer recorded Business Modeling INACTIVE (`business-process-led = false`, Development Case §4) with 0 inspections and 0 findings — a discipline that did not execute, never an approval |
+| Does every recorded verdict hold against the artifact it was recorded on? | Yes | Every Pass and every NotApplicable was read against the artifact's own text; none is defeated by it. No VerdictsHold concern was warranted |
+| Does any artifact contradict a source it cites? | No | The trace graph confirms what both lenses claimed: FR-001 – FR-011 each refined by one UC, UC-001 – UC-011 each realized by a component, R001 – R007 registered, no NO TRACE, no SUSPECT, no UNKNOWN LABEL |
+| Does any repeated value differ from the one its owner gives? | Yes — and both lenses already recorded it | UC-001's volatility: the Use-Case Model says Medium, the Vision's Features table says Low — Vision#F1 under both lenses. No new concern: the defect is on the ledger |
+| Does every open finding hold against what the artifact shows? | Yes | All 14 findings were checked against the artifact text and the trace graph. None is shown false |
+| Must I raise a concern on any of it? | No | Round 1 raises 0 concerns. The lenses' findings are their output, and they hold |
+
+**Round 1 of 3 is the last this review needs.** The review is moderated satisfactory and no lens must be called again. What remains is not a matter for moderation but for rework: the two open Major findings belong to the Reviewer lens that recorded them and the owners that must correct them.
+
+**The milestone does not close here.** Two Major findings stand open — Software Architecture Document#F1 (criterion `subsystem-partition`: the four domain subsystems rest on an area of change while the Use-Case Model marks no use case Volatility High) and Test Evaluation Summary#F1 (criterion `unsourced-figure`: a 30–50 % test-effort share with no citation and no marker). No Critical finding is open, so nothing escalates to the stakeholder from this review; and the sanction question the Management Reviewer puts once is not put while a Major finding stands.
+
+This block records the moderation of the review. It records no finding, and it does not assert the milestone verdict on iteration: that is the Management Reviewer's, after the stakeholder's single answer. **Nothing in this record marks the milestone, the iteration or the phase as achieved.**

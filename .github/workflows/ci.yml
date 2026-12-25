@@ -16,6 +16,9 @@ name: CI
 # per day into iteration/Cn); every merge into iteration/Cn is followed by a build
 # status check before the next merge.
 #
+# Test projects: xunit.v3 (Microsoft.Testing.Platform executables). Each test project
+# under tests/ is run directly, discovered by name - never a fixed project name.
+#
 # Subsystem dependency hierarchy (SAD Logical View) - the order feature branches are
 # integrated, bottom-up:
 #
@@ -156,37 +159,21 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Sync solution with the src/ and tests/ tree
+      # Every test project under tests/ is a xunit.v3 Microsoft.Testing.Platform
+      # executable and is run directly. The test project is discovered by name, so the
+      # Implementer adds new test projects under tests/ and this job picks them up.
+      - name: Run every test project under tests/
         shell: bash
         run: |
           set -euo pipefail
-          rm -f CubaCorpPortal.sln CubaCorpPortal.slnx
-          dotnet new sln -n CubaCorpPortal
-          if [ -f CubaCorpPortal.sln ]; then
-            SLN=CubaCorpPortal.sln
-          elif [ -f CubaCorpPortal.slnx ]; then
-            SLN=CubaCorpPortal.slnx
-          else
-            echo "no solution file was generated" >&2
-            exit 1
-          fi
-          echo "solution file: $SLN"
-          echo "SOLUTION=$SLN" >> "$GITHUB_ENV"
           found=0
           while IFS= read -r project; do
             found=1
-            echo "adding project: $project"
-            dotnet sln "$SLN" add "$project"
-          done < <(find src tests -name '*.csproj' -not -path '*/obj/*' -not -path '*/bin/*' | sort)
+            echo "::group::test $project"
+            dotnet run --project "$project" --configuration Release
+            echo "::endgroup::"
+          done < <(find tests -name '*.csproj' -not -path '*/obj/*' -not -path '*/bin/*' | sort)
           if [ "$found" -eq 0 ]; then
-            echo "no project file found under src/ or tests/" >&2
+            echo "no test project found under tests/" >&2
             exit 1
           fi
-
-      - name: Restore
-        shell: bash
-        run: dotnet restore "$SOLUTION"
-
-      - name: Test
-        shell: bash
-        run: dotnet test "$SOLUTION" --configuration Release --no-restore --logger "trx" --results-directory TestResults

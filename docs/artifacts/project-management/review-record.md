@@ -1033,4 +1033,22 @@ Nothing in this record marks the milestone, the iteration or the phase as achiev
 
 **The milestone does not close here.** Two Major findings stand open — Software Architecture Document#F1 (criterion `subsystem-partition`: the four domain subsystems rest on an area of change while the Use-Case Model marks no use case Volatility High) and Test Evaluation Summary#F1 (criterion `unsourced-figure`: a 30–50 % test-effort share with no citation and no marker). No Critical finding is open, so nothing escalates to the stakeholder from this review; and the sanction question the Management Reviewer puts once is not put while a Major finding stands.
 
+#### Review coverage and finding counts — this review event
+
+This is the project's first review event: there is no prior review of any artifact, so no trend is computed and none is implied. The figures below are this event's own.
+
+| Measure | This review |
+|---|---|
+| Review coverage — Reviewer lens | 8 of 8 assigned artifacts inspected; 113 inspection points, each with a verdict |
+| Review coverage — Management Reviewer lens | 3 of 3 assigned artifacts inspected; 36 inspection points, each with a verdict |
+| Review coverage — Business Reviewer lens | 0 assigned, 0 inspected — Business Modeling INACTIVE, nothing to inspect |
+| Findings recorded at this milestone | 14 — 0 Critical, 2 Major, 12 Minor |
+| Findings per inspected artifact | Software Architecture Document 2, Iteration Plan 7 (4 Reviewer, 3 Management Reviewer), Vision 2 (both lenses), Risk List 2 (both lenses), Test Evaluation Summary 1, Development Case / Use-Case Model / Supplementary Specification 0 |
+| Findings closed at this milestone | 0 — no finding carries a resolution object; closure is the recording lens's act and no lens closed one |
+| Findings re-recorded under a findingKey | 0 — no finding of any lens predates this review |
+| Concerns raised by the moderation | 0 |
+| Rework effort measured | Not measurable at this review: no finding has an owner's corrective work recorded against it yet, and this project measures effort in tokens and elapsed time only |
+
+Coverage is the only effectiveness measure this first event can carry; defect density per KLOC and defect removal efficiency (defects found in review against defects found in test) have no denominator yet — no source line exists to count against and no test has executed, as the Test Evaluation Summary states. Both become reportable at the next milestone review, against this event as the baseline.
+
 This block records the moderation of the review. It records no finding, and it does not assert the milestone verdict on iteration: that is the Management Reviewer's, after the stakeholder's single answer. **Nothing in this record marks the milestone, the iteration or the phase as achieved.**

@@ -712,6 +712,104 @@ The remaining 10 points Pass: seven objectives with the evidence that closes eac
 
 The plan's own record of what the iteration would deliver is sound in shape; the defects are in its status column, its ordering rule and one diagram label, and none changes what the iteration did.
 
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+The consolidated ledger of every finding open at this milestone, copied from `read_artifact_findings` — which lens recorded it, on which artifact, at which severity. No finding is added, closed, or re-worded here: a finding is closed only by the lens that recorded it, and this round closes none.
+
+```plantuml
+@startuml
+title LCO review record - the eight inspected artifacts, their verdicts and the findings open on them
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Reviewed - Reviewer lens: 8 of 8 artifacts inspected" {
+  class "Development Case\n13 points - Pass 13 - Fail 0\nopen findings 0" as DC
+  class "Use-Case Model\n29 points - Pass 20 - NA 9\nopen findings 0" as UCM
+  class "Supplementary Specification\n10 points - Pass 9 - NA 1\nopen findings 0" as SSP
+  class "Vision\n12 points - Pass 11 - Fail 1\nopen findings 1 Minor (two lenses)" as VIS
+  class "Risk List\n11 points - Pass 10 - Fail 1\nopen findings 1 Minor (two lenses)" as RSK
+  class "Iteration Plan\n13 points - Pass 10 - Fail 3\nopen findings 4 Minor (two lenses)" as ITP
+  class "Software Architecture Document\n16 points - Pass 13 - Fail 2 - NA 1\nopen findings 1 Major + 1 Minor" as SAD
+  class "Test Evaluation Summary\n9 points - Pass 8 - Fail 1\nopen findings 1 Major" as TES
+}
+
+package "Management Reviewer lens: 3 of 3 artifacts inspected" {
+  class "Vision - 12 points, 1 Fail" as M_VIS
+  class "Risk List - 11 points, 1 Fail" as M_RSK
+  class "Iteration Plan - 13 points, 3 Fail, 1 NA" as M_ITP
+}
+
+note bottom of SAD
+  Software Architecture Document#F1 - Major, criterion subsystem-partition.
+  The four domain subsystems rest on an area of change, but no use case
+  carries Volatility High (UC-001, UC-003, UC-010 Medium; the rest Low).
+  Open - holds the LCO sanction.
+end note
+
+note bottom of TES
+  Test Evaluation Summary#F1 - Major, criterion unsourced-figure.
+  A 30-50 % test-effort share attributed to a guideline with no citation
+  and no marker; no phase closed, so no measured actual exists.
+  Open - holds the LCO sanction.
+end note
+
+note bottom of UCM
+  Business Reviewer lens: nothing to inspect -
+  Business Modeling INACTIVE (business-process-led = false).
+  Recorded as INACTIVE, not as a verdict.
+end note
+
+VIS --> M_VIS : inspected by both lenses
+RSK --> M_RSK : inspected by both lenses
+ITP --> M_ITP : inspected by both lenses
+
+note bottom of ITP
+  Four Minor findings of the Reviewer lens and three of the
+  Management Reviewer lens: the two lenses found the same three
+  defects in the plan (status column, confrontation order,
+  duration label). Minor holds no milestone.
+end note
+@enduml
+```
+
+#### Open Critical findings — CONFIRMED
+
+None. No lens recorded a Critical finding at this review, and `read_artifact_findings` returns none.
+
+#### Open Major findings — CONFIRMED
+
+| Artifact | findingKey | Lens | Criterion | Finding (verbatim) |
+|---|---|---|---|---|
+| Software Architecture Document | F1 | Reviewer | `subsystem-partition` | The subsystem partition rests on a volatility the Use-Case Model does not record. The four domain subsystems — COMP-002 Clocking Record, COMP-003 Clocking Report, COMP-004 News Publishing, COMP-005 Directory and Person Identity — are drawn on the areas of change the ADR names, but no use case of the Use-Case Model is marked «Volatility: High»: the three the Use-Case View and the ADRs turn on (UC-001, UC-003, UC-010) are Medium and the rest Low. As recorded, the partition cannot be checked against the model it is required to map to, and the three UCs that carry R003, R004, R001 and R006 are exactly the ones whose change exposure the architecture treats as the reason to partition. |
+| Test Evaluation Summary | F1 | Reviewer | `unsourced-figure` | A quantitative claim is stated with no stakeholder source and no [ASSUMPTION] marker: test effort is planned at the upper band of a 30–50 % share of project effort, attributed to "the RUP guideline" with no citation. No figure of this kind exists in the declared scope, no phase has closed so no measured actual exists, and the project measures only tokens and elapsed time. The following sentence disclaiming the band as a planning constraint does not supply the source or the marker. |
+
+Both hold on the artifact text: `read_artifact_findings` returns them with `"resolution": null`, the Use-Case Model's Use-Case Survey carries no use case at Volatility High, and the Test Evaluation Summary states the percentage with no citation and no marker. Neither is contradicted by any artifact, and neither is withdrawn by its lens.
+
+#### Open Minor findings
+
+| Artifact | findingKey | Lens | Finding (verbatim) |
+|---|---|---|---|
+| Vision | F1 | Reviewer | The Features table repeats a volatility the Use-Case Model owns and gives it a different value: the feature "Clock in / clock out", realized by UC-001, is marked Volatility Low, while UC-001 carries Volatility Medium in the Use-Case Survey. The companion row "Offline clocking retry" is Medium, so the two artifacts rank the same area of change in two different ways. |
+| Vision | F1 | Management Reviewer | The Features table restates a value the Use-Case Model owns and gives it a different one: the feature "Clock in / clock out", realized by UC-001, carries Volatility Low, while UC-001 is Medium in the Use-Case Survey. The companion row "Offline clocking retry" is Medium, so the plan of record ranks the same area of change two ways. |
+| Risk List | F1 | Reviewer | Risk Classification cites the risk scale to a place that does not hold: "the IARI risk scale the Development Case cites (DC §9.10)". The Development Case has no §9.10 and cites no risk scale. The probability, impact and magnitude tables reproduced in this List match the IARI baseline and are correct in themselves — the pointer is what fails. |
+| Risk List | F1 | Management Reviewer | Risk Classification anchors its scale to a place that does not hold: "the IARI risk scale the Development Case cites (DC §9.10)". The Development Case has no §9.10 and cites no risk scale. The probability, impact and magnitude tables in this List match the IARI baseline scale and define no scale of their own, so only the pointer fails — but it fails where a reader would go to verify the scale. |
+| Iteration Plan | F1 | Reviewer | The plan states a status of another artifact that the registry contradicts: work item 6, the Resources row for the Test Manager and exit criterion E8 all say the Test Evaluation Summary is not written this iteration because nothing is to record, while the Test Evaluation Summary is registered at this LCO milestone and carries the Evaluation Mission, a testability verdict per declared requirement and the risk-to-test binding. |
+| Iteration Plan | F2 | Reviewer | The iteration-sequence diagram gives every iteration a duration in days ("[Inception 1] lasts 1 day", and the same for the other five), while the note of that diagram says no duration in days is claimed and the plan elsewhere states that an iteration ends when its exit criteria pass. No measurement supports a one-day duration: no phase has closed, so the plan holds no elapsed-time actual. |
+| Iteration Plan | F3 | Reviewer | The confrontation order the plan gives for Elaboration 1 is not magnitude order: after R003 (exposure 15) the plan lists R006 (9) and R004 (9) before R005 (10), and R001 (9) last. The same stage-driven order is used in the Risk List's scoring record and in the Software Architecture Document's Use-Case View without any of the three saying the order follows the architectural stage sequence rather than increasing magnitude. |
+| Iteration Plan | F4 | Reviewer | The exit-criterion statuses and the readiness assessment state a status the registry contradicts: E2 reports the Software Architect's stage as still to run and the viability question as withheld on that ground, while the Software Architecture Document is registered and carries the candidate architecture, the ADRs answering R003, R004, R005 and R006 and the Implementation View. The plan states a superseded state of the iteration at the milestone that reads it. |
+| Iteration Plan | F1 | Management Reviewer | The plan states a status of the iteration that the artifacts contradict at the moment the milestone reads it. E2 declares the Software Architect's stage still to run and the viability question withheld on that ground; E6 calls the tool references partly evidenced; work item 6, the Test Manager's Resources row and exit criterion E8 declare the Test Evaluation Summary unwritten. The Software Architecture Document and the Test Evaluation Summary are both registered and carry the candidate architecture and the Evaluation Mission. A gate document read at the milestone states a superseded state of the iteration, and the stale wording of E8 has already produced a "Not met" verdict on it in the Iteration Assessment although nothing is missing. |
+| Iteration Plan | F2 | Management Reviewer | The confrontation order the plan sets for Elaboration 1 is not magnitude order and is not declared to be anything else. After R003 (exposure 15) the row places R006 (9) and R004 (9) ahead of R005 (10), and R001 (9) last. The Iteration Assessment's adjustment A3 repeats the same order. The Risk List's own scoring record orders by exposure (R003 15, R005 10, then R001, R004, R006 at 9), so the plan of record and the risk record give two orders and neither says which rule it follows. |
+| Iteration Plan | F3 | Management Reviewer | The iteration-sequence diagram claims a duration for every iteration — "lasts 1 day" on all six bars — while its own note states that no duration in days is claimed and the plan elsewhere states that an iteration ends when its exit criteria pass. No phase has closed, so no elapsed-time actual exists to support a duration; a reader of the roadmap takes a schedule claim from a diagram that disclaims one. |
+| Software Architecture Document | F2 | Reviewer | Implementation View names the solution file "CubaCorp.Portal.sln", while the Integrator's CI regenerates the solution on every run as "CubaCorpPortal.sln". The manifest the architecture names is not the manifest the declared build produces. |
+
+#### Artifacts with no finding
+
+Development Case, Use-Case Model, Supplementary Specification — inspected by the Reviewer lens, no finding recorded on any of the three. Fourteen inspection lists carry no finding at all.
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Inception I1 -->

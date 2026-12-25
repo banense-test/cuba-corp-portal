@@ -370,8 +370,6 @@ Findings closed by this lens at this milestone: 0. Findings recorded: 9. Inspect
 ### Business Reviewer lens
 <!-- review: Inception I1 -->
 
-<!-- review: Inception I1 -->
-
 **Verdict: [BR-OK-INACTIVE] — Discipline NOT APPLICABLE per DC §4**
 
 DC §4 classification recorded by the Process Engineer: the project is not business-process-led. Stated rationale: the declared scope carries 11 functional requirements realising three discrete employee self-service areas — clock in/out with HR correction and monthly CSV export, HR news publication consumed read-only, and an employee directory read from Active Directory. No business process is modelled, automated end to end or optimized, and no business rule beyond the declared CON-001 and CON-011 constraints drives the design, so Business Modeling is inactive and the BusinessProcessAnalyst takes no stage.

@@ -104,6 +104,30 @@ Priority is MoSCoW. Volatility is assessed on two axes: does this change for Cub
 | UC-009 | UC02 | Feature or unfeature news | HR staff | Source: FR-010 | Must | Low |
 | UC-010 | UC03 | Search employee directory | Employee | Source: FR-006 | Must | Medium |
 | UC-011 | UC03 | Assign or clear worker category | HR staff | Source: FR-002 | Must | Low |
+
+### Volatility notes
+
+| UC | Why the volatility is what it is |
+|---|---|
+| UC-001 | The clocking definition is fixed today (CON-006: one pair per employee per calendar day, never crossing midnight) but the offline retry of up to five minutes is the one behaviour whose boundary — a browser-held buffer — is the most likely thing to be revisited. |
+| UC-003 | The column contract is fixed verbatim in FR-005 and the timezone is fixed in CON-004, but the export's format is the artefact most exposed to HR's evolving reporting habit — the place where a change request would arrive first. |
+| UC-010 | The six fields are fixed by CON-002, but which LDAP attributes are actually populated is exactly risk R001 and may differ per office — a volatility the data, not the requirement, carries. |
+| All others | The declared constraint fixes them: the four categories (CON-001), the immutable clocking record (CON-010), the two-level authorization (CON-011), the no-delete news rule (CON-012), the single-featured invariant (CON-013), the descriptive-only category (CON-014). |
+
+### Architecturally significant use cases — detailed in Inception
+
+Inception details 10–20 % of the model. These three force architectural decisions:
+
+| UC | What it forces |
+|---|---|
+| UC-001 | The offline retry, the status-dependent button and the under-1-second response (NFR-002) — plus the session/attribute contract with Keycloak and AD. |
+| UC-003 | The exact CSV contract, the Europe/Madrid boundary and the empty-not-zero rule — a data-read contract whose wrong implementation silently corrupts HR's report. |
+| UC-010 | A live, read-only LDAP read on every search over 3 offices, with the AD user id → category link (CON-016) joined in, and R001 hanging over attribute completeness. |
+
+### Declared area tags
+
+The declared scope groups its requirements into three areas it labels `UC01` (clocking), `UC02` (news) and `UC03` (directory). Those are grouping tags of the declared input, not use-case identifiers. The use cases of this model are numbered `UC-001`..`UC-011`; the declared area is carried in the Survey's `Area` column and nowhere else. A reference of the form `UC01` is an area; `UC-001` is a use case.
+
 ## Use-Case Specifications
 ### UC-001 — Clock in / Clock out
 

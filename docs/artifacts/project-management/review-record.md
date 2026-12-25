@@ -16,6 +16,21 @@
 - Artifacts inspected at this milestone: none (the Work Order assigns this lens no inspection — Business Modeling INACTIVE)
 - Business modeling sections reviewed: 0
 
+### Management Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+- Phase: Inception
+- Status: Draft
+- Milestone Target: LCO (end of Inception) — not yet achieved
+
+- Lens: Management Reviewer — project management lens, LCO milestone review
+- Artifacts inspected at this milestone: Vision, Risk List, Iteration Plan (3 of 3)
+- Findings recorded by this lens at this milestone: 5 — 0 Critical, 0 Major, 5 Minor
+- Prior findings of this lens reconciled at this milestone: none; no finding of this lens predates this review
+- Sanction: not put to the stakeholder at this review — the single question follows a satisfactory moderation by the Review Coordinator
+
 ## Review Scope and Criteria
 ### Reviewer lens
 <!-- review: Inception I1 -->

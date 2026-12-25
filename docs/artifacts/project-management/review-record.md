@@ -617,6 +617,83 @@ The two Major findings are held open at this milestone: the Software Architectur
 
 SCM state at this milestone: no open pull request, no branch carrying `ready-for-review`, no issue in the tracker, build of this project green on `main`. No pull request was disposed because none was open — the S1B state has nothing to approve, request changes on, or defer.
 
+### Management Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+`read_artifact_findings(projectId)` returns no finding carrying `reviewerRole == ManagementReviewer`: this is the first milestone review of the cycle, so this lens closes no prior finding and re-records none under a `findingKey`. The five findings above are new and all open. No finding of the Reviewer or Business Reviewer lens is touched — each is closed only by the lens that raised it.
+
+```plantuml
+@startuml
+title Defect distribution - Management Reviewer lens findings at LCO, by severity x artifact
+
+object "Vision#F1" as V1
+object "Risk List#F1" as R1
+object "Iteration Plan#F1" as I1
+object "Iteration Plan#F2" as I2
+object "Iteration Plan#F3" as I3
+
+package "Major - none recorded by this lens" {
+  object "none" as MAJ
+}
+
+package "Critical - none recorded by this lens" {
+  object "none" as CRIT
+}
+
+V1 : contained-defect, Minor
+V1 : feature volatility Low vs UC-001 Medium
+V1 : IARI-COPY
+
+R1 : contained-defect, Minor
+R1 : scale cited to DC 9.10, which does not exist
+R1 : RSK-SCALE
+
+I1 : contained-defect, Minor
+I1 : E2/E6/E8 and work item 6 state a superseded
+I1 : iteration state; TES called unwritten
+I1 : IARI-COPY
+
+I2 : contained-defect, Minor
+I2 : confrontation order not exposure order
+I2 : ITP-RISKS
+
+I3 : contained-defect, Minor
+I3 : gantt says 'lasts 1 day' against its own note
+I3 : ITP-UNITS
+
+note bottom
+  Critical 0 - Major 0 - Minor 5 - Info 0 (this lens)
+  Artifacts inspected 3 of 3, points 36, Pass 31, Fail 5, NotApplicable 1
+  Findings that hold this milestone are the Reviewer lens's two Major
+  findings: Software Architecture Document#F1, Test Evaluation Summary#F1
+  Held outside this lens's own findings: no Critical in the phase
+end note
+@enduml
+```
+
+| Finding | Level | Owner to act | Order |
+|---|---|---|---|
+| Iteration Plan#F1 | Minor | Project Manager | In the owner's next turn, after the phase's Critical and Major findings |
+| Iteration Plan#F2 | Minor | Project Manager | Same turn |
+| Iteration Plan#F3 | Minor | Project Manager | Same turn |
+| Vision#F1 | Minor | System Analyst | In the owner's next turn |
+| Risk List#F1 | Minor | Project Manager | In the owner's next turn |
+
+Two conditions stand between this review and the sanction question, neither of them a finding of this lens:
+
+| Condition | Owner | What closes it |
+|---|---|---|
+| Software Architecture Document#F1 — the subsystem partition rests on a volatility the Use-Case Model does not carry | Software Architect, with the System Analyst on the volatility rating | The finding closed by the Reviewer lens, or the System Analyst re-assessing UC-001, UC-003 and UC-010 to Volatility High and the architect naming the UC-NNN per subsystem |
+| Test Evaluation Summary#F1 — a test-effort figure with no stakeholder source and no marker | Test Manager | The figure dropped, or marked `[ASSUMPTION — requires validation]` with the reference it comes from, and the finding closed by the Reviewer lens |
+
+The five Minor findings of this lens hold no milestone: each stays inside its artifact, no other role builds on the wrong part and no exit criterion depends on it. They are fixed by their owner in its next turn after the Critical and Major findings.
+
+What the Project Manager must settle in Elaboration 1's plan, from this review: the risk confrontation order declared by the rule it follows (Iteration Plan#F2) — the order the Iteration Assessment's adjustment A3 repeats is the same one — and the plan's status column restated so the next milestone does not read a plan-time snapshot as the state of the iteration (Iteration Plan#F1).
+
+The Riskpolicy grant stands and is not re-asked: R001, R002 and R007 are accepted under the paragraph recorded for STK-003, and R003, the one High risk, is avoided so no grant is required of it. Treatment cuts and defers no declared scope, which is the condition that paragraph sets.
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I1 -->

@@ -1,0 +1,413 @@
+## Document Control
+
+- Phase: Inception
+- Status: Draft
+- Milestone Target: LCO (Inception close) — not yet achieved
+
+## Tailoring Overview
+
+This project runs the IARI DC baseline unchanged except for the deltas recorded in the sections below. The baseline's 26-role roster, 16 CORE artifacts, artifact ownership and intensity matrix are inherited as given; nothing in this document redefines them.
+
+```plantuml
+@startuml
+title Process configuration architecture - RUP library, IARI baseline, project Development Case
+
+package "RUP library" {
+  component "RUP disciplines, roles and artifacts" as RUPLIB
+}
+
+package "IARI DC baseline" {
+  component "26 roles / 16 CORE artifacts / 6 OPTIONAL artifacts\ncanonical intensity matrix" as BASE
+}
+
+package "Cuba Corp Portal Development Case - thin plug-in" {
+  component "Disciplines\nBusiness Modeling INACTIVE" as DELTA1
+  component "Roles\nBusinessProcessAnalyst, CapsuleDesigner take no stage" as DELTA2
+  component "Optional artifacts\nnone of the six fired" as DELTA3
+  component "Measurement policy" as DELTA4
+  component "Tool references, by path and owner" as DELTA5
+}
+
+package "References - owned by other roles" {
+  component "docs/CONTRIBUTING.md\nProcess Engineer" as REF_CON
+  component "docs/BRANCHING_STRATEGY.md\nConfiguration Manager" as REF_BR
+  component "docs/DEPLOYMENT_STRATEGY.md\nDeployment Manager" as REF_DEP
+  component ".github/workflows/\nIntegrator" as REF_CI
+  component ".editorconfig\nIntegrator" as REF_LINT
+  component "docs/inputs/employee-portal-design.html\nstakeholder design input, mandatory" as REF_DESIGN
+}
+
+RUPLIB --> BASE : inherited unchanged
+BASE --> DELTA1
+BASE --> DELTA2
+BASE --> DELTA3
+BASE --> DELTA4
+BASE --> DELTA5
+DELTA5 ..> REF_CON : references
+DELTA5 ..> REF_BR : references
+DELTA5 ..> REF_DEP : references
+DELTA5 ..> REF_CI : references
+DELTA5 ..> REF_LINT : references
+
+note bottom of BASE
+  No baseline element is redefined by the project Development Case:
+  roster, artifact ownership, CORE catalog and intensity matrix stay as given.
+end note
+@enduml
+```
+
+The Development Case is a **thin plug-in**: it adds no role, no discipline and no artifact, and it removes none from the CORE set. Every departure below is a declaration about this project's facts, not a change to the baseline's shape.
+
+```plantuml
+@startuml
+title Organization baseline - roles at work, disciplines active, tool references
+
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "Disciplines ACTIVE - 8" {
+  class "Environment" as D_ENV <<discipline>>
+  class "Requirements" as D_REQ <<discipline>>
+  class "Project Management" as D_PM <<discipline>>
+  class "Analysis & Design" as D_AD <<discipline>>
+  class "Implementation" as D_IMP <<discipline>>
+  class "Test" as D_TST <<discipline>>
+  class "Deployment" as D_DEP <<discipline>>
+  class "Configuration & Change Management" as D_CCM <<discipline>>
+}
+
+package "Disciplines INACTIVE on this project" {
+  class "Business Modeling" as D_BM <<discipline>>
+  class "Discovery" as D_DSC <<discipline>>
+}
+
+package "Roles at work in Inception" {
+  class "ProcessEngineer" as R_PE <<role>>
+  class "SystemAnalyst" as R_SAN <<role>>
+  class "ProjectManager" as R_PM <<role>>
+  class "SoftwareArchitect" as R_SWA <<role>>
+  class "Integrator" as R_INT <<role>>
+  class "TestManager" as R_TM <<role>>
+  class "DeploymentManager" as R_DM <<role>>
+  class "ConfigurationManager" as R_CFG <<role>>
+  class "ChangeControlManager" as R_CCM <<role>>
+}
+
+package "Milestone review lenses - LCO" {
+  class "Reviewer" as R_REV <<lens>>
+  class "BusinessReviewer" as R_BRV <<lens>>
+  class "ManagementReviewer" as R_MRV <<lens>>
+  class "ReviewCoordinator" as R_RC <<lens>>
+}
+
+package "Tool and document references - path, owner" {
+  class ".github/workflows/" as T_CI <<tool configuration>>
+  class ".editorconfig" as T_LINT <<tool configuration>>
+  class "docs/CONTRIBUTING.md" as T_CON <<document>>
+  class "docs/BRANCHING_STRATEGY.md" as T_BR <<document>>
+  class "docs/DEPLOYMENT_STRATEGY.md" as T_DS <<document>>
+}
+
+R_PE --> D_ENV
+R_SAN --> D_REQ
+R_PM --> D_PM
+R_SWA --> D_AD
+R_INT --> D_IMP
+R_TM --> D_TST
+R_DM --> D_DEP
+R_CFG --> D_CCM
+R_CCM --> D_CCM
+
+T_CI --> R_INT : owner
+T_LINT --> R_INT : owner
+T_CON --> R_PE : owner
+T_BR --> R_CFG : owner
+T_DS --> R_DM : owner
+
+note bottom of D_BM
+  business-process-led = false (DC 4)
+  BusinessProcessAnalyst takes no stage
+end note
+note bottom of D_DSC
+  inactive per the baseline; not built on an existing system
+  SoftwareArchaeologist takes no stage - no override recorded
+end note
+note right of D_AD
+  real-time-system = false (DC 10)
+  Capsule Designer takes no stage
+end note
+@enduml
+```
+
+### Organization assessment findings
+
+| Finding | Fact the tailoring rests on | Consequence |
+|---|---|---|
+| Process maturity | Bare repository at Inception open: no artifacts, no process documents, one repository, no prior iteration to measure. | The process starts at baseline level and is configured in one pass; no assessment backlog to replay. |
+| Active roles per iteration | 9 working roles in Inception plus 4 review lenses; the roster spans one cycle. | No coordination structure, no standing board and no additional role is added: the Change Control Manager alone decides on change requests. |
+| Architectural complexity | One .NET application on the estate Infrastructure runs (CON-005), one PostgreSQL 18 instance on that same estate (NFR-004), one corporate network (CON-007), three offices that are network locations and not deployment nodes. | Analysis & Design at the canonical level is sufficient; no deployment-topology artefact, no proof-of-concept in Inception. |
+| External dependencies | Keycloak and Active Directory are operated by Infrastructure (STK-004); the OIDC client is already registered and its credentials are with the development team (CON-003). | No human gate is opened by the process for authentication: login is testable from the first iteration, and no queue-time risk is registered for it. |
+| Risk profile | R001 (P=3, I=3, Significant) — LDAP attributes inconsistently filled across the three offices; R002 (P=3, I=2, Moderate) — adoption. | Neither risk is retired by ceremony. R001 is retired by early validation of the AD read, R002 by the portal being usable at first release; both stay in the Risk List with the treatment named there. The process does not add review gates for them. |
+| Tooling | CI is the Integrator's (`.github/workflows/`); code style is enforced by `.editorconfig`; no project-specific lint, build or test tool is configured by this document. | The Development Case references these paths and names their owners; their content is authored by the owning role, never here. |
+| Domain vocabulary | Fixed by the declared constraints — the four worker categories (CON-001), the clocking pair (CON-006), EmployeeId as sAMAccountName (CON-008). | No stakeholder-validated glossary: terms are defined where they are used, in the Supplementary Specification. |
+| Design input | `docs/inputs/employee-portal-design.html` is a mandatory stakeholder input to the UI visual layer and to the target stack (.NET 10, Razor Pages, Chrome and Edge). | It is a stakeholder input, not a project artifact: it is never upserted and never replaced by an OPTIONAL artifact; Designer, User Interface Designer and Implementer work from it, and a change to it is a Change Request. |
+
+## Disciplines and Intensity
+
+Intensity per discipline and phase: **per canonical matrix**. No deviation is requested, none is granted.
+
+| Discipline | Status | Reason |
+|---|---|---|
+| Business Modeling | INACTIVE | business-process-led = false (DC classification, recorded). The declared scope realises three discrete employee self-service areas — clocking, news, directory — and models no end-to-end business process that the portal automates or optimises. Consequence: the Business Process Analyst and the Business Reviewer take no stage; the Business Modeling discipline appears in no workflow of any phase. |
+| Discovery | INACTIVE (baseline) | The project is not built on an existing system. Recorded for orientation; no override is made. |
+| Requirements, Analysis & Design, Implementation, Test, Deployment, Configuration & Change Management, Project Management, Environment | ACTIVE | Always-active disciplines. |
+
+Role-level consequence of `real-time-system = false` (DC classification, recorded): the Capsule Designer takes no stage in any phase. There is no hard deadline and no concurrent event-driven behaviour — the under-one-second clocking response of NFR-002 is a performance target on a synchronous request, and the only deferred behaviour is the browser-held clocking retry of up to five minutes.
+
+## Artifacts and Templates
+
+Deltas over the baseline's artifact set:
+
+| Item | Tailoring |
+|---|---|
+| OPTIONAL artifacts | None of the six fires. Verdict and the project fact each is judged on: see **Optional Artifact Triggers**. |
+| Artifact templates | The canonical section skeletons of the baseline are the templates. No project-specific template file is created. |
+| Implementation Model | Written as source in the SCM, never upserted (baseline rule, confirmed for this project). |
+| Repository documents named by the process | `docs/CONTRIBUTING.md` (Process Engineer), `docs/BRANCHING_STRATEGY.md` (Configuration Manager), `docs/DEPLOYMENT_STRATEGY.md` (Deployment Manager) are documents of the repository, read with `scm_get_file_content`. They are not project artifacts and are never upserted. |
+| `docs/inputs/employee-portal-design.html` | A stakeholder design input, authoritative for the UI visual layer. Not an artifact of the CORE + OPTIONAL universe: referenced by the Designer, User Interface Designer and Implementer, never upserted, never superseded by an OPTIONAL artifact. |
+| Version policy | Enterprise version policy recorded for this project: `.NET` framework pin `net10.0`, governing the `nuget` registry (declared in the mandatory design input and constrained by CON-005); `PostgreSQL` pin `18` (NFR-004, major pinned, patch floats). The Software Architect anchors both in the SAD; the pins govern over the registry "latest". |
+
+## Optional Artifact Triggers
+
+Verdicts for the six OPTIONAL artifacts, DC §5.2. **None fires** in this project.
+
+```plantuml
+@startuml
+title Optional artifact triggers - verdict per DC 5.2, Inception
+
+hide empty members
+
+class "Glossary" as O1 <<OPTIONAL>> {
+  verdict = NOT TRIGGERED
+}
+class "Architectural Proof-of-Concept" as O2 <<OPTIONAL>> {
+  verdict = NOT TRIGGERED
+}
+class "Data Model" as O3 <<OPTIONAL>> {
+  verdict = NOT TRIGGERED
+}
+class "Deployment Model" as O4 <<OPTIONAL>> {
+  verdict = NOT TRIGGERED
+}
+class "User-Interface Prototype" as O5 <<OPTIONAL>> {
+  verdict = NOT TRIGGERED
+}
+class "Test Plan" as O6 <<OPTIONAL>> {
+  verdict = NOT TRIGGERED
+}
+
+note right of O1
+  No specialist, regulated or legal vocabulary needing
+  stakeholder-validated definitions. The vocabulary is fixed
+  by CON-001 (four worker categories), CON-006 (clocking pair)
+  and CON-008 (EmployeeId = sAMAccountName); terms are defined
+  where they are used, in the Supplementary Specification.
+end note
+
+note right of O2
+  The trigger requires the Elaboration phase AND a technical
+  risk needing empirical validation. Inception: the phase
+  condition does not hold. Re-evaluated at Prepare Environment
+  for the first Elaboration iteration, where R001 is a candidate.
+end note
+
+note right of O3
+  Not data-centric and no migration in scope: the directory data
+  has one home in Active Directory (CON-002), the portal stores
+  AD user id -> worker category only (CON-016), and the entities
+  the declared scope carries - news item, clocking, clocking
+  correction, audit record, category link - are far below ten.
+  The schema lives in the Design Model.
+end note
+
+note right of O4
+  One .NET application on the estate Infrastructure runs (CON-005)
+  and one PostgreSQL 18 on that estate (NFR-004), reachable only
+  from the corporate network (CON-007); the three offices are
+  network locations, not deployment nodes. No distributed or
+  multi-node topology and no multi-environment complexity.
+  Deployment is a section of the SAD.
+end note
+
+note right of O5
+  The visual layer is already fixed by the mandatory stakeholder
+  input docs/inputs/employee-portal-design.html (layout, components,
+  states, palette, typography, the three views). Boundary classes
+  and the navigation map in the Design Model follow it; no
+  prototype is needed to obtain a validation the input already gave.
+end note
+
+note right of O6
+  No formal delivery, no regulatory audit and no contractual test
+  reporting: NFR-001 states no external compliance regime applies
+  and no retention period is mandated. Test scope per iteration is
+  set by the Iteration Plan; the Test Evaluation Summary is written
+  once there is something to record.
+end note
+@enduml
+```
+
+## Roles and Ownership
+
+No artifact primary ownership is reassigned, no role is merged, and no role is added.
+
+| Role | Tailoring | Reason |
+|---|---|---|
+| Business Process Analyst | Takes no stage | business-process-led = false. Its business-modeling stages are not run; no Business Modeling artifact is produced. |
+| Capsule Designer | Takes no stage | real-time-system = false. No capsule, protocol or signal work exists in a synchronous request/response portal. |
+| Software Archaeologist | Takes no stage | Discovery is inactive — the project is not built on an existing system. |
+| Change Control Manager | Sole decision authority on change requests | Single-cycle project with one team; no Change Control Board or architecture board is constituted. `impact:architectural` still reaches the Software Architect before approval, per the label table. |
+| All other roles | At baseline | Roster and per-artifact ownership as given by the baseline. |
+
+Contributors per project artifact: as the baseline's ownership rule assigns. The one project-specific contributor statement: the Development Case is authored by the Process Engineer, and the guideline content it points at is authored by the role that owns each referenced file — `docs/CONTRIBUTING.md` by the Process Engineer, `docs/BRANCHING_STRATEGY.md` by the Configuration Manager, `docs/DEPLOYMENT_STRATEGY.md` by the Deployment Manager, `.github/workflows/` and `.editorconfig` by the Integrator.
+
+## Guidelines and Procedures
+
+### Measurement policy
+
+The process measures two quantities and no others: tokens consumed, and elapsed time split into agent time and human queue time. What this project does with each:
+
+```plantuml
+@startuml
+title Measurement policy - the two measures, and what this project does with them
+
+hide empty members
+
+class "Tokens consumed" as M1 <<measure>>
+class "Elapsed time\ntechnical-agent time" as M2 <<measure>>
+class "Elapsed time\nhuman queue time" as M3 <<measure>>
+
+class "Iteration Assessment" as D1 <<artifact>>
+class "Iteration Plan" as D2 <<artifact>>
+class "Tailoring review" as D3 <<decision>>
+class "Human-gate risk" as D4 <<decision>>
+
+class "Project Manager" as R1 <<role>>
+class "Process Engineer" as R2 <<role>>
+class "Stakeholder" as S1 <<stakeholder>>
+
+M1 --> D1
+M1 --> D2
+M1 --> D3
+M2 --> D1
+M2 --> D2
+M3 --> D4
+
+D1 --> R1 : reads
+D1 --> S1 : reads
+D2 --> R1 : is read by
+D3 --> R2 : reads and tailors
+D4 --> R1 : reads and escalates
+
+note bottom of M1
+  No token budget is declared for this project.
+  No box, no cut, no deferred scope: the measured
+  spend is recorded and the next iteration is
+  forecast from it.
+end note
+
+note bottom of M2
+  Measured actuals of closed phases arrive from the
+  work order. A per-iteration velocity is never quoted
+  and the two clocks are never added.
+end note
+
+note bottom of M3
+  A human gate is a risk, not an estimate: bounded in the
+  Risk List, ceiling 14 days, after which the process
+  suspends and the Project Manager escalates. No estimate
+  is ever invented for it.
+end note
+@enduml
+```
+
+| Measure | Decision it enables | Who reads it |
+|---|---|---|
+| Tokens consumed | Forecast the next iteration's spend from the measured actuals of closed phases; and decide whether the live artifact surface is still worth its cost of being re-read every phase (DC §8.1) — a phase whose spend keeps rising without passing its milestone is the schedule slip. | Project Manager; Process Engineer for the tailoring review; the stakeholder in the Iteration Assessment. |
+| Elapsed time — agent time | Place parallel work where parallelism buys clock and costs tokens; compare with the tokens it costs. | Project Manager. |
+| Elapsed time — human queue time | Bound a human gate as a risk in the Risk List (ceiling 14 days, then the process suspends and the Project Manager escalates). Never added to agent time; never estimated. | Project Manager; escalated to the stakeholder. |
+
+Nothing else is measured: no velocity, no person-days, no story points. No quantitative claim is made without a source; an unsourced figure carries `[ASSUMPTION — requires validation]`.
+
+### Guideline and tool references
+
+Guideline content is not duplicated here. Each source is referenced by path and its owning role.
+
+| Path | Owner | What the team reads there |
+|---|---|---|
+| `docs/CONTRIBUTING.md` | Process Engineer | How a change is requested, labelled and reviewed; the label vocabulary; pointers to the branching and deployment documents; code and test conventions; what a review checks. This file holds over any other guide in the repository. |
+| `.github/workflows/` | Integrator | The CI configuration the project builds and tests on. |
+| `.editorconfig` | Integrator | Code style enforcement for the .NET sources. |
+| `docs/BRANCHING_STRATEGY.md` | Configuration Manager | Branch naming, integration line, baselines and tags. |
+| `docs/DEPLOYMENT_STRATEGY.md` | Deployment Manager | How a build reaches the estate Infrastructure operates. |
+| `docs/inputs/employee-portal-design.html` | Stakeholder (mandatory design input) | The UI visual layer — layout, components, states, palette, typography, the three views — and the target stack (.NET 10, Razor Pages, Chrome and Edge). |
+
+A convention is stated by its source, not by this document: where no source establishes one, the convention comes with the architecture in Elaboration and is written into `docs/CONTRIBUTING.md` by its owner.
+
+### Procedure: prepare the environment for an iteration
+
+The checkpoint recurs at the open of every iteration, not once at Inception.
+
+```plantuml
+@startuml
+title Prepare Environment for an Iteration - the recurring checkpoint before any phase starts work
+
+start
+if (Development Case exists and carries this iteration's tailoring?) then (yes)
+  :read the Development Case against the phase opening;
+  if (a trigger, a discipline, a risk or a tool reference changed since the last iteration?) then (yes)
+    :re-evaluate DC 5.2 optional triggers
+    record_optional_artifact_triggers;
+    :re-evaluate the version policy against the
+    stakeholder's declared Constraints
+    record_version_policy;
+    :upsert_artifact Development Case;
+  else (no)
+    :leave the Development Case as written;
+  endif
+else (no)
+  :halt: no Development Case governs the work;
+  stop
+endif
+if (a stakeholder decision is needed for a
+version, a scope boundary or a risk this iteration carries?) then (yes)
+  :ask_stakeholder - one questionnaire, in this round;
+  note right
+    The round ends at the question; the answer
+    opens the next round.
+  end note
+else (no)
+endif
+:roles work their stage in the discipline order of the phase;
+stop
+@enduml
+```
+
+### Procedure: process support during the iteration
+
+| Situation | Route | Who answers |
+|---|---|---|
+| A process question — how a guideline applies, which artifact a stage writes, what a stage may leave unwritten | Direct to the Process Engineer | Process Engineer, within the same iteration cycle. |
+| A blocking process question — the team cannot proceed on a stated rule | Escalated the same round with `ask_stakeholder` when only the stakeholder can decide | Stakeholder; the Process Engineer records the answer in this Development Case. |
+| An ambiguous template or a step that does not fit the work | Change Request against the process, `assigned:process-engineer` once approved | Change Control Manager approves; the Process Engineer revises this Development Case at its next stage. |
+| A tool configuration that does not do what the team needs | Change Request to the role that owns the path | The owning role — Integrator for `.github/workflows/` and `.editorconfig`, Configuration Manager for `docs/BRANCHING_STRATEGY.md`, Deployment Manager for `docs/DEPLOYMENT_STRATEGY.md`. |
+| A finding recorded on an artifact | Rework by the artifact's owner, in its next turn, Critical and Major first | Owner; the lens that raised the finding closes it. |
+| Any change to a tailoring decision in this Development Case | Change Request approved by the Change Control Manager | Process Engineer executes it. |
+
+### Procedure: revision of this Development Case
+
+The Development Case is revised only against observed data — a finding in the Review Record, a Change Request, an Iteration Assessment, or an observation recorded through the SCM tools. A revision names the observation it answers. The tailoring decisions above are re-confirmed at the open of every iteration by the procedure above; a decision that no longer matches the project's facts is changed by Change Request, never silently.
+
+### Procedure: UI work against the mandatory design input
+
+Designer, User Interface Designer and Implementer work from `docs/inputs/employee-portal-design.html` for the visual layer and the target stack. A departure from it — a layout, a component, a state, a palette token or a stack choice — is a Change Request with `impact:architectural`, decided by the Software Architect before approval. No User-Interface Prototype is produced to renegotiate a visual layer the stakeholder already fixed.

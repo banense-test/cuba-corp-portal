@@ -129,27 +129,28 @@ Decision enabled by this record: which risk the next iteration confronts first, 
 | Team staffing, skill shortfall, morale, friction between people | Retired — not applicable | Its mechanism needs a development organization. IARI executes with LLM agents; the stakeholder is the only human. No actor exists in this project, so the risk is not classified. |
 
 ## Risk Register
-
 | Risk | Description | Type | Raised by | Traces to | Owner | Iterations open |
 |---|---|---|---|---|---|---|
+| R003 | A clocking press retried by the browser (UC-001 A1, up to 5 minutes) whose first request did in fact arrive records a second row, making CON-006 (at most one pair per employee per calendar day) and CON-010 (the record is never overwritten and never deleted) impossible to meet as declared. | Technical — data integrity | Project Manager | UC-001, CON-006 | Designer | Inception 1 |
 | R001 | The LDAP attributes the directory reads (job title, extension among the six of CON-002) may not be filled consistently across the three offices. If the live read is not exercised early, UC-010 shows gaps and the directory has no local copy to fall back on (CON-002, CON-016). | Technical — integration | Declared in the work order | UC-010, FR-006 | Software Architect | Inception 1 |
 | R002 | Some employees keep using Excel out of habit if the change is not communicated well, so the portal is not used for new clockings and BG-003 is not met. | External — adoption | Declared in the work order | UC-001, BG-003, BG-001 | Project Manager | Inception 1 |
-| R003 | A clocking press retried by the browser (UC-001 A1, up to 5 minutes) whose first request did in fact arrive records a second row, breaking the at-most-one-pair-per-day rule of CON-006 and the immutability of CON-010. | Technical — data integrity | Project Manager | UC-001 | Designer | Inception 1 |
 | R004 | The monthly CSV export ships a contract defect — wrong column order, a timezone boundary off Europe/Madrid (CON-004), a zero instead of an empty HoursWorked for a missing clock-out, or a wrong Corrected flag — and HR's report is silently corrupted (FR-005). | Technical — data contract | Project Manager | UC-003, FR-005 | Designer | Inception 1 |
 | R005 | An audited write of NFR-001 (news publish, edit, unpublish; worker-category change; clocking correction or insertion) lands without its audit row, or a correction overwrites the original in place (CON-010), and the trail is lost with no in-portal screen to reveal it. | Technical — compliance | Project Manager | NFR-001, CON-010 | Designer | Inception 1 |
 | R006 | A live, read-only LDAP read on every directory search (CON-002 — no local copy is permitted) keeps the page load above the 3-second end-to-end target of NFR-002 on the corporate network. | Technical — performance | Project Manager | UC-010, NFR-002 | Software Architect | Inception 1 |
 | R007 | A human gate — the stakeholder's single confirmation at a milestone — is not answered within the 14-day ceiling, so the process suspends and the milestone date cannot be reached; BG-001's 3-month adoption window runs while the project waits. | Schedule — human queue time | Project Manager | BG-001 | Project Manager | Inception 1 |
 
+Rows are ordered by magnitude, highest first: R003 High, then the four Significant risks, then the two Moderate ones.
+
 ### Risk score movement
 
 | Risk | Inception 1 | Evidence that would move it |
 |---|---|---|
+| R003 | P3 I5 = 15 High | Idempotency decided and tested on the retried press (Elaboration 1, Design Model; UC-001 A1). |
 | R001 | P3 I3 = 9 Significant | The live LDAP read exercised against the three offices and the attributes actually populated (Elaboration 1, Tester — Architecture Test Execution). |
-| R002 | P3 I2 = 6 Moderate | Adoption measured after first release against BG-001's 80 % of 200 employees in 3 months. |
-| R003 | P3 I4 = 12 Significant | Idempotency decided and tested on the retried press (Elaboration 1, Design Model). |
 | R004 | P3 I3 = 9 Significant | The export contract specified and its boundary tested against FR-005's eight columns (Elaboration 1, Design Model + Test Case). |
 | R005 | P2 I5 = 10 Significant | One audited-write mechanism fixed in the Design Model; a test showing the audit row on each of the five audited writes. |
 | R006 | P3 I3 = 9 Significant | The directory read path fixed in the SAD and measured end-to-end against NFR-002. |
+| R002 | P3 I2 = 6 Moderate | Adoption measured after first release against BG-001's 80 % of 200 employees in 3 months. |
 | R007 | P2 I4 = 8 Moderate | Each milestone answered inside the ceiling; measured queue time reported in the Iteration Assessment. |
 
 ## Risk Mitigation and Contingency

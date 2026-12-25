@@ -97,9 +97,9 @@ Baseline-level elaboration of the Process and Implementation views, class design
 
 **Context.** NFR-004 pins PostgreSQL 18 (major pinned, patch floats) on the estate Infrastructure runs. The project's version policy pins the framework at `net10.0`, governing the nuget registry.
 
-**Decision.** The five domain tables and the audit table are accessed with explicit parameterised SQL through Npgsql 11.0.0 (resolved for `net10.0` by the version policy — the newest stable that supports the declared framework). The directory has nothing to map, so no object-relational mapping sits over it. Schema shape and column types are the Designer's and the Database Designer's in Elaboration.
+**Decision.** The four stored records of the Data View — the clocking record, the audit record, the news item and the worker-category link — are accessed with explicit parameterised SQL through Npgsql 11.0.0 (resolved for `net10.0` by the version policy: the newest stable that supports the declared framework). The directory has nothing to map, so no object-relational mapping sits over it. Schema shape and column types are the Designer's and the Database Designer's in Elaboration.
 
-**Alternatives.** (a) An object-relational mapper — rejected: the whole model is five tables, one of which is two columns, and the invariants above are indexes that a mapper's model would obscure. (b) A document store for the news body — rejected: one database on one estate is what was declared (NFR-004).
+**Alternatives.** (a) An object-relational mapper — rejected: the whole model is four records, one of which is two columns, and the invariants above are indexes that a mapper's model would obscure. (b) A document store for the news body — rejected: one database on one estate is what was declared (NFR-004).
 
 **Consequences.** The store's constraints are visible in the schema and reviewable, which is what makes the ADR above enforceable. `Microsoft.Extensions.*` abstractions arrive with Npgsql and are not added separately.
 

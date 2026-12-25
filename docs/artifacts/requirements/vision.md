@@ -127,10 +127,9 @@ Each line below is a declared exclusion. It stays out unless a Change Request br
 - No rule that features a news item by itself — no most-recent, no most-read, no expiry date on the banner; HR flags it and HR unflags it.
 
 ## Features
-
 Each feature is stated with the declared requirement it realizes and a measurable success criterion.
 
-```@startwbs
+```plantuml
 @startwbs
 title Cuba Corp Portal - features by area, declared requirement and priority
 

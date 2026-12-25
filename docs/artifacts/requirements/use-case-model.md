@@ -105,14 +105,13 @@ Priority is MoSCoW. Volatility is assessed on two axes: does this change for Cub
 | UC-010 | UC03 | Search employee directory | Employee | Source: FR-006 | Must | Medium |
 | UC-011 | UC03 | Assign or clear worker category | HR staff | Source: FR-002 | Must | Low |
 ## Use-Case Specifications
-
 ### UC-001 — Clock in / Clock out
 
 **Primary actor:** Employee. **Source:** FR-007. **Priority:** Must. **Volatility:** Medium.
 
 **Trigger:** the employee opens the main screen, or presses the clocking button.
-**Precondition:** an authenticated session (CON-003); the employee has no open pair for today (CON-006).
-**Postcondition:** a clocking record exists for the employee for today (opened or closed), never overwriting a previous one in place (CON-010); the status shown reflects the new state.
+**Precondition:** an authenticated session (CON-003); the employee has not yet completed a clocking pair for today (CON-006).
+**Postcondition:** the clocking record for the employee for today exists in its new state — a new row written, never overwriting a previous one in place (CON-010); the status shown reflects the new state.
 
 **Main flow**
 1. The employee opens the main screen.
@@ -127,7 +126,48 @@ Priority is MoSCoW. Volatility is assessed on two axes: does this change for Cub
 3b. If the retry reaches the portal within 5 minutes, the clocking is recorded and the employee sees the confirmation.
 3c. Past 5 minutes the clocking is no longer held — the only offline behaviour the portal has.
 
+**Alternative flow A2 — a pair is already completed for today**
+2a. CON-006 allows at most one clocking pair per employee per calendar day. With the pair closed, the day is complete: the screen shows the recorded pair and no clocking button is offered for today. A wrong or missing clocking of that day is HR's to correct or insert (UC-004).
+
+**Alternative flow A3 — the pair is still open at midnight**
+A clocking still open at midnight closes nothing: CON-006 states a pair never crosses midnight, so the day is an incomplete day and follows the missing-clock-out rule — the row exports with ClockOut and HoursWorked empty (UC-003).
+
 **Open constraint for the Specification:** the retry must not create a second record if the first request did in fact arrive; the idempotency of a retried press is a design decision recorded in the Supplementary Specification.
+
+```plantuml
+@startuml
+title FCU-001 - Clock in / Clock out (UC-001)
+
+start
+:employee opens the main screen\nin an authenticated OIDC session (CON-003);
+if (a clocking pair is already completed today?) then (yes)
+  :show the day's recorded clocking;\nno clocking button for today (CON-006);
+  stop
+else (no)
+endif
+if (a pair is open for today?) then (no)
+  :button shows "Clock In";
+else (yes)
+  :button shows "Clock Out";
+endif
+:employee presses the button;
+if (the request reaches the portal?) then (yes)
+  :record the exact time in UTC (CON-004)\nagainst the employee and today;
+  :write the record as a new row,\nnever overwriting one in place (CON-010);
+  :show the confirmation and update\nthe status for the next press (FR-007);
+  stop
+else (no - network unreachable)
+  :the browser holds the clocking and retries it;
+  if (the retry reaches the portal within 5 minutes?) then (yes)
+    :record the clocking once - a retried press whose\nfirst request did arrive must not create\na second record;
+    :show the confirmation;
+  else (no)
+    :the clocking is no longer held\n- the only offline behaviour in scope;
+  endif
+endif
+stop
+@enduml
+```
 
 ### UC-003 — Export monthly clocking report (CSV)
 

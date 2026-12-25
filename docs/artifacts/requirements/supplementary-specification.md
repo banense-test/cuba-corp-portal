@@ -216,6 +216,39 @@ No throughput, concurrency or resource-usage figure is declared. The declared po
 | — | No service worker, no PWA, no client cache of directory or news is permitted (declared exclusions). |
 
 ## Interfaces
+```plantuml
+@startuml
+title Interfaces - what the portal talks to, the direction, and the constraint on each
+
+hide empty members
+skinparam componentStyle rectangle
+
+actor "Employee / HR\ncorporate browser - Chrome, Edge (CON-015)" as BRW
+component "Cuba Corp Portal\n.NET on the Windows Server estate (CON-005)\nPostgreSQL 18 (NFR-004)" as PORTAL
+component "Active Directory\noperated by STK-004" as AD
+component "Keycloak\nOIDC provider, operated by STK-004" as KC
+artifact "Monthly clocking CSV\nFR-005 column contract" as CSV
+
+BRW --> PORTAL : corporate network only (CON-007)
+PORTAL --> KC : OIDC login - portal is the client (CON-003)
+PORTAL --> AD : LDAP read, six fields, never a write (CON-002, CON-016)
+PORTAL --> CSV : one calendar month, Europe/Madrid
+
+note bottom of AD
+  No write-back. No local copy of the employee.
+  No sync job, no reconciliation, no conflict resolution.
+end note
+note bottom of KC
+  Already registered; credentials with the development team.
+  No Keycloak hosting or configuration work of any kind (CON-003).
+end note
+note bottom of CSV
+  EmployeeId, FullName, WorkerCategory, Date,
+  ClockIn, ClockOut, HoursWorked, Corrected
+  EmployeeId = sAMAccountName from the session (CON-008)
+end note
+@enduml
+```
 
 | Interface | Counterparty | Direction | Constraint |
 |---|---|---|---|

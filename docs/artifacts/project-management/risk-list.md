@@ -229,20 +229,29 @@ R001, R002 and R007 are accepted under the Riskpolicy recorded for STK-003, whic
 | R007 | Moderate (P2 I4 = 8) | Accept — mitigation and contingency are the Project Manager's | The Management Reviewer asks the stakeholder once per milestone, and the queue time is bounded at the 14-day ceiling and reported separately from agent time; the plan never assumes an answer date and projects no calendar date from one. | At the ceiling without an answer the process suspends and the Project Manager escalates to the sponsor; the remedy the Riskpolicy names is another iteration, never a cut or a deferral of declared scope. | A milestone question is unanswered at the 14-day ceiling. |
 
 ## Traceability
-
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | R001 | — | DependsOn | FR-006 |
 | R001 | — | DependsOn | UC-010 |
+| R001 | — | DependsOn | COMP-005 |
 | R002 | — | DependsOn | UC-001 |
 | R002 | — | DependsOn | BG-003 |
 | R002 | — | DependsOn | BG-001 |
 | R003 | — | DependsOn | UC-001 |
 | R003 | — | DependsOn | CON-006 |
+| R003 | — | DependsOn | COMP-002 |
+| R003 | — | DependsOn | COMP-008 |
 | R004 | — | DependsOn | FR-005 |
 | R004 | — | DependsOn | UC-003 |
+| R004 | — | DependsOn | COMP-003 |
+| R004 | — | DependsOn | COMP-009 |
 | R005 | — | DependsOn | NFR-001 |
 | R005 | — | DependsOn | CON-010 |
+| R005 | — | DependsOn | COMP-006 |
+| R005 | — | DependsOn | COMP-008 |
 | R006 | — | DependsOn | UC-010 |
 | R006 | — | DependsOn | NFR-002 |
+| R006 | — | DependsOn | COMP-005 |
+| R006 | — | DependsOn | COMP-001 |
 | R007 | — | DependsOn | BG-001 |
+

@@ -19,8 +19,6 @@
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
-<!-- review: Inception I1 -->
-
 - Phase: Inception
 - Status: Draft
 - Milestone Target: LCO (end of Inception) — not yet achieved

@@ -104,7 +104,7 @@ Baseline-level elaboration of the Process and Implementation views, class design
 **Consequences.** The store's constraints are visible in the schema and reviewable, which is what makes the ADR above enforceable. `Microsoft.Extensions.*` abstractions arrive with Npgsql and are not added separately.
 
 ## Use-Case View
-The three architecturally significant use cases of Inception, and the decision each forces. This is the prioritization the Project Manager plans from.
+The use cases that force an architectural decision, and the decision each forces. This is the prioritization the Project Manager plans Elaboration 1 from.
 
 | UC | Forced decision | Architecture element it validates | Risk carried |
 |---|---|---|---|
@@ -113,133 +113,10 @@ The three architecturally significant use cases of Inception, and the decision e
 | UC-003 Export monthly clocking report | The eight-column contract, the Europe/Madrid month boundary, empty-not-zero for a missing clock-out | Clocking Report, Corporate Clock, Portal Data Store | R004 |
 | UC-004 Correct or insert a clocking | An audited write that appends rather than overwrites | Audit Trail, Clocking Record | R005 |
 | UC-009 Feature or unfeature news | At most one featured item as a store invariant | News Publishing | — |
-| UC-002, UC-005 – UC-008, UC-011 | No architectural decision; they run on the subsystems the three above fix | — | — |
+
+UC-002 and UC-005 – UC-008, UC-011 force no architectural decision: they run on the subsystems the five above fix, and they are detailed in Elaboration without touching the structure defined here.
 
 Elaborating order for Elaboration 1 follows the Risk List: R003 first (UC-001), then the directory read path (UC-010), then the export contract (UC-003) and the audited write (UC-004).
-
-### UC-001 realization — the retried press records one row
-
-```plantuml
-@startuml
-title UC-001 - Clock in / out on the candidate architecture: the retried press records one row (R003)
-
-actor "Employee" as EMP
-participant "Portal Web Surface\nCOMP-001" as UI
-participant "Retry Buffer\nCOMP-001" as BUF
-participant "Clocking Record\nCOMP-002" as DAY
-participant "Audit Trail\nCOMP-006" as AUD
-database "Portal Data Store\nCOMP-008" as DB
-participant "Directory and Person Identity\nCOMP-005" as DIR
-participant "Access Guard\nCOMP-007" as GUARD
-
-EMP -> UI : opens the main screen
-UI -> GUARD : ISessionIdentity
-GUARD --> UI : sAMAccountName + HR-group membership (CON-008, CON-011)
-UI -> DAY : IClockDay - today's status for this employee
-DAY -> DB : read the day's clocking row
-DB --> DAY : none, or the open clock-in
-DAY --> UI : no clocking / open pair / pair complete (CON-006)
-UI --> EMP : button Clock In, Clock Out, or the recorded pair
-
-== the press, and the network that is not there ==
-EMP -> UI : presses the button
-UI -> UI : generate one pressId for this press
-UI -> DAY : IClockDay - submit the press with pressId
-
-alt the request reaches the portal
-  DAY -> DB : insert keyed by (employee, workDate, pressId)
-  DB --> DAY : inserted, first time seen
-  DAY --> UI : confirmation + new state
-  UI --> EMP : confirmation
-else the request cannot reach the portal - offline retry, up to 5 minutes
-  UI -> BUF : hold the press (pressId, no server timestamp)
-  UI --> EMP : the press is held, not yet recorded
-  loop until delivered or 5 minutes elapsed
-    BUF -> DAY : IClockDay - replay the same pressId
-  end
-  alt replayed within 5 minutes
-    DAY -> DB : insert keyed by the same pressId
-    DB --> DAY : key already present - no second row (R003 avoided)
-    DAY --> UI : confirmation for the original press
-    UI --> EMP : confirmation
-  else past 5 minutes
-    BUF -> BUF : discard the held press
-    UI --> EMP : the press is not recorded; HR resolves it (UC-004)
-  end
-end
-
-note right of DB
-  The uniqueness of (adUserId, workDate, pressId) is an index
-  in the store, not a check in the caller: a second request
-  for the same press is rejected by the store even when two
-  requests are in flight at once.
-  The time recorded is the server's UTC time at the first
-  accepted request - never a time the browser supplies.
-  CON-010: a row is never updated in place, never deleted.
-end note
-
-note right of AUD
-  An HR correction (UC-004) appends a new clocking row and its
-  audit row in the same transaction through IAuditedWrite;
-  the original row stands.
-end note
-@enduml
-```
-
-### UC-010 realization — the live LDAP read inside the page-load budget
-
-```plantuml
-@startuml
-title UC-010 - Search the employee directory: the live LDAP read path fixed against NFR-002 (R001, R006)
-
-actor "Employee" as EMP
-participant "Portal Web Surface\nCOMP-001" as UI
-participant "Directory and Person Identity\nCOMP-005\nIPersonLookup" as DIR
-participant "Directory and Person Identity\nCOMP-005\nICategoryLink" as CAT
-database "Portal Data Store\nCOMP-008" as DB
-participant "Active Directory\nLDAP, read-only" as AD
-
-EMP -> UI : search by name, department or office
-UI -> DIR : IPersonLookup.search(term, department, office, category)
-DIR -> AD : one LDAP query, server-side filter, paged\nprojected to the six identity attributes only
-AD --> DIR : matching entries (may be partial: R001)
-
-alt Active Directory does not answer
-  DIR --> UI : directory unavailable
-  UI --> EMP : cannot read the directory now\nno local copy exists to fall back on (CON-002)
-else Active Directory answers
-  DIR -> CAT : ICategoryLink.forUserIds(matched ids)
-  CAT -> DB : select the category links for that id set
-  DB --> CAT : id -> category, or nothing
-  CAT --> DIR : category per user id, blank when absent (CON-009)
-  DIR --> UI : entry per person: six AD fields + category
-  UI --> EMP : the entries
-end
-
-note right of AD
-  Read-only. No write-back, no local copy, no cache of the
-  result (CON-002). The projection asks for exactly the six
-  fields the screen shows - name, job title, department,
-  office, email, extension - so the query stays inside the
-  page-load budget of NFR-002.
-end note
-
-note right of DIR
-  R006: the budget is the page load end to end, under 3 s,
-  including the clocking page script. The read path has one
-  hop to AD, one query per search, a paged result and no
-  per-entry lookup. Attribute completeness is R001 - an
-  empty attribute is an AD data question, never a reason to
-  keep a copy (CON-002).
-end note
-
-note right of DB
-  The local table holds the AD user id and the category,
-  two columns and nothing else (CON-016). The category
-  narrows the result set; it never decides access (CON-014).
-end note
-@enduml
-```
 
 ## Logical View
 Five domain subsystems, two platform mechanisms and one delivery surface. Each subsystem encapsulates one decision likely to change; the boundary of each is an interface, so a caller depends on the interface and never on the implementation. A use case is realized by a collaboration of these elements; the Traceability table records which.

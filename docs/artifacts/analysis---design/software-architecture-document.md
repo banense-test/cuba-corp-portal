@@ -187,6 +187,61 @@ end note
 @enduml
 ```
 
+### UC-010 realization — the live LDAP read inside the page-load budget
+
+```plantuml
+@startuml
+title UC-010 - Search the employee directory: the live LDAP read path fixed against NFR-002 (R001, R006)
+
+actor "Employee" as EMP
+participant "Portal Web Surface\nCOMP-001" as UI
+participant "Directory and Person Identity\nCOMP-005\nIPersonLookup" as DIR
+participant "Directory and Person Identity\nCOMP-005\nICategoryLink" as CAT
+database "Portal Data Store\nCOMP-008" as DB
+participant "Active Directory\nLDAP, read-only" as AD
+
+EMP -> UI : search by name, department or office
+UI -> DIR : IPersonLookup.search(term, department, office, category)
+DIR -> AD : one LDAP query, server-side filter, paged\nprojected to the six identity attributes only
+AD --> DIR : matching entries (may be partial: R001)
+
+alt Active Directory does not answer
+  DIR --> UI : directory unavailable
+  UI --> EMP : cannot read the directory now\nno local copy exists to fall back on (CON-002)
+else Active Directory answers
+  DIR -> CAT : ICategoryLink.forUserIds(matched ids)
+  CAT -> DB : select the category links for that id set
+  DB --> CAT : id -> category, or nothing
+  CAT --> DIR : category per user id, blank when absent (CON-009)
+  DIR --> UI : entry per person: six AD fields + category
+  UI --> EMP : the entries
+end
+
+note right of AD
+  Read-only. No write-back, no local copy, no cache of the
+  result (CON-002). The projection asks for exactly the six
+  fields the screen shows - name, job title, department,
+  office, email, extension - so the query stays inside the
+  page-load budget of NFR-002.
+end note
+
+note right of DIR
+  R006: the budget is the page load end to end, under 3 s,
+  including the clocking page script. The read path has one
+  hop to AD, one query per search, a paged result and no
+  per-entry lookup. Attribute completeness is R001 - an
+  empty attribute is an AD data question, never a reason to
+  keep a copy (CON-002).
+end note
+
+note right of DB
+  The local table holds the AD user id and the category,
+  two columns and nothing else (CON-016). The category
+  narrows the result set; it never decides access (CON-014).
+end note
+@enduml
+```
+
 ## Logical View
 Five domain subsystems, two platform mechanisms and one delivery surface. Each subsystem encapsulates one decision likely to change; the boundary of each is an interface, so a caller depends on the interface and never on the implementation. A use case is realized by a collaboration of these elements; the Traceability table records which.
 

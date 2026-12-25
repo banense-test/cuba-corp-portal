@@ -903,6 +903,31 @@ What the Project Manager must settle in Elaboration 1's plan, from this review: 
 
 The Riskpolicy grant stands and is not re-asked: R001, R002 and R007 are accepted under the paragraph recorded for STK-003, and R003, the one High risk, is avoided so no grant is required of it. Treatment cuts and defers no declared scope, which is the condition that paragraph sets.
 
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+Round 1 of the moderation closed with no concern raised and none to answer. This is the project's first review event, so there is no earlier round of mine to follow up on and no prior concern of mine that a lens answered or dismissed.
+
+| Escalation item | This round |
+|---|---|
+| Concerns raised on a lens's inspection | 0 — every recorded verdict holds against the artifact it was recorded on |
+| Concerns answered by a lens | 0 — none was raised |
+| Concerns still unanswered after the second call | 0 |
+| Open Critical findings escalated to the stakeholder | 0 — none recorded in this phase |
+| Findings overdue against a deadline | 0 — no finding has a deadline yet; this round assigns none and sets none |
+| Non-compliance with review procedure | None — the Reviewer inspected 8 of 8 assigned artifacts, the Management Reviewer 3 of 3, and each recorded a verdict on every point of every list |
+
+Finding closure at this round: **none** — `read_artifact_findings` returns no resolution object on any of the 14 findings, and a finding is closed only by the lens that recorded it. This round added no finding to any artifact and re-worded none.
+
+What the process does next, in the order the milestone prescribes:
+
+1. The two Major findings of the Reviewer lens — Software Architecture Document#F1 and Test Evaluation Summary#F1 — are reworked by the owner named in the lens's block, and closed by the Reviewer lens in a later moderation round. A Major finding of a milestone review is not sanctioned while it stands.
+2. The Minor findings are the owners' work in their next turn, after the Critical and Major findings: two lenses recorded the same defect on the Vision and on the Risk List, and the Management Reviewer's F1 on the Iteration Plan subsumes the status-column defects the Reviewer lens recorded as F1 and F4.
+3. The Management Reviewer puts the sanction question to the stakeholder, once, only when no Major finding remains open.
+4. If the two Major findings are not closed in this cycle, the phase iterates on this review's record; no question is put to the stakeholder.
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I1 -->

@@ -100,14 +100,15 @@ end note
 | Directory read-only (CON-002) | The six identity fields live solely in Active Directory, read over LDAP, read-only in the portal; no edit form, no local copy, no synchronization, no reconciliation, no write-back. |
 
 ## Usability
-
 | Aspect | Requirement |
 |---|---|
 | Target browsers | Current versions of Chrome and Edge (CON-015). Responsive web only; no native mobile app is in scope. |
-| Visual layer | `docs/inputs/employee-portal-design.html` is the mandatory, authoritative stakeholder input for the UI visual layer — layout, components, states, palette, typography, the three views. A departure from it is a Change Request with `impact:architectural`. |
-| Clocking affordance | The main screen shows a Clock In or Clock Out button according to the employee's current status, and a confirmation after the press (FR-007). |
+| Visual layer | `docs/inputs/employee-portal-design.html` is the mandatory, authoritative stakeholder input for the UI visual layer — layout, components, states, palette, typography, the three views (Clocking, News, Directory) plus the HR actions. A departure from it is a Change Request with `impact:architectural`. |
+| UI language | English — declared by the mandatory design input (`UI language: English`). No Spanish-language requirement is declared. |
+| Clocking affordance | The main screen shows a Clock In or Clock Out button according to the employee's current status, and a confirmation after the press (FR-007). The design input fixes the two button states: Clock In in `--accent` green, Clock Out in `--danger` red. |
 | Locale and time presentation | Europe/Madrid local time everywhere it is shown; the CSV uses ISO 8601 dates and 24-hour HH:mm without seconds (CON-004, FR-005). |
-| Language of the interface | Declared data is employee-facing English with Spanish personal names. No language requirement is stated in the declared scope and none is invented here. |
+| Accessibility | As declared by the mandatory design input: AA contrast, visible focus, targets at least 40 px, keyboard-only usable. No other accessibility standard is stated. |
+| Navigation | Home, Clocking, News, Directory for every employee; publishing news, clocking report and worker categories for the HR Administrator only — the design input's sidebar. No permission administration screen exists (CON-011). |
 
 ## Reliability
 

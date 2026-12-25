@@ -12,8 +12,6 @@
 ### Business Reviewer lens
 <!-- review: Inception I1 -->
 
-<!-- review: Inception I1 -->
-
 - Lens: Business Reviewer — business modeling lens, LCO milestone review
 - Artifacts inspected at this milestone: none (the Work Order assigns this lens no inspection — Business Modeling INACTIVE)
 - Business modeling sections reviewed: 0

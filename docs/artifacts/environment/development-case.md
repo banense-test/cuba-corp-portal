@@ -165,6 +165,69 @@ Role-level consequences of the two recorded classifications:
 - `business-process-led = false` — the Business Process Analyst takes no stage in any phase. The Business Reviewer lens keeps its place in the milestone review sequence: it inspects what the milestone puts before it.
 - `real-time-system = false` — the Capsule Designer takes no stage in any phase. There is no hard deadline and no concurrent event-driven behaviour: the under-one-second clocking response of NFR-002 is a performance target on a synchronous request, and the only deferred behaviour is the browser-held clocking retry of up to five minutes.
 
+### Inception iteration as this project runs it
+
+```plantuml
+@startuml
+title Inception iteration as this project runs it - stages run, stages skipped, milestone review
+
+start
+partition "Environment (High)" {
+  :Process Engineer
+  Development Case, docs/CONTRIBUTING.md;
+}
+partition "Requirements (Critical)" {
+  :System Analyst
+  Vision, Use-Case Model, Supplementary Specification;
+}
+partition "Project Management (High)" {
+  :Project Manager
+  Iteration Plan, Risk List;
+}
+partition "Analysis & Design (Medium)" {
+  :Software Architect
+  Software Architecture Document - candidate architecture;
+}
+partition "Implementation (Medium)" {
+  :Integrator
+  Implementation Model in the SCM - build environment setup;
+}
+partition "Test (Low)" {
+  :Test Manager
+  Test Evaluation Summary once there is something to record;
+}
+partition "Deployment (Low)" {
+  :Deployment Manager
+  docs/DEPLOYMENT_STRATEGY.md;
+}
+partition "Configuration & Change Management (Medium)" {
+  :Configuration Manager
+  docs/BRANCHING_STRATEGY.md;
+  if (a change request exists?) then (yes)
+    :Change Control Manager
+    Change Request;
+  else (no)
+    :Change Request not written yet;
+  endif
+}
+partition "Milestone review - LCO" {
+  :Reviewer;
+  :Business Reviewer;
+  :Management Reviewer;
+  :Review Coordinator;
+  note right
+    Stages not run in this iteration, as a consequence of the
+    tailoring recorded here:
+    - Business Modeling / Business Process Analyst - business-process-led = false
+    - Capsule Designer - real-time-system = false
+    - Software Archaeologist - Discovery inactive
+    - any OPTIONAL artifact - none of the six is triggered
+  end note
+}
+stop
+@enduml
+```
+
 ## Artifacts and Templates
 
 Deltas over the baseline's artifact set:

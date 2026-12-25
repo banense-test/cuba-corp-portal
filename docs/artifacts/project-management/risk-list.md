@@ -5,7 +5,6 @@
 - Milestone Target: LCO (end of Inception) — not yet achieved
 
 ## Risk Classification
-
 Every risk in this List is scored on the IARI risk scale the Development Case cites (DC §9.10). This List defines no scale of its own: probability 1–5 and impact 1–5 are the scale's values, and the magnitude is the band the product of the two falls in — never a band chosen.
 
 ```plantuml
@@ -23,27 +22,36 @@ package "Scale - the IARI risk scale, cited - no scale of this List's own" {
 }
 
 package "Registered risks - Cuba Corp Portal" {
+  class "R003\nretried press recorded twice\nP3 x I5 = 15" as R003 <<risk>>
   class "R002\nclocking adoption\nP3 x I2 = 6" as R002 <<risk>>
   class "R001\nAD attribute completeness\nP3 x I3 = 9" as R001 <<risk>>
-  class "R003\nretried press recorded twice\nP3 x I4 = 12" as R003 <<risk>>
   class "R004\nCSV export contract defect\nP3 x I3 = 9" as R004 <<risk>>
   class "R005\naudit row absent on a write\nP2 x I5 = 10" as R005 <<risk>>
   class "R006\nlive LDAP read over 3 s\nP3 x I3 = 9" as R006 <<risk>>
   class "R007\nhuman gate past 14-day ceiling\nP2 x I4 = 8" as R007 <<risk>>
 }
 
+R003 --> HIGH : High
 R002 --> MOD : Moderate
 R007 --> MOD : Moderate
 R001 --> SIG : Significant
-R003 --> SIG : Significant
 R004 --> SIG : Significant
 R005 --> SIG : Significant
 R006 --> SIG : Significant
 
+note bottom of HIGH
+  R003 is the one High risk: a second row for a retried press
+  makes CON-006 (one pair per day) and CON-010 (immutable
+  record) impossible to meet as declared - Impact 5.
+  It is AVOIDED, not accepted: the Design Model fixes the
+  idempotency key, so the grant rule does not apply.
+  It is the first risk Elaboration confronts.
+end note
+
 note bottom of SIG
   A Significant or High risk is ACCEPTED only on the stakeholder's grant.
   R001 - accept, granted in advance by STK-003 under the Riskpolicy.
-  R003, R004, R005, R006 - avoid: an Elaboration stage removes the cause,
+  R004, R005, R006 - avoid: an Elaboration stage removes the cause,
   so no grant is asked for.
 end note
 
@@ -104,11 +112,13 @@ Decision enabled by this record: which risk the next iteration confronts first, 
 |---|---|---|---|---|---|---|---|
 | R001 | 3 Medium | 3 Medium | 9 | Significant | Accept | yes | Riskpolicy grant, STK-003 (cited in Risk Mitigation and Contingency) |
 | R002 | 3 Medium | 2 Low | 6 | Moderate | Accept | no | Riskpolicy grant, STK-003 |
-| R003 | 3 Medium | 4 High | 12 | Significant | Avoid | no | — |
+| R003 | 3 Medium | 5 Very high | 15 | High | Avoid | no | — |
 | R004 | 3 Medium | 3 Medium | 9 | Significant | Avoid | no | — |
 | R005 | 2 Low | 5 Very high | 10 | Significant | Avoid | no | — |
 | R006 | 3 Medium | 3 Medium | 9 | Significant | Avoid | no | — |
 | R007 | 2 Low | 4 High | 8 | Moderate | Accept | no | — |
+
+**R003 is the one High risk of the project.** A retried press that records a second row leaves CON-006 (at most one pair per employee per calendar day) and CON-010 (the record is never overwritten and never deleted) impossible to meet as declared — Impact 5. It is avoided, not accepted, so no grant is asked for; and it is the risk Elaboration confronts first, ahead of every other, because the write path it corrupts is the write path every other clocking use case runs through.
 
 ### Dispositions not registered
 

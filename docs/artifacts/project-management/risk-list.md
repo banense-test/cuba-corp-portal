@@ -154,7 +154,6 @@ Rows are ordered by magnitude, highest first: R003 High, then the four Significa
 | R007 | P2 I4 = 8 Moderate | Each milestone answered inside the ceiling; measured queue time reported in the Iteration Assessment. |
 
 ## Risk Mitigation and Contingency
-
 ```plantuml
 @startuml
 title Risk treatment path - the stage that confronts each risk, and where
@@ -165,14 +164,23 @@ partition "Inception 1 - Project Manager, Project Initiation" {
   :R003 - R007 raised by the team, numbered in the same series;
   :R001, R002, R007 accepted - grant of STK-003 under the Riskpolicy, cited;
   :R003 - R006 avoided - each cause assigned to an Elaboration stage;
+  :R003 (P3 x I5 = 15, High) put first: no other risk is
+  confronted before it;
+}
+partition "Elaboration 1 - Designer, Design Model - R003 first" {
+  :R003 confronted: the clocking press carries an idempotency key, so a
+  retried press whose first request did arrive records one row (UC-001 A1),
+  and the at-most-one-pair-per-day rule of CON-006 is enforced by the write;
+  note right
+    Impact 5: a second row leaves CON-006 and CON-010
+    impossible to meet as declared. Avoided - no grant asked.
+  end note
 }
 partition "Elaboration 1 - Software Architect, Architecture Baseline (SAD)" {
   :R006 confronted: the directory read path (live LDAP read, no local
   copy - CON-002) is fixed against NFR-002's 3 s page load;
 }
 partition "Elaboration 1 - Designer, Design Model" {
-  :R003 confronted: the clocking press carries an idempotency key, so a
-  retried press whose first request did arrive records one row (UC-001 A1);
   :R004 confronted: the export read and its eight-column contract (FR-005)
   are specified before any code exists (UC-003);
   :R005 confronted: one audited-write mechanism, so no write path of
@@ -202,19 +210,19 @@ stop
 
 ### The grant this List cites
 
-The Risks R001, R002 and R007 are accepted under the Riskpolicy recorded for STK-003, which grants acceptance in advance for every risk whose mechanism is set by the declared constraints or lies outside the team's control and cannot be transferred, provided the treatment never cuts or defers declared scope. The grant is recorded here against the Riskpolicy paragraph, not re-asked.
+R001, R002 and R007 are accepted under the Riskpolicy recorded for STK-003, which grants acceptance in advance for every risk whose mechanism is set by the declared constraints or lies outside the team's control and cannot be transferred, provided the treatment never cuts or defers declared scope. The grant is recorded here against the Riskpolicy paragraph, not re-asked. R003 is the only High risk and it is avoided, so no grant is required or asked for it.
 
 ### Strategy, mitigation and contingency per risk
 
-| Risk | Strategy | Mitigation action | Contingency if it materializes | Trigger |
-|---|---|---|---|---|
-| R001 | Accept — grant held (Riskpolicy, STK-003) | The live LDAP read of UC-010 is exercised against the three offices in Elaboration 1 by the Tester's Architecture Test Execution, before any directory screen is built on it. Gaps found are reported as a Change Request against the directory field set or to STK-004 for AD data repair — never filled by a local copy (CON-002). | The directory shows the attributes AD actually holds; the gap is reported to STK-004 as an AD data question, and HR communicates the affected field to employees. No local copy and no sync job are built to compensate (CON-002, CON-016). | The test read returns an empty or inconsistent job-title or extension attribute for any of the three offices. |
-| R002 | Accept — grant held (Riskpolicy, STK-003) | The portal is usable at first release for the three declared areas so no employee has a reason to keep an Excel sheet: clocking responds in under 1 s (NFR-002) and the main screen carries clock in/out, news and directory. | HR communicates the change; the adoption gap is measured against BG-001 and reported in the Iteration Assessment. Scope is not cut and no forcing mechanism is invented — the portal offers no way to forbid Excel. | Adoption measured against BG-001's 80 % of 200 employees within 3 months. |
-| R003 | Avoid — Elaboration 1, Designer, Design Model | The Design Model fixes an idempotency key on the clocking press so a retried request that already arrived records no second row, and specifies the at-most-one-pair-per-day rule of CON-006 as a constraint the write enforces. The cause — an undecided retry semantics — is removed by that design decision. | An architecture test on the retried press that shows two rows becomes a Major finding against the Design Model and is fixed before implementation. | The design of UC-001 A1 leaves the retry semantics undecided, or a test shows two rows for one press. |
-| R004 | Avoid — Elaboration 1, Designer, Design Model | The Design Model specifies the export read and its eight-column contract — EmployeeId as sAMAccountName (CON-008), the Europe/Madrid month boundary (CON-004), ClockOut and HoursWorked empty for a missing clock-out, Corrected Y when HR touched the day (FR-005) — before any export code exists, and a Test Case covers the boundary and the empty-not-zero rule. | A wrong export is a defect with a Change Request against the export; HR's report is regenerated from the corrected read. | The export contract is not specified in the Design Model, or a test of the month boundary or the empty-not-zero rule fails. |
-| R005 | Avoid — Elaboration 1, Designer, Design Model | The Design Model fixes one audited-write mechanism through which every audited write of NFR-001 passes, and specifies that a correction appends a new record carrying who, when, the previous value and the reason — never an in-place overwrite (CON-010). The cause — an unaudited write path — is removed by that single mechanism. | A write found without its audit row is a Major finding against the Design Model; the write path is routed through the mechanism and the missing row is written. | A design write path can reach the data without passing the audit mechanism, or a test finds a write with no audit row. |
-| R006 | Avoid — Elaboration 1, Software Architect, Architecture Baseline | The SAD fixes the directory read path — a live read-only LDAP query with no local copy (CON-002) — with the attribute projection and the query shape that keep the page inside NFR-002's 3 seconds, and NFR-002 is measured end-to-end including the page script. | The measured page load is reported in the Iteration Assessment; the read path is narrowed or the query corrected. A local copy is never the remedy — CON-002 forbids it, and a request for one is a Change Request. | The end-to-end measurement of the directory search exceeds 3 seconds on the corporate network. |
-| R007 | Accept — mitigation and contingency are the Project Manager's (Moderate) | The Management Reviewer asks the stakeholder once per milestone and the queue time is bounded at the 14-day ceiling and reported separately from agent time; the plan never assumes an answer date and projects no calendar date from one. | At the ceiling without an answer the process suspends and the Project Manager escalates to the sponsor; the remedy the Riskpolicy names is another iteration, never a cut or a deferral of declared scope. | A milestone question is unanswered at the 14-day ceiling. |
+| Risk | Magnitude | Strategy | Mitigation action | Contingency if it materializes | Trigger |
+|---|---|---|---|---|---|
+| R003 | High (P3 I5 = 15) | Avoid — Elaboration 1, Designer, Design Model | The Design Model fixes an idempotency key on the clocking press so a retried request that already arrived records no second row, and makes the write enforce the at-most-one-pair-per-day rule of CON-006. The cause — undecided retry semantics — is removed by that design decision, which is the first thing Elaboration 1 does. | A test of the retried press that shows two rows is a Major finding against the Design Model, fixed before any clocking implementation starts; no clocking use case is implemented while the retry semantics is undecided. | The design of UC-001 A1 leaves the retry semantics undecided, or a test shows two rows for one press. |
+| R001 | Significant (P3 I3 = 9) | Accept — grant held (Riskpolicy, STK-003) | The live LDAP read of UC-010 is exercised against the three offices in Elaboration 1 by the Tester's Architecture Test Execution, before any directory screen is built on it. Gaps found are raised as a Change Request against the directory field set, or reported to STK-004 for AD data repair — never filled by a local copy (CON-002). | The directory shows the attributes AD actually holds; the gap is put to STK-004 as an AD data question and HR communicates the affected field to employees. No local copy and no sync job are built to compensate (CON-002, CON-016). | The test read returns an empty or inconsistent job-title or extension attribute for any of the three offices. |
+| R004 | Significant (P3 I3 = 9) | Avoid — Elaboration 1, Designer, Design Model | The Design Model specifies the export read and its eight-column contract — EmployeeId as sAMAccountName (CON-008), the Europe/Madrid month boundary (CON-004), ClockOut and HoursWorked empty for a missing clock-out, Corrected Y when HR touched the day (FR-005) — before any export code exists, and a Test Case covers the boundary and the empty-not-zero rule. | A wrong export is a defect with a Change Request against the export; HR's report is regenerated from the corrected read. | The export contract is not specified in the Design Model, or a test of the month boundary or the empty-not-zero rule fails. |
+| R005 | Significant (P2 I5 = 10) | Avoid — Elaboration 1, Designer, Design Model | The Design Model fixes one audited-write mechanism through which every audited write of NFR-001 passes, and specifies that a correction appends a new record carrying who, when, the previous value and the reason — never an in-place overwrite (CON-010). The cause — an unaudited write path — is removed by that single mechanism. | A write found without its audit row is a Major finding against the Design Model; the write path is routed through the mechanism and the missing row is written. | A design write path can reach the data without passing the audit mechanism, or a test finds a write with no audit row. |
+| R006 | Significant (P3 I3 = 9) | Avoid — Elaboration 1, Software Architect, Architecture Baseline | The SAD fixes the directory read path — a live read-only LDAP query with no local copy (CON-002) — with the attribute projection and the query shape that keep the page inside NFR-002's 3 seconds, and NFR-002 is measured end-to-end including the page script. | The measured page load is reported in the Iteration Assessment; the read path is narrowed or the query corrected. A local copy is never the remedy — CON-002 forbids it, and a request for one is a Change Request. | The end-to-end measurement of the directory search exceeds 3 seconds on the corporate network. |
+| R002 | Moderate (P3 I2 = 6) | Accept — grant held (Riskpolicy, STK-003) | The portal is usable at first release for the three declared areas so no employee has a reason to keep an Excel sheet: clocking responds in under 1 s (NFR-002) and the main screen carries clock in/out, news and directory. | HR communicates the change; the adoption gap is measured against BG-001 and reported in the Iteration Assessment. Scope is not cut and no forcing mechanism is invented — the portal offers no way to forbid Excel. | Adoption measured against BG-001's 80 % of 200 employees within 3 months. |
+| R007 | Moderate (P2 I4 = 8) | Accept — mitigation and contingency are the Project Manager's | The Management Reviewer asks the stakeholder once per milestone, and the queue time is bounded at the 14-day ceiling and reported separately from agent time; the plan never assumes an answer date and projects no calendar date from one. | At the ceiling without an answer the process suspends and the Project Manager escalates to the sponsor; the remedy the Riskpolicy names is another iteration, never a cut or a deferral of declared scope. | A milestone question is unanswered at the 14-day ceiling. |
 
 ## Traceability
 

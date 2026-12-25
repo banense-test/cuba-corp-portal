@@ -121,6 +121,36 @@ end note
 | Data integrity | A wrong clocking is corrected by HR through an audited superseding record, never by overwriting the original (CON-010). A wrong news item is edited or unpublished, never deleted (CON-012). |
 
 ## Performance
+The two thresholds of NFR-002 and the boundary at which each is measured:
+
+```plantuml
+@startuml
+title NFR-002 - what is measured, end-to-end, and where the threshold applies
+
+start
+if (Which operation?) then (Page load)
+  :Browser requests the page;
+  :Portal serves it;
+  :Browser renders the page and runs the clocking page's script;
+  :Page displayed and usable;
+  :Threshold - under 3 seconds;
+else (Clock in / Clock out)
+  :Employee presses the Clock In / Clock Out button;
+  :Portal records the clocking;
+  :Browser shows the confirmation;
+  :Threshold - under 1 second;
+endif
+
+note right
+  Both are measured on the corporate network,
+  end-to-end as the employee experiences it.
+  Server response time is the engineering target
+  that makes this achievable - not a substitute
+  for the check.
+end note
+stop
+@enduml
+```
 
 | ID | Measure | Threshold | How it is measured |
 |---|---|---|---|
@@ -128,7 +158,6 @@ end note
 | NFR-002 | Clock in / out response | Under 1 second | The same end-to-end measure. Server response time is the engineering target that makes this achievable, not a substitute for the check. |
 
 No throughput, concurrency or resource-usage figure is declared. The declared population is 200 employees in 3 offices; no scaling requirement beyond that is stated, and none is invented.
-
 ## Supportability
 
 | Aspect | Requirement |

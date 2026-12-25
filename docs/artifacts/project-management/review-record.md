@@ -9,6 +9,15 @@
 - Lens: Reviewer — technical lens, LCO milestone review
 - Artifacts inspected at this milestone: Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary (8 of 8)
 
+### Business Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+- Lens: Business Reviewer — business modeling lens, LCO milestone review
+- Artifacts inspected at this milestone: none (the Work Order assigns this lens no inspection — Business Modeling INACTIVE)
+- Business modeling sections reviewed: 0
+
 ## Review Scope and Criteria
 ### Reviewer lens
 <!-- review: Inception I1 -->

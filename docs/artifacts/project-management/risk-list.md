@@ -141,6 +141,18 @@ Rows are ordered by magnitude, highest first.
 | R007 | A human gate — the stakeholder's single confirmation at a milestone — is not answered within the 14-day ceiling, so the process suspends and the milestone cannot be reached; BG-001's 3-month adoption window runs while the project waits. | Schedule — human queue time | Project Manager | BG-001 | Project Manager | Inception 1 |
 | R002 | Some employees keep using Excel out of habit if the change is not communicated well, so the portal is not used for new clockings and BG-003 is not met. | External — adoption | Declared in the work order | UC-001, BG-003, BG-001 | Project Manager | Inception 1 |
 
+### Risk score movement
+
+| Risk | Inception 1 | Evidence that would move it |
+|---|---|---|
+| R003 | P3 I5 = 15 High | Idempotency decided and tested on the retried press (Elaboration 1, Design Model; UC-001 A1). |
+| R005 | P2 I5 = 10 Significant | One audited-write mechanism fixed in the Design Model; a test showing the audit row on each of the five audited writes. |
+| R001 | P3 I3 = 9 Significant | The live LDAP read exercised against the three offices and the attributes actually populated (Elaboration 1, Tester — Architecture Test Execution). |
+| R004 | P3 I3 = 9 Significant | The export contract specified and its boundary tested against FR-005's eight columns (Elaboration 1, Design Model + Test Case). |
+| R006 | P3 I3 = 9 Significant | The directory read path fixed in the SAD and measured end-to-end against NFR-002. |
+| R007 | P2 I4 = 8 Moderate | Each milestone answered inside the ceiling; measured queue time reported in the Iteration Assessment. |
+| R002 | P3 I2 = 6 Moderate | Adoption measured after first release against BG-001's 80 % of 200 employees in 3 months. |
+
 ## Risk Mitigation and Contingency
 ```plantuml
 @startuml

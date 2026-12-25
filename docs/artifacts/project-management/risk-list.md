@@ -143,15 +143,19 @@ Rows are ordered by magnitude, highest first.
 
 ### Risk score movement
 
-| Risk | Inception 1 | Evidence that would move it |
-|---|---|---|
-| R003 | P3 I5 = 15 High | Idempotency decided and tested on the retried press (Elaboration 1, Design Model; UC-001 A1). |
-| R005 | P2 I5 = 10 Significant | One audited-write mechanism fixed in the Design Model; a test showing the audit row on each of the five audited writes. |
-| R001 | P3 I3 = 9 Significant | The live LDAP read exercised against the three offices and the attributes actually populated (Elaboration 1, Tester — Architecture Test Execution). |
-| R004 | P3 I3 = 9 Significant | The export contract specified and its boundary tested against FR-005's eight columns (Elaboration 1, Design Model + Test Case). |
-| R006 | P3 I3 = 9 Significant | The directory read path fixed in the SAD and measured end-to-end against NFR-002. |
-| R007 | P2 I4 = 8 Moderate | Each milestone answered inside the ceiling; measured queue time reported in the Iteration Assessment. |
-| R002 | P3 I2 = 6 Moderate | Adoption measured after first release against BG-001's 80 % of 200 employees in 3 months. |
+Re-scored at the close of Inception iteration 1 against what the iteration produced. No risk is retired: no artifact of this iteration removes a cause, and none is retired on a candidate decision. The candidate architecture places each cause in a named element and assigns its confrontation to a named stage of Elaboration 1; the score moves when the measure is taken, not when the mechanism is named.
+
+| Risk | Score at this close | What the iteration changed about it | The stage that takes the measure |
+|---|---|---|---|
+| R003 | P3 I5 = 15, High | Nothing measured. The Software Architecture Document's ADR fixes the idempotency key on (adUserId, workDate, pressId) held by the store (COMP-008), and the Process View states that the unique index serialises two presses in flight. The candidate names the mechanism; no test has shown a replayed press recording one row. | Elaboration 1, Designer — the Design Model fixes the key before any clocking code exists; then Tester — a press replayed with the same pressId records one row (UC-001 A1). |
+| R005 | P2 I5 = 10, Significant | Nothing measured. The SAD's ADR fixes one audited-write mechanism (COMP-006) co-written in the transaction of the write it audits, and the Process View shows the pair rolling back together. No audited write of NFR-001 is implemented yet. | Elaboration 1, Designer — the one audited-write mechanism; then Tester — each of the five audited writes yields its audit row. |
+| R001 | P3 I3 = 9, Significant | Nothing measured. The boundary around a person is now one subsystem (COMP-005) reading LDAP live; the attributes Active Directory actually holds have not been read across the three offices. The grant stands under the Riskpolicy recorded for STK-003. | Elaboration 1, Tester — the live LDAP read exercised against the three offices (Architecture Test Execution). |
+| R004 | P3 I3 = 9, Significant | Nothing measured. The eight-column contract of FR-005 is specified in the Use-Case Model for UC-003 and carried to COMP-003; no export exists to test. | Elaboration 1, Designer — the export contract in the Design Model; then Tester — the Europe/Madrid boundary and the empty-not-zero tests. |
+| R006 | P3 I3 = 9, Significant | Nothing measured. The SAD's Size and Performance section fixes the read path — one LDAP query per search, server-side filter, projected to the six attributes, paged, no per-entry lookup — and the architecture forbids a local copy or a cache (CON-002). The path has never been measured. | Elaboration 1, Tester — the directory page load measured end to end against NFR-002's 3 s. |
+| R007 | P2 I4 = 8, Moderate | Nothing measured. Queue time at a human gate is 0:00:00 this iteration and the LCO approval gate has not yet been reached, so the ceiling stays at 14 days. | Measured at each milestone review it bounds — the Management Reviewer's single question to the stakeholder, in days of queue time, reported apart from agent time. |
+| R002 | P3 I2 = 6, Moderate | Nothing measured. No release exists and no adoption is measurable; no declared scope was cut or deferred. | Measured after the first release against BG-001's 80 % of 200 employees within 3 months. |
+
+The iteration raised no new risk and retired none. Every risk is now bound to the architecture element that carries its cause — recorded in Traceability — and to the Elaboration 1 stage that confronts it, in the order the SAD's Use-Case View states: R003 first, then R006 and R001 on the directory read path, then R004 and R005.
 
 ## Risk Mitigation and Contingency
 ```plantuml

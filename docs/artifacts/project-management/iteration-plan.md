@@ -96,17 +96,6 @@ end note
 
 **Spend and forecast.** No phase has closed, so there is no measured actual and no forecast is invented. No token budget is declared for this project — no box exists, so nothing is cut or deferred to fit one. Agent stretches are quoted in tokens consumed and elapsed agent time once a phase closes; human gates are quoted separately in days of queue time. The two are never summed.
 
-### Next iteration plan — Elaboration 1
-
-Planned at the open of the next iteration, from the LCO review's findings. Nothing beyond the following boundary is planned there yet.
-
-| Entry | Boundary fixed now |
-|---|---|
-| Phase open | The Requirements stages of Elaboration 1: Use-Case Specification (System Analyst), Use-Case Detail & NFR Thresholds (Requirements Specifier), Use-Case Storyboard (User Interface Designer) — the remaining 8 use cases detailed against the mandatory design input `docs/inputs/employee-portal-design.html`. |
-| Risk confronted first | R001 and R006: the live read-only LDAP read exercised against the three offices and measured end to end against NFR-002's 3 seconds; R003, R004 and R005 decided in the Design Model. |
-| Process Engineer re-evaluates | The six OPTIONAL triggers at the open of the iteration — the Architectural Proof-of-Concept condition (`Elaboration phase + at least one technical risk requiring empirical validation`) is the one that can newly hold, with R001 as the candidate. |
-| Fine plan | Not written here: it is built at the open of Elaboration 1 from the LCO review findings and the spend this closed iteration actually delivered. |
-
 ### Current iteration plan
 
 The critical chain: the sequential agent stretches from iteration start to the LCO gate.

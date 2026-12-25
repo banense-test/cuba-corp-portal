@@ -1,0 +1,176 @@
+## Document Control
+
+- Phase: Inception
+- Status: Draft
+- Milestone Target: LCO (end of Inception) — not yet achieved
+
+Scope: the non-functional requirements and the cross-cutting constraints of the Cuba Corp Portal, at the level Inception fixes them. Declared figures are copied exactly from NFR-001..NFR-004 and CON-001..CON-016; where the declared scope states no figure, the entry says so and no threshold is invented.
+
+## Functionality
+
+### Audit trail (NFR-001 — Mandatory traceability)
+
+| Object of the audit | What is recorded | Rule |
+|---|---|---|
+| News publication | Author + timestamp | Every publication, no exception (NFR-001, FR-011). |
+| News edit | Author + timestamp | Every edit audited exactly like the original publication, so the trail shows what an item said when people read it (FR-003, NFR-001). |
+| News unpublish | Author + timestamp | Every unpublish (FR-001, NFR-001). |
+| Worker-category change | Author + timestamp | Assign or clear, both audited (FR-002, NFR-001). |
+| Clocking correction or insertion by HR | Who, when, the previous value, a free-text reason | Only a clocking correction keeps a previous value and a reason (FR-009, NFR-001). |
+
+| Aspect | Requirement |
+|---|---|
+| Location | Written for compliance, read directly from the database by whoever needs it. No in-portal audit view screen exists and building one is out of scope (NFR-001). |
+| Retention | No external compliance regime applies and no retention period is mandated; HR or Infrastructure read it ad hoc (NFR-001). |
+| Employee fields | Read-only from Active Directory — there is nothing to audit there (NFR-001, CON-002). |
+
+### Cross-cutting constraints — never use cases
+
+These are mechanisms, not actor goals. None of them is a use case; each is bound to the use cases that depend on it.
+
+```plantuml
+@startuml
+skinparam packageStyle rectangle
+
+title Cuba Corp Portal - cross-cutting constraints and the use cases they bind
+
+hide empty members
+
+package "Cross-cutting mechanisms - Supplementary Specification, never use cases" {
+  class "OIDC session\nCON-003" as C1 <<constraint>>
+  class "Two-level authorization\nCON-011" as C2 <<constraint>>
+  class "Audit trail\nNFR-001" as C3 <<constraint>>
+  class "Europe/Madrid\ntime handling\nCON-004" as C4 <<constraint>>
+  class "Immutable clocking\nCON-010" as C5 <<constraint>>
+  class "Single-featured invariant\nCON-013" as C6 <<constraint>>
+  class "Read-only AD / LDAP\nCON-002, CON-016" as C7 <<constraint>>
+}
+
+package "Declared use cases" {
+  class "UC-001\nClock in / Clock out" as U1 <<use case>>
+  class "UC-002\nView own clockings" as U2 <<use case>>
+  class "UC-003\nExport monthly CSV" as U3 <<use case>>
+  class "UC-004\nCorrect or insert a clocking" as U4 <<use case>>
+  class "UC-005..UC-009\nNews" as U5 <<use case>>
+  class "UC-010\nSearch directory" as U6 <<use case>>
+  class "UC-011\nAssign / clear category" as U7 <<use case>>
+}
+
+C1 --> U1 : <<include>> every session
+C1 --> U2
+C1 --> U3
+C1 --> U4
+C1 --> U5
+C1 --> U6
+C1 --> U7
+
+C2 --> U3 : HR group only
+C2 --> U4
+C2 --> U5
+C2 --> U7
+
+C3 --> U4 : who, when, previous value, reason
+C3 --> U5 : publish, edit, unpublish
+C3 --> U7 : category change
+
+C4 --> U1 : store UTC, display local
+C4 --> U3 : month boundary + HH:mm
+C5 --> U1
+C5 --> U4
+C6 --> U5 : at most one featured
+C7 --> U6 : six fields read over LDAP
+C7 --> U7 : AD user id -> category link
+
+note bottom of C3
+  Written directly to the database and read ad hoc.
+  No in-portal audit view screen - out of scope.
+end note
+@enduml
+```
+
+| Constraint | Requirement |
+|---|---|
+| OIDC session (CON-003) | Every session authenticates corporate credentials through the existing Keycloak OIDC provider federating Active Directory; the portal is an OIDC client only — no Keycloak deployment, no realm design, no provisioning script. The client is already registered and its credentials are with the development team. Included by every use case. |
+| Two-level authorization (CON-011) | Exactly two levels from AD group membership: HR (publish, edit, unpublish news; manage worker categories) and everybody else (read the directory and the news, plus their own clockings). No role matrix, no permission screen, no per-category rule. An HR member is also an employee. |
+| Immutability (CON-010) | A clocking record is never overwritten in place and never deleted. Only HR corrects or inserts. |
+| Clocking shape (CON-006) | At most one clocking pair per employee per calendar day; a pair never crosses midnight; a clocking still open at midnight is an incomplete day under the missing-clock-out rule. |
+| Single featured item (CON-013) | At most one news item is featured at any moment, wherever the change comes from. Featuring one un-features the previous; unpublishing the featured item leaves no banner; no rule promotes an item by itself. |
+| No delete of news (CON-012) | Unpublishing hides the item and keeps it for the audit trail. |
+| Worker category (CON-001, CON-009, CON-014, CON-016) | A closed list of exactly four values — Full-time, Part-time, Contractor, Intern — not configurable. At most one per worker, and it may be empty; no default invented. Descriptive only: shown and filtered in the directory, a column of the export, nowhere else. Stored as a link — AD user id → category — and nothing else about a person. |
+| Directory read-only (CON-002) | The six identity fields live solely in Active Directory, read over LDAP, read-only in the portal; no edit form, no local copy, no synchronization, no reconciliation, no write-back. |
+
+## Usability
+
+| Aspect | Requirement |
+|---|---|
+| Target browsers | Current versions of Chrome and Edge (CON-015). Responsive web only; no native mobile app is in scope. |
+| Visual layer | `docs/inputs/employee-portal-design.html` is the mandatory, authoritative stakeholder input for the UI visual layer — layout, components, states, palette, typography, the three views. A departure from it is a Change Request with `impact:architectural`. |
+| Clocking affordance | The main screen shows a Clock In or Clock Out button according to the employee's current status, and a confirmation after the press (FR-007). |
+| Locale and time presentation | Europe/Madrid local time everywhere it is shown; the CSV uses ISO 8601 dates and 24-hour HH:mm without seconds (CON-004, FR-005). |
+| Language of the interface | Declared data is employee-facing English with Spanish personal names. No language requirement is stated in the declared scope and none is invented here. |
+
+## Reliability
+
+| Aspect | Requirement |
+|---|---|
+| Availability window (NFR-003) | Available during extended working hours Monday–Friday 07:00–19:00, with fault tolerance within the corporate network. 24/7 is not required. |
+| Offline behaviour | The only offline behaviour in scope is the browser-held clocking retry of up to 5 minutes. No PWA, no service worker, no installable app, no client cache of the directory or the news. |
+| Recoverability | A clocking whose network request fails is held in the browser for up to 5 minutes and retried. The retry must not produce a second record for a press whose first request did arrive — the idempotency of the retried press is a design obligation carried into Elaboration. |
+| Network reachability (CON-007) | The portal is accessible only from the internal corporate network. Loss of the corporate network is outside the availability commitment. |
+| Data integrity | A wrong clocking is corrected by HR through an audited superseding record, never by overwriting the original (CON-010). A wrong news item is edited or unpublished, never deleted (CON-012). |
+
+## Performance
+
+| ID | Measure | Threshold | How it is measured |
+|---|---|---|---|
+| NFR-002 | Page load | Under 3 seconds | On the corporate network, end-to-end as the employee experiences it — from the browser's request to the page displayed and usable, including the clocking page's script. |
+| NFR-002 | Clock in / out response | Under 1 second | The same end-to-end measure. Server response time is the engineering target that makes this achievable, not a substitute for the check. |
+
+No throughput, concurrency or resource-usage figure is declared. The declared population is 200 employees in 3 offices; no scaling requirement beyond that is stated, and none is invented.
+
+## Supportability
+
+| Aspect | Requirement |
+|---|---|
+| Operating model | One .NET application on the internal Windows Server estate that Infrastructure (STK-004) already runs and has accepted operating (CON-005). Infrastructure's stated concern is not being asked to modify AD. |
+| Configuration | No configuration screen exists for worker categories (CON-001), for permissions (CON-011) or for the featured item (CON-013). No feature-flag or admin-configuration requirement is declared. |
+| Observability | No monitoring, logging or alerting requirement is declared apart from the audit trail of NFR-001, which is read directly from the database. |
+| Data location | The portal holds Active Directory user id → worker category and nothing else about a person (CON-016); the directory data has one home, AD (CON-002). |
+
+## Design Constraints
+
+| ID | Constraint |
+|---|---|
+| NFR-004 | PostgreSQL 18 — major version pinned, patch level floats; installed by Infrastructure on the same Windows Server estate. |
+| CON-005 | A .NET application deployed on and operated from the internal Windows Server estate Infrastructure already runs. Version policy recorded for this project: `net10.0` framework pin, governing the `nuget` registry; PostgreSQL pin `18`. The Software Architect anchors both in the SAD; the pins govern over the registry "latest". |
+| CON-003 | Keycloak is the existing OIDC provider federating AD, operated by Infrastructure; the portal is a client. No Keycloak hosting or configuration work of any kind. |
+| CON-015 | Target browsers: current Chrome and Edge. |
+| CON-016 | Worker category is stored as an AD user id → category link; the local table holds two columns and nothing else. |
+| CON-007 | Internal corporate network access only. |
+| — | No service worker, no PWA, no client cache of directory or news is permitted (declared exclusions). |
+
+## Interfaces
+
+| Interface | Counterparty | Direction | Constraint |
+|---|---|---|---|
+| LDAP read to Active Directory | Active Directory, operated by STK-004 | Portal reads, never writes | The six directory fields: name, job title, department, office, email, extension phone — plus the AD user id behind the category link. Read-only in the portal; no local copy; no write-back (CON-002, CON-016). |
+| OIDC login | Keycloak, operated by STK-004 | Portal is the client | Corporate credentials, AD-federated. Client already registered, credentials with the development team; login testable from day one (CON-003). |
+| CSV export file | HR's own tooling | Portal writes a file | FR-005 column contract, verbatim: `EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected`. One calendar month, 00:00 first day to 23:59:59 last day, Europe/Madrid. Date ISO 8601 (`2026-06-22`); ClockIn/ClockOut 24-hour `HH:mm` without seconds; HoursWorked decimal hours with two decimals (`8.25`) from the recorded clocking times, not the minute-rounded display values, empty when the clock-out is missing; Corrected `Y`/`N`; EmployeeId is the AD `sAMAccountName` from the session, written as-is, no mapping table (CON-008). |
+| Corporate browser | Employee's browser on the corporate network | Portal serves pages | Current Chrome and Edge (CON-015). |
+| Payroll, HR leave system, native mobile, push | — | No interface | Declared out of scope: no payroll integration, no vacation or sick-leave integration, no mobile app, no push notifications. |
+
+### Declared exclusions that constrain an interface
+
+No writing back to Active Directory and no editing of employee fields anywhere in the portal. No local copy of the employee, no sync job, no reconciliation screen, no conflict resolution. No audit view screen. No news archive screen. No permission administration screen.
+
+## Applicable Standards
+
+| Area | Standard |
+|---|---|
+| Date and time formats in the export | ISO 8601 date (`2026-06-22`); 24-hour time `HH:mm` without seconds; decimal hours with two decimals (FR-005). |
+| Timezone | Europe/Madrid for display and export boundaries; clockings stored in UTC (CON-004). |
+| Authentication | OpenID Connect through the existing Keycloak provider, federating Active Directory (CON-003). |
+| Directory access | LDAP, read-only (CON-002). |
+| Platform version policy | `.NET` framework pin `net10.0`; PostgreSQL pin `18` (NFR-004, CON-005). |
+| Compliance regime | None applies: no external compliance regime and no mandated retention period (NFR-001). |
+| Accessibility, security certification, coding standards | Not declared in the declared scope; coding and review conventions come from the architecture in Elaboration and from `docs/CONTRIBUTING.md`. None is invented here. |

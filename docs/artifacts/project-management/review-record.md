@@ -1,0 +1,361 @@
+## Document Control
+### Reviewer lens
+<!-- review: Inception I1 -->
+
+- Phase: Inception
+- Status: Draft
+- Milestone Target: LCO (end of Inception) — not yet achieved
+
+- Lens: Reviewer — technical lens, LCO milestone review
+- Artifacts inspected at this milestone: Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary (8 of 8)
+
+## Review Scope and Criteria
+### Reviewer lens
+<!-- review: Inception I1 -->
+
+Review point: Lifecycle Milestone (LCO) — the question is exit criteria: whether the artifacts of Inception collectively satisfy the conditions for phase transition. Inception depth applies: feasibility and acceptability, not Elaboration completeness. The two Elaboration-on points of the inspection lists (SSP-VERIFIABLE, SAD-PROCESS) and the nine BIZ- points of the Use-Case Model (Business Modeling INACTIVE, business-process-led = false) are recorded NotApplicable.
+
+Each of the eight artifacts was inspected against the list `get_inspection_checklist` returns for it, every point answered from the artifact, from the artifacts that declare the elements it cites, and from the SCM tools. No point of a list is left without a verdict.
+
+| Input consulted | What it settled |
+|---|---|
+| The eight artifacts registered for Inception (list_artifacts) | The universe of this review |
+| `get_trace_chain(rootLevel=Business)` — 48 roots, 143 nodes | Traceability of every element declared by the Use-Case Model, the Software Architecture Document and the Risk List |
+| `scm_list_pull_requests`, `scm_list_branches_with_label(ready-for-review)` | No open pull request and no branch awaiting review — nothing to dispose in S1B |
+| `scm_get_build_status` | Build of this project green on `main` (run 51853637796, commit 887ec5ac88822f5bf0d02f8e3131fe39ae803696) |
+| `scm_list_issues` (all states) | No issue in the tracker — no open defect, no change request carried into this milestone |
+| `scm_get_file_content .github/workflows/ci.yml`, `docs/CONTRIBUTING.md` | The manifests and conventions the artifacts cite: job Test, xunit.v3 executable discovery, solution regeneration, label vocabulary |
+| `read_artifact_findings(projectId)` | Empty — no prior finding of this lens to reconcile at this milestone |
+
+```plantuml
+@startuml
+title Traceability check - declared rows against the trace tree, LCO technical lens
+
+object "Trace tree, Business level" as TREE
+object "Use-Case Model" as UCM
+object "Software Architecture Document" as SAD
+object "Risk List" as RSK
+
+TREE : 48 roots, 143 nodes (get_trace_chain)
+TREE : FR-001..FR-011 each refined by one UC
+TREE : UC-001..UC-011 each realized by a COMP
+TREE : R001..R007 registered, each DependsOn
+TREE : no NO TRACE on a FR, NFR or UC
+TREE : no SUSPECT edge
+TREE : no UNKNOWN LABEL
+
+UCM : 11 rows, Refines, Traces From = FR-NNN
+UCM : all 11 carried by the tree - PASS
+UCM : no Traces To on any row
+
+SAD : 47 rows, Derives / Realizes / DependsOn
+SAD : COMP-001..COMP-009 all in the tree - PASS
+SAD : every COMP leaf is a component - not a finding
+SAD : one partition defect - see SAD#F1
+
+RSK : 23 rows, DependsOn only
+RSK : R001..R007 all in the tree - PASS
+RSK : every R traces to a UC, a COMP or a BG
+
+note bottom of SAD
+  Traceability of labels passes: the tree carries every element
+  the Software Architecture Document declares. SAD#F1 is a
+  partition defect (SAD-PARTITION), not a trace defect: the
+  subsystems map to no Volatility High use case because no
+  use case is marked High in the Use-Case Model.
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title Compliance matrix - inspection list points by verdict, LCO technical lens
+
+object "Development Case" as DC
+object "Vision" as VIS
+object "Use-Case Model" as UCM
+object "Supplementary Specification" as SSP
+object "Risk List" as RSK
+object "Iteration Plan" as ITP
+object "Software Architecture Document" as SAD
+object "Test Evaluation Summary" as TES
+
+DC : points = 13
+DC : Pass = 13
+DC : Fail = 0
+DC : NotApplicable = 0
+
+VIS : points = 12
+VIS : Pass = 11
+VIS : Fail = 1
+VIS : NotApplicable = 0
+
+UCM : points = 29
+UCM : Pass = 20
+UCM : Fail = 0
+UCM : NotApplicable = 9
+
+SSP : points = 10
+SSP : Pass = 9
+SSP : Fail = 0
+SSP : NotApplicable = 1
+
+RSK : points = 11
+RSK : Pass = 10
+RSK : Fail = 1
+RSK : NotApplicable = 0
+
+ITP : points = 13
+ITP : Pass = 10
+ITP : Fail = 3
+ITP : NotApplicable = 0
+
+SAD : points = 16
+SAD : Pass = 13
+SAD : Fail = 2
+SAD : NotApplicable = 1
+
+TES : points = 9
+TES : Pass = 8
+TES : Fail = 1
+TES : NotApplicable = 0
+
+note bottom
+  TOTAL 113 points inspected across 8 artifacts
+  Pass 94 - Fail 8 - NotApplicable 11
+  Failing points: Vision IARI-COPY (F1); Risk List RSK-SCALE (F1);
+  Iteration Plan IARI-COPY (F1, F4), ITP-UNITS (F2), ITP-RISKS (F3);
+  SAD IARI-COPY (F2), SAD-PARTITION (F1);
+  Test Evaluation Summary TES-EVIDENCE (F1).
+  NotApplicable: the 9 BIZ- points of the Use-Case Model
+  (Business Modeling INACTIVE, business-process-led = false),
+  SSP-VERIFIABLE and SAD-PROCESS (both Elaboration-on points).
+end note
+@enduml
+```
+
+## Findings
+### Reviewer lens
+<!-- review: Inception I1 -->
+
+Nine findings at this milestone: 0 Critical, 2 Major, 7 Minor, 0 Info. Each is recorded through `record_artifact_finding` under the key cited here; the remediation follows the recording, `record_artifact_inspection` carries the verdict per point.
+
+```plantuml
+@startuml
+title Defect distribution - findings by severity x artifact, LCO technical lens
+
+object "Software Architecture Document#F1" as M1
+object "Test Evaluation Summary#F1" as M2
+object "Vision#F1" as m1
+object "Risk List#F1" as m2
+object "Iteration Plan#F1" as m3
+object "Iteration Plan#F2" as m4
+object "Iteration Plan#F3" as m5
+object "Iteration Plan#F4" as m6
+object "Software Architecture Document#F2" as m7
+
+package "Major - holds the LCO" {
+  object "major" as MAJ
+}
+
+M1 : criterion = subsystem-partition
+M1 : 4 domain subsystems rest on UCs
+M1 : no use case marked Volatility High
+
+M2 : criterion = unsourced-figure
+M2 : 30-50 % test-effort share
+M2 : no source, no ASSUMPTION marker
+
+m1 : Vision - contained-defect
+m1 : feature volatility Low vs UC-001 Medium
+
+m2 : Risk List - contained-defect
+m2 : cites DC 9.10, which does not exist
+
+m3 : Iteration Plan - contained-defect
+m3 : Test Evaluation Summary called unwritten
+
+m4 : Iteration Plan - contained-defect
+m4 : gantt says lasts 1 day, note says no duration
+
+m5 : Iteration Plan - contained-defect
+m5 : confrontation order not magnitude order
+
+m6 : Iteration Plan - contained-defect
+m6 : SAD called still to run, E2 withheld on it
+
+m7 : SAD - contained-defect
+m7 : solution name vs CI CubaCorpPortal.sln
+
+MAJ --> M1
+MAJ --> M2
+
+note bottom
+  Critical = 0 - Major = 2 - Minor = 7 - Info = 0
+  Artifacts carrying a finding: Software Architecture Document 2,
+  Iteration Plan 4, Vision 1, Risk List 1, Test Evaluation Summary 1
+  Artifacts clean: Development Case, Use-Case Model,
+  Supplementary Specification
+  SCM: no open pull request, no branch under ready-for-review,
+  no issue in the tracker, build on main green (run 51853637796)
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title Annotated findings - where in the model the two Major defects sit
+
+skinparam componentStyle rectangle
+
+package "Software Architecture Document - Logical View" {
+  component "COMP-001 Portal Web Surface" as C1
+  component "COMP-002 Clocking Record\nIClockDay" as C2
+  component "COMP-003 Clocking Report\nIMonthReport" as C3
+  component "COMP-004 News Publishing\nINewsFeed / INewsEditorial" as C4
+  component "COMP-005 Directory and Person Identity\nIPersonLookup / ICategoryLink" as C5
+  component "COMP-006 Audit Trail\nIAuditedWrite" as C6
+  component "COMP-007 Access Guard\nISessionIdentity" as C7
+  component "COMP-008 Portal Data Store\nIPortalStore" as C8
+  component "COMP-009 Corporate Clock\nICorporateClock" as C9
+}
+
+package "Use-Case Model - Use-Case Survey, Volatility column" {
+  usecase "UC-001 Medium" as U1
+  usecase "UC-003 Medium" as U3
+  usecase "UC-010 Medium" as U10
+  usecase "UC-002, UC-004 - UC-009, UC-011 Low" as ULOW
+}
+
+C1 --> C2
+C1 --> C3
+C1 --> C4
+C1 --> C5
+C2 --> C8
+C3 --> C8
+C4 --> C6
+C5 --> C6
+C6 --> C8
+C2 --> C9
+
+note top of C2
+  SAD#F1 - SAD-PARTITION, Major.
+  COMP-002, COMP-003, COMP-004, COMP-005 are drawn
+  on 'areas of change', but no use case they must map
+  to is marked Volatility High (right).
+  Remediation: the System Analyst re-assesses UC-001,
+  UC-003, UC-010 to High and the architect states the
+  UC-NNN per subsystem, or the architect records the
+  volatile decision each subsystem encapsulates.
+end note
+
+note bottom of U1
+  The three UCs that carry R003 (UC-001), R004 (UC-003)
+  and R001 + R006 (UC-010) are exactly the three the
+  architecture partitions on - and the three marked Medium.
+  UC-001, UC-003, UC-010 are also the three the Use-Case
+  Model names architecturally significant.
+end note
+
+note right of C9
+  SAD#F2 - contained-defect, Minor.
+  Implementation View names CubaCorp.Portal.sln;
+  .github/workflows/ci.yml regenerates it as
+  CubaCorpPortal.sln on every run.
+end note
+
+note bottom of C8
+  Test Evaluation Summary#F1 - unsourced-figure, Major.
+  Test effort planned at the upper band of a 30-50 %
+  share of project effort, attributed to 'the RUP
+  guideline' with no citation and no ASSUMPTION marker.
+  No phase has closed, so no measured actual exists.
+end note
+@enduml
+```
+
+#### Development Case
+
+No finding. 13 of 13 points Pass. The artifact is a delta document: the 26-role roster, the 16 CORE artifacts, artifact ownership and the intensity matrix are inherited, not restated; Business Modeling is INACTIVE with `business-process-led = false` and its reason, Discovery recorded baseline-inactive; each of the six OPTIONAL artifacts carries NOT TRIGGERED against a project fact — the Architectural Proof-of-Concept is re-evaluated at the Elaboration open, where R001 is the candidate. No FIRED claim exists to audit. Tool references are given by path and owning role with no existence or state asserted.
+
+#### Vision
+
+**Vision#F1** — `contained-defect`, Minor. The feature "Clock in / clock out", realized by UC-001, is marked Volatility Low while the Use-Case Model carries UC-001 as Medium. Remediation: carry UC-001's volatility unchanged, or drop the Volatility column and cite UC-001 — the Use-Case Model owns the value.
+
+All other 11 points Pass: every declared exclusion is under «Not in scope», all four STK-NNN and all sixteen CON-NNN are carried, FR-001 – FR-011 are each answered by a feature, and the actors match the Use-Case Model's "Actors" under the same four names.
+
+#### Use-Case Model
+
+No finding. 20 points Pass, 9 NotApplicable (the BIZ- family — Business Modeling INACTIVE). Eleven use cases trace 1:1 to FR-001 – FR-011; no cross-cutting mechanism is a use case (Keycloak, the audit trail and the offline retry are carried as constraints and as UC-001's alternative flow A1); the three architecturally significant use cases carry trigger, precondition, postcondition, alternatives and a diagram that agrees with their text.
+
+#### Supplementary Specification
+
+No finding. 10 points, 9 Pass, 1 NotApplicable (SSP-VERIFIABLE, an Elaboration-on point — the two NFR-002 thresholds are nonetheless stated with their unit of measure). All four NFR-NNN and all sixteen CON-NNN are carried; the FR-005 column contract is quoted verbatim; no threshold is invented and the two quantities with no declared figure say so.
+
+#### Risk List
+
+**Risk List#F1** — `contained-defect`, Minor. Risk Classification cites the risk scale to "the Development Case ... (DC §9.10)". The Development Case has no §9.10 and cites no risk scale. Remediation: cite the IARI risk scale directly (the baseline the Development Case inherits unchanged) and drop the anchor.
+
+All other 10 points Pass: R001 – R007 are scored on the IARI scale with a magnitude that is the band of the exposure (R003 15 High, R005 10 and R001, R004, R006 at 9 Significant, R007 8 and R002 6 Moderate); every accepted Significant risk cites the Riskpolicy grant recorded for STK-003; no risk is claimed retired; every risk is bound to the architecture element that carries its cause and to the stage of Elaboration 1 that confronts it.
+
+#### Iteration Plan
+
+**Iteration Plan#F1** — `contained-defect`, Minor. Work item 6, the Test Manager's Resources row and exit criterion E8 state the Test Evaluation Summary is not written this iteration; the artifact is registered and carries the Evaluation Mission. Remediation: state it as produced by the Test Manager's Test Plan stage and reword E8 against the item that genuinely has nothing to record (Change Request — no issue in the tracker).
+
+**Iteration Plan#F2** — `contained-defect`, Minor. The iteration-sequence gantt labels every bar "lasts 1 day" for all six iterations while its own note says no duration in days is claimed and the plan states an iteration ends when its exit criteria pass. No measured elapsed actual exists. Remediation: one ordinal tick per iteration, no day count in the bar label.
+
+**Iteration Plan#F3** — `contained-defect`, Minor. The confrontation order for Elaboration 1 places R006 (9) and R004 (9) ahead of R005 (10) without stating the order follows the architectural stage rather than magnitude. Remediation: order by magnitude, or name the stage ordering in the plan and give one order across plan, Risk List and SAD.
+
+**Iteration Plan#F4** — `contained-defect`, Minor. E2, E6 and the readiness row state the Software Architect's stage is still to run and withhold the viability assessment on that ground, while the Software Architecture Document is registered. Remediation: restate E2, E6 and the readiness row against what the artifacts now show.
+
+The remaining 9 points Pass: the objectives are stated with the evidence that closes each, the milestone sequence and the eleven work items carry their owning roles, every work item is a stage the IARI process runs in Inception, no exit criterion names later-phase work, no figure of spend is quoted, no AC-NNN is invented (none is declared), the declared-criterion layer is kept apart from the exit criteria, and both required diagrams are present.
+
+#### Software Architecture Document
+
+**Software Architecture Document#F1** — `subsystem-partition`, **Major**. The Logical View decomposes into COMP-002, COMP-003, COMP-004 and COMP-005 on "areas of change", but no use case of the Use-Case Model carries «Volatility: High»: UC-001, UC-003 and UC-010 are Medium and the remaining eight Low. As recorded, the partition maps to no «Volatility: High» use case and states no UC-NNN per subsystem. Remediation: close it on one side and record it in both — the System Analyst re-assesses UC-001, UC-003 and UC-010 to Volatility High (the three areas the architecture is decomposed on, and the carriers of R003, R004, R001 and R006) and the Software Architect states the UC-NNN per subsystem; or the Architect states the volatile decision each subsystem encapsulates with the volatility of the use case it rests on. The Software Architecture Document and the Use-Case Model must name the same set.
+
+**Software Architecture Document#F2** — `contained-defect`, Minor. Implementation View names the solution `CubaCorp.Portal.sln`; `.github/workflows/ci.yml` regenerates it as `CubaCorpPortal.sln`. Remediation: align the name with the manifest the CI produces, or cite the Integrator's path instead of repeating the name.
+
+The other 13 points Pass, and the architecture's substance stands: every boundary the project designs is an interface with a named contract; the six ADRs each state context, alternatives and consequences; every invariant a race could break is a store constraint; the Risk-driven validation plan binds R003, R005, R001, R006 and R004 to an element, a mechanism and a closing stage; every element derives from a declared requirement or constraint; the Deployment View places all nine elements inside the corporate network with Keycloak and AD left undeployed and unconfigured.
+
+#### Test Evaluation Summary
+
+**Test Evaluation Summary#F1** — `unsourced-figure`, **Major**. "Test effort is planned at the upper band of the 30 – 50 % share of project effort the RUP guideline gives" carries no stakeholder source and no `[ASSUMPTION — requires validation]` marker, and attributes the figure to a guideline with no citation. No phase has closed, so no measured actual exists, and the project measures only tokens and elapsed time. Remediation: drop the percentage and state that test effort is not sized until a phase closes; or keep the figure with the marker and name the reference it comes from.
+
+The other 8 points Pass: the Evaluation Mission is stated and judged criterion by criterion, every one of FR-001 – FR-011 and NFR-001 – NFR-004 carries a testability verdict with the evidence that closes it, the five confrontable risks are bound to a named test and to the element under test, what no test confronts is stated with the risk it leaves, and the repository facts it reports match the tools (no issue, CI green on `main`).
+
+## Resolutions and Actions
+### Reviewer lens
+<!-- review: Inception I1 -->
+
+`read_artifact_findings(projectId)` returned no entry: this lens raises no prior finding on any artifact — this is the first milestone review of the cycle. Nothing to close, nothing to re-record under a `findingKey`; the nine findings above are all new and all open.
+
+| Finding | Severity | Owner to act | Order |
+|---|---|---|---|
+| Software Architecture Document#F1 | Major | Software Architect, with the System Analyst on the volatility rating | Before any role builds on the Logical View partition |
+| Test Evaluation Summary#F1 | Major | Test Manager | Before the milestone is sanctioned |
+| Iteration Plan#F1, #F2, #F3, #F4 | Minor | Project Manager | In the owner's next turn, after the two Major findings |
+| Software Architecture Document#F2 | Minor | Software Architect | In the owner's next turn |
+| Vision#F1 | Minor | System Analyst | In the owner's next turn |
+| Risk List#F1 | Minor | Project Manager | In the owner's next turn |
+
+The two Major findings are held open at this milestone: the Software Architecture Document's partition cannot be checked against the Use-Case Model it is required to map to, and the test effort carries a quantitative claim with no source. No Critical finding is open, so no question is escalated to the stakeholder by this lens.
+
+SCM state at this milestone: no open pull request, no branch carrying `ready-for-review`, no issue in the tracker, build of this project green on `main`. No pull request was disposed because none was open — the S1B state has nothing to approve, request changes on, or defer.
+
+## Disposition
+### Reviewer lens
+<!-- review: Inception I1 -->
+
+**Approved with Changes.** No Critical finding; two Major findings open (Software Architecture Document#F1, Test Evaluation Summary#F1) and seven Minor.
+
+| Question the LCO asks of the technical lens | Verdict |
+|---|---|
+| Is the scope agreed and bounded on the model? | Yes — eleven declared requirements realised 1:1 by eleven use cases, no element outside the declared scope, every declared exclusion carried into the Vision; the Development Case tailors without redefining the baseline. |
+| Is the project viable on this candidate architecture? | Yes in substance — the six ADRs answer CON-002, CON-003, CON-005, CON-016, NFR-002 and NFR-004, put every race-sensitive invariant in the store, and bind R003 first. Not yet evidenced as required: the subsystem partition rests on a volatility the Use-Case Model does not carry (SAD#F1). |
+| Are the initial risks identified and classified? | Yes — seven risks scored on the IARI scale, each with a strategy, a mitigation and a contingency, the one High risk avoided and confronted first; only the scale citation is wrong (Risk List#F1). |
+| Is the process that governs the work recorded? | Yes — the Development Case is a thin plug-in over the baseline; the repository documents it references exist and its CI claims match the pipeline. |
+| Is the test mission viable? | Yes — every declared requirement carries a testability verdict and every confrontable risk a named test; the test-effort figure is unsourced and must go (TES#F1). |
+| Is the LCO milestone achieved? | Not by this lens — two Major findings are open and hold the sanction. |
+
+Findings closed by this lens at this milestone: 0. Findings recorded: 9. Inspections recorded: 8 of 8 artifacts.

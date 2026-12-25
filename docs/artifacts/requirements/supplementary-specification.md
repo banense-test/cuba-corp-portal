@@ -165,7 +165,6 @@ No throughput, concurrency or resource-usage figure is declared. The declared po
 No writing back to Active Directory and no editing of employee fields anywhere in the portal. No local copy of the employee, no sync job, no reconciliation screen, no conflict resolution. No audit view screen. No news archive screen. No permission administration screen.
 
 ## Applicable Standards
-
 | Area | Standard |
 |---|---|
 | Date and time formats in the export | ISO 8601 date (`2026-06-22`); 24-hour time `HH:mm` without seconds; decimal hours with two decimals (FR-005). |
@@ -173,5 +172,8 @@ No writing back to Active Directory and no editing of employee fields anywhere i
 | Authentication | OpenID Connect through the existing Keycloak provider, federating Active Directory (CON-003). |
 | Directory access | LDAP, read-only (CON-002). |
 | Platform version policy | `.NET` framework pin `net10.0`; PostgreSQL pin `18` (NFR-004, CON-005). |
+| Accessibility | AA contrast, visible focus, targets at least 40 px, keyboard-only usable — as declared by the mandatory design input `docs/inputs/employee-portal-design.html`. |
+| UI language | English, declared by the same design input. |
 | Compliance regime | None applies: no external compliance regime and no mandated retention period (NFR-001). |
-| Accessibility, security certification, coding standards | Not declared in the declared scope; coding and review conventions come from the architecture in Elaboration and from `docs/CONTRIBUTING.md`. None is invented here. |
+| Coding and review standards | Not declared in the declared scope; the project's conventions come with the architecture in Elaboration and from `docs/CONTRIBUTING.md`. None is invented here. |
+

@@ -766,7 +766,7 @@ This review does not record the milestone verdict on iteration: the sanction ste
 
 | Question the LCO milestone asks | Answer | Basis |
 |---|---|---|
-| Does this project warrant proceeding into Elaboration? | Yes in substance, and not yet gated | Ten declared requirements areas carried, seven risks classified and treated, a candidate architecture answering every declared constraint, and a process that tailors the baseline without redefining it |
+| Does this project warrant proceeding into Elaboration? | Yes in substance, and not yet gated | Eleven declared requirements realised 1:1 by eleven use cases, seven risks classified and treated, a candidate architecture answering every declared constraint, and a process that tailors the baseline without redefining it |
 | Is scope agreed and bounded? | Yes on the model; the stakeholder's confirmation is the sanction question | UC-001 – UC-011 realised 1:1 to FR-001 – FR-011; every declared exclusion under «Not in scope»; nothing outside the declared scope; no `[DERIVED]` and no `[SCOPE_QUESTION]` outstanding |
 | Are the initial risks identified and classified? | Yes | R001 – R007 scored on the IARI scale, magnitude = the band of the exposure, a strategy each with mitigation and contingency; R003 (15, High) put first; the accepted ones stand on the Riskpolicy grant recorded for STK-003 |
 | Is the plan feasible and acceptable? | Feasible; acceptable is the stakeholder's answer, asked at the sanction | No spend figure, no date, no token box, no human unit; the human gate bounded as R007 at 14 days of queue time; the plan's three defects are Minor and inside the artifact |

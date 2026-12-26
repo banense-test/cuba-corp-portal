@@ -103,6 +103,111 @@ Baseline-level elaboration of the Process and Implementation views, class design
 
 **Consequences.** The store's constraints are visible in the schema and reviewable, which is what makes the ADR above enforceable. `Microsoft.Extensions.*` abstractions arrive with Npgsql and are not added separately.
 
+### Design Mechanisms
+
+Each analysis mechanism becomes a design mechanism: the capability it provides, the properties it must hold, and the shape of the solution that provides them. A product is named only where the stakeholder declared one (PostgreSQL 18 · NFR-004, Keycloak · CON-003, Active Directory · CON-002, `.NET 10` and Razor Pages · the mandatory design input).
+
+| Analysis mechanism | Capability it provides | Properties it must hold | Design mechanism — the shape of the solution |
+|---|---|---|---|
+| Persistence (CON-005, NFR-004) | Store the four records the Data View declares and enforce the invariants a race could break | Transactional; constraint-enforcing; one store; no ORM in the path of an invariant | `IPortalStore` (COMP-008) over PostgreSQL 18 with explicit parameterised SQL through Npgsql 11.0.0. Uniqueness keys and a partial unique index carry the invariants; the store refuses a duplicate rather than the caller checking first |
+| Audited write (NFR-001, CON-010) | Append an audit row for each of the five audited writes, together with the write it audits | Atomic with the write; the only way in; a correction records a previous value and a reason | `IAuditedWrite` (COMP-006): `append(entry)` runs inside the caller's open transaction, so both rows commit or neither does. No interceptor, no trigger, no queue |
+| Idempotent clocking press (FR-007, UC-001 A1, R003) | A replayed press records one row and never two | Server time recorded, never browser time; the outcome independent of which request arrives first | `IClockDay.press(employee, pressId)` (COMP-002) with a unique key on (adUserId, workDate, pressId) in the store; a repeat returns the stored row |
+| Clocking day shape (CON-006) | At most one pair per employee per calendar day; a pair never crosses midnight | Enforced for any caller, including HR correction | Unique key on (adUserId, workDate) for the day's pair; a date-boundary check at the write; an open-at-midnight day follows the missing-clock-out rule |
+| Single featured item (CON-013) | At most one featured news item at every instant | Holds wherever the flag is set — publish, edit, the dedicated control | Partial unique index over `isFeatured`; the set of a new featured item unsets the previous one in the same transaction |
+| News lifecycle without delete (CON-012) | Hide a news item and keep the record | No delete path exists in the API or the store | `state` is the lifecycle field; unpublish is a state change |
+| Identity (CON-003) | Establish who the caller is, once per session | Delegated; the portal holds no password | `ISessionIdentity` (COMP-007) resolved at OIDC sign-in against the existing Keycloak; the portal holds a client credential and a session |
+| Authorization (CON-011) | Two levels, derived from AD group membership | No permission store, no role model, no per-category rule | `SessionIdentity.isHr` read from AD group membership at sign-in; the sidebar hides HR entries and the controller checks again |
+| Live directory read (CON-002, CON-016, R001, R006) | The six identity fields on every search, inside the 3-second page load | No local copy, no cache, no write-back; the category joined from the one local link | `IPersonLookup` (COMP-005): one LDAP query per search, server-side filter, projected, paged; `ICategoryLink.forUserIds` reads the two-column link in one store query |
+| Worker category link (CON-001, CON-009, CON-016) | Store AD user id → category and nothing else about a person | Closed four-value list; may be absent; descriptive only | `ICategoryLink` over a two-column table; the enumeration at the type and the store; no default value invented |
+| Corporate time (CON-004) | UTC at the store, Europe/Madrid at display and at the month boundary | One timezone; the export month boundary is Madrid | `ICorporateClock` (COMP-009): `utcNow()` and `monthBoundary(month)` |
+| Browser-held press retry (UC-001 A1) | Hold a press the network could not carry, for up to 5 minutes | No PWA, no service worker, no cache of directory or news; the only client state | The retry buffer of COMP-001: one pressId generated per press, replayed unchanged until delivered or 5 minutes elapse |
+
+```plantuml
+@startuml
+title Design mechanisms - the store-enforced invariants, the one audited-write path, the session contract
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Audited-write mechanism - NFR-001, R005" {
+  interface "IAuditedWrite" as IAW {
+    + append(entry) : AuditEntry
+  }
+  class "AuditedWrite" as AW <<mechanism>> {
+    + append(entry) : AuditEntry
+    + the audit row is inserted in the caller's open transaction
+    + both rows commit or neither does
+  }
+  class "AuditEntry" as AE <<value>> {
+    + auditedType : News | Clocking | Category
+    + auditedId : uuid
+    + action : enum
+    + actorAdUserId : string
+    + occurredAtUtc : timestamptz
+    + previousValue : text <<clocking correction only>>
+    + reason : text <<clocking correction only>>
+  }
+}
+
+package "Idempotent press mechanism - UC-001 A1, R003" {
+  class "ClockingPress" as CP <<mechanism>> {
+    + status(employee, date) : ClockingDay
+    + press(employee, pressId) : ClockingDay
+    + correct(day, times, reason) : ClockingDay
+    + the recorded time is the server UTC at the first accepted request
+  }
+  class "PressKey" as PK <<store constraint>> {
+    + adUserId : string
+    + workDate : date <<Europe/Madrid calendar date, CON-006>>
+    + pressId : uuid
+    <<unique index>>
+  }
+}
+
+package "Featured-invariant mechanism - CON-013" {
+  class "FeaturedFlag" as FF <<store constraint>> {
+    + partial unique index over isFeatured = true
+    + at most one row holds it, whichever transaction sets it
+  }
+}
+
+package "Session mechanism - CON-003, CON-011" {
+  interface "ISessionIdentity" as ISI {
+    + current() : SessionIdentity
+  }
+  class "SessionIdentity" as SI <<mechanism>> {
+    + adUserId : string
+    + sAMAccountName : string <<CON-008>>
+    + isHr : boolean <<CON-011>>
+    + resolved at OIDC sign-in; never read from a request parameter
+  }
+}
+
+IAW <|.. AW
+AW --> AE : appends one
+CP --> PK : insert keyed by
+FF ..> CP : the featured flag is set through the same store transaction
+ISI <|.. SI
+SI ..> AE : actorAdUserId
+SI ..> CP : employee identity
+
+note bottom of AE
+  Exactly five audited writes exist: publish, edit, unpublish
+  (author + timestamp), worker-category change (who + when),
+  clocking correction or insertion (who, when, previous value,
+  free-text reason). No other write carries a previous value.
+end note
+
+note bottom of PK
+  A replay of the same pressId returns the stored row: the
+  insert attempt fails on the key and no second row is made.
+  The key is in the store, so two requests in flight at once
+  are serialised by it and no caller-side check is trusted.
+end note
+@enduml
+```
+
+**Where the mechanism boundary sits.** Every audited write reaches the store through `IAuditedWrite`; every clocking write through `IClockDay`; every store access through `IPortalStore`. A path that opens a connection and writes directly bypasses the mechanism and is a design defect — no such path is declared in this architecture. The Designer refines these contracts into design classes in the Design Model; the invariants above are the store's, not the caller's, and stay so through that refinement.
+
 ## Use-Case View
 The use cases that force an architectural decision, and the decision each forces. This is the prioritization the Project Manager plans Elaboration 1 from. Volatility is the Use-Case Model's assessment, carried unchanged: the three **High** use cases are the ones the decomposition rests on and the ones realized below.
 

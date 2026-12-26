@@ -1167,43 +1167,51 @@ Neither is a stakeholder gate: CON-003 keeps the OIDC client credentials with th
 The Elaboration 2 direction — fix and close the Major findings — was advanced this iteration: four of the six Major findings the stakeholder was shown were closed by the lenses that recorded them, and one Major of this lens is closed here. Two Major findings stand: `Implementation Model#F1` (the iteration not delivered) and `Use-Case Model#F4` (eight trace links unreviewed).
 
 ### Review Coordinator lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+#### Resolutions and actions — moderation, LCA milestone review, Elaboration iteration 3
 
-#### The open Major findings — what stands in front of the sanction
+**Moderation round 2 closed, satisfactory.** Three concerns raised in round 1, three answered and upheld, none dismissed and none left without an answer. Round 2 raised none. The moderation placed no finding, closed none and re-worded none: each finding of this milestone is its lens's, and each is closed only by the lens that recorded it.
 
-| Finding | Lens | Owner | What it holds |
-|---|---|---|---|
-| Implementation Model#F1 | Reviewer | Implementer, Integrator | `PR #9` (`iteration/E2` → `main`) is open and CHANGES_REQUESTED by the Architecture Baseline Gate; it integrates no productive code; no baseline is tagged |
-| Implementation Model#F2 | Code Reviewer | Implementer | `NewsStore`, `CategoryLinkRepository` and the Razor Pages layer untested; the FR-005 export contract asserted against the in-memory fake only |
-| Implementation Model#F8 | Code Reviewer | Implementer | `IndexModel.OnPostPressAsync` mints `Guid.NewGuid()` per press; no screen carries the `pressId`, so R003's key is not on the product path |
-| Use-Case Model#F2 | Reviewer | System Analyst | `SEQ-002 → UC-003` and `SEQ-008 → UC-002` stand `SUSPECT → System Analyst` in the trace tree |
-| Change Request#F1 | Reviewer | Change Control Manager | The register omits `Issue #13` (`cr:logged`, `severity:major`, `priority:high`) from the register and from "Decisions and Status" |
-| Iteration Assessment#F3 | Management Reviewer | Project Manager | Row 6 of "The seven objectives the Iteration Plan stated" reads Not met on `Software Architecture Document#F1` and `Test Evaluation Summary#F1`, which the ledger holds Resolved |
+#### The concerns of this review — status
 
-A Major finding holds the milestone while it stands. These six, together with 0 of the 5 architecture measures taken (Test Evaluation Summary) and an iteration-close PR integrating no productive code, are why the LCA is not achieved.
-
-#### The open Minor findings and the Info
-
-Fourteen Minor records and one Info record stand, listed in the ledger of the Findings block. They hold no milestone but the one that closes the cycle, and their owners fix them in their next turn after the Critical and Major findings. `Implementation Model#F10` is an observation the Integrator and the Tester may use — the PostgreSQL integration cases report Skipped in CI (`Issue #10`).
-
-#### Concerns answered in this review
-
-Four concerns were raised — three on the Reviewer lens's inspections, one on the Management Reviewer's. All four were upheld, each with the finding its lens recorded for it, and each point re-recorded Fail naming that finding. Moderation round 2 raised none.
-
-| # | Lens | Artifact | Point | Answer | Finding |
+| # | Lens | Artifact | Kind | Answer | Finding the answer named |
 |---|---|---|---|---|---|
-| 1 | Reviewer | Test Evaluation Summary | IARI-DOC | Upheld — point re-recorded Fail | Test Evaluation Summary#F7 |
-| 2 | Reviewer | Use-Case Model | IARI-DOC | Upheld — point re-recorded Fail | Use-Case Model#F3 |
-| 3 | Reviewer | Development Case | IARI-DOC | Upheld — point re-recorded Fail | Development Case#F2 |
-| 4 | Management Reviewer | Iteration Assessment | ITA-OBJECTIVES | Upheld — point re-recorded Fail | Iteration Assessment#F3 |
+| 1 | Reviewer | Test Evaluation Summary | `CopiesMatchTheirOwner` | Upheld — point re-recorded Fail | Test Evaluation Summary#F9 |
+| 2 | Reviewer | Test Evaluation Summary | `CopiesMatchTheirOwner` | Upheld — point re-recorded Fail | Test Evaluation Summary#F9 |
+| 3 | Reviewer | Test Evaluation Summary | `CopiesMatchTheirOwner` | Upheld — point re-recorded Fail | Test Evaluation Summary#F9 |
 
-No concern is left without an answer, so the review closes moderated satisfactory. What stands in front of the milestone is the findings themselves, not the moderation.
+All three concerns are answered, so the review of this milestone is satisfactory on moderation. A concern left unanswered after the second call would have left the review unsatisfactory and the phase iterating without a question to the stakeholder; none is in that state.
 
-#### No question is put to the stakeholder by this lens
+#### What each answer changed
 
-No Critical finding is open, so nothing escalates. The review closes moderated satisfactory, so the sanction question is the Management Reviewer's to put — and no Major finding standing permits it. An open Critical holds the phase without asking anyone.
+The Reviewer lens re-recorded the IARI-COPY point of the Test Evaluation Summary as Fail, naming `Test Evaluation Summary#F9`, on the artifact's own rows: `Issue #13` shown `cr:logged` with "it stays open in the tracker", `Issue #19` shown `needs-architect-review`, `Issue #11` shown `cr:approved, assigned:integrator` — against the Change Request ledger, which owns those states and records all three `cr:complete`. The moderation raised no new finding: the corrective action the finding asks for is the Test Manager's on that artifact.
+
+#### Actions the milestone places on the owners — unchanged by this moderation
+
+These are the lenses' findings as they stand in the ledger; the moderation adds none and removes none.
+
+| Finding | Level | Owner to act | Lens that closes it |
+|---|---|---|---|
+| Implementation Model#F1 | Major | Implementer, Code Reviewer, Integrator, Software Architect | Reviewer |
+| Use-Case Model#F4 | Major | System Analyst | Reviewer |
+| Development Case#F3 | Minor | Process Engineer | Reviewer |
+| Risk List#F2, #F3 | Minor | Project Manager | Reviewer, Management Reviewer |
+| Iteration Plan#F8, #F7 | Minor | Project Manager | Reviewer, Management Reviewer |
+| Software Architecture Document#F7 | Minor | Software Architect | Reviewer |
+| Test Evaluation Summary#F3, #F8, #F9 | Minor | Test Manager | Reviewer |
+| Iteration Assessment#F4 | Minor | Project Manager | Management Reviewer |
+| Implementation Model#F11, #F13 | Minor | Implementer | Code Reviewer |
+| Implementation Model#F10, #F12 | Info | Integrator, Tester, Implementer, Deployment Manager | Code Reviewer |
+
+#### Escalation and sanction state
+
+| Question | State at the close of round 2 |
+|---|---|
+| Any Critical finding open, to be escalated to the stakeholder through this lens? | No — `read_artifact_findings` returns none, so no Critical finding is confirmed and nothing escalates |
+| Is the review satisfactory on moderation? | Yes — every executed lens's inspection was read against the artifact it was recorded on and none was defeated; every concern is answered |
+| May the sanction question be put to the stakeholder at this milestone? | Not while a Major finding stands; two stand — `Implementation Model#F1` and `Use-Case Model#F4`. The question is the Management Reviewer's to put |
+| Does this record mark the milestone, the iteration or the phase as achieved? | No |
 
 ### Code Reviewer lens
 <!-- review: Elaboration I3 -->

@@ -276,7 +276,7 @@ DIR -> AD : one LDAP query, projected to the name attribute
 
 alt Active Directory does not answer
   DIR --> REP : directory unavailable
-  REP -> UI : the export is not produced
+  REP --> UI : the export is not produced
   UI --> HR : "the export could not be produced"\nno local copy exists to fall back on (CON-002)
 else Active Directory answers
   AD --> DIR : name per user id

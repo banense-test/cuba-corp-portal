@@ -1320,6 +1320,55 @@ end note
 
 **What passed, module by module.** Every mechanism goes through the interface the SAD names: `IPortalStore` for store access, `IClockDay` for clocking writes, `IAuditedWrite.append` for every audited write inside the caller's transaction; no controller holds a rule of its own; no identity is read from a request parameter and no access decision reads the worker category (CON-014). The baseline schema holds CON-001, CON-006, CON-010, CON-012, CON-013, CON-016 and R003 as constraints and indexes, with no delete path on a news item and no update or delete on a clocking row. `ICorporateClock` owns every UTC and Europe/Madrid conversion. The LDAP adapter is read-only, stateless, one projected and paged query per search (CON-002). The FR-005 export emits the eight columns in order, the Europe/Madrid month boundary, empty-not-zero for a missing clock-out, `HoursWorked` from the recorded instants, and `Corrected = Y` where HR touched the day. Dual coverage is present for the service layer, black-box and branch paths both; the gap F2 records is the store, the surface and one clock method.
 
+### Business Reviewer lens
+<!-- review: Elaboration I1 -->
+
+Findings recorded by this lens at this milestone: **0** — no Critical, no Major, no Minor, no Info. No `record_artifact_finding` call was made, and none is owed: this lens inspected no artifact and no business modeling element exists to carry a defect.
+
+```plantuml
+@startuml
+title Defect distribution - Business Reviewer lens, LCA milestone, Elaboration iteration 1
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Critical - 0" {
+  class "none" as CRIT <<none>>
+}
+package "Major - 0" {
+  class "none" as MAJ <<none>>
+}
+package "Minor - 0" {
+  class "none" as MIN <<none>>
+}
+package "Info - 0" {
+  class "none" as INF <<none>>
+}
+
+class "Business Modeling elements reviewed" as REV <<scope>> {
+  elements = 0 - Business Modeling INACTIVE per DC 4
+  artifacts inspected = 0 - Work Order assigns none
+  inspection lists owed = 0 - none recorded
+  findings = 0 Critical, 0 Major, 0 Minor, 0 Info
+}
+
+REV --> CRIT : nothing recorded
+REV --> MAJ : nothing recorded
+REV --> MIN : nothing recorded
+REV --> INF : nothing recorded
+
+note bottom of REV
+  An empty defect register is the correct output here, not an
+  unexercised gate: the discipline it governs produced nothing
+  to review because DC 4 records the project as not
+  business-process-led. The absence of business sections in the
+  Use-Case Model was verified against the artifact, not assumed.
+end note
+@enduml
+```
+
+No finding is re-recorded under a `findingKey`: the ledger carries no finding with `reviewerRole == BusinessReviewer`, at any phase. Findings of the Reviewer, Management Reviewer and Code Reviewer lenses are those lenses' and are not touched here.
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Elaboration I1 -->

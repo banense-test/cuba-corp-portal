@@ -331,23 +331,23 @@ Variance is what the plan committed against what the iteration delivered. Four v
 | Measures taken against measures bound | 0 of 5 | Decide that the five risks stay open at the score they held, that R008 is re-scored upward and that R009 is raised |
 
 ## Use Cases and Scenarios Implemented
-No use case is delivered to an employee in Elaboration 2, as the Iteration Plan states. All eleven are specified and all eleven are realized in the design; none is reachable in a running product: `Issue #6` (`severity:blocker`) is open, `PR #1` stands CHANGES_REQUESTED (review 6514958609), and the integration line carries no entry point that reaches a declared function.
+No use case is delivered to an employee in Elaboration 3, as the Iteration Plan states. All eleven are specified and all eleven are realized in the design, and the mechanisms reached the iteration's integration line through `PR #14` (review 6516640719 APPROVED) — `iteration/E3`. None is reachable from a released product: the iteration-close `PR #17` is open and held on `Issue #16`, and `Issue #6` stands open on `main`, which still serves no declared function. No measure is taken for any use case.
 
 | UC | Name | State at this close |
 |---|---|---|
-| UC-001 | Clock in / Clock out | Specified with A1 (offline retry), A2 (pair complete), A3 (open at midnight); realized as SEQ-001 on COMP-002 with the press key `CLS-022` and `ux_clocking_press`. `Implementation Model#F8` records that `OnPostPressAsync` mints a fresh GUID per press and no screen carries the `pressId`, so the retry mechanism is not on the product path; the boundary and controller `CLS-001`, `CLS-012` now hang in the trace tree. No measure taken |
-| UC-003 | Export monthly clocking report (CSV) | Specified with the eight-column contract, the Europe/Madrid month boundary and the empty-not-zero rule; realized as SEQ-002 with `CLS-025 ReportRow` and `INT-010`. `Implementation Model#F2` records the contract is asserted against the in-memory fake only, not against PostgreSQL. No measure taken |
-| UC-010 | Search employee directory | Specified with the category filter of CON-014; realized as SEQ-003 on COMP-005 with one live, projected, paged LDAP query per search and no cache (CON-002). No measure taken |
-| UC-004 | Correct or insert a clocking | Specified with the reason-required and day-shape refusals and the rollback path (EX2); realized as SEQ-004 — an appended record and its audit row in one transaction (CON-010, NFR-001). `Implementation Model#F9` records that SCR-06 renders no `[Correct day]` control and offers a free-text employee field. No measure taken |
-| UC-011 | Assign or clear worker category | Specified; realized as SEQ-006 — the one write the portal makes about a person, audited, two columns (CON-016). No measure taken |
+| UC-001 | Clock in / Clock out | Specified with A1 (offline retry), A2 (pair complete), A3 (open at midnight); realized as SEQ-001 on COMP-002 with the press key `CLS-022` and `ux_clocking_press`. `Implementation Model#F8` closed: the clocking card generates the `pressId` once per press and posts it unchanged to `PressAsync`, so the retry mechanism is on the product path. The measure is not taken — the store cases fail at the integration fixture (`Issue #16`) |
+| UC-003 | Export monthly clocking report (CSV) | Specified with the eight-column contract, the Europe/Madrid month boundary and the empty-not-zero rule; realized as SEQ-002 with `CLS-025 ReportRow` and `INT-010`. `Implementation Model#F2` closed: the contract is asserted against PostgreSQL 18 (`PostgresExportContractTests`); those cases fail at the fixture (`Issue #16`). No measure taken |
+| UC-010 | Search employee directory | Specified with the category filter of CON-014; realized as SEQ-003 on COMP-005 with one live, projected, paged LDAP query per search and no cache (CON-002). No measure taken; the end-to-end page load (R006) and the live read across the three offices (R001) have no recorded measurement |
+| UC-004 | Correct or insert a clocking | Specified with the reason-required and day-shape refusals and the rollback path (EX2); realized as SEQ-004 — an appended record and its audit row in one transaction (CON-010, NFR-001). `Implementation Model#F9` closed: `[Correct day]` per row opens the day panel prefilled from that row. No measure taken |
+| UC-011 | Assign or clear worker category | Specified; realized as SEQ-006 — the one write the portal makes about a person, audited, two columns (CON-016). `Implementation Model#F11` records that the `[Worker categories]` sidebar entry opens SCR-04 in no distinct state. No measure taken |
 | UC-005 | Read and filter news | Specified; realized as SEQ-007 — published only, newest first, zero or one featured item (CON-013). No measure taken |
 | UC-006 | Publish news | Specified; realized as SEQ-005 — publish with its audit row in the same transaction. No measure taken |
-| UC-007 | Edit published news | Specified with the unpublished-item path (A3). `Implementation Model#F5` is resolved: the edit reads with `ReadPublishedAsync` and refuses an unpublished item. No measure taken |
+| UC-007 | Edit published news | Specified with the unpublished-item path (A3); realized as SEQ-005 — the edit reads with `ReadPublishedAsync` and refuses an unpublished item (`Implementation Model#F5`, closed). No measure taken |
 | UC-008 | Unpublish news | Specified; realized as SEQ-005 — state change, the record stays, the featured flag cleared (CON-012, CON-013). No measure taken |
 | UC-009 | Feature or unfeature news | Specified; realized as SEQ-005 — the manual flag, at most one featured row held by the store (`ux_news_featured`, CON-013). No measure taken |
 | UC-002 | View own clocking history (current month) | Specified with EX3 (a day holding more than one pair shown as recorded); realized as SEQ-008 — the employee's own month, read from the session identity only (CON-008). No measure taken |
 
-Eleven declared requirements, eleven use cases, eleven detailed specifications and eleven realizations. None implemented to a reachable state, none dropped. The UI layer is complete in design: six screens, three dialogs, eighteen boundary and controller classes, the navigation topology, six wireframes and twenty UI patterns.
+Eleven declared requirements, eleven use cases, eleven detailed specifications and eleven realizations. None implemented to a released state, none dropped. The UI layer is complete in design: six screens, three dialogs, eighteen boundary and controller classes, the navigation topology, six wireframes and twenty UI patterns.
 
 ### Elaboration iteration 1 — the closed record of the previous iteration
 
@@ -381,6 +381,10 @@ No use case was implemented in Inception, as the Iteration Plan stated: that ite
 | UC-002, UC-004 – UC-009, UC-011 | remaining eight | Surveyed in the Use-Case Model (actor, priority, volatility, source FR); detailed in Elaboration |
 
 Eleven declared requirements, eleven use cases, none implemented, none dropped.
+
+### Elaboration iteration 2 — the closed record of the previous iteration
+
+No use case was delivered to an employee in Elaboration 2, as the Iteration Plan stated. All eleven were specified and all eleven realized in the design; none was reachable in a running product: `Issue #6` (`severity:blocker`) was open, `PR #1` stood CHANGES_REQUESTED (review 6514958609), and the integration line carried no entry point that reached a declared function. No measure was taken for any use case.
 
 ## Results Relative to Evaluation Criteria
 One line per exit criterion the Iteration Plan carried. Four are met and six are not.

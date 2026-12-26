@@ -256,8 +256,8 @@ stop
 
 | Question the moderation asks | Input | Outcome |
 |---|---|---|
-| Does the artifact's own text defeat a Pass or NotApplicable verdict? | `read_artifact_inspections` for the re-recorded verdicts, read against the artifact each was recorded on | No concern — the round-1 re-recordings are on the artifacts' own text; the `SEQ-002 → UC-003` «SUSPECT» link that the Management Reviewer's finding names also stands at `read_artifact_inspections` |
-| Does a repeated value differ from the one its owner gives? | The Risk List Scoring record (`R008` P5 × I4 = 20, `R003` P3 × I5 = 15) read against the artifacts that repeat an exposure | No new concern — the exposures the artifacts repeat are the ones the lenses already recorded, in the findings this round leaves open |
+| Does the artifact's own text defeat a Pass or NotApplicable verdict? | `read_artifact_inspections` for the re-recorded verdicts, read against the artifact each was recorded on | No concern — the round-1 re-recordings rest on the artifacts' own text |
+| Does a repeated value differ from the one its owner gives? | The Risk List Scoring record (`R008` P5 × I4 = 20, `R003` P3 × I5 = 15) read against the artifacts that repeat an exposure | No new concern — the exposures the artifacts repeat are the ones the lenses already recorded, in the findings this review leaves open |
 | Does an open finding hold against what the artifact and what it cites show? | `read_artifact(Change Request, section="Decisions and Status")` against the tracker; `get_trace_chain(rootId=UC-003, maxDepth=4)` | Both hold — `Issue #13` absent from the ledger's five open rows (`Change Request#F1`); `SEQ-002` still «SUSPECT → System Analyst» (`Use-Case Model#F2`) |
 | Were the round-1 concerns answered? | `read_artifact_inspections` — every verdict, and each concern with its answer | Yes — 4 of 4 answered and upheld, each naming the finding recorded for it |
 
@@ -305,7 +305,7 @@ Defect removal efficiency is not reportable: no test has executed — the Test E
 | Open Critical findings escalated to the stakeholder | 0 — no Critical finding exists in this phase |
 | Findings overdue against a deadline | 0 — no finding carries a deadline; this round sets none |
 | Non-compliance with review procedure | None — Reviewer 11 of 11, Management Reviewer 3 of 3, every point answered |
-| Concerns still unanswered after the second call | 0 — this is the first call of round 1 |
+| Concerns still unanswered after the second call | 0 — all four concerns of this review are answered |
 
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->

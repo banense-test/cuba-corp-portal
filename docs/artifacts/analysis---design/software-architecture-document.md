@@ -673,12 +673,11 @@ stop
 | Feature a news item | UC-009 | One transaction unsetting the previous flag, setting the new one and writing the audit row | At most one featured row, at every instant |
 
 ## Deployment View
-
 ```plantuml
 @startuml
 skinparam componentStyle rectangle
 
-title Cuba Corp Portal - Deployment view (candidate): one application node, one database node, all inside the corporate network
+title Cuba Corp Portal - Deployment view: one application node, one database node, all inside the corporate network
 
 node "Corporate network (CON-007) - the portal is reachable only from here" {
   node "Employee workstation\nChrome / Edge (CON-015)" as WS {
@@ -687,7 +686,7 @@ node "Corporate network (CON-007) - the portal is reachable only from here" {
 
   node "Internal Windows Server estate - operated by Infrastructure (STK-004)" as ESTATE {
     node "Windows Server\napplication host (CON-005)" as APPSRV {
-      component "Cuba Corp Portal\n.net10.0 (CON-005)" as APP
+      component "Cuba Corp Portal\nnet10.0 (CON-005)" as APP
     }
     node "Windows Server\nsame estate (NFR-004)" as DBSRV {
       database "PostgreSQL 18\nmajor pinned, patch floats" as DB
@@ -732,7 +731,7 @@ end note
 | Keycloak | The existing OIDC provider, federated to AD | Infrastructure — not this project | CON-003; no Keycloak component is deployed or configured here |
 | Active Directory | LDAP, read-only for the portal | Infrastructure — not this project | CON-002; the portal never writes to it |
 
-The three offices are network locations on the corporate network, not deployment nodes: no per-office instance, no replication between offices (CON-004 — one timezone, no normalization to design).
+The three offices are network locations on the corporate network, not deployment nodes: no per-office instance, no replication between offices (CON-004 — one timezone, no normalization to design). No Deployment Model artifact is produced: the Development Case §5.2 trigger (`Elaboration phase + distributed / multi-node topology, or non-trivial multi-environment`) is recorded as not fired, and this section is the whole deployment view.
 
 ## Implementation View
 One project per subsystem under `src/`, so the interface boundary of the Logical View is also a compile-time boundary. The solution file is not a committed manifest: `.github/workflows/ci.yml` regenerates `CubaCorpPortal.sln` at every run from every `*.csproj` under `src/` and `tests/`. The solution name, the CI and the branch conventions belong to the Integrator and the Configuration Manager (`docs/CONTRIBUTING.md`, `docs/BRANCHING_STRATEGY.md`); this view names the layout only.

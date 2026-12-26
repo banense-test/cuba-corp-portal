@@ -784,6 +784,8 @@ end note
 | Keycloak | The existing OIDC provider, federated to AD | Infrastructure — not this project | CON-003; no Keycloak component is deployed or configured here |
 | Active Directory | LDAP, read-only for the portal | Infrastructure — not this project | CON-002; the portal never writes to it |
 
+**The CI runner is not one of these nodes.** The `build` job runs on `windows-latest` (the build host of §Implementation View, CON-005: the portal runs on the Windows Server estate); the `test` job runs on `ubuntu-latest` with a `postgres:18` service container so the integration measures execute against a real PostgreSQL 18 (Issue #19, Issue #10). A GitHub Actions service container runs on a Linux runner only; the runner is build infrastructure, not a deployment node, and neither node above changes for it. CON-005 fixes where the portal runs; it does not fix the CI runner's operating system.
+
 The three offices are network locations on the corporate network, not deployment nodes: no per-office instance, no replication between offices (CON-004 — one timezone, no normalization to design). No Deployment Model artifact is produced: the Development Case §5.2 trigger (`Elaboration phase + distributed / multi-node topology, or non-trivial multi-environment`) is recorded as not fired, and this section is the whole deployment view.
 
 ## Implementation View

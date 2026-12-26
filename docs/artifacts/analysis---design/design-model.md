@@ -927,7 +927,7 @@ end note
 
 ### Use-case realization — UC-005 Read and filter news (SEQ-007)
 
-The one news read path. Every employee reaches it; it returns published items only and zero or one featured item, and it writes nothing.
+The one news read path. Every employee reaches it; it returns published items only and zero or one featured item, and it writes nothing. The date each entry renders comes from `toLocal` of INT-010: the item is stored with a UTC instant and the screen shows the Europe/Madrid date (CON-004).
 
 ```plantuml
 @startuml
@@ -937,6 +937,7 @@ actor "Employee" as EMP
 participant "CLS-003\nNewsPage" as PAGE
 participant "CLS-014\nNewsController" as CTRL
 participant "CLS-036\nNewsFeedService\nINewsFeed" as FEED
+participant "CLS-032\nCorporateClock\nICorporateClock" as CLK
 database "IPortalStore\nPostgreSQL 18" as DB
 
 EMP -> PAGE : opens News
@@ -948,7 +949,9 @@ FEED --> CTRL : NewsItem or nothing
 CTRL -> FEED : list(category = All) : NewsItem list
 FEED -> DB : select where State = Published, newest PublishedOn first
 DB --> FEED : the published items, or none
-FEED --> CTRL : the items
+FEED -> CLK : toLocal(publishedAtUtc) for each item\n- the date the entry renders (CON-004)
+CLK --> FEED : the published date in Europe/Madrid wall-clock time
+FEED --> CTRL : the items with their display date
 CTRL --> PAGE : the featured item (or none) + the list
 PAGE --> EMP : banner at the top when one item is featured; the list below
 

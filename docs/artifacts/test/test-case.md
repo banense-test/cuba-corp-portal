@@ -7,6 +7,278 @@
 The test cases of this artifact verify the eleven declared use cases (UC-001 – UC-011) and the four declared non-functional requirements (NFR-001 – NFR-004) against the design baseline: the nine elements of the Software Architecture Document, the ten interface contracts INT-001 – INT-010, the design classes and controllers of the Design Model, and its four stored records TBL-001 – TBL-004. This pass reads the increment the integration line carries — PR #14 on `iteration/E3` (review 6516640719 APPROVED): `Implementation Model#F8` closed (the clocking card generates the press key once per press, holds it in the browser and posts it unchanged on a retry), `Implementation Model#F9` closed (the `[Correct day]` control opens the panel prefilled from the selected row), `Implementation Model#F2` closed (the store adapters, the Pages layer and the FR-005 export contract carry tests against PostgreSQL), the CI test job provisioning PostgreSQL 18 with 0 skipped (`Issue #10`, `Issue #19`), and the integration fixture failing before its assertion (`Issue #16`). The three test ideas the reworked entry points make runnable are turned into TC-058, TC-059 and TC-060.
 
 The Test Plan artifact is not produced: its Development Case §5.2 trigger (formal delivery / regulatory audit / contractual test reporting) is recorded NOT FIRED. Per-iteration test scope is the Iteration Plan's — work item 17 for this stage — and the Evaluation Mission is the Test Evaluation Summary's.
+
+### Measurable testing goals by quality dimension
+
+Each goal is a threshold copied from the declared requirement it tests; none is invented. Where the declared scope gives no figure, the entry says so.
+
+| Dimension | Measurable goal | Declared source | Test cases |
+|---|---|---|---|
+| Functionality | Each of the eleven declared use cases carries at least one executable test case, and every one of FR-001 – FR-011 is reached by the case that verifies it | FR-001 – FR-011; UC-001 – UC-011 | TC-001 – TC-047, TC-056 – TC-060 |
+| Functionality | The FR-005 export carries the eight declared columns in the declared order, one calendar month bounded 00:00 first day to 23:59:59 last day Europe/Madrid | FR-005, CON-004 | TC-013, TC-014, TC-056 |
+| Functionality | A day whose clock-out is missing exports ClockOut and HoursWorked empty, never zero, and the row is still exported | FR-005, CON-006 | TC-015 |
+| Functionality | A day with no clocking produces no row | FR-005 | TC-017 |
+| Functionality | Worker category is one of the four declared values or absent; no default value is invented | CON-001, CON-009 | TC-018, TC-023, TC-028, TC-029 |
+| Functionality | The HR-only `[Export CSV (HR)]` control in the SCR-02 clocking-history card header runs the same FR-005 export over the month the card names, for all employees, and the card's own table stays own-clockings-only | FR-005, FR-004, CON-011, UC-003 A4, UC-002 A4 | TC-056, TC-057 |
+| Functionality | The HR correction panel opens on the day HR selected, prefilled with the recorded-as-it-stands values, and the audit row's previous value equals the value the panel showed | FR-009, CON-010, NFR-001 | TC-060 |
+| Reliability | A press replayed with the same pressId records exactly one clocking row, including two requests in flight at once | FR-007, CON-006, CON-010, UC-001 A1, R003 | TC-001, TC-002, TC-004, TC-058 |
+| Reliability | The press key is generated once per press in the clocking card and carried unchanged through a retry, so the key the store holds is the one the employee's screen posts | FR-007, R003, CON-006, UC-001 A1 | TC-058 |
+| Reliability | A press whose response is lost is re-presented by the browser inside the 5-minute window and lands once; past the window nothing is recorded and nothing is claimed | FR-007, UC-001 A1, R003 | TC-059, TC-006 |
+| Reliability | Each of the five audited writes of NFR-001 leaves exactly one audit row; an audit row that cannot be written leaves the audited record unchanged | NFR-001, CON-010, R005 | TC-010, TC-011, TC-030, TC-036 |
+| Reliability | A clocking row is never updated in place and never deleted; a correction appends | CON-010 | TC-007, TC-011, TC-035 |
+| Reliability | At most one news item is featured at every instant, wherever the flag is set | CON-013 | TC-038, TC-040, TC-041 |
+| Reliability | Unpublishing hides an item and keeps the record; no delete path exists | CON-012 | TC-035, TC-052 |
+| Reliability | The portal answers at both edges of the declared availability window; no 24/7 criterion is asserted | NFR-003 | TC-054 |
+| Performance | Page load under 3 seconds end to end, including the clocking page's script, in Chrome and in Edge on the corporate network | NFR-002 | TC-026 |
+| Performance | Clock in / clock out answers under 1 second end to end, from the press to the confirmation | NFR-002 | TC-051 |
+| Usability | Target browsers are current Chrome and Edge; the six screens are keyboard-only usable at AA contrast with targets at least 40 px; no control the declared constraints forbid exists | CON-015; mandatory design input docs/inputs/employee-portal-design.html | TC-055 |
+| Usability | The two-level authorization and the read-only directory surface are visible in the screen, not only in the entry point | CON-011, CON-002 | TC-024, TC-031, TC-049, TC-057 |
+
+### Test levels and what each level is allowed to decide
+
+| Level | Runs where | What it decides | Cases at this level |
+|---|---|---|---|
+| Unit | xunit.v3 test project under `tests/`, no I/O | A rule that holds without a store: the report-row composition, the closed category list, the month boundary derived through INT-010 | the rule half of TC-014, TC-016 |
+| Integration against PostgreSQL 18 | The same test project, against a real PostgreSQL 18 with `V001__baseline.sql` applied | The invariants the store holds — CON-006, CON-010, CON-013, CON-016 — and the press key of R003. No in-memory substitute holds a store-level invariant | TC-001 – TC-003, TC-005, TC-007 – TC-011, TC-027 – TC-030, TC-032, TC-034 – TC-035, TC-037 – TC-040, TC-052, TC-053, TC-060 |
+| Integration against live Active Directory | The read-only LDAP path to the three offices | R001 and R006, which are confronted only against the real directory | TC-021, TC-022, TC-025 |
+| System / entry point | Through the product's own entry points behind an OIDC session | The two-level authorization, the session refusal, the read-only screens, the export contract as HR reads it, both entry points that serve it, and the two screen paths of the clocking card and the correction panel | TC-006, TC-012, TC-013, TC-015, TC-017 – TC-020, TC-024, TC-026, TC-031, TC-033, TC-036, TC-041 – TC-049, TC-054, TC-056 – TC-060 |
+| Acceptance-style end-to-end measurement | In Chrome and in Edge on the corporate network | NFR-002 end to end as the employee experiences it; the usability criteria of the design input; the press key the card holds across a retry | TC-051, TC-055, TC-058, TC-059 |
+| Contract | The exact CSV text of the export | The FR-005 column contract, whichever entry point produced the file | TC-013 – TC-018, TC-056 |
+
+A test at a level above never substitutes for the level below: a passing entry-point test does not show the store held the invariant, and a passing store test does not show the employee saw the right answer.
+
+### Test automation architecture
+
+```plantuml
+@startuml
+skinparam componentStyle rectangle
+
+title Test automation architecture - xunit.v3 MTP executables, the substitutes, and the real systems the measures need
+
+package "CI - .github/workflows/ci.yml, Integrator" {
+  component "job build\nwindows-latest, dotnet 10.0.x" as BUILD
+  component "job Test\nubuntu-latest, postgres:18 service,\nCUBA_PORTAL_TEST_POSTGRES exported" as CITEST
+}
+
+package "tests/ - xunit.v3 Microsoft.Testing.Platform executables, run with dotnet run" {
+  component "CubaCorpPortal.Tests\nTC-001 .. TC-060" as SUITE
+  component "PostgresFixture\na real PostgreSQL 18, schema V001__baseline.sql" as PGFIX <<driver>>
+  component "FakePersonDirectory\nIPersonLookup stub - six fields per office" as LDAPSTUB <<stub>>
+  component "TestSessionDriver\nISessionIdentity - employee and HR principals" as SESS <<driver>>
+  component "FixedClock\nICorporateClock - an injected instant" as CLOCK <<stub>>
+  component "RecordingAuditedWrite\nIAuditedWrite with a Fail switch" as AUDSTUB <<stub>>
+  component "BrowserMeasurementRig\nChrome or Edge on the corporate network" as BROWSER <<driver>>
+}
+
+package "Systems under test and the real external systems" {
+  component "CubaCorpPortal\nCOMP-001 Portal Web Surface" as PORTAL
+  database "PostgreSQL 18\nTBL-001 .. TBL-004" as DB
+  component "Keycloak\nexisting OIDC provider, already registered" as KC
+  component "Active Directory\nread-only LDAP, three offices" as AD
+}
+
+BUILD --> CITEST
+CITEST --> SUITE
+SUITE --> PGFIX
+SUITE --> SESS
+SUITE --> CLOCK
+SUITE --> AUDSTUB
+SUITE --> LDAPSTUB
+SUITE --> BROWSER
+PGFIX --> DB : INT-009, the real store
+SESS --> PORTAL
+CLOCK --> PORTAL
+AUDSTUB --> PORTAL
+LDAPSTUB --> PORTAL : stands in for LDAP only where LDAP is not the measure
+BROWSER --> PORTAL : NFR-002 and the clocking card, end to end
+PORTAL --> DB
+PORTAL --> KC : OIDC sign-in
+PORTAL --> AD : live LDAP for R001 and R006
+
+note right of PGFIX
+  No in-memory stand-in for the store: CON-006, CON-010,
+  CON-013 and the press key of R003 are store constraints
+  and hold nowhere else.
+  The fixture is where the cases currently stop (Issue #16).
+end note
+
+note bottom of LDAPSTUB
+  TC-021, TC-022 and TC-025 run against the real directory:
+  R001 and R006 are confronted only there (CON-002).
+end note
+
+note bottom of BROWSER
+  TC-058 and TC-059 drive the clocking card the employee
+  presses: clocking-press.js holds the press key in the
+  browser across a retry (R003, UC-001 A1).
+end note
+@enduml
+```
+
+| Substitute or driver | Stands in for | Used by | Why it is legitimate there | Where it is NOT used |
+|---|---|---|---|---|
+| `PostgresFixture` — a real PostgreSQL 18 with `V001__baseline.sql` applied | Nothing — it is a driver, not a substitute | Every integration case | CON-006, CON-010, CON-013 and the press key are indexes of the store; an in-memory stand-in cannot hold them | never replaced by a fake |
+| `FakePersonDirectory` — `IPersonLookup` returning a fixed set of six fields per office | The LDAP read | TC-018, TC-023, TC-029, TC-056, TC-060 | The case is not about what AD holds: the fields are the fixed input, the behaviour under test is the link, the export row or the name resolution | never for TC-021, TC-022, TC-025 — R001 and R006 are measured against the real directory (CON-002) |
+| `TestSessionDriver` — `ISessionIdentity` returning an employee or an HR principal | The OIDC session | every system-level case that is not itself about authentication | The identity is a precondition of the case, not its subject (CON-008, CON-011) | never for TC-048, which exercises the real Keycloak client (CON-003: the client is already registered and its credentials are with the development team) |
+| `FixedClock` — `ICorporateClock` at an injected instant | The wall clock | TC-005, TC-014, TC-041, TC-056 | The Europe/Madrid month boundary and the midnight rule cannot be asserted with the wall clock (CON-004) | never in the NFR-002 measurements, which run against the real clock |
+| `RecordingAuditedWrite` — `IAuditedWrite` with a Fail switch | Nothing — it decorates the real mechanism | TC-010, TC-030, TC-036 | The switch forces the audit insert to fail, which is the only way to observe the rollback R005 promises | the pass path of every audited case runs the real mechanism |
+| `BrowserMeasurementRig` — Chrome and Edge on the corporate network | Nothing — it is the measurement | TC-026, TC-051, TC-055, TC-058, TC-059 | NFR-002 is measured end to end as the employee experiences it; the press key of R003 lives in the browser the employee presses (UC-001 A1) | — |
+
+Test runner and CI: xunit.v3 Microsoft.Testing.Platform executables run with `dotnet run --project <tests project>`; the VSTest path is rejected on the .NET 10 SDK and is not used. The CI job Test discovers every `tests/**/*.csproj` by name, so a new test project needs no manifest edit; it carries a `postgres:18` service container and exports `CUBA_PORTAL_TEST_POSTGRES` (`Issue #10`, `Issue #19`). Every case below is written to be re-run unchanged as a regression case from the iteration that first scripts it.
+
+### Test workflow — from a declared requirement to a recorded result
+
+```plantuml
+@startuml
+title Test workflow - from a declared requirement to a measure recorded
+
+start
+:Read the declared scope, the Use-Case Model, the Supplementary Specification\nthe Software Architecture Document and the Design Model;
+:Take one use case or one NFR and the risks bound to it\n(R003, R005, R004, R006, R001);
+:Choose the failing scenario first - what would make this claim false;
+:name the element under test - COMP-NNN, INT-NNN, CLS-NNN, TBL-NNN;
+partition "Test case design - TC-NNN" {
+  :State preconditions, input data, expected outcome,\npass/fail threshold copied from the declared requirement;
+  :Name the observable interface point - HTTP response, CSV text,\nstore row, audit row, browser measure;
+  :Assign the test level - unit, integration, system or acceptance;
+  :Declare the substitute the case needs, or the real system it requires;
+}
+if (a product entry point reaches the element under test?) then (no)
+  :the test case is DESIGNED and recorded\nwith the blocker named (Issue #6, Issue #16);
+  :the measure is NOT TAKEN - never recorded as passed;
+  stop
+else (yes)
+  :the test project carries the case,
+  run by dotnet run through the CI job Test;
+  :the Tester executes it against the built product;
+  if (the expected outcome holds?) then (yes)
+    :record Pass with the observed value;
+    :the risk is re-scored on its measure in the Risk List;
+  else (no)
+    :record Fail with the observed value;
+    :raise it in the issue tracker as change-request, nature:defect;
+  endif
+endif
+stop
+
+legend right
+A measure not taken is not a measure passed.
+A test over code no product path reaches proves
+nothing about the running portal.
+endlegend
+@enduml
+```
+
+```plantuml
+@startuml
+title Test case lifecycle - TC-NNN from Designed to a recorded result
+
+hide empty methods
+
+[*] --> Designed : Test Designer writes the case against the design baseline
+state "Designed\npreconditions, data, expected outcome, threshold, interface point" as Designed
+Designed --> Blocked : no product entry point reaches the element under test
+state "Blocked\nIssue #16 - not a failed measure" as Blocked
+Blocked --> Designed : the blocker is cleared, the case is re-handled
+Designed --> Scripted : the test project carries the case, CI job Test discovers it
+state "Scripted\nxunit.v3 MTP, run via dotnet run" as Scripted
+Scripted --> Executed : the Tester runs it against the built product
+state "Executed\nthe observed value is recorded" as Executed
+Executed --> Passed : the expected outcome holds and the threshold is met
+state "Passed\nrisk re-scored on its measure" as Passed
+Executed --> Failed : the expected outcome is contradicted
+state "Failed\nchange-request raised in the issue tracker" as Failed
+Failed --> Scripted : the fix is merged and the measure re-run
+Passed --> [*]
+Failed --> [*]
+Blocked --> [*]
+
+note right of Blocked
+  A blocked case still carries its threshold and its
+  blocker. It is the evidence a milestone reads to see
+  why a risk stays open.
+end note
+
+note bottom of Passed
+  No risk is retired by a design mechanism, by a green
+  build, or by a test over code the product cannot reach.
+end note
+@enduml
+```
+
+**State of every case.** No case carries a recorded Pass or Fail: the architectural stage has not reached its assertion. The entry points are on `iteration/E3` through PR #14, the CI test job provisions PostgreSQL 18 and 0 cases skip, and the twelve integration cases stop at the fixture before their assertion (`Issue #16`). Each case names its blocker; the verdict per case and the tally are in Test Case Catalog — Execution findings. A case that stops in its own fixture is not a verdict on the invariant it carries.
+
+### The order the measures are run
+
+```plantuml
+@startuml
+title The order the measures are run - the architectural stage sequence, not exposure order
+
+start
+:TC-001, TC-002, TC-058, TC-059 - the replayed press records one row (R003);
+note right
+  UC-001, COMP-002, COMP-008.
+  R003 (P3 x I5 = 15, High), as the Risk List scores it.
+  TC-058 and TC-059 measure the screen path itself: the
+  card generates the key once per press and holds it
+  unchanged across a retry (Implementation Model#F8 closed).
+end note
+if (taken?) then (no)
+  :open in the Risk List, blocker named;
+  stop
+else (yes)
+endif
+
+:TC-026 - directory page load under 3 s end to end (R006);
+:TC-021, TC-025 - live LDAP read across the three offices (R001);
+note right
+  UC-010, COMP-005, COMP-001. R001 measures what AD holds,
+  never a product failure.
+end note
+
+:TC-013 .. TC-020, TC-056 - the FR-005 export contract and the Madrid boundary (R004);
+note right
+  UC-003, COMP-003, COMP-009. Eight columns, empty not zero.
+  TC-056 covers the second entry point: the HR-only
+  [Export CSV (HR)] control on the SCR-02 card header
+  (UC-003 A4), which runs the same export over the month
+  the card names.
+end note
+
+:TC-007 .. TC-012, TC-027 .. TC-041, TC-060 - the audited writes and their rollback (R005);
+note right
+  UC-004, UC-006 .. UC-009, UC-011, COMP-006. One audit row per
+  audited write; a failed audit row rolls the write back.
+  TC-060 reads the previous value the audit row carries
+  against the value the [Correct day] panel showed.
+end note
+
+:record each result with its observed value;
+if (the threshold holds?) then (yes)
+  :re-score the risk on its measure;
+else (no)
+  :change-request in the issue tracker; the risk stays open;
+endif
+stop
+
+legend right
+The order is the architectural stage sequence the Iteration Plan
+and the SAD Use-Case View fix - not exposure order: R005 (10) is
+measured after R004 (9).
+endlegend
+@enduml
+```
+
+### What no test confronts
+
+| Risk | Confronted by no test | Why |
+|---|---|---|
+| R008 (P5 × I4 = 20, High, as the Risk List scores it) | — | A schedule risk: the iteration the phase had to add because the five architecture measures were still not taken. No test can confront it — the remedy is the residual rework of the productive branch (Issue #6, `Implementation Model#F8`, `#F2`), the PostgreSQL 18 service in the CI test job (Issue #10) and the merge onto the integration line (Issue #13), then the five measures. Its exposure is re-scored in the Risk List on that rework, never by a test case. |
+| R002 (Moderate, exposure 6) | — | Digital clocking adoption is a behaviour of people after first release. Measured against BG-001 and BG-003 once the portal is in use; no test asserts it. |
+| R007 (Moderate, exposure 8) | — | Human queue time at a gate is measured in the Iteration Assessment, not by a test. |
+
+No test case asserts BG-001, BG-002 or BG-003: adoption and HR time are outcomes of use, and no figure of them is declared that a test could hold.
+
 ## Test Case Catalog
 Every case names the failure it is designed to expose first, then the expectation that would disprove the implementation. A case with a plausible failure scenario in mind is a test; a case without one is a confirmation.
 

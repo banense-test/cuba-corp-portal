@@ -232,6 +232,54 @@ end note
 
 No retention period is mandated and no external compliance regime applies: both are declared absent, and neither figure is invented.
 
+### NFR-003 — availability window and its verification boundary
+
+```plantuml
+@startuml
+title NFR-003 - the declared availability window and its verification boundary
+
+hide empty members
+
+package "NFR-003 Availability - the declared window, and nothing beyond it" {
+  class "Monday-Friday\n07:00-19:00 Europe/Madrid" as W <<window>> {
+    verified = the portal serves its declared
+               functions at 07:00 and up to 19:00
+               on a working day, from the
+               corporate network
+    inside = fault tolerance within the
+             corporate network
+  }
+  class "Outside the window" as O <<not committed>> {
+    state = no availability commitment
+    note = 24/7 is explicitly not required
+  }
+  class "Not declared" as N <<absent>> {
+    absent = uptime percentage
+    absent = recovery-time objective
+    absent = recovery-point objective
+    absent = maintenance window
+  }
+}
+
+W --> O : ends at 19:00, resumes 07:00
+W --> N : no figure inside the window
+O --> N : no figure outside it
+
+note bottom of W
+  Loss of the corporate network is outside the commitment
+  (CON-007): the portal is reachable only from the internal
+  corporate network.
+end note
+@enduml
+```
+
+| Criterion | How it is verified |
+|---|---|
+| The portal serves its declared functions inside the window | At the start of the window (07:00 Europe/Madrid) and up to its end (19:00) on a working day, from the corporate network, clock in/out, the news view and the directory each answer. |
+| The commitment is bounded, and not extended | No availability is claimed outside Monday–Friday 07:00–19:00; 24/7 is explicitly not required. The commitment carries no uptime percentage and no recovery-time objective — neither is declared and neither is invented. |
+| Loss of the corporate network is outside the commitment | CON-007 makes the portal reachable only from the internal corporate network; a network loss is not an availability defect of the portal. |
+| The availability is delivered on one application instance | No second node and no failover role is declared; fault tolerance within the corporate network (NFR-003) is the whole commitment and is not widened here. |
+
 ## Performance
 The two thresholds of NFR-002 and the boundary at which each is measured:
 

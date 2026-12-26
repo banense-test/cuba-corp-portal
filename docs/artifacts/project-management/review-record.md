@@ -1804,7 +1804,7 @@ No question is put to the stakeholder by this lens: no Critical finding is open.
 |---|---|
 | Did each executed lens conduct its inspection to the standard the process sets? | Yes — Reviewer 11 of 11 assigned artifacts, Management Reviewer 3 of 3, every point of every list answered with a verdict and its evidence; Business Modeling INACTIVE, nothing to inspect |
 | Does every Pass verdict hold against the artifact's own text? | Yes — four Pass verdicts were defeated in round 1 and each lens re-recorded the point Fail naming the finding it recorded; no verdict is defeated in round 2 |
-| Does every open finding hold against the artifact it was recorded on? | Yes — 21 open records (0 Critical, 6 Major, 14 Minor, 1 Info); the two that were checked against their sources in this round hold |
+| Does every open finding hold against the artifact it was recorded on? | Yes — 21 open records (0 Critical, 6 Major, 14 Minor, 1 Info); the two checked against their sources in this round hold |
 | Is the review satisfactory? | Yes — four concerns raised, four answered and upheld, none without an answer |
 | Is the LCA milestone achieved? | No — six open Major findings stand, 0 of the 5 architecture measures were taken, and the iteration-close PR integrates no productive code |
 | Is anything escalated to the stakeholder? | No — no Critical finding is open |
@@ -1897,7 +1897,9 @@ Defect removal efficiency is not reportable: no test has executed — the Test E
 | Open Critical findings escalated to the stakeholder | 0 — no Critical finding exists in this phase |
 | Findings overdue against a deadline | 0 — no finding carries a deadline; this round sets none |
 | Non-compliance with review procedure | None — Reviewer 11 of 11, Management Reviewer 3 of 3, every point answered |
-| Concerns still unanswered after the second call | 0 — all four concerns of round 1 are answered |
+| Concerns still unanswered after the second call | 0 — all four concerns of this review are answered |
+
+No question is put to the stakeholder by this lens: no Critical finding is open, so nothing escalates. The sanction question is the Management Reviewer's to put, once the review is satisfactory and the findings that hold the milestone are cleared.
 
 **Nothing in this record marks the milestone, the iteration or the phase as achieved.**
 

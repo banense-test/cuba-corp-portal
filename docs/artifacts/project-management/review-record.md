@@ -386,129 +386,104 @@ Moderation round 3 of at most 3 of the LCA milestone review — the closing roun
 | Management / ManagementReviewer | EXECUTED | 3 of 3 assigned artifacts inspected, every point answered |
 
 ### Code Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+Lens: Code Reviewer — implementation discipline. Review type: pull-request code review at the second Elaboration hand-off of the evolutionary architectural prototype. Criteria: `docs/CONTRIBUTING.md` §4 conventions and §5 review checks; dual coverage (black-box and white-box); conformance to the Software Architecture Document §Implementation View and to the Design Model §Interface Contracts and §Boundary Classes and Navigation Map; the acceptance criteria of the risk the branch retires (R003, and R005 for the audited write); traceability to a declared use case; build-tree coverage; SCM evidence (CI status).
 
-Review point: the Elaboration architectural prototype is evolutionary production code, reviewed as a feature PR. The question is whether the mechanism this PR builds is the mechanism the Software Architecture Document and the Design Model name, whether the programming guidelines of `docs/CONTRIBUTING.md` hold, whether the delivery carries dual coverage, and whether the change traces to a declared use case.
-
-| Input consulted | What it settled |
-|---|---|
-| `scm_list_branches_with_label(ready-for-review)` | One branch handed off: `feature/E1-R003-clocking-press` |
-| `scm_list_pull_requests(state=all)` | No pull request existed — per RUP Ch.11 the Code Reviewer opens the PR against `iteration/E1` |
-| `scm_create_pull_request` | PR #1 opened, base `iteration/E1`, head `feature/E1-R003-clocking-press`, body carries `Implements: UC-001` |
-| `scm_get_pull_request_diff(1)` | 71 files, +4264 / −0 — the whole review subject |
-| `scm_get_build_status(feature/E1-R003-clocking-press)` | CI green — run 51932306918, commit `bed695cc7f76c34df8d816396883e11e322b97ad` |
-| `scm_get_repo_tree` on `main` and on the PR head | The build tree loaded once; the six-project folder layout the SAD fixes vs the two projects the branch carries |
-| `docs/CONTRIBUTING.md` §4 and §5 | The rule every style and mechanism finding cites |
-| `scm_get_file_content .github/workflows/ci.yml` | The Integrator's solution sync: `dotnet new sln -n CubaCorpPortal`, `dotnet sln add` per `*.csproj` — the fact the csproj comment cites as its reason |
-| Software Architecture Document §Logical View, §Implementation View | The nine components, the ten interfaces, the nine-edge dependency graph, the project layout |
-| Design Model §Interface Contracts, §Persistent Data Classes | INT-001 – INT-010 operations, preconditions and postconditions; TBL-001 – TBL-004, their constraints and indexes |
-| Iteration Plan | Work item 10 — code review of the architectural mechanism; exit criterion E7 |
-| `read_artifact_findings(projectId)` | No finding carries `reviewerRole == CodeReviewer` — nothing of this lens to reconcile |
-| `read_artifact(Review Record)` | The lens-block layout this block follows |
-| `scm_get_pull_request_review_state(1)` | NONE before the verdict — no other reviewer's blocker to restate |
-
-[PLAN] PR #1 — modules of the SAD's Implementation View it touches: COMP-001 Portal Web Surface, COMP-002 Clocking Record, COMP-003 Clocking Report, COMP-004 News Publishing, COMP-005 Directory and Person Identity, COMP-006 Audit Trail, COMP-007 Access Guard, COMP-008 Portal Data Store, COMP-009 Corporate Clock. TOTAL: 9.
-[EXIT] PR #1 inspected = 9 of 9.
+Entry criteria: the branch of PR #1 was re-handled for review with the four Major and three Minor findings of Elaboration iteration 1 reworked; the CI run for the handed-off commit completed; the Software Architecture Document, the Design Model §Interface Contracts and §Boundary Classes and Navigation Map, `docs/CONTRIBUTING.md` and `.github/workflows/ci.yml` were re-read before the diff was judged.
 
 ```plantuml
 @startuml
-title Compliance matrix - code review checklist by criterion, PR #1, Code Reviewer lens
+title Compliance matrix - code review checklist, PR #1 second hand-off, Elaboration iteration 2
 
 hide empty members
 skinparam classAttributeIconSize 0
 
-package "Checklist item - result" {
-
-  class "Programming guidelines\nCONTRIBUTING 4" as K1 <<checklist>> {
-    result = FAIL - Major (F1)
-    evidence = project layout: 6 projects fixed, 2 built
-    evidence = Npgsql referenced by two assemblies
-    pass = net10.0 pin, Npgsql 11.0.0, LDAP 11.0.1, no ORM,
-           explicit parameterised SQL, closed category list,
-           UTC store / Madrid display, read-only AD fields
+package "Checklist rows - 12, answered" {
+  class "CR-01 Traceability trailer" as R1 <<Pass>> {
+    Implements: UC-001 in the PR body
   }
-
-  class "Dual coverage - black-box\nand white-box tests" as K2 <<checklist>> {
-    result = FAIL - Major (F2)
-    evidence = service layer: black-box + branch paths present
-    evidence = store layer, entry points, CorporateClock.TodayInMadrid:
-               no test; Session throws NotSupportedException
-    evidence = R003 measured by Assert.Contains on SQL text only
+  class "CR-02 CI build green" as R2 <<Pass>> {
+    run 51958848751, success,
+    commit 25c7307c
   }
-
-  class "SAD conformance\nLogical View + Implementation View" as K3 <<checklist>> {
-    result = FAIL - Major (F1, F3, F4)
-    evidence = mechanisms wired through the named interfaces - pass
-    evidence = compile-time boundary lost; web surface and OIDC
-               handler not the ones the model names
+  class "CR-03 Build-tree coverage" as R3 <<Pass>> {
+    105 changed files, all under src/
+    and tests/; one solution manifest
+    generated by ci.yml
   }
-
-  class "Design Model conformance\ninterface contracts + persistent classes" as K4 <<checklist>> {
-    result = FAIL - Major (F3); Minor (F5, F7)
-    evidence = schema matches TBL-001..TBL-004 and every index - pass
-    evidence = INT-004 edit precondition not enforced
-    evidence = INT-009 operation set differs
+  class "CR-04 Version stack" as R4 <<Pass>> {
+    net10.0, Npgsql 11.0.0, LDAP 11.0.1,
+    OpenIdConnect 10.0.16
   }
-
-  class "Traceability trailer\nUC-NNN in PR body or commits" as K5 <<checklist>> {
-    result = PASS
-    evidence = PR #1 body carries "Implements: UC-001"
-    evidence = branch named per BRANCHING_STRATEGY
+  class "CR-05 Project layout" as R5 <<Deferred>> {
+    six projects still not built; carries
+    the [DEFERRED — Issue #2] marker —
+    Implementation Model#F1 closed Resolved
   }
-
-  class "Build-tree coverage\nchanged files under the tree CI builds" as K6 <<checklist>> {
-    result = PASS
-    evidence = 71 changed files, all under src/ and tests/
-    evidence = CI run 51932306918 green on bed695cc
+  class "CR-06 Mechanism entry points" as R6 <<Pass>> {
+    every store access via IPortalStore,
+    clocking writes via IClockDay,
+    audited writes via IAuditedWrite
+    in the caller transaction
   }
-
-  class "Mechanism discipline\nCONTRIBUTING 4 mechanism entry points" as K7 <<checklist>> {
-    result = PASS
-    evidence = every store access through IPortalStore
-    evidence = every clocking write through IClockDay
-    evidence = every audited write through IAuditedWrite.append
-               inside the caller's transaction
-    evidence = no controller holds a rule of its own
+  class "CR-07 Web surface conformance" as R7 <<Fail>> {
+    controllers and Pages exist;
+    SCR-06 correction panel diverges
+    — Implementation Model#F9
   }
-
-  class "Declared invariants\nCON-001, 006, 010, 012, 013, 016, R003" as K8 <<checklist>> {
-    result = PASS
-    evidence = ux_clocking_press, two day-pair partial indexes,
-               ux_news_featured, ck_worker_category in V001
-    evidence = no delete path on news, no update/delete on a
-               clocking row
+  class "CR-08 Identity and authorization" as R8 <<Pass>> {
+    OIDC handler wired, FallbackPolicy
+    authenticated, controller re-checks
+    the HR level; no identity from a
+    request parameter
   }
-
-  class "Identity and authorization\nCON-008, CON-011, CON-014" as K9 <<checklist>> {
-    result = PASS on the code, Major (F4) on the missing handler
-    evidence = identity from the session, never a request parameter
-    evidence = no access decision reads the worker category
+  class "CR-09 Store-held invariants" as R9 <<Pass>> {
+    ux_clocking_press, day-pair partial
+    indexes, ux_news_featured; no update
+    or delete on a clocking row, no news
+    delete path
   }
-
-  class "FR-005 export contract" as K10 <<checklist>> {
-    result = PASS
-    evidence = eight columns in order, Madrid month boundary,
-               empty-not-zero, HoursWorked from recorded instants
+  class "CR-10 Dual coverage" as R10 <<Fail>> {
+    integration tests for three stores
+    and the controllers; NewsStore,
+    CategoryLinkRepository and the Pages
+    untested — Implementation Model#F2
   }
-
-  class "LDAP boundary\nCON-002, R001, R006" as K11 <<checklist>> {
-    result = PASS
-    evidence = one projected, paged, server-side-filtered query,
-               no cache, no write operation on the port
+  class "CR-11 R003 mechanism on the product path" as R11 <<Fail>> {
+    pressId minted server-side in
+    IndexModel.OnPostPressAsync —
+    Implementation Model#F8
+  }
+  class "CR-12 FR-005 export contract" as R12 <<Pass>> {
+    eight columns in order, Madrid month
+    boundary, empty not zero, hours from
+    the recorded instants, Corrected Y/N
   }
 }
 
 note bottom
-  11 checklist items: Pass 7, Fail 4 (F1, F2, F3, F4)
-  Major findings 4 - Minor findings 3 - Critical 0
-  Every failing item names the finding key that carries it.
+  Pass 8 - Fail 3 (F8, F2 Major; F9 Minor) - Deferred 1 (F1, Issue #2)
+  Info 1 outside the checklist: the PostgreSQL measures Skip in CI (F10)
+  Verdict: REQUEST CHANGES — 2 Major open
 end note
 @enduml
 ```
 
-**Entry criteria.** CI green and the tree loaded; the PR has a traceability trailer; the diff was read module by module against the SAD and the Design Model. No `[SCOPE_QUESTION]` arises: every element the diff adds traces to a declared requirement through UC-001, UC-003, UC-004, UC-010 or UC-011, and nothing in it addresses an undeclared functional area.
+| Checklist row | Verdict | Evidence |
+|---|---|---|
+| CR-01 Traceability trailer | Pass | PR body carries `Implements: UC-001`; the mechanisms trace to FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011 |
+| CR-02 CI build green | Pass | run 51958848751, success, commit `25c7307ce4964247f50f08c0d703f85278ddf137` |
+| CR-03 Build-tree coverage | Pass | 105 changed files, every one under `src/` or `tests/`; no second manifest — `CubaCorpPortal.sln` stays generated by `.github/workflows/ci.yml` |
+| CR-04 Version stack | Pass | `net10.0`; Npgsql 11.0.0; System.DirectoryServices.Protocols 11.0.1; Microsoft.AspNetCore.Authentication.OpenIdConnect 10.0.16 — the SAD §Implementation View table |
+| CR-05 Project layout | Deferred | six projects still not built; both csproj files carry `[DEFERRED — requires Integrator, Issue #2]` — `Implementation Model#F1` closed Resolved |
+| CR-06 Mechanism entry points | Pass | `IPortalStore` for store access, `IClockDay` for clocking writes, `IAuditedWrite` inside the caller's transaction; no controller holds a rule |
+| CR-07 Web surface conformance | Fail | controllers CLS-012–CLS-018 and pages CLS-001–CLS-006 exist; the SCR-06 day correction panel departs from the Design Model and the mandatory design input — `Implementation Model#F9` |
+| CR-08 Identity and authorization | Pass | OIDC wired, fallback policy authenticated, controller re-checks the HR level, identity never from a request parameter |
+| CR-09 Store-held invariants | Pass | `ux_clocking_press`, `ux_clocking_day_open`, `ux_clocking_day_complete`, `ux_news_featured` in `V001__baseline.sql`; no update or delete on a clocking row, no delete path on a news item |
+| CR-10 Dual coverage | Fail | PostgreSQL integration tests cover `PortalDataStore`, `ClockingDayStore`, `AuditStore` and the controllers; `NewsStore`, `CategoryLinkRepository` and the Razor Pages layer (the product's entry points) are untested — `Implementation Model#F2` |
+| CR-11 R003 mechanism on the product path | Fail | `IndexModel.OnPostPressAsync` mints `Guid.NewGuid()` per press; no screen emits a `pressId` — `Implementation Model#F8` |
+| CR-12 FR-005 export contract | Pass | eight columns in order, Europe/Madrid month boundary, empty-not-zero, `HoursWorked` from the recorded instants, `Corrected = Y/N` |
 
 ### Business Reviewer lens
 <!-- review: Elaboration I1 -->

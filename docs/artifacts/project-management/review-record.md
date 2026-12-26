@@ -428,285 +428,131 @@ The Use-Case Model was read to verify the absence rather than assumed from the I
 
 ## Findings
 ### Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+#### Findings — Elaboration iteration 2, technical lens
 
-<!-- review: Elaboration I1 -->
-
-Fifteen findings at this milestone: 0 Critical, 3 Major, 12 Minor, 0 Info. Each is recorded through `record_artifact_finding` under the key cited here; the remediation follows the recording, `record_artifact_inspection` carries the verdict per point.
+Ten findings of this lens stand at this milestone: 0 Critical, 3 Major, 7 Minor. Two of them are prior findings recorded again under their `findingKey` (Test Evaluation Summary#F3 Minor; Implementation Model#F1 Major); eight are new. Thirteen prior findings of this lens were closed as Resolved in the reconciliation state before any new defect was recorded.
 
 ```plantuml
 @startuml
-title Defect distribution - findings by severity x artifact, LCA technical lens, Elaboration iteration 1
+title Defect distribution - LCA milestone, Elaboration iteration 2, Reviewer lens: severity x artifact
 
 hide empty members
 skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 
-object "Implementation Model#F1" as IMF1
-object "Design Model#F1" as DMF1
-object "Iteration Plan#F5" as ITPF5
-object "Design Model#F2" as DMF2
-object "Design Model#F3" as DMF3
-object "Design Model#F4" as DMF4
-object "SAD#F3" as SADF3
-object "SAD#F4" as SADF4
-object "Test Case#F1" as TCF1
-object "Test Evaluation Summary#F2" as TESF2
-object "Test Evaluation Summary#F3" as TESF3
-object "Test Evaluation Summary#F4" as TESF4
-object "Development Case#F1" as DCF1
-object "Use-Case Model#F1" as UCMF1
-object "Iteration Plan#F6" as ITPF6
-
-package "Major - 3, hold the milestone" {
-  object "major" as MAJ
-}
-package "Minor - 12" {
-  object "minor" as MIN
-}
-package "Critical - none recorded by this lens" {
-  object "critical" as CRIT
+package "Major - 3" {
+  class "Change Request#F1\nconsumed-defect\nledger omits open Issue #13" as M1 <<Major>>
+  class "Use-Case Model#F2\ntrace-gap\nSEQ-002 and SEQ-008 suspect" as M2 <<Major>>
+  class "Implementation Model#F1\nexit-criterion-unmet\nPR #9 CHANGES_REQUESTED, not delivered" as M3 <<Major>>
 }
 
-IMF1 : criterion = exit-criterion-unmet
-IMF1 : no iteration-close PR was opened for iteration/E1
-IMF1 : PR #1 CHANGES_REQUESTED, 4 Major; iteration/E1
-IMF1 : identical to main, no CI run, no baseline tagged
+package "Minor - 7" {
+  class "Software Architecture Document#F5, #F6\ncontained-defect\nR008 exposure 16 vs 20; confrontation order" as N1 <<Minor>>
+  class "Iteration Plan#F7\ncontained-defect\nR008 exposure 16 vs 20" as N2 <<Minor>>
+  class "Test Evaluation Summary#F3, #F5, #F6\ncontained-defect\nCI run superseded; R008 exposure; issues omitted" as N3 <<Minor>>
+  class "Test Case#F2\ncontained-defect\nR008 exposure 16 vs 20" as N4 <<Minor>>
+}
 
-DMF1 : criterion = trace-gap
-DMF1 : CLS-001..CLS-017 declared Realizes rows,
-DMF1 : no link in the trace tree - the whole
-DMF1 : boundary/controller layer hangs under no UC
+package "Reconciled at this milestone - 15 findings of this lens" {
+  class "Resolved - 13" as R13 <<closed>> {
+    Development Case#F1
+    Use-Case Model#F1
+    Iteration Plan#F5, #F6
+    SAD#F3, #F4
+    Test Evaluation Summary#F2, #F4
+    Design Model#F1, #F2, #F3, #F4
+    Test Case#F1
+  }
+  class "Recorded again under its key - 2" as R2 <<open>> {
+    Test Evaluation Summary#F3 Minor
+    Implementation Model#F1 Major
+  }
+}
 
-ITPF5 : criterion = consumed-defect
-ITPF5 : 'Next iteration plan' opens on R003 and omits
-ITPF5 : R008 (16, High) which the Risk List says
-ITPF5 : precedes the order and opens Elaboration 2
+M1 --> R2 : new
+M3 --> R2 : F1 recorded again
+N3 --> R2 : F3 recorded again
 
-DMF2 : contained-defect
-DMF2 : CLS-020 state machine has 4 states,
-DMF2 : DayState enum has 3 + IsCorrected flag
+note bottom of M3
+  The one finding that decides the milestone: the E2 iteration-close
+  PR integrates no productive code, the Software Architect's
+  Architecture Baseline Gate holds it, no baseline is tagged and no
+  architecture measure can run.
+end note
 
-DMF3 : contained-defect
-DMF3 : UC-002 EX1, EX3 and UC-010 A4 have no
-DMF3 : branch in SEQ-008 / SEQ-003
-
-DMF4 : contained-defect
-DMF4 : INT-010 toLocal has no caller in any
-DMF4 : use-case realization
-
-SADF3 : contained-defect
-SADF3 : day-pair key stated as a plain unique key
-SADF3 : on (adUserId, workDate) - forbids the HR
-SADF3 : correction row CON-010 requires
-
-SADF4 : contained-defect
-SADF4 : ADR Context: 'R003 is the one High risk'
-SADF4 : - the Risk List carries two, R008 (16)
-SADF4 : and R003 (15); R008 named nowhere
-
-TCF1 : contained-defect
-TCF1 : 'every idea of the one High risk'
-TCF1 : in the coverage map note - the Risk List
-TCF1 : carries two High risks, R008 and R003
-
-TESF2 : contained-defect
-TESF2 : Defects and Incidents omits Issue #6
-TESF2 : (severity:blocker, priority:critical)
-
-TESF3 : contained-defect
-TESF3 : CI evidence cites superseded run 51934064508,
-TESF3 : main is at 51941776330 / db667416
-
-TESF4 : contained-defect
-TESF4 : Conclusions: 'R003 (UC-001, COMP-002, the
-TESF4 : one High risk)' - the Risk List carries two
-TESF4 : High risks, R008 (16) and R003 (15);
-TESF4 : Testing risks lists R002, R007 only
-
-DCF1 : contained-defect
-DCF1 : Risk profile row says seven risks and
-DCF1 : R003 highest; the Risk List has eight, R008 first
-
-UCMF1 : contained-defect
-UCMF1 : Screen inventory gives SCR-02 to UC-002 alone;
-UCMF1 : the design input's HR export control is UC-003
-
-ITPF6 : contained-defect
-ITPF6 : LCA readiness answers 'No known blocker'
-ITPF6 : while Issue #6 is a severity:blocker defect
-
-MAJ --> IMF1
-MAJ --> DMF1
-MAJ --> ITPF5
-MIN --> DMF2
-MIN --> DMF3
-MIN --> DMF4
-MIN --> SADF3
-MIN --> SADF4
-MIN --> TCF1
-MIN --> TESF2
-MIN --> TESF3
-MIN --> TESF4
-MIN --> DCF1
-MIN --> UCMF1
-MIN --> ITPF6
-
-note bottom
-  Critical 0 - Major 3 - Minor 12 - Info 0 (this lens, this milestone)
-  Prior findings of this lens reconciled: 9 closed as Resolved
-  (Vision#F1, Risk List#F1, Iteration Plan#F1 - #F4,
-   Software Architecture Document#F1 and #F2, Test Evaluation Summary#F1)
-  Artifacts clean of findings: Supplementary Specification, Vision,
-  Risk List, Change Request
-  SCM: PR #1 CHANGES_REQUESTED (Code Reviewer lens, 4 Major, 3 Minor)
-  left open; PR #3 repository maintenance, left open to Elaboration 2;
-  no iteration-close PR exists (Issue #5); Issue #6 blocker open
-  main CI green run 51941776330 at db667416
+note bottom of R13
+  Thirteen prior findings of this lens closed as Resolved on the
+  corrected content; two recorded again under their findingKey.
 end note
 @enduml
 ```
-
-```plantuml
-@startuml
-title Annotated findings - where in the model the three Major defects sit
-
-skinparam componentStyle rectangle
-
-package "Design Model - Traceability, CLS-001 .. CLS-017" {
-  component "Boundary classes\nCLS-001..CLS-011" as B
-  component "Controllers\nCLS-012..CLS-018" as C
-  component "Design classes\nCLS-019..CLS-039" as D
-}
-package "Use-Case Model - UC-001 .. UC-011" {
-  usecase "UC-001..UC-011\nrealized" as U
-}
-package "iteration/E1 integration line" {
-  component "main / iteration/E1\nidentical, skeleton host only" as LINE
-}
-
-B --> C : delegates every rule
-C ..> U : Realizes — DECLARED, NOT IN TREE
-D ..> U : Realizes — registered
-
-note right of B
-  Design Model#F1 - trace-gap, Major.
-  The Traceability table declares a Realizes row for
-  CLS-001 .. CLS-017; model_get_upstream returns no
-  link for CLS-001, CLS-006, CLS-012.
-  CLS-018 and CLS-019 onwards hang correctly.
-  Remediation: register the declared Realizes edges.
-end note
-
-note bottom of LINE
-  Implementation Model#F2 Major (Code Reviewer lens) +
-  Issue #6 severity:blocker: no entry point serves a
-  declared function; no OIDC handler. PR #1 is
-  CHANGES_REQUESTED and was never merged, so
-  iteration/E1 carries no commit ahead of main and the
-  iteration-close PR was refused (Issue #5).
-  Implementation Model#F1 - exit-criterion-unmet, Major.
-end note
-
-note bottom of U
-  Iteration Plan#F5 - consumed-defect, Major.
-  'Next iteration plan' opens on R003 and omits R008
-  (P4 x I4 = 16, High) which the Risk List says
-  'precedes that order and opens Elaboration 2'.
-  A second role (Software Architect, Implementer,
-  Integrator) plans Elaboration 2 from this row.
-end note
-@enduml
-```
-
-#### Implementation Model
-
-**Implementation Model#F1** — `exit-criterion-unmet`, **Major**. No iteration-close PR was opened for `iteration/E1`, so the iteration is not delivered. The repository refused it — "No commits between main and iteration/E1" (Issue #5) — because the one mechanism PR #1 (`feature/E1-R003-clocking-press` → `iteration/E1`) is CHANGES_REQUESTED with four Major findings of the Code Reviewer lens and was never merged. `iteration/E1` is identical to `main`, carries no CI run of its own, no baseline is tagged, and no architecture measure could run against a product serving a declared function (0 of 5 measures taken; 55 of 55 test cases Blocked).
-
-*Remediation:* the Implementer reworks PR #1 against Implementation Model#F1–#F4 (wire the OIDC client CON-003 provides, expose the entry points the Design Model names, restore the six-project `ProjectReference` layout once Issue #2 makes the solution sync idempotent, ship the store and entry-point tests); the Code Reviewer re-reviews and approves; the Integrator opens and, once APPROVED and CI-green, merges the iteration-close PR `iteration/E1 → main` and tags `baseline-elaboration-E1-v1`.
 
 #### Software Architecture Document
 
-**Software Architecture Document#F3** — `contained-defect`, Minor. §Data View and §Design Mechanisms state the day-pair key of CON-006 as a plain unique key on `(adUserId, workDate)`; taken literally it forbids HR-appended correction rows on the same day and contradicts CON-010 (a correction appends a second row). The Design Model scopes the key to the employee-recorded rows (two partial unique indexes over `source = 'Employee'`) and records the divergence in its own text. *Remediation:* restate the invariant in both sections as the Design Model holds it.
+The document holds. Nine elements behind ten interfaces, six ADRs with context, alternatives and consequences, four threads of control, every subsystem mapped to a «Volatility: High» use case or to the declared constraint that fixes it, and the store-enforced invariants now stated as the Design Model holds them (Software Architecture Document#F3 closed). Two Minor findings stand:
 
-**Software Architecture Document#F4** — `contained-defect`, Minor. The ADR "the retried clocking press is idempotent by a press key held in the store" states in its Context "R003 is the one High risk (P3 × I5 = 15)". The Risk List — the owner of the risk scores — carries two High risks at this milestone: R008 (P4 × I4 = 16, raised at the Elaboration 1 close) and R003 (P3 × I5 = 15). R008 is named nowhere in the document, neither in "Risk resolution status" nor in "What the next iteration inherits", which enumerate only R003, R005, R001, R006 and R004. *Remediation:* drop the count and cite the Risk List — "R003 (P3 × I5 = 15, High) is the risk this press key removes the cause of" — and name both High risks wherever the document enumerates the open risks.
+- **Software Architecture Document#F5** (Minor, `contained-defect`) — five places state R008 at P4 × I4 = 16 (the press-key ADR Context, §Use-Case View, §Quality, the retirement-disposition diagram and table, "What the next iteration inherits") while the Risk List, which owns the score, re-scored it to P5 × I4 = 20 at the Elaboration 2 close. Cite the Risk List instead of restating the exposure, or restate all five.
+- **Software Architecture Document#F6** (Minor, `contained-defect`) — "What the next iteration inherits" gives the confrontation order as "R003, R005, R001, R006, R004" while attributing it to the Risk List and this document's own §Use-Case View, which both give R003 → R006, R001 → R004 → R005. Restate the sentence or cite the order without restating it.
 
-Prior findings reconciled: **#F1** (`subsystem-partition`, Major) — Resolved: the Logical View now names, per subsystem, the use case it rests on and that use case's volatility, and the Use-Case Model's Use-Case Survey marks UC-001, UC-003 and UC-010 «Volatility: High» — the same three. **#F2** (`contained-defect`, Minor) — Resolved: the Implementation View names `CubaCorpPortal.sln` as generated by `.github/workflows/ci.yml` at every run.
-
-All other 14 points of the SAD list Pass, and the architecture's substance holds: ten interface contracts, six ADRs each with context, alternatives and consequences, every race-sensitive invariant a store constraint, the Deployment View inside the corporate network with Keycloak and AD left undeployed, the Risk-driven validation plan binding R003, R005, R006, R004, R001 to a mechanism and a closing stage.
+Traceability: COMP-001 – COMP-009 all hang from their `Derives`/`Realizes` sources in the tree; no component is «NO TRACE».
 
 #### Design Model
 
-**Design Model#F1** — `trace-gap`, **Major**. The Traceability table declares a `Realizes` row for each of CLS-001 – CLS-017 (the boundary and controller classes of COMP-001), but the trace tree carries no link for any of them: `model_get_upstream` returns no trace link for CLS-001, CLS-006 or CLS-012, while CLS-018 and CLS-019 onwards hang correctly. The whole web-surface layer declared in "Boundary Classes and Navigation Map" therefore hangs under no use case, so the declared rows and the chain disagree. *Remediation:* register the `Realizes` edges for CLS-001 – CLS-017 exactly as the table states them, and re-check that the table and the graph name the same set.
+Approved on the technical lens. All four prior findings closed as Resolved: the `Realizes` rows of CLS-001 – CLS-017 are in the trace tree (Design Model#F1 closed); the CLS-020 state machine declares exactly the three `DayState` values with `IsCorrected` as a flag (Design Model#F2 closed); SEQ-008 carries UC-002 EX1 and EX3 and SEQ-003 carries UC-010 A4 (Design Model#F3 closed); `toLocal` of INT-010 is now called in SEQ-002, SEQ-007 and SEQ-008 (Design Model#F4 closed). No new defect: 19 points Pass, 2 NotApplicable (the capsule points — real-time-system = false, the model carries no Capsules section).
 
-**Design Model#F2** — `contained-defect`, Minor. The CLS-020 ClockingDay state machine names four states (None, Open, Complete, Corrected) while the `DayState` enumeration declares three (None, Open, Complete) and correction is the separate flag `IsCorrected`; SEQ-008 also describes the list as "None | Open | Complete | Corrected". *Remediation:* state one set — add Corrected to the enumeration, or restate the Corrected state as Complete/Open with `IsCorrected = true`.
-
-**Design Model#F3** — `contained-defect`, Minor. Three declared alternative/exception flows carry no branch in their realization: UC-002 EX1 (store unreadable) and UC-002 EX3 (a day holding more than one pair shown as recorded) in SEQ-008, and UC-010 A4 (an HR actor's entry offers the category action) in SEQ-003. *Remediation:* add the three branches, or state in the realization note which element carries each.
-
-**Design Model#F4** — `contained-defect`, Minor. `toLocal(instant : DateTime)` of INT-010 ICorporateClock is declared in the Interface Contracts and on CLS-032 and is called by no use-case realization — every message in SEQ-001 – SEQ-008 reaches `utcNow`, `todayInMadrid`, `monthBoundary` or `toUtc` only. *Remediation:* show the display conversion in the realizations that render local times, or drop `toLocal` from INT-010 and name the operation that serves the display.
-
-All other 15 points Pass, and the design's substance holds: 19 analysis classes each landing in one of the nine subsystems, 39 design classes, ten interface contracts with preconditions and postconditions, the four stored records with their constraints and indexes, the eight design decisions (D1–D8) each naming the class and the interface that hold it, and the boundary/navigation map covering all six screens with every forbidden control declared absent.
-
-#### Iteration Plan
-
-**Iteration Plan#F5** — `consumed-defect`, **Major**. The boundary the plan fixes for Elaboration 2 does not name the highest-exposure risk the Risk List carries. "Next iteration plan" → "Risk confronted first" opens on R003 and lists R006, R001, R004, R005 then R007 and R002 — R008 (P4 × I4 = 16, High, raised at the Elaboration 1 close) is absent, while the Risk List states "R008 precedes that order and opens Elaboration 2" and names the rework of PR #1 (Issue #6) and the idempotent solution sync (Issue #2) as the first work of the next iteration. The "What it must add" row omits that rework too. The Software Architect, the Implementer and the Integrator plan Elaboration 2 from this row. *Remediation:* restate "Next iteration plan" against the Risk List as it stands — put R008 first with the work its avoidance names (Issue #6, Issue #2), then the confrontation order of the mechanism measures; add the rework to "What it must add".
-
-**Iteration Plan#F6** — `contained-defect`, Minor. The LCA readiness assessment answers "Is anything blocking?" with "No known blocker", while the issue tracker holds Issue #6 (`severity:blocker`, `priority:critical`) and the Test Case records the smoke gate Fail with all 55 cases Blocked. *Remediation:* restate the row against the tracker and the Test Case.
-
-Prior findings reconciled: **#F1** — Resolved (work item 17 now names the Test Evaluation Summary as produced; E8 binds the risk measures; the Change Request wording is "once a change request exists"). **#F2** — Resolved (the gantt carries one ordinal tick per iteration and its note states no duration in days is claimed; the Inception actual is carried in tokens and elapsed time). **#F3** — Resolved (the plan declares the confrontation order follows the architectural stage sequence, and names the same sequence as the Risk List and the SAD Use-Case View). **#F4** — Resolved (the Evaluation Criteria state no column states another role's artifact status; the readiness assessment is restated against the artifacts as they stand: "Is the architecture baselined? | Yes, on the documents", "Is the architecture proven? | No", "Is the milestone achieved? | Not yet").
-
-All other 9 points Pass: six objectives with their evidence, the milestone sequence and 22 work items each with an owning role, every work item a stage the IARI process runs in Elaboration, all eleven UCs named, no spend figure invented, no human unit and no calendar date, both required diagrams present.
+Traceability: CLS-001 – CLS-039, ACL-001 – ACL-019, INT-001 – INT-010, SEQ-001 – SEQ-008 and TBL-001 – TBL-004 all hang in the tree. The two «SUSPECT» edges sit on SEQ-002 → UC-003 and SEQ-008 → UC-002 — recorded against the Use-Case Model, whose steward has not reviewed the changed end (Use-Case Model#F2).
 
 #### Use-Case Model
 
-**Use-Case Model#F1** — `contained-defect`, Minor. The screen inventory assigns SCR-02 Clocking history to UC-002 alone, while the mandatory design input renders an `[Export CSV (HR)]` control in the clocking-history card header and the Design Model records SCR-02 as a second entry point to UC-003's export — stating the divergence in its own text. *Remediation:* amend the SCR-02 row to name UC-003 as the second use case rendering there.
+Approved on the technical lens with one Major finding. Use-Case Model#F1 is closed as Resolved: the SCR-02 screen-inventory row now names UC-003 through the HR-only `[Export CSV (HR)]` control and the screen inventory is one set with the Design Model. All eleven use cases are specified at Elaboration depth, 1:1 to FR-001 – FR-011, with the three High-volatility use cases (UC-001, UC-003, UC-010) agreeing with the architecture.
 
-All other 19 points Pass (9 NotApplicable — the BIZ- family, Business Modeling INACTIVE): eleven UCs 1:1 to FR-001 – FR-011, all carrying Trigger/Precondition/Postcondition, alternatives and exceptions, main flows of three to nine steps, and an activity diagram that agrees with the text; no cross-cutting mechanism modelled as a use case; the three High use cases are the architectural-significant ones.
-
-#### Development Case
-
-**Development Case#F1** — `contained-defect`, Minor. The "Risk profile" row of the Organization assessment repeats a count and an ordering the Risk List no longer holds: it records seven risks with R003 (15, High) highest, while the Risk List carries eight — R008 (P4 × I4 = 16, High) heads the Scoring record. *Remediation:* restate the row against the Risk List as it now stands, or cite the Risk List instead of repeating the scores.
-
-All other 12 points Pass: a thin plug-in over the baseline (no roster, catalog or intensity matrix restated); intensity per canonical matrix with no deviation; Business Modeling and Discovery INACTIVE with their reasons; all six OPTIONAL triggers NOT TRIGGERED with the project fact each is judged on; no ownership reassigned; tool references by path and owner only; the measurement policy states what this project does with each quantity.
+- **Use-Case Model#F2** (Major, `trace-gap`) — two trace links into this artifact stand «SUSPECT → System Analyst» in the trace tree: SEQ-002 → UC-003 and SEQ-008 → UC-002 (Realizes). The Design Model changed both realizations — SEQ-002 gained the second export entry point (UC-003 A4 / UC-002 A4) and SEQ-008 gained the branch that renders the control — and the System Analyst, steward of the trace repository, has not reviewed the changed end. The System Analyst reviews the two realizations against the flows this artifact already declares and clears both links.
 
 #### Supplementary Specification
 
-No finding. 10 of 10 points Pass: all four NFR-NNN and all sixteen CON-NNN carried; every requirement states its declared source and a verifiable threshold with its unit; the NFR-002 thresholds are end-to-end as declared; no value invented where the scope gives none ("Figures the declared scope does not give" table); no `TBD` and no open question left in the text.
+No finding. All ten points Pass: NFR-001 – NFR-004 and CON-001 – CON-016 each carried, each sourced, each verifiable with its threshold or condition, none fixing a design the declared input does not fix, none in conflict with the Vision or the Use-Case Model, no TBD left in the text.
 
 #### Vision
 
-No finding. 12 of 12 points Pass. **Vision#F1** (Minor, Inception) is Resolved: the Features section now opens with "Volatility is not restated here: the Use-Case Model owns that value" and the table carries no Volatility column.
+No finding. Twelve of twelve points Pass: four stakeholders, thirteen declared exclusions under «Not in scope», FR-001 – FR-011 each answered by a feature, every feature consistent with every declared constraint, actors named as the Use-Case Model names them.
 
 #### Risk List
 
-No finding. 10 of 11 points Pass; one NotApplicable (RSK-RETIRED — no risk retired this iteration, which the List states). **Risk List#F1** (Minor, Inception) is Resolved: the scale is now cited directly to the IARI baseline. Eight risks are scored on the IARI scale with a magnitude that is the band of the exposure (R008 16, R003 15, R005 10, R001/R004/R006 9, R007 8, R002 6); the two accepted Significant risks cite the STK-003 Riskpolicy grant; every risk names its owner, its strategy and the stage that confronts it.
+No finding. Eleven of eleven points Pass: the scale is cited not defined, every risk scored with the band of its product (R008 5×4=20 High, R003 3×5=15 High, R009 raised at 3×3=9 Significant), a strategy per risk with the stage that removes its cause, an owner per risk, the accepted Significant risks citing the Riskpolicy grant for STK-003, and the confrontation order named as the architecture's with the rule that sets it. No risk is recorded retired, and the List says so.
+
+#### Iteration Plan
+
+One Minor finding stands; the two Major findings of the previous milestone (Iteration Plan#F5, #F6) are closed as Resolved — "Risk confronted first" now opens on R008 with its avoidance work and "Is anything blocking?" answers Yes naming Issue #6.
+
+- **Iteration Plan#F7** (Minor, `contained-defect`) — the roadmap gantt note and the Stretch 4 note of the critical chain state R008 (P4 × I4 = 16, High) while this artifact's own "What it inherits" row cites R008 at P5 × I4 = 20 from the Risk List. One artifact, two magnitudes; cite the Risk List or restate both to 20.
 
 #### Test Evaluation Summary
 
-**Test Evaluation Summary#F2** — `contained-defect`, Minor. "Defects and Incidents" does not list every open defect the repository tracks: it lists Issue #4, #2 and #5 and omits Issue #6 (`severity:blocker`, `priority:critical`), raised by the Tester's own Architecture Test Execution and the record of the smoke-gate failure this summary's whole Test Summary rests on. *Remediation:* add Issue #6 with its labels and what it puts at risk.
+Three Minor findings stand: Test Evaluation Summary#F2 (Issue #6 listed) and #F4 (High-risk count dropped, R008 row added) are closed as Resolved; #F3 is recorded again, and two new ones are recorded.
 
-**Test Evaluation Summary#F3** — `contained-defect`, Minor. The CI evidence cited throughout is a superseded run (51934064508 at 77c3f76) while `main` stands at run 51941776330, commit db667416 — the build the Test Case names as the build under test and Issue #6 is raised against. *Remediation:* restate the CI evidence against the current run.
+- **Test Evaluation Summary#F3** (Minor, `contained-defect`, recorded again) — the summary still cites run 51960603471 at `3bf724b8` as "the CI signal of this iteration" while `main` now stands at run 51961594495, commit `b36ad169` — the build the Test Case records as the build under test. One build per summary and Test Case.
+- **Test Evaluation Summary#F5** (Minor, `contained-defect`) — R008 stated at P4 × I4 = 16 in "Testing risks", in "Measures taken against the mission" and in §Conclusions while the Risk List holds 20, in an artifact that opens the same table with "the scores are cited from the Risk List, which owns them".
+- **Test Evaluation Summary#F6** (Minor, `contained-defect`) — "Defects and Incidents" omits two open `nature:defect` issues: Issue #13 (`severity:major`, `priority:high`, `cr:logged` — PR #1 targets the superseded workspace `iteration/E1`) and Issue #12 (`severity:minor`, `priority:low`).
 
-**Test Evaluation Summary#F4** — `contained-defect`, Minor. §Conclusions repeats a count of High risks the Risk List — the owner of the scores — does not hold: the closing paragraph writes "R003 (UC-001, COMP-002, the one High risk)". At this milestone the Risk List carries two High risks: R008 (P4 × I4 = 16, raised at the Elaboration 1 close) and R003 (P3 × I5 = 15). R008 is named nowhere in this artifact, and the "Testing risks — what a test can confront and what no test confronts" table enumerates only R002 and R007 as confronted by no test. The measure order the paragraph states holds (R003 first among the mechanism measures, as the Iteration Plan and the SAD Use-Case View give it); the count it is phrased on is not the owner's, and the one risk raised at this close is absent from the table a milestone reader checks for what no test confronts. *Remediation:* drop the count and cite the Risk List — "R003 (P3 × I5 = 15, High)" — add an R008 row to the "Testing risks" table naming it confronted by no test and what closes it (the rework of PR #1, Issue #6, the idempotent solution sync, Issue #2, then the five measures), and name both High risks wherever the artifact enumerates the open risks.
-
-Prior finding reconciled: **#F1** (`unsourced-figure`, Major) — Resolved: the unsourced percentage is gone and the Metrics section states that test effort is not sized until a test execution exists to size it from.
-
-All other 6 points Pass: the Evaluation Mission is stated and judged; every figure comes from the Test Case verdicts or a CI run by id; what no test confronts is stated with the risk it leaves; the Conclusions state the mission is not met and recommend carrying the five measures into Elaboration 2.
+The mission verdict itself holds: 0 of 5 architecture measures taken, 57 of 57 test cases Blocked, the blocker named (Issue #6).
 
 #### Test Case
 
-**Test Case#F1** — `contained-defect`, Minor. The Test Case Catalog coverage-map legend note states "No gap sits at exposure 15, 12 or 11: every idea of the one High risk carries a registered case", and the measure-order diagram repeats "The one High risk" against R003. The Risk List — the owner of the risk scores — carries two High risks at this milestone: R008 (P4 × I4 = 16, raised at the Elaboration 1 close) and R003 (P3 × I5 = 15). The coverage fact the sentence states holds (the highest uncovered exposure in Coverage Gaps is 10, rank 5); the count it is phrased on is not the one the owner gives. *Remediation:* drop the count and cite the Risk List — "every idea of R003 (P3 × I5 = 15) carries a registered case" — and name R008 (P4 × I4 = 16, High) wherever the artifact enumerates the risks no test confronts, as that table already does for R002 and R007.
+One Minor finding stands; Test Case#F1 is closed as Resolved (the High-risk count is gone and an R008 row is in "What no test confronts").
 
-All other 13 points Pass: 55 test cases each with failure scenario, threshold, level and observable interface point; every UC-001 – UC-011 and NFR-001 – NFR-004 covered by at least one TC; 16 coverage gaps enumerated by exposure rank with their targets; verdicts name the build (db667416) and every Blocked verdict names its blocker and Issue #6; trace edges registered for all 55.
+- **Test Case#F2** (Minor, `contained-defect`) — three occurrences attribute R008 at P4 × I4 = 16 to the Risk List ("as the Risk List scores it" — the coverage-map note, the "What no test confronts" row and the Coverage Gaps closing paragraph) while the Risk List now scores R008 at P5 × I4 = 20. Restate to 20 or drop the figure and cite the identifier.
+
+Traceability: TC-001 – TC-057 each carry a `Tests` edge (66 registered); every UC-001 – UC-011 and NFR-001 – NFR-004 is reached; the twenty uncovered ideas are enumerated in Coverage Gaps with their exposure, rank 1 (exposure 15, the press key the clocking card must carry) at the top.
 
 #### Change Request
 
-No finding. 9 of 12 points Pass; 3 NotApplicable (no stakeholder rework, no CR closed as complete yet, not Transition). The register matches the tracker exactly: three `change-request` issues (#6, #2, #4), all `cr:approved` with an executor, none deferred or waiting for the Architect; Issue #5 correctly outside the register.
+- **Change Request#F1** (Major, `consumed-defect`) — the ledger every role reads to find the change request that names it is stale: the tracker holds eight change-request issues with six open, while the Register lists seven, the Register metrics count five open, and "Decisions and Status" carries five rows. The missing one is Issue #13 — `change-request`, `cr:logged`, `severity:major`, `priority:high`, raised by the Integrator at this iteration close: PR #1's base is the superseded workspace `iteration/E1`, so an approved rework would not reach the `iteration/E2` iteration-close PR. No executor reads from this ledger that the productive branch must be moved onto the integration line before the merge. Register Issue #13 with its tracker labels and restate the register and its metrics against the tracker.
 
-#### SCM state — no phase-discipline finding
+#### Development Case
 
-PR #1 (`feature/E1-R003-clocking-press` → `iteration/E1`) is the evolutionary architectural mechanism retiring R003 — legitimate Elaboration work based on the integration line. In scope, already held CHANGES_REQUESTED by the Code Reviewer lens, and not flagged here. PR #3 (`chore/remove-stray-paths` → `main`) removes two stray paths under approved Issue #4, carries no product code and no Construction-scope work; it was inspected and left open to its scheduled Elaboration 2 stage. No `scm-phase-discipline` finding.
+No finding. Thirteen of thirteen points Pass: deltas only, no baseline restated, intensity per canonical matrix, Business Modeling INACTIVE on `business-process-led = false`, Discovery INACTIVE per baseline, a verdict with its project fact for each of the six optional triggers, ownership untouched, tool references by path and owner. Development Case#F1 (the stale Risk profile count) is closed as Resolved.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I1 -->

@@ -3,6 +3,12 @@
 - Status: Draft
 - Milestone Target: end of Elaboration — not yet achieved
 
+## Design Overview
+
+The design model of the Cuba Corp Portal for Elaboration 1. It refines the nine elements the Software Architecture Document baselined into 19 analysis classes and 39 design classes, states ten subsystem-boundary interface contracts with their preconditions and postconditions, and realizes the eleven declared use cases as object collaborations. Where this model and the Software Architecture Document disagree, the architecture holds and this model is defective.
+
+Detailed content follows below.
+
 ## Domain Model
 
 ### Analysis classes
@@ -648,9 +654,8 @@ end note
 @enduml
 ```
 
-The remaining seven use cases (UC-002, UC-005 – UC-009, UC-011) are realized by the same design classes and add no collaboration of their own: each reads or writes through CLS-020/CLS-021, CLS-028, CLS-035 and CLS-032 exactly as the sequences above do.
-
 ## Design Packages and Classes
+
 ### Package COMP-002 Clocking Record and COMP-003 Clocking Report
 
 ```plantuml
@@ -1237,7 +1242,125 @@ end note
 
 No design class exists that is not reachable from an analysis class above, and every analysis class above has at least one design class. Package dependencies run from the web surface inward and never the reverse; every one crosses an interface.
 
+## Interface Contracts
+
+The ten subsystem-boundary interfaces the architecture baselined, restated at the design level: each operation's signature, its precondition and what it guarantees afterwards. An interface here is a compile-time contract — a caller outside the offering subsystem may reach it and no other member of that subsystem.
+
+`INT-001` – `INT-010` number the ten contracts; they are the interfaces the Software Architecture Document named as `IClockDay`, `IMonthReport`, `INewsFeed`, `INewsEditorial`, `IPersonLookup`, `ICategoryLink`, `IAuditedWrite`, `ISessionIdentity`, `IPortalStore` and `ICorporateClock`.
+
+```plantuml
+@startuml
+title Interface contracts - the ten subsystem boundary interfaces and the class of each subsystem that implements one
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+interface "INT-001 IClockDay\nCOMP-002" as I1
+interface "INT-002 IMonthReport\nCOMP-003" as I2
+interface "INT-003 INewsFeed\nCOMP-004" as I3
+interface "INT-004 INewsEditorial\nCOMP-004" as I4
+interface "INT-005 IPersonLookup\nCOMP-005" as I5
+interface "INT-006 ICategoryLink\nCOMP-005" as I6
+interface "INT-007 IAuditedWrite\nCOMP-006" as I7
+interface "INT-008 ISessionIdentity\nCOMP-007" as I8
+interface "INT-009 IPortalStore\nCOMP-008" as I9
+interface "INT-010 ICorporateClock\nCOMP-009" as I10
+
+class "CLS-012..CLS-017\ncontrollers\nCOMP-001" as WEB <<consumer>>
+class "CLS-019 ClockingService" as S19
+class "CLS-023 MonthReportService" as S23
+class "CLS-036 NewsFeedService" as S36
+class "CLS-037 NewsEditorialService" as S37
+class "CLS-026 DirectoryQueryService" as S26
+class "CLS-028 CategoryLinkStore" as S28
+class "CLS-035 AuditedWriteService" as S35
+class "CLS-030 SessionIdentityProvider" as S30
+class "CLS-039 PortalDataStore" as S39
+class "CLS-032 CorporateClock" as S32
+
+WEB ..> I1
+WEB ..> I2
+WEB ..> I3
+WEB ..> I4
+WEB ..> I5
+WEB ..> I6
+WEB ..> I8
+I1 <|.. S19
+I2 <|.. S23
+I3 <|.. S36
+I4 <|.. S37
+I5 <|.. S26
+I6 <|.. S28
+I7 <|.. S35
+I8 <|.. S30
+I9 <|.. S39
+I10 <|.. S32
+
+S19 ..> I5
+S19 ..> I7
+S19 ..> I9
+S19 ..> I10
+S23 ..> I5
+S23 ..> I6
+S23 ..> I9
+S23 ..> I10
+S26 ..> I6
+S28 ..> I7
+S28 ..> I9
+S37 ..> I7
+S37 ..> I9
+
+note bottom of I7
+  INT-007 is implemented by CLS-035 and called only inside a
+  transaction the caller opened on I9 (NFR-001, R005).
+end note
+@enduml
+```
+
+### Interface contracts — operations, preconditions, postconditions
+
+| Interface | Operation | Precondition | Postcondition |
+|---|---|---|---|
+| INT-001 `IClockDay` | `status(adUserId) : ClockingDayStatus` | `adUserId` is the session actor's (INT-008); the caller is authenticated | Returns the day state for the actor's Europe/Madrid calendar date: `None`, `Open` or `Complete`; read only |
+| INT-001 `IClockDay` | `press(adUserId, pressId : Guid) : ClockingDayStatus` | `pressId` is client-generated, one per press; `adUserId` is the session actor's | Exactly one `ClockingRecord` exists for (adUserId, workDate, pressId). A repeat returns the stored row and creates none. The recorded time is server UTC at the first accepted request. A press on a complete day is refused — CON-006 |
+| INT-001 `IClockDay` | `correct(adUserId, workDate, times, reason, actorAdUserId) : ClockingDayStatus` | `actorAdUserId` is a member of the HR AD group (CON-011); `reason` is non-blank; `times` are in Europe/Madrid and break no day shape (CON-006) | One `ClockingRecord` with `Source = HrCorrection` is appended and one `AuditEntry` written in the same transaction, or neither. The earlier record is untouched — CON-010 |
+| INT-001 `IClockDay` | `ownMonth(adUserId, month) : ClockingDay list` | `adUserId` is the session actor's | One `ClockingDay` per calendar date of the month that holds at least one clocking; no row for a day with none |
+| INT-002 `IMonthReport` | `month(month : YearMonth) : MonthReport` | caller is in the HR AD group (CON-011) | One row per employee per day that holds at least one clocking within the Europe/Madrid month bound from INT-010; read only |
+| INT-002 `IMonthReport` | `exportCsv(month) : string` | as above; Active Directory is reachable for the `FullName` resolution | Exactly eight columns in the FR-005 order; `ClockOut` and `HoursWorked` empty — never zero — when the clock-out is missing; `Corrected = Y` where HR touched the day, `N` otherwise; the month boundary is Europe/Madrid (CON-004) |
+| INT-003 `INewsFeed` | `list(category) : NewsItem list` | caller is authenticated | Published items only, newest-first by `PublishedOn`, optionally narrowed to one category; an unpublished item is never returned (CON-012) |
+| INT-003 `INewsFeed` | `featured() : NewsItem` | caller is authenticated | Zero or one item — never two (CON-013) |
+| INT-003 `INewsFeed` | `read(newsItemId) : NewsItem` | caller is authenticated | The published item, or nothing when it is unpublished or unknown |
+| INT-004 `INewsEditorial` | `publish(item, featured, actorAdUserId) : NewsItem` | `actorAdUserId` in the HR AD group; title, body, date and category present | The item is stored `Published` with author and timestamp, and its audit row is written in the same transaction; `featured = true` unsets any previous featured item in the same transaction (CON-013) |
+| INT-004 `INewsEditorial` | `edit(newsItemId, item, featured, actorAdUserId) : NewsItem` | as above; the item is published | The item is updated in place with its state still `Published`; one audit row is written; the earlier values survive in the audit trail (FR-003) |
+| INT-004 `INewsEditorial` | `unpublish(newsItemId, actorAdUserId) : NewsItem` | `actorAdUserId` in the HR AD group | `State = Unpublished`; the record stays; if it was featured the flag is cleared and no other item is promoted (CON-012, CON-013) |
+| INT-004 `INewsEditorial` | `setFeatured(newsItemId, flag, actorAdUserId) : NewsItem` | `actorAdUserId` in the HR AD group | At most one row holds `IsFeatured` after the call, whichever item carried it before; one audit row is written (CON-013) |
+| INT-005 `IPersonLookup` | `search(term, department, office, category) : DirectoryEntry list` | caller is authenticated | One live LDAP read per call, filtered server-side, projected to the six AD attributes, paged; no local copy and no cache is written; an attribute AD holds empty is returned empty (CON-002, R001); the category filter narrows the result and decides no access (CON-014) |
+| INT-005 `IPersonLookup` | `detail(adUserId) : DirectoryEntry` | caller is authenticated | The six AD fields plus the joined category for one user id; no write path exists |
+| INT-005 `IPersonLookup` | `resolveNames(adUserIds) : NameMap` | caller is authenticated | The name of each id in one LDAP query, for the export; a missing id is absent from the map, never invented |
+| INT-006 `ICategoryLink` | `forUserIds(adUserIds) : CategoryMap` | caller is authenticated | The category per id in one store query; an id with no link is absent from the map — absent is a valid state (CON-009) |
+| INT-006 `ICategoryLink` | `assign(adUserId, category, actorAdUserId) : void` | `actorAdUserId` in the HR AD group; `category` is one of the four values (CON-001) | The two-column link is upserted and one audit row (who, when) is written in the same transaction; nothing is written to Active Directory (CON-002, CON-016) |
+| INT-006 `ICategoryLink` | `clear(adUserId, actorAdUserId) : void` | `actorAdUserId` in the HR AD group | The link row is removed and one audit row is written in the same transaction; no default value is substituted (CON-009) |
+| INT-007 `IAuditedWrite` | `append(entry : AuditEntry) : AuditEntry` | the caller holds an open `IPortalStore` transaction | Exactly one audit row is inserted in that transaction; on failure the caller's transaction rolls back — the audited write does not land. The only way an audit row is written (NFR-001, R005) |
+| INT-008 `ISessionIdentity` | `current() : SessionIdentity` | an authenticated OIDC session exists (CON-003) | Returns `AdUserId`, `sAMAccountName` and `IsHr` as resolved at sign-in from AD group membership; the identity is never read from a request parameter (CON-008, CON-011) |
+| INT-009 `IPortalStore` | `inTransaction(work) : void`, `commit() : void`, `rollback() : void` | — | One transactional handle over the four stored records. The invariants are indexes in the store: the unique key on (AdUserId, WorkDate, PressId), the day-pair key, and the partial unique index over `IsFeatured`. A violation is refused, not repaired (CON-006, CON-013, R003) |
+| INT-010 `ICorporateClock` | `utcNow() : DateTimeOffset`, `todayInMadrid() : DateOnly`, `monthBoundary(month) : DateRange`, `toUtc(local, date) : DateTimeOffset`, `toLocal(instant) : DateTime` | — | Every date and instant the portal stores or displays comes through this contract: UTC at the store, the Europe/Madrid calendar date and month boundary at the edges (CON-004). No class calls a date function or a timezone conversion directly |
+
+### Where each interface is called from
+
+| Interface | Called by | Never called by |
+|---|---|---|
+| INT-001 `IClockDay` | CLS-012 ClockingController, CLS-013 ClockingHistoryController, CLS-017 ClockingReportController | CLS-001, CLS-006 itself — the boundary class holds no rule |
+| INT-002 `IMonthReport` | CLS-017 ClockingReportController | a class outside COMP-001 |
+| INT-003 `INewsFeed`, INT-004 `INewsEditorial` | CLS-014 NewsController, CLS-016 PublishNewsController | CLS-003, CLS-005, CLS-010 directly |
+| INT-005 `IPersonLookup`, INT-006 `ICategoryLink` | CLS-015 DirectoryController; INT-005 also from CLS-023, INT-006 from CLS-023 | CLS-031 directly — the adapter is reached through its port only |
+| INT-007 `IAuditedWrite` | CLS-019, CLS-028, CLS-037 | the web surface — no controller writes an audit row itself |
+| INT-008 `ISessionIdentity` | every controller | no class reads an identity from a request parameter |
+| INT-009 `IPortalStore` | CLS-028, CLS-035, CLS-037, CLS-039's own stores | the web surface — no controller opens a transaction |
+| INT-010 `ICorporateClock` | CLS-019, CLS-023, CLS-028, CLS-037 | any class that calls `DateTime.Now` or a timezone conversion directly |
+
 ## Boundary Classes and Navigation Map
+
 The user-interface realization of the Use-Case Model: the screens of the portal, the boundary and controller classes that own them, the navigation topology that connects them, the wireframes the Implementer builds from, and the UI patterns every screen follows. The visual layer is governed by the mandatory design input `docs/inputs/employee-portal-design.html` — layout, components, states, palette, typography, the three views and the HR Administrator actions. A departure from it is a Change Request with `impact:architectural`.
 
 Everything in this section is derived from the Use-Case Model's **UI interaction flows** subsection and from CON-011 (two authorization levels), CON-013 (one featured item), CON-015 (current Chrome and Edge) and NFR-002 (3 s page load, 1 s clocking press).

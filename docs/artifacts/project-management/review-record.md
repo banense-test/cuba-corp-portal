@@ -2231,6 +2231,66 @@ end note
 @enduml
 ```
 
+#### Sanction — Lifecycle Architecture milestone, Elaboration iteration 1
+
+**Verdict: NO-GO. The LCA milestone is not achieved and the phase does not advance. Elaboration iterates (Elaboration 2).**
+
+The review was moderated satisfactory by the Review Coordinator (round 3 closed, three concerns raised and all three upheld, none unanswered), my three assigned artifacts carry my inspection of this milestone (Risk List, Iteration Plan, Iteration Assessment — every point of each list answered), and no Critical finding is open. The sanction question is therefore put to the stakeholder, once.
+
+**Stakeholder confirmation: CONFIRMED**
+**Stakeholder sanction: REFUSED**
+
+| Question put to the stakeholder | Answer |
+|---|---|
+| Do you accept the Iteration Plan for this Elaboration iteration (its scope, its sequence of work, and the resources it commits)? | Yes |
+| LCA review — my verdict: No-Go. Open defects at this milestone: 0 Critical, 8 Major. Knowing this, do you sanction advancing past the Lifecycle Architecture milestone? | No |
+| Anything the team must know — a decision, a correction, a priority. | Not answered |
+
+Stakeholder acceptance: "Yes — do you accept the Iteration Plan for this Elaboration iteration (its scope, its sequence of work, and the resources it commits)? Yes"; "LCA review — my verdict: No-Go. Open defects at this milestone: 0 Critical, 8 Major. Knowing this, do you sanction advancing past the Lifecycle Architecture milestone? No". No reason was given with the refusal and none is recorded for the stakeholder.
+
+```plantuml
+@startuml
+title LCA sanction gate - stakeholder answer, Elaboration iteration 1
+
+hide empty methods
+
+[*] --> Moderated
+state "Review moderated satisfactory" as Moderated
+state "Sanction question put to the stakeholder" as ASKED
+state "Elaboration 1 Iteration Plan accepted" as ACC
+state "Sanction of the LCA refused" as REF
+state "Elaboration iterates - Elaboration 2" as ITER
+
+Moderated --> ASKED : no Critical finding open
+ASKED --> ACC : Stakeholder confirmation: CONFIRMED
+ASKED --> REF : Stakeholder sanction: REFUSED
+ACC --> REF
+REF --> ITER : requiresIteration = true
+ITER --> [*]
+
+note bottom of REF
+  Eight Major findings open at this milestone.
+  The LCA milestone is not achieved and no phase
+  advances. No reason was given with the refusal.
+end note
+@enduml
+```
+
+| What the sanction rests on | State at this review |
+|---|---|
+| Review moderated satisfactory | Yes — three concerns raised, three upheld, none left without an answer |
+| Management Reviewer inspection at this milestone | Risk List 11 of 11 Pass, Iteration Plan 11 of 13 Pass, Iteration Assessment 7 of 8 Pass |
+| Open Critical findings | 0 |
+| Open Major findings | 8 — Iteration Plan#F4 (this lens), Iteration Plan#F5 and Implementation Model#F1 (Reviewer lens), Implementation Model#F1–#F4 (Code Reviewer lens), Design Model#F1 (Reviewer lens) |
+| Open Minor findings | 17 |
+| Stakeholder confirmation of what the milestone reviews | CONFIRMED |
+| Stakeholder sanction to advance | REFUSED |
+| Verdict recorded | `requiresIteration = true` — Elaboration iterates |
+
+The eight Major findings hold the milestone and the stakeholder withheld the sanction; both point the same way. The remedy is Elaboration 2: the Implementer reworks PR #1 against Implementation Model#F1–#F4 (wire the OIDC client CON-003 provides, expose the entry points the Design Model names, restore the six-project `ProjectReference` layout once the solution sync is idempotent, ship the store and entry-point tests), the Code Reviewer re-reviews and approves, the Integrator merges the iteration-close PR and tags the baseline, the Software Architect runs the Architecture Baseline Gate, and the Tester takes the five architecture measures in the confrontation order — R003 (UC-001) → R006, R001 (UC-010) → R004 (UC-003) → R005 (UC-004) — re-scoring each risk on its recorded measure and on nothing else. The Project Manager restates the Elaboration 2 boundary against the Risk List (Iteration Plan#F4, #F5).
+
+No declared scope is cut or deferred to reach the gate: the remedy for a phase that cannot close is another iteration, never a scope cut.
+
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
 

@@ -2416,7 +2416,6 @@ The edges below are registered in the trace graph; the tables are declared in th
 | TBL-004 | CLS-028, CLS-027 | Specifies | — |
 
 ## Boundary Classes and Navigation Map
-
 The user-interface realization of the Use-Case Model: the screens of the portal, the boundary and controller classes that own them, the navigation topology that connects them, the wireframes the Implementer builds from, and the UI patterns every screen follows. The visual layer is governed by the mandatory design input `docs/inputs/employee-portal-design.html` — layout, components, states, palette, typography, the three views and the HR Administrator actions. A departure from it is a Change Request with `impact:architectural`.
 
 Everything in this section is derived from the Use-Case Model's **UI interaction flows** subsection and from CON-011 (two authorization levels), CON-013 (one featured item), CON-015 (current Chrome and Edge) and NFR-002 (3 s page load, 1 s clocking press).
@@ -2426,6 +2425,8 @@ Controller and boundary classes declared here carry `CLS-NNN` identifiers from t
 ### Navigation Topology
 
 A state machine over the six screens and the three dialogs. Every transition carries the user action that fires it and, where a condition decides it, the guard in brackets. No screen exists for permissions, for audit or for a news archive — none is in scope (CON-011, NFR-001, CON-012).
+
+The shell carries the sidebar on all six screens, so every screen has the same four employee entries and — for a member of the HR AD group — the same three HR entries. The topology therefore has no dead end and no screen reachable by one route only.
 
 ```plantuml
 @startuml
@@ -2441,7 +2442,7 @@ state "SCR-SIGNIN\nKeycloak OIDC sign-in (CON-003)" as SIGNIN
 state "SCR-01 Home" as S1
 state "SCR-02 Clocking history" as S2
 state "SCR-03 News" as S3
-state "SCR-04 Directory\n(in-scope state: category management,\nHR AD group only)" as S4
+state "SCR-04 Directory\n[state: category management -\nHR AD group only]" as S4
 state "SCR-05 Publish news" as S5
 state "SCR-06 Clocking report" as S6
 state "D-EDIT Edit news form" as DEDIT
@@ -2452,23 +2453,39 @@ state "END Session ended" as END
 SIGNIN --> S1 : [session established]
 SIGNIN --> END : [authentication refused]
 
+' The shell carries the sidebar on all six screens: four employee
+' entries to everyone, three HR entries to the HR AD group (CON-011).
 S1 --> S2 : sidebar [Clock In/Out]
 S1 --> S3 : sidebar [News] / [View all news]
-S1 --> S4 : sidebar [Directory]
-S1 --> S4 : sidebar [Worker categories]\n[actor in HR AD group] - opens the\ncategory-management state of SCR-04
-S1 --> S5 : sidebar [Publish news]\n[actor in HR AD group]
-S1 --> S6 : sidebar [Clocking report]\n[actor in HR AD group]
-
-S2 --> S1 : sidebar [Home]
+S1 --> S4 : sidebar [Directory] / [Worker categories][HR]
 S2 --> S3 : sidebar [News]
-S2 --> S4 : sidebar [Directory]
-
-S3 --> S1 : sidebar [Home]
+S2 --> S4 : sidebar [Directory] / [Worker categories][HR]
 S3 --> S2 : sidebar [Clock In/Out]
-S3 --> S4 : sidebar [Directory]
-S4 --> S1 : sidebar [Home]
+S3 --> S4 : sidebar [Directory] / [Worker categories][HR]
 S4 --> S2 : sidebar [Clock In/Out]
 S4 --> S3 : sidebar [News]
+S2 --> S1 : sidebar [Home]
+S3 --> S1 : sidebar [Home]
+S4 --> S1 : sidebar [Home]
+S5 --> S1 : sidebar [Home]
+S5 --> S2 : sidebar [Clock In/Out]
+S5 --> S3 : sidebar [News]
+S5 --> S4 : sidebar [Directory] / [Worker categories][HR]
+S6 --> S1 : sidebar [Home]
+S6 --> S2 : sidebar [Clock In/Out]
+S6 --> S3 : sidebar [News]
+S6 --> S4 : sidebar [Directory] / [Worker categories][HR]
+
+S1 --> S5 : sidebar [Publish news]\n[actor in HR AD group]
+S1 --> S6 : sidebar [Clocking report]\n[actor in HR AD group]
+S2 --> S5 : sidebar [Publish news]\n[actor in HR AD group]
+S2 --> S6 : sidebar [Clocking report]\n[actor in HR AD group]
+S3 --> S5 : sidebar [Publish news]\n[actor in HR AD group]
+S3 --> S6 : sidebar [Clocking report]\n[actor in HR AD group]
+S4 --> S5 : sidebar [Publish news]\n[actor in HR AD group]
+S4 --> S6 : sidebar [Clocking report]\n[actor in HR AD group]
+S5 --> S6 : sidebar [Clocking report]\n[actor in HR AD group]
+S6 --> S5 : sidebar [Publish news]\n[actor in HR AD group]
 
 S3 --> DEDIT : [HR AD group] [Edit] on a published item
 DEDIT --> S3 : [Save changes: required fields present]\n/ [Cancel]
@@ -2484,58 +2501,75 @@ DDAY --> DDAY : [Save: reason blank or day shape broken]\nrefusal shown, nothing
 S5 --> S3 : [Publish: required fields present]\n/ [Cancel]
 S5 --> S5 : [Publish: title, body, date or\ncategory missing] refusal shown
 
-S6 --> S1 : sidebar [Home]
-S6 --> S2 : sidebar [Clock In/Out]
-S6 --> S3 : sidebar [News]
+S1 --> SIGNIN : [session expired]
+S2 --> SIGNIN : [session expired]
+S3 --> SIGNIN : [session expired]
+S4 --> SIGNIN : [session expired]
+S5 --> SIGNIN : [session expired]
+S6 --> SIGNIN : [session expired]
+
+S1 --> END : [Sign out]
+S2 --> END : [Sign out]
+S3 --> END : [Sign out]
+S4 --> END : [Sign out]
+S5 --> END : [Sign out]
+S6 --> END : [Sign out]
 
 note right of S1
   In-screen state, no transition of its own:
-  the clocking card renders [Clock In] (accent) when no pair
-  is open today, [Clock Out] (danger) when one is, and no
-  button at all when a pair is completed (CON-006).
+  the clocking card renders [Clock In] (accent)
+  when no pair is open today, [Clock Out] (danger)
+  when one is, and no button at all when a pair
+  is completed (CON-006).
+end note
+
+note right of S2
+  In-screen states: "the month has no clockings"
+  (UC-002 A1); "the history cannot be read now"
+  (UC-002 EX1). No correction control exists on any
+  row (FR-009) and no month other than the current
+  one is offered.
 end note
 
 note bottom of S3
-  In-screen states: featured banner rendered / not rendered
-  (CON-013); category chip All, General, HR, IT, Events;
-  "no news matches the filter" (UC-005 A2);
-  "the news cannot be read now" (UC-005 EX2).
-  No archive screen exists.
+  In-screen states: featured banner rendered / not
+  rendered (CON-013); category chip All, General,
+  HR, IT, Events; "no news matches the filter"
+  (UC-005 A2); "the news cannot be read now"
+  (UC-005 EX2). No archive screen exists.
 end note
 
 note bottom of S4
   In-screen states: person cards for the matches;
   "no employee matches" (UC-010 A1);
   "the directory cannot be read now" (UC-010 A2);
-  the [Worker category] control on a card opens for a
-  member of the HR AD group only (UC-011).
-  The HR sidebar entry [Worker categories] opens this same
-  screen in its category-management state - FR-002 puts the
-  assignment on the directory screen itself, so there is no
-  separate category screen.
+  the [Worker category] control on a card renders for
+  a member of the HR AD group only (UC-011).
+  The two sidebar entries [Directory] and [Worker
+  categories] open the same screen; the second opens
+  it in the category-management state, because FR-002
+  puts the assignment on the directory screen itself
+  and no separate category screen exists.
 end note
 
 note bottom of S6
   In-screen states: the month table with one line per
-  employee per day holding a clocking; "the export could
-  not be produced" (UC-003 A3).
+  employee per day holding a clocking; "the export
+  could not be produced" (UC-003 A3).
 end note
 
 note bottom of END
-  Two ways to reach it: [Sign out] on the topbar of any
-  screen, and the session expiring - which returns every
-  screen to SCR-SIGNIN, not here.
-  There is no screen for permissions, for audit or for a
-  news archive; none is in scope (CON-011, NFR-001, CON-012).
+  Two ways to leave, from every screen: [Sign out] on
+  the topbar reaches END; a session that expires returns
+  every screen to SCR-SIGNIN, not here.
+  No screen exists for permissions, for audit or for a
+  news archive; none is in scope (CON-011, NFR-001,
+  CON-012).
 end note
-
-S1 --> SIGNIN : [session expired] - from every screen
-S3 --> SIGNIN : [session expired]
-S1 --> END : [Sign out]
 @enduml
 ```
 
-**Reachability check.** Every screen is reachable from SCR-01 Home in one transition or one action; SCR-05 and SCR-06 are reachable only under the HR AD group guard (CON-011). No screen is a dead end: every screen carries the shell, and the shell carries the sidebar. The three dialogs are reachable only from the screen that owns them and return to it on both the confirm and the cancel path — no dialog is reachable directly from navigation.
+**Reachability check.** Every screen is reachable from SCR-01 Home in one sidebar transition; SCR-05 and SCR-06 are reached only under the HR AD group guard (CON-011). No screen is a dead end: every screen carries the shell, and the shell carries the sidebar. Every screen has a `[Sign out]` edge to END and a `[session expired]` edge to SCR-SIGNIN. The three dialogs are reachable only from the screen that owns them and return to it on both the confirm and the cancel path — no dialog is reachable from navigation, and none is left without an exit.
 
 **Sidebar entries are not screens.** The design input's sidebar carries seven entries, four of them employee-level and three HR-level. They map onto six screens: `Home` → SCR-01, `Clock In/Out` → SCR-02, `News` → SCR-03, `Directory` → SCR-04, `Publish news` → SCR-05, `Clocking report` → SCR-06, and `Worker categories` → SCR-04 in its category-management state, because FR-002 puts the assignment on the directory screen itself. No separate category screen exists.
 
@@ -2545,11 +2579,13 @@ S1 --> END : [Sign out]
 |---|---|---|---|
 | SCR-SIGNIN | every use case, as a precondition (CON-003) | Keycloak-hosted, not a portal screen | CLS-018 SessionController |
 | SCR-01 Home | UC-001, the featured banner of UC-005 | CLS-001 HomePage | CLS-012 ClockingController |
-| SCR-02 Clocking history | UC-002 | CLS-002 ClockingHistoryPage | CLS-013 ClockingHistoryController |
+| SCR-02 Clocking history | UC-002; the HR-only `[Export CSV (HR)]` control re-enters UC-003's export | CLS-002 ClockingHistoryPage | CLS-013 ClockingHistoryController, CLS-017 ClockingReportController |
 | SCR-03 News | UC-005; HR actions of UC-007, UC-008, UC-009 | CLS-003 NewsPage, CLS-010, CLS-009 | CLS-014 NewsController, CLS-016 PublishNewsController |
 | SCR-04 Directory | UC-010; HR action of UC-011 | CLS-004 DirectoryPage | CLS-015 DirectoryController |
 | SCR-05 Publish news | UC-006 | CLS-005 PublishNewsPage | CLS-016 PublishNewsController |
 | SCR-06 Clocking report | UC-003; HR action of UC-004 | CLS-006 ClockingReportPage, CLS-008 | CLS-017 ClockingReportController |
+
+**Two entry points to the UC-003 export.** The mandatory design input renders a `[Export CSV (HR)]` ghost button in the header of the clocking-history card, visible to the HR Administrator only, alongside the `[Export CSV]` control of the clocking report. Both trigger the same FR-005 export — one calendar month, all employees, the eight columns — and neither changes what the export contains. The month exported from SCR-02 is the month the card names. SCR-06 remains the primary screen of UC-003 because it is the one that shows the cross-employee month table the export comes from. The Use-Case Model's screen inventory assigns SCR-02 to UC-002 alone; this section reads the mandatory design input as authoritative for the visual layer and records the second entry point here.
 
 ### Boundary classes and their controllers
 
@@ -2575,8 +2611,11 @@ package "Boundary classes - one per screen of the design input (CON-015: current
 
   class "CLS-002 ClockingHistoryPage" as B2 <<boundary>> {
     renders = current month table
-    controls = none - read only
-    realizes = UC-002
+    controls = [Export CSV (HR)] in the card header
+               (HR AD group only, ghost button) -
+               the FR-005 export of the month the card
+               names; no correction control on any row
+    realizes = UC-002, and the export of UC-003 when HR presses it here
   }
 
   class "CLS-003 NewsPage" as B3 <<boundary>> {
@@ -2680,6 +2719,7 @@ B11 ..> B10
 
 B1 --> C1
 B2 --> C2
+B2 --> C6
 B3 --> C3
 B3 --> C5
 B4 --> C4
@@ -2692,6 +2732,15 @@ note bottom of B7
   are visible: an HR entry is rendered only for a member of the HR
   AD group. Hiding an entry is not the check - the controller checks
   again, because a hidden entry is not a control.
+end note
+
+note bottom of B2
+  The design input renders [Export CSV (HR)] as a ghost button in the
+  header of the clocking-table card, visible to the HR Administrator
+  only. It triggers the same FR-005 export as CLS-006 - one calendar
+  month, all employees - for the month the card names. That is the only
+  HR control on this screen: no correction action renders on any row
+  (FR-009), and the employee's own history is the whole table.
 end note
 
 note bottom of B11
@@ -2723,7 +2772,7 @@ Salt wireframes for the six screens and the day correction panel, matching the d
   {* Employee Portal - Cuba Corp | "MT  Miguel Torres - Engineering - Havana" | [Sign out] }
   {
     {
-      [Home]
+      [**Home**]
       [Clock In/Out]
       [News]
       [Directory]
@@ -2768,17 +2817,18 @@ Salt wireframes for the six screens and the day correction panel, matching the d
       [Directory]
     } |
     {
-      "My clocking history - June 2026"
+      { "My clocking history - June 2026" | [Export CSV (HR)] }
       .
       {
         # | Date | Clock In | Clock Out | Hours | Status
         | Mon Jun 22 | 08:02 | -- | -- | In progress
-        | Fri Jun 19 | 07:58 | 17:03 | 9.08 | Complete
-        | Thu Jun 18 | 08:10 | 17:00 | 8.83 | Complete
-        | Wed Jun 17 | 08:05 | 16:58 | 8.88 | Complete
+        | Fri Jun 19 | 07:58 | 17:03 | 9h 05m | Complete
+        | Thu Jun 18 | 08:10 | 17:00 | 8h 50m | Complete
+        | Wed Jun 17 | 08:05 | 16:58 | 8h 53m | Complete
       }
       .
       "No correction action exists here. To fix a day, ask HR."
+      "The current month only. No other employee appears in this table."
     }
   }
 }
@@ -2816,6 +2866,7 @@ Salt wireframes for the six screens and the day correction panel, matching the d
       { Events - Jun 15, 2026 - by Laura Gomez | **Open house - Havana office**
         We hold our annual open house on Friday the 27th. }
       .
+      "Read-only for employees - no comments or reactions."
       "HR only:  [Edit]  [Unpublish]  [ ] Featured on the home banner"
     }
   }
@@ -2839,32 +2890,30 @@ Salt wireframes for the six screens and the day correction panel, matching the d
       { "Search by name..." | [^All departments^] | [^All offices^] | [^All categories^] | [Search] }
       .
       {
-        { **LG  Laura Gomez** - HR Director
+        { **Laura Gomez** - HR Director
           Department : HR
           Office     : Havana
           Email      : l.gomez@cubacorp.cu
           Extension  : 1201
           Category   : Full-time
-          [Worker category]
         } | {
-          **MT  Miguel Torres** - Software Engineer
+          **Miguel Torres** - Software Engineer
           Department : Engineering
           Office     : Havana
           Email      : m.torres@cubacorp.cu
           Extension  : 1450
           Category   : --
-          [Worker category]
         } | {
-          **AR  Ana Ramirez** - IT Analyst
+          **Ana Ramirez** - IT Analyst
           Department : IT
           Office     : Santiago
           Email      : a.ramirez@cubacorp.cu
           Extension  : 2310
           Category   : Contractor
-          [Worker category]
         }
       }
       .
+      "HR only - one extra action on each card:  [Worker category]"
       "Corporate data only. Name, job title, department, office, email and extension are read from Active Directory - read only, never edited here. Worker category is the one field the portal owns; HR assigns or clears it from this screen."
     }
   }
@@ -2933,13 +2982,14 @@ Salt wireframes for the six screens and the day correction panel, matching the d
       {
         # | Employee | Date | Clock In | Clock Out | Hours | Corrected | |
         | m.torres | Mon Jun 22 | 08:02 | -- | -- | N | [Correct day]
-        | m.torres | Fri Jun 19 | 07:58 | 17:03 | 9.08 | N |
-        | a.ramirez | Fri Jun 19 | 09:00 | 17:30 | 8.50 | Y |
-        | l.gomez | Thu Jun 18 | 08:10 | 17:00 | 8.83 | N |
+        | m.torres | Fri Jun 19 | 07:58 | 17:03 | 9h 05m | N |
+        | a.ramirez | Fri Jun 19 | 09:00 | 17:30 | 8h 30m | Y |
+        | l.gomez | Thu Jun 18 | 08:10 | 17:00 | 8h 50m | N |
       }
       .
       "One line per employee per day that has at least one clocking. Days with no clockings produce no line."
       "Export covers the calendar month, Europe/Madrid: EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected."
+      "The table shows Hours as h m; the CSV carries decimal hours with two decimals, computed from the recorded times."
       "A missing clock-out exports ClockOut and HoursWorked EMPTY - never a zero."
     }
   }
@@ -2993,6 +3043,7 @@ Published once, for the Designer detailing the view classes, the Implementer bui
 | Filter chips, not a query builder | News filtering is a row of chips — `All`, `General`, `HR`, `IT`, `Events` — with the active one highlighted. No drop-down, no date range, no sort control. | design input, FR-008 |
 | Tables read as lists, not grids | One row per calendar day (clocking history) or per employee per day (clocking report). No inline editing; the correction action opens the day panel. | design input, FR-005 |
 | Time presentation | `HH:mm` 24-hour, Europe/Madrid, no seconds. The running clock on Home is Europe/Madrid. The export keeps the same formats. | CON-004, FR-005 |
+| Hours presentation on screen | Hours render in hours and minutes — `9h 05m`, as the design input shows — on SCR-02 and SCR-06. The decimal-hours form applies to the `HoursWorked` column of the CSV only, which the screen does not mirror for this one column. | design input, FR-005 |
 | Dates in the interface | Human-readable (`Mon Jun 22`) on screen; ISO 8601 (`2026-06-22`) in the export and in the news date field. | design input, FR-005 |
 | Identity is never an input | The actor's identity and HR group membership come from the authenticated session. No screen or controller takes an employee identifier from a query parameter or a form field. | CON-003, CON-008, CON-011 |
 | No silent partial answer | Where a source cannot be read (AD, the store), the screen states it and shows no rows — a partial list is never presented as the answer. | UC-010 A2, UC-005 EX2, UC-002 EX1 |
@@ -3000,7 +3051,7 @@ Published once, for the Designer detailing the view classes, the Implementer bui
 | Target browsers | Current Chrome and Edge on the corporate network; responsive web only, no native app. | CON-015 |
 | UI language | English, as the design input declares. | design input |
 
-**Controls the interface does not have.** Each absence is a declared constraint — an implementer who adds one breaches the requirement: no edit form or save action on the directory fields (CON-002); no self-service correction action for the employee (FR-009); no delete, archive or restore on a news item (CON-012); no second featured item and no automatic feature rule (CON-013, FR-010); no draft or save-draft state on a news item (FR-003); no audit view screen (NFR-001); no permission or role administration screen (CON-011); no day with no clocking shown as an absence or a zero (FR-005); no news archive screen and no paging of one (FR-008).
+**Controls the interface does not have.** Each absence is a declared constraint — an implementer who adds one breaches the requirement: no edit form or save action on the directory fields (CON-002); no self-service correction action for the employee (FR-009); no delete, archive or restore on a news item (CON-012); no second featured item and no automatic feature rule (CON-013, FR-010); no draft or save-draft state on a news item (FR-003); no audit view screen (NFR-001); no permission or role administration screen (CON-011); no day with no clocking shown as an absence or a zero (FR-005); no news archive screen and no paging of one (FR-008); no month selector on SCR-02 (FR-004 bounds it to the current month).
 
 ### Usability criteria these screens are built against
 

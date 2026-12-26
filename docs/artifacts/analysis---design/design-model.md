@@ -158,12 +158,14 @@ package "UC-001 Clock in / Clock out - Volatility High - COMP-002" {
 
   class "ACL-001\nClockingCardPage" as ACL001 <<boundary>> {
     responsibility = show today's status and the one clocking button
-    responsibility = hold a press the network could not carry, replay it for 5 minutes
+    responsibility = MINT the pressId once per press and post it with the press
+    responsibility = hold a press the network could not carry, replay the SAME pressId for 5 minutes
     becomes = COMP-001 Portal Web Surface
   }
 
   class "ACL-002\nClockingCoordinator" as ACL002 <<control>> {
     responsibility = read today's day and turn one press into the new day state
+    responsibility = accept the pressId it is handed - never mint one
     responsibility = refuse a press on a completed day
     responsibility = answer the employee's own month (UC-002)
     becomes = COMP-002 IClockDay
@@ -184,7 +186,8 @@ package "UC-001 Clock in / Clock out - Volatility High - COMP-002" {
 
   class "ACL-005\nClockingPress" as ACL005 <<entity>> {
     responsibility = one press: pressId, adUserId, workDate
-    responsibility = a replayed press resolves to the same entry, never a second
+    responsibility = the pressId is minted by ACL-001 in the browser, never by a server class
+    responsibility = a replay carrying the same pressId resolves to the same entry, never a second
     becomes = COMP-002, IPortalStore unique key
   }
 }
@@ -281,9 +284,9 @@ package "Shared by the three - session, external sources, time, audit" {
   }
 }
 
-ACL001 --> ACL002 : delegates the press
+ACL001 --> ACL002 : delegates the press - with the pressId it minted
 ACL002 --> ACL003 : reads and appends
-ACL002 --> ACL005 : accepts one press
+ACL002 --> ACL005 : accepts one press keyed by
 ACL003 "1" *-- "0..*" ACL004 : holds
 ACL005 ..> ACL004 : keys the entry once recorded (R003)
 ACL004 ..> ACL019 : an HR-appended entry is co-written with its audit row
@@ -346,6 +349,16 @@ note bottom of ACL019
   write it audits, read directly from the database.
   No in-portal audit view screen exists.
 end note
+
+note right of ACL005
+  R003 - THE PRESS KEY IS ON THE PRODUCT PATH.
+  ACL-001 mints pressId once per press, in the browser, and posts it
+  with the clocking form. The same value is carried UNCHANGED across
+  every replay until the press is confirmed or 5 minutes elapse.
+  ACL-002 accepts the pressId it is handed and never mints one: a
+  server-minted key makes every replay a new press and defeats R003.
+  The browser-held retry is DECLARED SCOPE - it is built, not deferred.
+end note
 @enduml
 ```
 
@@ -355,11 +368,11 @@ An analysis class is a responsibility, not an artifact: each one is realized by 
 
 | Analysis class | Stereotype | Responsibility it carries | Design class it becomes | Subsystem | UC |
 |---|---|---|---|---|---|
-| ACL-001 ClockingCardPage | boundary | Today's status, the state-dependent button, the browser-held press | CLS-001 HomePage + CLS-012 ClockingController | COMP-001 | UC-001 |
-| ACL-002 ClockingCoordinator | control | One press turns into the new day state; a press on a completed day is refused | CLS-019 ClockingService (`IClockDay`) | COMP-002 | UC-001, UC-004 |
+| ACL-001 ClockingCardPage | boundary | Today's status, the state-dependent button, the press key minted once per press, the browser-held replay of that same key | CLS-001 HomePage + CLS-012 ClockingController | COMP-001 | UC-001 |
+| ACL-002 ClockingCoordinator | control | One press turns into the new day state; the pressId is accepted from the caller, never minted; a press on a completed day is refused | CLS-019 ClockingService (`IClockDay`) | COMP-002 | UC-001, UC-004 |
 | ACL-003 ClockingDay | entity | The entries of one employee on one Madrid date; the derived day state; the HR-corrected flag | CLS-020 ClockingDay | COMP-002 | UC-001, UC-002, UC-004 |
 | ACL-004 ClockingEntry | entity | One appended record; never rewritten, never deleted | CLS-021 ClockingRecord | COMP-008 | UC-001, UC-004 |
-| ACL-005 ClockingPress | entity | The press key that makes a replay resolve to one entry | CLS-022 PressKey | COMP-002 | UC-001 |
+| ACL-005 ClockingPress | entity | The press key that makes a replay resolve to one entry — minted by ACL-001, carried unchanged across a retry | CLS-022 PressKey | COMP-002 | UC-001 |
 | ACL-006 ClockingReportPage | boundary | Month selector, month table, export control, the refused export | CLS-006 ClockingReportPage + CLS-017 ClockingReportController; the second entry point of the export (UC-003 A4) is the `[Export CSV (HR)]` control of CLS-002 ClockingHistoryPage + CLS-013 ClockingHistoryController | COMP-001 | UC-003 |
 | ACL-007 MonthlyReportCoordinator | control | Month bound, grouping per employee per day, the eight-column order | CLS-023 MonthReportService (`IMonthReport`) | COMP-003 | UC-003 |
 | ACL-008 MonthlyReport | entity | One calendar month in Madrid and its ordered rows | CLS-024 MonthReport | COMP-003 | UC-003 |
@@ -377,6 +390,12 @@ An analysis class is a responsibility, not an artifact: each one is realized by 
 
 The remaining eight use cases (UC-002, UC-004 – UC-009, UC-011) run on these same analysis classes and add none: each is a Low-volatility flow the architecture fixed by a declared constraint. Where one of them carries a responsibility that is its own it is named in the table above rather than given a new class — the HR correction appends through ACL-002 and ACL-004 and co-writes ACL-019; the news flows write through ACL-019 and read through ACL-017. The one control that serves both High-volatility clocking use cases is ACL-002 for the read and ACL-007 for the export: UC-002's own-month card reuses ACL-002's read and its header control enters ACL-007's export, so no second coordinator is introduced for UC-003's A4 entry point.
 
+Three responsibilities are fixed at the class that holds them, because a design that gets them wrong is defeated without any error:
+
+- **The press key is minted by ACL-001, in the browser.** `pressId` is a field of the clocking form, generated once when the employee presses the button and posted with the press. ACL-002 accepts the key it is handed through `IClockDay.press(adUserId, pressId)` (INT-001) and mints none: a key minted inside the server — per request, per retry, per anything — is a different key on every attempt, so a replayed press is a second press and R003's mechanism protects nothing. The browser-held retry has no other carrier than ACL-001.
+- **No class reads the actor from the request.** ACL-018 is yielded by ACL-015 from the OIDC session and reached through INT-008; no controller binds an identifier from a parameter and uses it as the actor (CON-008, CON-011).
+- **No class decides access by the worker category.** ACL-014 and ACL-013 are read to show and to filter a column, and for nothing else (CON-014).
+
 ### Non-functional constraints resolved at the class
 
 The analysis classes above carry responsibility only; each design class additionally carries the constraint that shapes its structure — resolved per class, not per subsystem.
@@ -391,11 +410,12 @@ The analysis classes above carry responsibility only; each design class addition
 | NFR-004 — PostgreSQL 18 | ACL-004, ACL-013, ACL-019 | Explicit parameterised SQL; the invariants are keys in the store, so no class enforces them by checking first |
 | CON-010 — immutable clocking | ACL-003, ACL-004 | No update and no delete operation exists on `ClockingRecord`; a correction appends an entry and the day reads which entry is effective |
 | CON-006 — one pair per day, never crossing midnight | ACL-003, ACL-005 | Unique key on (adUserId, workDate) for the day and on (adUserId, workDate, pressId) for the press; the date comes from ACL-017, so the calendar date is Madrid's and not the server's locale |
+| R003 — a replayed press records one entry | ACL-001, ACL-002, ACL-005 | The press key is generated by ACL-001 and carried unchanged through every replay; ACL-002 mints none. The clocking form posts the key as a field of itself, so the key is on the path every press takes — not on a route beside it |
 | CON-011 — two authorization levels | ACL-015, ACL-018 | `isHr` resolved once at sign-in from AD group membership and carried on the session; no class reads a level from a request, and no class reads ACL-014 or ACL-013 to decide access (CON-014) |
 | CON-002, CON-016 — AD read-only, no local copy | ACL-012, ACL-013, ACL-016 | `DirectoryEntry` is assembled per request and never stored; `WorkerCategoryLink` holds two columns and no employee attribute; ACL-016 exposes no write operation and ACL-013 writes nothing to AD |
 | CON-004 — one corporate clock | ACL-017 | One class owns both UTC-now and the Madrid month boundary; no other class calls a date function or a timezone conversion directly |
 | CON-001, CON-009 — closed category list, may be absent | ACL-014, ACL-013 | An enumeration of exactly four values in the type and in the store; absent is a valid link state and no class substitutes a default |
-| CON-012, CON-015 — no delete of news; current Chrome and Edge | ACL-001, ACL-006, ACL-010 | Server-rendered markup, no SPA framework, no service worker; no delete operation exists on a news item anywhere; the only browser state is ACL-001's retry buffer, holding one press for up to 5 minutes |
+| CON-012, CON-015 — no delete of news; current Chrome and Edge | ACL-001, ACL-006, ACL-010 | Server-rendered markup, no SPA framework, no service worker; no delete operation exists on a news item anywhere; the only browser state is ACL-001's retry buffer, holding one press and its one `pressId` for up to 5 minutes |
 | CON-013 — at most one featured news item | not an analysis class of the three High UCs | Held by a partial unique index in the store, not by a check in a class; the news classes are defined in Design Packages and Classes |
 
 ### Analysis mechanisms resolved to design mechanisms
@@ -405,7 +425,7 @@ Each capability an analysis class needs, carried through the three-level chain: 
 | Analysis class | Analysis mechanism | Design mechanism — pattern and properties | Implementation mechanism | Declared by |
 |---|---|---|---|---|
 | ACL-003, ACL-004, ACL-005 | Persistence of the clocking day | Repository over a transactional relational store; the uniqueness keys carry the invariants, so a duplicate is refused by the store and never checked for by the caller | PostgreSQL 18 through Npgsql 11.0.0, explicit parameterised SQL | NFR-004 |
-| ACL-005 | Idempotency of a retried press | Keyed insert: the press key (adUserId, workDate, pressId) is the identity of the record, a repeat of the insert returns the stored entry instead of creating a second, and the recorded time is server UTC at the first accepted request | the unique index on the press key in PostgreSQL 18 | R003, UC-001 A1 |
+| ACL-005 | Idempotency of a retried press | Keyed insert: the press key (adUserId, workDate, pressId) is the identity of the record and the key is generated CLIENT-side by ACL-001, held by it across the retry and posted with the form — the server accepts the key and generates none, because a server-generated key makes every replay a new press; a repeat of the insert returns the stored entry instead of creating a second, and the recorded time is server UTC at the first accepted request | the unique index on the press key in PostgreSQL 18; the key field of the clocking form | R003, UC-001 A1 |
 | ACL-019 | Audited write | Single append path — a gateway, not a decorator; the audit row is inserted in the caller's open unit of work so a failure rolls both back; no interceptor, no asynchronous path | the PostgreSQL transaction of the audited write | NFR-001, CON-010 |
 | ACL-015, ACL-018 | Identity and session | Claims-carrying session established by an OIDC authorization-code sign-in; the HR level is one claim resolved at sign-in; no identity accepted from a request parameter | Keycloak as the existing provider (CON-003); `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.16 | CON-003, CON-011 |
 | ACL-016 | Live read of a read-only external directory | Port and adapter: the port projects exactly the attributes the screens show, filters server-side and pages; the adapter is stateless and offers no write; no cache sits in front of it | `System.DirectoryServices.Protocols` 11.0.1 over LDAPS against Active Directory | CON-002, CON-016, NFR-002 |
@@ -413,7 +433,7 @@ Each capability an analysis class needs, carried through the three-level chain: 
 | ACL-014 | A closed value set | Enumeration type mirrored by a store-level constraint — not a lookup table, not configuration | the `net10.0` type and the store constraint | CON-001 |
 | ACL-017 | Corporate time | Clock abstraction: one owner of UTC-now and of the Madrid month boundary, injected into every class that needs a date | `net10.0` time-zone data for Europe/Madrid; no library added | CON-004 |
 | ACL-007 | The export contract | Assembler that builds each row from the recorded times and formats the eight columns; the formatting lives in the row type, so the contract changes in one class | `net10.0` culture-invariant formatting | FR-005, R004 |
-| ACL-001 | Browser-held retry of one press | Client-side command buffer with one identifier per press, replayed unchanged until delivered or the 5-minute window elapses; the buffer holds no other state | the page script of CLS-001; no service worker, no PWA | UC-001 A1, CON-015 |
+| ACL-001 | Browser-held retry of one press | Client-side command buffer holding one identifier per press, generated at the press and replayed unchanged until delivered or the 5-minute window elapses; the buffer holds no other state and the identifier is the one the server receives | the page script of CLS-001; no service worker, no PWA | UC-001 A1, CON-015, R003 |
 
 No implementation mechanism is named where the declared scope names none: a product for a mechanism the scope leaves open is not chosen here.
 

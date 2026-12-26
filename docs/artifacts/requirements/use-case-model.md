@@ -843,6 +843,98 @@ stop
 @enduml
 ```
 
+### UC-008 — Unpublish news
+
+**Primary actor:** HR staff. **Source:** FR-001. **Priority:** Must. **Volatility:** Low.
+
+**Trigger:** HR asks to unpublish a published item.
+**Precondition:** the actor is a member of the HR AD group (CON-011); the item is published.
+**Postcondition:** the item is unpublished and hidden from every employee, the record is kept, and an audit entry holds the author and timestamp (CON-012, NFR-001); if the item was featured, no item is featured (CON-013).
+
+**Main flow**
+
+1. HR opens a published item.
+2. HR requests that the item be unpublished.
+3. When the item is featured, the system clears the featured flag — the banner disappears and no other item is promoted in its place (CON-013).
+4. The system sets the item to unpublished and **keeps the record** — a news item is never deleted (CON-012).
+5. The system writes the audit entry in the same database transaction: author and timestamp (NFR-001).
+6. The system shows the item as no longer published.
+
+**Alternatives and exception paths**
+
+| Path | Condition | Outcome |
+|---|---|---|
+| A1 | The item was the featured one | The banner disappears and no other item takes its place; if HR wants a banner again, HR flags one (CON-013) |
+| A2 | HR wants the item back | It cannot be un-deleted, because it was never deleted. There is no archive screen and no undelete action in scope |
+| EX1 | The actor is not a member of the HR AD group | Unpublishing is not offered (CON-011) |
+| EX2 | The item is already unpublished | Refused: the record keeps its state. No archive screen and no undelete action exists |
+| EX3 | The audit row cannot be written | The transaction rolls back; the item stays published — the unpublish never lands without its audit row (R005) |
+| EX4 | Another HR member features the item at the same moment | The store serialises the two changes: an item that ends unpublished is never featured, and at most one item is featured (CON-013) |
+
+**Rules the flow carries**
+
+- Deletion is excluded: unpublishing hides the item and keeps it, because deleting would destroy the audit trail (FR-001, CON-012).
+- A consequence for employees: the item no longer appears in the newest-first list (UC-005).
+- Unpublishing the featured item un-features it; no other item is promoted to take its place (CON-013).
+
+**Acceptance criteria**
+
+- Given a published item, when HR unpublishes it, then the item no longer appears in the news list for an employee, the record still exists in the store, and an audit row carries the author and the timestamp.
+- Given the featured item, when HR unpublishes it, then the banner disappears and no other item is featured.
+- Given an unpublished item, when HR attempts to unpublish it again, then the request is refused.
+- Given any unpublish, when the store is inspected, then no row of the news table has been deleted.
+
+**Risk carried:** R005 — an audited write path that bypasses the audit row; the mitigation is the single transaction of step 5.
+
+```plantuml
+@startuml
+title FCU-008 - Unpublish news (UC-008)
+
+|HR staff|
+start
+:Open a published item;
+:request that the item be unpublished;
+
+|Portal|
+if (actor in the HR AD group? CON-011) then (no)
+  :EX1 - unpublishing is not offered;
+  stop
+else (yes)
+endif
+if (the item is published?) then (no)
+  :EX2 - refuse. An unpublished item keeps its state;\nthere is no archive screen and no undelete action;
+  stop
+else (yes)
+endif
+:open one database transaction;
+if (the item is currently featured?) then (yes)
+  :A1 - clear the featured flag: the banner disappears\nand no other item is promoted in its place (CON-013);
+else (no)
+endif
+:set the item to unpublished;\nthe record is KEPT - a news item is never deleted (CON-012);
+:insert the audit row in the SAME transaction -\nauthor and timestamp (NFR-001);
+if (both rows written?) then (no)
+  :EX3 - roll back. The item stays published;\nthe unpublish never lands without its audit row (R005);
+  stop
+else (yes)
+endif
+:commit;
+
+|Portal|
+:show the item as no longer published;
+note right
+  A2 - employees no longer see the item (UC-005).
+  There is no archive screen and no undelete action in scope.
+  EX4 - HR unpublishes an item while another HR member
+  features it: both transactions are serialised by the store;
+  an item that ends unpublished is never featured (CON-013).
+  The record stays for the audit trail - that is why
+  deletion is excluded (FR-001, CON-012).
+end note
+stop
+@enduml
+```
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |

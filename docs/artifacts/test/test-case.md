@@ -1110,7 +1110,6 @@ No test data holds private personal information: the seeded directory carries th
 | The end-to-end timings and the browser-held press key | Chrome and Edge on the corporate network | TC-026, TC-051, TC-055, TC-058, TC-059 | NFR-002 is measured as the employee experiences it, including the clocking page's script; the press key of R003 lives in the browser the employee presses (UC-001 A1) |
 
 ## Traceability
-
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | TC-001 | UC-001 | Tests | — |
@@ -1170,3 +1169,6 @@ No test data holds private personal information: the seeded directory carries th
 | TC-055 | CON-015 | Tests | — |
 | TC-056 | UC-003 | Tests | — |
 | TC-057 | UC-002, CON-011 | Tests | — |
+| TC-058 | UC-001 | Tests | — |
+| TC-059 | UC-001 | Tests | — |
+| TC-060 | UC-004, NFR-001 | Tests | — |

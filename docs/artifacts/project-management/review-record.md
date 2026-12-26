@@ -682,65 +682,86 @@ end note
 | Scope | No cut, no deferral | Eleven declared FRs realised 1:1 by UC-001 – UC-011; sixteen constraints, four NFR thresholds and three business goals carried; no element outside the declared scope; R008's contingency is an added iteration, not a scope cut, and no token budget is declared so no box exists to cut against |
 
 ### Review Coordinator lens
-<!-- review: Elaboration I2 -->
-
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
 #### Open Critical findings — CONFIRMED
 
-None. No finding of severity Critical is open on any artifact of this phase; no Critical finding is confirmed and nothing escalates to the stakeholder through this lens.
+None. No finding of severity Critical is open on any artifact of this phase; nothing is confirmed as an open Critical, and nothing escalates to the stakeholder through this lens.
 
 ```
-[FINDINGS] read=all 21 open records across Iteration Plan, Risk List, Software Architecture Document, Test Evaluation Summary, Implementation Model, Development Case, Use-Case Model, Iteration Assessment, Test Case, Change Request (project-wide read_artifact_findings), unread=none, open Critical=0 [], open Major=6 [Implementation Model#F1, Implementation Model#F2, Implementation Model#F8, Use-Case Model#F2, Iteration Assessment#F3, Change Request#F1]
+[FINDINGS] read=Development Case, Implementation Model, Iteration Assessment, Iteration Plan, Change Request, Risk List, Software Architecture Document, Test Evaluation Summary, Use-Case Model (project-wide read_artifact_findings), unread=none, open Critical=0 [], open Major=2 [Implementation Model#F1, Use-Case Model#F4]
 ```
-
-#### Concerns raised in this review
-
-Four concerns, all `VerdictsHold`, each on a Pass verdict the artifact's own text defeats. Each rests on a quote copied from the artifact it names. All four were answered: upheld, and the point re-recorded Fail naming the finding recorded for it. Moderation round 2 raised none — every verdict of every executed lens was read against the artifact it was recorded on and against the artifact that declares each element it cites, and none is defeated.
-
-| # | Lens | Artifact | Point | The quote the concern rests on | Answer | Finding |
-|---|---|---|---|---|---|---|
-| 1 | Reviewer | Test Evaluation Summary | IARI-DOC | "No architecture measure has been taken in Elaboration 1: no product path reaches the mechanisms the iteration's risks turn on." (§Test Summary) | Upheld — point re-recorded Fail | Test Evaluation Summary#F7 |
-| 2 | Reviewer | Use-Case Model | IARI-DOC | "title Cuba Corp Portal - Use-Case Diagram (Elaboration, iteration 1)" (§Use-Case Diagram) | Upheld — point re-recorded Fail | Use-Case Model#F3 |
-| 3 | Reviewer | Development Case | IARI-DOC | "title Organization baseline - roles at work in Elaboration 1, disciplines active, tool references" (§Tailoring Overview) | Upheld — point re-recorded Fail | Development Case#F2 |
-| 4 | Management Reviewer | Iteration Assessment | ITA-OBJECTIVES | "`Software Architecture Document#F1` and `Test Evaluation Summary#F1` are corrected in the artifacts' content and remain open: closure is the Reviewer lens's act and no resolution is recorded" (§Iteration Objectives Reached, row 6) | Upheld — point re-recorded Fail | Iteration Assessment#F3 |
-
-Four raised, four upheld, none dismissed, none left without an answer.
-
-Two checks against their sources confirmed that an open finding still holds:
-
-| Check | Read | Result |
-|---|---|---|
-| `Change Request` — "Decisions and Status" read against the tracker: does the ledger's omission that `Change Request#F1` records still stand? | `read_artifact(Change Request, section="Decisions and Status")` | Five open rows — `Issue #6`, `#10`, `#11`, `#12`, `#4`; `Issue #13` absent. `Change Request#F1` holds |
-| `get_trace_chain(UC-003)` — do the two links `Use-Case Model#F2` records still stand unreviewed? | `get_trace_chain(rootId=UC-003, maxDepth=4)` | `SEQ-002 (Logical/Sequence) [Realizes] «SUSPECT → System Analyst»`. `Use-Case Model#F2` holds |
 
 #### The consolidated finding ledger — this milestone
 
-Copied from `read_artifact_findings`: 21 open records on 10 artifacts — 0 Critical, 6 Major, 14 Minor, 1 Info. No finding is added, closed or re-worded in this block.
+Copied from `read_artifact_findings`: 16 open records on 8 artifacts — 0 Critical, 2 Major, 12 Minor, 2 Info. No finding is added, closed or re-worded in this block.
 
 | Artifact | findingKey | Lens | Severity | Criterion |
 |---|---|---|---|---|
 | Implementation Model | F1 | Reviewer | Major | `exit-criterion-unmet` |
-| Implementation Model | F2 | Code Reviewer | Major | `untested-delivery` |
-| Implementation Model | F8 | Code Reviewer | Major | `design-divergence` |
-| Use-Case Model | F2 | Reviewer | Major | `trace-gap` |
-| Change Request | F1 | Reviewer | Major | `consumed-defect` |
-| Iteration Assessment | F3 | Management Reviewer | Major | `consumed-defect` |
-| Software Architecture Document | F5 | Reviewer | Minor | `contained-defect` |
-| Software Architecture Document | F6 | Reviewer | Minor | `contained-defect` |
-| Risk List | F2 | Management Reviewer | Minor | `contained-defect` |
-| Iteration Plan | F7 | Reviewer | Minor | `contained-defect` |
-| Iteration Plan | F6 | Management Reviewer | Minor | `contained-defect` |
+| Use-Case Model | F4 | Reviewer | Major | `trace-gap` |
+| Development Case | F3 | Reviewer | Minor | `contained-defect` |
+| Risk List | F2 | Reviewer | Minor | `contained-defect` |
+| Risk List | F3 | Management Reviewer | Minor | `contained-defect` |
+| Iteration Plan | F8 | Reviewer | Minor | `contained-defect` |
+| Iteration Plan | F7 | Management Reviewer | Minor | `contained-defect` |
+| Software Architecture Document | F7 | Reviewer | Minor | `contained-defect` |
 | Test Evaluation Summary | F3 | Reviewer | Minor | `contained-defect` |
-| Test Evaluation Summary | F5 | Reviewer | Minor | `contained-defect` |
-| Test Evaluation Summary | F6 | Reviewer | Minor | `contained-defect` |
-| Test Evaluation Summary | F7 | Reviewer | Minor | `contained-defect` |
-| Iteration Assessment | F2 | Management Reviewer | Minor | `contained-defect` |
-| Test Case | F2 | Reviewer | Minor | `contained-defect` |
-| Development Case | F2 | Reviewer | Minor | `contained-defect` |
-| Use-Case Model | F3 | Reviewer | Minor | `contained-defect` |
-| Implementation Model | F9 | Code Reviewer | Minor | `contained-defect` |
+| Test Evaluation Summary | F8 | Reviewer | Minor | `contained-defect` |
+| Test Evaluation Summary | F9 | Reviewer | Minor | `contained-defect` |
+| Iteration Assessment | F4 | Management Reviewer | Minor | `contained-defect` |
+| Implementation Model | F11 | Code Reviewer | Minor | `contained-defect` |
+| Implementation Model | F13 | Code Reviewer | Minor | `contained-defect` |
 | Implementation Model | F10 | Code Reviewer | Info | `observation` |
+| Implementation Model | F12 | Code Reviewer | Info | `observation` |
+
+```plantuml
+@startuml
+title Open findings at the LCA milestone - Elaboration iteration 3, by severity and artifact
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Major - 2 open" {
+  class "Implementation Model#F1\nexit-criterion-unmet\nReviewer" as M1 <<Major>>
+  class "Use-Case Model#F4\ntrace-gap\nReviewer" as M2 <<Major>>
+}
+
+package "Minor - 12 open" {
+  class "Development Case#F3\nReviewer" as N1 <<Minor>>
+  class "Risk List#F2 / F3\nReviewer / Management Reviewer" as N2 <<Minor>>
+  class "Iteration Plan#F8 / F7\nReviewer / Management Reviewer" as N3 <<Minor>>
+  class "Software Architecture Document#F7\nReviewer" as N4 <<Minor>>
+  class "Test Evaluation Summary#F3 / F8 / F9\nReviewer" as N5 <<Minor>>
+  class "Iteration Assessment#F4\nManagement Reviewer" as N6 <<Minor>>
+  class "Implementation Model#F11 / F13\nCode Reviewer" as N7 <<Minor>>
+}
+
+package "Info - 2 open" {
+  class "Implementation Model#F10 / F12\nCode Reviewer" as I1 <<Info>>
+}
+
+package "Critical - 0" {
+  class "none" as C0 <<none>> {
+    nothing escalates to the stakeholder
+  }
+}
+
+note bottom
+  Copied from read_artifact_findings: 16 records on 8 artifacts.
+  No finding is added, closed or re-worded in this block.
+end note
+@enduml
+```
+
+#### What the two Major findings hold
+
+A Major finding holds the milestone while it stands. Both stand at this milestone on the lens that recorded them, and both were checked against what the artifacts and the trace tree show at round 2.
+
+| Finding | Lens | What it holds | Checked at round 2 |
+|---|---|---|---|
+| Implementation Model#F1 | Reviewer | the Elaboration 3 iteration-close `PR #17` (`iteration/E3` → `main`) is OPEN and CHANGES_REQUESTED by the Architecture Baseline Gate, `iteration/E3` is CI-red at run 52007323998 (135 executed, 10 failed, 0 skipped — `Issue #21`, `Issue #16`), no baseline is tagged, no architecture measure can run | read on the Reviewer lens's Findings and Disposition: the finding holds — no resolution object is recorded and the Iteration Assessment, Risk List and Software Architecture Document each state the same red |
+| Use-Case Model#F4 | Reviewer | eight trace links into the Use-Case Model stand «SUSPECT → System Analyst» (ACL-001, ACL-002, ACL-005, INT-001, SEQ-001 → UC-001; ACL-002, INT-001 → UC-004; INT-001 → UC-002, all Realizes) | `get_trace_chain(rootId=UC-001)`: the five links under UC-001 stand «SUSPECT → System Analyst», exactly as the finding records — the finding holds |
 
 ### Code Reviewer lens
 <!-- review: Elaboration I3 -->

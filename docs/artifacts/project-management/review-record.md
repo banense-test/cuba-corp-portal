@@ -8,7 +8,7 @@
 - Review: LCA milestone review, Elaboration iteration 3, cycle 1
 - Lens owner: Reviewer — technical discipline lens (Reviewer)
 - Artifacts inspected at this milestone: 11 of 11 (Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Design Model, Test Case, Change Request)
-- Findings of this lens at this milestone: 2 Major, 9 Minor, 0 Critical
+- Findings of this lens at this milestone: 8 — 0 Critical, 2 Major, 6 Minor
 - Prior findings of this lens disposed: 13 — 11 Resolved, 2 recorded again under their `findingKey`
 
 ### Business Reviewer lens

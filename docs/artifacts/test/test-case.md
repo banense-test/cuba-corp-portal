@@ -351,24 +351,24 @@ end note
 | NFR-002 | Non-functional | — | TC-026, TC-051 | yes | Page load under 3 s is measured on the directory page only; the home, clocking-history and news views are not measured (gap rank 20) |
 | NFR-003 | Non-functional | — | TC-054 | yes | — |
 | NFR-004 | Non-functional | — | TC-053 | yes | — |
-| CON-001 | Constraint | — | inside TC-029 | no | — |
-| CON-002 | Constraint | — | inside TC-024, TC-031 | no | — |
+| CON-001 | Constraint | — | asserted inside TC-029 | no | — |
+| CON-002 | Constraint | — | asserted inside TC-024, TC-031 | no | — |
 | CON-003 | Constraint | — | TC-048 | yes | — |
-| CON-004 | Constraint | — | inside TC-005, TC-014, TC-016 | no | — |
+| CON-004 | Constraint | — | asserted inside TC-005, TC-014, TC-016 | no | — |
 | CON-005 | Constraint | — | none | no | The product runs as a .NET application on the internal Windows Server estate (gap rank 40) |
-| CON-006 | Constraint | — | inside TC-003, TC-005, TC-009 | no | — |
+| CON-006 | Constraint | — | asserted inside TC-003, TC-005, TC-009 | no | — |
 | CON-007 | Constraint | — | none | no | The portal answers only from the internal corporate network (gap rank 41) |
-| CON-008 | Constraint | — | inside TC-018, TC-045 | no | — |
-| CON-009 | Constraint | — | inside TC-018, TC-023, TC-028 | no | — |
-| CON-010 | Constraint | — | inside TC-007, TC-011, TC-035 | no | — |
-| CON-011 | Constraint | — | TC-049, inside TC-012, TC-020, TC-031, TC-036 | yes | — |
-| CON-012 | Constraint | — | inside TC-035 | no | — |
-| CON-013 | Constraint | — | inside TC-038, TC-039, TC-041 | no | — |
+| CON-008 | Constraint | — | asserted inside TC-018, TC-045 | no | — |
+| CON-009 | Constraint | — | asserted inside TC-018, TC-023, TC-028 | no | — |
+| CON-010 | Constraint | — | asserted inside TC-007, TC-011, TC-035 | no | — |
+| CON-011 | Constraint | — | TC-049, asserted inside TC-012, TC-020, TC-031, TC-036 | yes | — |
+| CON-012 | Constraint | — | asserted inside TC-035 | no | — |
+| CON-013 | Constraint | — | asserted inside TC-038, TC-039, TC-041 | no | — |
 | CON-014 | Constraint | — | TC-050 | yes | — |
 | CON-015 | Constraint | — | TC-055 | yes | — |
-| CON-016 | Constraint | — | inside TC-027 | no | — |
+| CON-016 | Constraint | — | asserted inside TC-027 | no | — |
 
-Twelve declared constraints are asserted inside a use-case case without a `Tests` edge of their own. The assertion is what matters for coverage; the edge is the trace graph's to register, and every one of them is named in the Test Data section against the case that carries it.
+Twelve declared constraints are asserted inside a use-case case and carry no `Tests` edge of their own. The assertion is what counts for coverage; recording the edge for those twelve is the trace graph's to do — no test case is minted for it.
 
 ### Coverage Gaps
 

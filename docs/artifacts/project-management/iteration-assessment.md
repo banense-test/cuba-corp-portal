@@ -430,6 +430,16 @@ No test of the portal's requirements executed in Inception and no defect was rai
 | Environment | The build of this project is green on `main` (run 51941776330, commit `db667416066f23d71161a748e0a7b2cebdc4865b`). The solution-sync step of `.github/workflows/ci.yml` refuses the six-project layout (`Issue #2`) | The Integrator's change request is a precondition of the layout the architecture measures are organized by |
 | Risk record | One risk raised — R008 (P4 × I4 = 16, High) — and no risk retired. All seven prior risks stay at the score they held | Elaboration 2 opens with the rework, then the five measures in the confrontation order, R003 first |
 
+### Inception iteration 1 — the closed record of the previous iteration
+
+| Item | Change at that iteration | Effect on the plan |
+|---|---|---|
+| Change Request ledger | No change request existed — the Change Control Manager wrote no entry, and the ledger artifact is not created until a change request exists | None; no declared scope was changed, cut or deferred |
+| Stakeholder decisions | No question was put to the stakeholder beyond the declared scope: no `[SCOPE_QUESTION]` and no consequential `[ASSUMPTION]` raised by any role | The stakeholder's single confirmation of the LCO milestone had not yet been asked; the Management Reviewer asked it at that milestone review |
+| Active Directory and Keycloak | No change. Both remain operated by Infrastructure (STK-004); no request was raised to them and none was queued | The OIDC client's credentials are with the development team and the AD read path is read-only; Elaboration 1 needed neither a gate nor a queue (CON-003, CON-002) |
+| Mandatory design input | No change: `docs/inputs/employee-portal-design.html` stands as the authoritative input for the UI visual layer | No departure from it claimed by any artifact |
+| Environment | The build pipeline went live on `main` and green (run 51853637796) | Elaboration 1 pushed its first test into a route that already ran |
+
 ## Rework Required
 Findings open at this assessment: twenty-one records on six artifacts, reducing to sixteen distinct `artifact#key` pairs — five pairs are recorded by two lenses each (`Iteration Plan#F1`, `Iteration Plan#F2`, `Iteration Plan#F3`, `Risk List#F1`, `Vision#F1`). The milestone review that follows re-inspects every one. Each line names the owner role; closure belongs to the lens that recorded the finding.
 

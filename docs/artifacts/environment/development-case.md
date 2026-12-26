@@ -424,18 +424,21 @@ end note
 | Test Plan | NOT TRIGGERED | No formal delivery, no regulatory audit, no contractual test reporting (NFR-001) | Iteration Plan — per-iteration test scope; Test Evaluation Summary — Evaluation Mission |
 
 ## Roles and Ownership
-
-No artifact primary ownership is reassigned, no role is merged, and no role is added.
-
-| Role | Tailoring | Reason |
-|---|---|---|
-| Business Process Analyst | Takes no stage | business-process-led = false. Its business-modeling stages are not run; no Business Modeling artifact is produced. |
-| Capsule Designer | Takes no stage | real-time-system = false. No capsule, protocol or signal work exists in a synchronous request/response portal. |
-| Software Archaeologist | Takes no stage | Discovery is inactive — the project is not built on an existing system. |
-| Change Control Manager | Sole decision authority on change requests | Single-cycle project with one team; no Change Control Board or architecture board is constituted. `impact:architectural` still reaches the Software Architect before approval, per the label table. |
-| All other roles | At baseline | Roster and per-artifact ownership as given by the baseline. |
-
 Contributors per project artifact: as the baseline's ownership rule assigns. The one project-specific contributor statement: the Development Case is authored by the Process Engineer, and the guideline content it points at is authored by the role that owns each referenced file — `docs/CONTRIBUTING.md` by the Process Engineer, `docs/BRANCHING_STRATEGY.md` by the Configuration Manager, `docs/DEPLOYMENT_STRATEGY.md` by the Deployment Manager, `.github/workflows/` and `.editorconfig` by the Integrator.
+
+### Co-authored artifacts in Elaboration — written by section, never by whole replace
+
+Primary ownership stays as the baseline assigns it. Where an artifact is co-authored, each contributor writes only its own section through the section parameter, so no collaborator's section is replaced.
+
+| Artifact | Section | Contributing role |
+|---|---|---|
+| Design Model | Domain Model, Use-Case Realizations, Design Packages and Classes, Interface Contracts | Designer |
+| Design Model | Persistent Data Classes | Database Designer |
+| Design Model | Boundary Classes and Navigation Map | User Interface Designer |
+| Design Model | no section — real-time-system = false | Capsule Designer takes no stage |
+| Design Model | Traceability table | Designer |
+
+The Design Model carries no Capsule section on this project: real-time-system = false, so the Capsule Designer owns no section and takes no stage. A contributor that replaces the whole document rather than its own section overwrites another role's work — the section parameter is the rule, not a convenience.
 
 ## Guidelines and Procedures
 ### Measurement policy

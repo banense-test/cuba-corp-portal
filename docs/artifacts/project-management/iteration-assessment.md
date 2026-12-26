@@ -446,6 +446,17 @@ No test of the portal's requirements executed in Inception and no defect was rai
 | Mandatory design input | No change: `docs/inputs/employee-portal-design.html` stands as the authoritative input for the UI visual layer. `Implementation Model#F9` records one departure in the built code — SCR-06 renders no `[Correct day]` control and offers a free-text employee field — which is the Implementer's rework, or a Change Request carrying `impact:architectural` if the departure is intended | The visual layer is designed against the input; the built departure is recorded against the Implementation Model |
 | Active Directory and Keycloak | No change. Both remain operated by Infrastructure (STK-004); no request was raised to them and none is queued | The OIDC credentials are with the development team and the AD read is read-only (CON-003, CON-002); neither is a gate on Elaboration 3 |
 | Environment | The build of this project is green on `main` at run 51961594495, commit `b36ad169c0eea6864f05ba83baf6c4228110a6a1`. The PostgreSQL integration cases report Skipped in CI (`Issue #10`) — no service is provisioned and no test database variable is set | `Issue #10` is a precondition of the three store measures executing in the pipeline; it is raised as R009 in the Risk List |
+
+### Inception iteration 1 — the closed record of the previous iteration
+
+| Item | Change at that iteration | Effect on the plan |
+|---|---|---|
+| Change Request ledger | No change request existed — the Change Control Manager wrote no entry, and the ledger artifact is not created until a change request exists | None; no declared scope was changed, cut or deferred |
+| Stakeholder decisions | No question was put to the stakeholder beyond the declared scope: no `[SCOPE_QUESTION]` and no consequential `[ASSUMPTION]` raised by any role | The stakeholder's single confirmation of the LCO milestone had not yet been asked; the Management Reviewer asked it at that milestone review |
+| Active Directory and Keycloak | No change. Both remain operated by Infrastructure (STK-004); no request was raised to them and none was queued | The OIDC client's credentials are with the development team and the AD read path is read-only; Elaboration 1 needed neither a gate nor a queue (CON-003, CON-002) |
+| Mandatory design input | No change: `docs/inputs/employee-portal-design.html` stands as the authoritative input for the UI visual layer | No departure from it claimed by any artifact |
+| Environment | The build pipeline went live on `main` and green (run 51853637796) | Elaboration 1 pushed its first test into a route that already ran |
+
 ## Rework Required
 Findings open at this assessment: **21 records on 9 artifacts — 0 Critical, 6 Major, 14 Minor, 1 Info**. The milestone review that follows re-inspects every one. Each line names the owner role; closure belongs to the lens that recorded the finding.
 

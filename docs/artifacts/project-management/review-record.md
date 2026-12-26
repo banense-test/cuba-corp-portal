@@ -1246,7 +1246,7 @@ A Major finding holds the milestone while it stands. These six, together with 0 
 
 #### The open Minor findings and the Info
 
-Recorded, each within the artifact it sits in; they hold no milestone but the one that closes the cycle, and their owners fix them in their next turn after the Critical and Major findings. `Implementation Model#F10` is an observation the Integrator and the Tester may use — the PostgreSQL integration cases report Skipped in CI (`Issue #10`).
+Fourteen Minor records and one Info record stand, listed in the ledger of the Findings block. They hold no milestone but the one that closes the cycle, and their owners fix them in their next turn after the Critical and Major findings. `Implementation Model#F10` is an observation the Integrator and the Tester may use — the PostgreSQL integration cases report Skipped in CI (`Issue #10`).
 
 #### Concerns answered in this review
 

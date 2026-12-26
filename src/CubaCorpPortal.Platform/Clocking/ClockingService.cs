@@ -109,10 +109,10 @@ public sealed class ClockingService : IClockDay
         if (times.ClockOut is not null && times.ClockOut <= times.ClockIn)
             throw new DayShapeInvalidException("The clock-out must be later than the clock-in on the same calendar date (CON-006).");
 
-        var clockInUtc = _clock.ToUtc(times.ClockIn.ToDateTime(DateOnly.MinValue), workDate);
+        var clockInUtc = _clock.ToUtc(workDate.ToDateTime(times.ClockIn), workDate);
         var clockOutUtc = times.ClockOut is null
             ? (DateTimeOffset?)null
-            : _clock.ToUtc(times.ClockOut.Value.ToDateTime(DateOnly.MinValue), workDate);
+            : _clock.ToUtc(workDate.ToDateTime(times.ClockOut.Value), workDate);
 
         return _portal.InTransactionAsync(async token =>
         {

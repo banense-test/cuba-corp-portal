@@ -195,52 +195,42 @@ end note
 **Prior state carried into this review — the Elaboration 2 No-Go and its conditions.** The stakeholder refused the LCA sanction at Elaboration 2 with the direction to fix and close the Major findings. Six Major findings stood then; two stand now: `Iteration Assessment#F3` was the one this lens owned and it is closed as Resolved at this milestone, and `Implementation Model#F1`, `#F2`, `#F8`, `Use-Case Model#F2`, `Change Request#F1` were closed or replaced by the lenses that recorded them. What remains open at this milestone is recorded in the Findings block of this lens's record and in the Review Coordinator's ledger.
 
 ### Review Coordinator lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+#### Review Scope and Criteria — moderation, LCA milestone review, Elaboration iteration 3
 
-#### Review Scope and Criteria — moderation, Elaboration iteration 2
+Moderation round 2 of at most 3 of the LCA milestone review. This block records the moderation of the lenses' inspections: every artifact an executed lens inspected is read against every verdict recorded on it, and against the artifact that declares each element it cites. No finding is recorded here, no inspection is recorded here, and no question is put to the stakeholder here.
 
-Moderation round 2 of at most 3 of the LCA milestone review. This block records the moderation of the lenses' inspections: every artifact an executed lens inspected is read against every verdict recorded on it, and against the artifact that declares each element it cites. No finding is recorded here, no inspection is recorded here, no question is put to the stakeholder here.
-
-#### Lens participation and inspection coverage — as the Work Order states them
+**Review type.** Lifecycle Milestone Review (LCA) — the milestone that gates the exit from Elaboration.
 
 | Lens | Participation | Coverage |
 |---|---|---|
 | Technical / Reviewer | EXECUTED | 11 of 11 artifacts inspected, every point answered; 3 concerns raised on its inspection — 3 upheld, 0 dismissed, 0 without an answer |
 | Business / BusinessReviewer | INACTIVE — did not evaluate this review | Nothing to inspect; Business Modeling INACTIVE (`business-process-led = false`, Development Case) |
-| Management / ManagementReviewer | EXECUTED | 3 of 3 artifacts inspected, every point answered; 1 concern raised on its inspection — 1 upheld, 0 dismissed, 0 without an answer |
+| Management / ManagementReviewer | EXECUTED | 3 of 3 artifacts inspected, every point answered; 0 concerns raised on its inspection |
 
-#### What this round verified, and against what
+**Inputs read to moderate.**
 
-| Question the moderation asks | Input | Outcome |
-|---|---|---|
-| Does the artifact's own text defeat a Pass or NotApplicable verdict? | `read_artifact_inspections` for the re-recorded verdicts, read against the artifact each was recorded on | No concern — the round-1 re-recordings rest on the artifacts' own text |
-| Does a repeated value differ from the one its owner gives? | The Risk List Scoring record (`R008` P5 × I4 = 20, `R003` P3 × I5 = 15) read against the artifacts that repeat an exposure | No new concern — the exposures the artifacts repeat are the ones the lenses already recorded, in the findings this review leaves open |
-| Does an open finding hold against what the artifact and what it cites show? | `read_artifact(Change Request, section="Decisions and Status")` against the tracker; `get_trace_chain(rootId=UC-003, maxDepth=4)` | Both hold — `Issue #13` absent from the ledger's five open rows (`Change Request#F1`); `SEQ-002` still «SUSPECT → System Analyst» (`Use-Case Model#F2`) |
-| Were the round-1 concerns answered? | `read_artifact_inspections` — every verdict, and each concern with its answer | Yes — 4 of 4 answered and upheld, each naming the finding recorded for it |
-
-#### Review effectiveness — this review event
-
-| Measure | This review (LCA, Elaboration iteration 2) |
+| Input | What it was read for |
 |---|---|
-| Review coverage — Reviewer lens | 11 of 11 assigned artifacts, every point of each list answered |
-| Review coverage — Management Reviewer lens | 3 of 3 assigned artifacts, every point answered |
-| Review coverage — Business Reviewer lens | Nothing to inspect — Business Modeling INACTIVE |
-| Findings open at this milestone | 21 records — 0 Critical, 6 Major, 14 Minor, 1 Info |
-| Concerns raised by this moderation | 4 — all `VerdictsHold`, 4 upheld, 0 dismissed, 0 without an answer |
-| Rework effort measured | Not measurable at this round: no corrective work is recorded against a finding, and this project measures effort in tokens and elapsed time only |
+| `read_artifact_inspections` | Every verdict of every executed lens on every point of every artifact it inspected, and the concerns of round 1 with the answers given to each |
+| `read_artifact_findings` (project-wide) | The open finding ledger: 16 records on 8 artifacts — 0 Critical, 2 Major, 12 Minor, 2 Info |
+| `get_inspection_checklist(Test Evaluation Summary)` | The nine points whose verdicts the round-1 concerns landed on, to test the re-recorded Fail against the artifact's own text |
+| `read_artifact(Test Evaluation Summary)` — Defects and Incidents, Test Summary, Test Scope, Conclusions | The artifact the round-1 concerns were raised on, read to see whether its current text defeats any verdict the Reviewer recorded |
+| `read_artifact(Change Request, section="Decisions and Status")` | The ledger that owns the state of every change request, against the states the Test Evaluation Summary repeats |
+| `read_artifact(Risk List, section="Risk Register")`, `read_artifact(Development Case, section="Tailoring Overview")`, `read_artifact(Software Architecture Document, section="Quality")`, `read_artifact(Iteration Plan, section="Evaluation Criteria")`, `read_artifact(Iteration Assessment)` | The artifacts the open Minor and Major findings of this milestone name, to check whether each finding still holds on the artifact's current text |
+| `get_trace_chain(rootId=UC-001, maxDepth=3)` | The trace tree, to check `Use-Case Model#F4` against what the tree shows now |
 
-Defect removal efficiency is not reportable: no test has executed — the Test Evaluation Summary records 0 of 5 architecture measures taken — so the denominator does not exist. Defect density per KLOC is not reportable: no source line count is recorded in any artifact read this round. No prior review event's figure is quoted as a trend.
+**Criteria this moderation applies.**
 
-#### Escalation state
-
-| Escalation item | This round |
+| Question | Criterion applied |
 |---|---|
-| Open Critical findings escalated to the stakeholder | 0 — no Critical finding exists in this phase |
-| Findings overdue against a deadline | 0 — no finding carries a deadline; this round sets none |
-| Non-compliance with review procedure | None — Reviewer 11 of 11, Management Reviewer 3 of 3, every point answered |
-| Concerns still unanswered after the second call | 0 — all four concerns of this review are answered |
+| Does the artifact's own text defeat a Pass or NotApplicable verdict? | `VerdictsHold` |
+| Does the artifact contradict an artifact that declares an element it cites? | `AgreesWithItsSources` |
+| Does a value the artifact repeats differ from the one its owner gives? | `CopiesMatchTheirOwner` |
+| Does an open finding the lens recorded hold against the artifact and what it cites? | `FindingHolds` |
+
+**Out of scope of this block.** Recording findings, recording inspections, closing findings (each lens's own act) and putting the stakeholder's sanction question (the Management Reviewer's, once the review is satisfactory and no Major finding stands).
 
 ### Code Reviewer lens
 <!-- review: Elaboration I3 -->

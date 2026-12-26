@@ -675,6 +675,77 @@ Elaboration iteration 3, build `iteration/E3` at `b83e3182`, CI run 52006393640.
 
 No case has reached its assertion on the integration line in any Elaboration iteration, so nothing was re-run and no regression is observable. The CI job Test discovers every `tests/**/*.csproj` by name and runs it with `dotnet run` against a provisioned PostgreSQL 18 service container; on `iteration/E3` 135 cases execute with 0 Skipped and 12 fail at the fixture (`Issue #16`). Every one of the 60 cases is recorded to be re-run unchanged once the fixture is repaired.
 
+### UC-001 — Clock in / Clock out (TC-001 – TC-006, TC-058, TC-059)
+
+```plantuml
+@startuml
+title Adversarial test workflow - UC-001 press, the four ways it can record the wrong thing (TC-001 .. TC-006)
+
+|Test harness|
+start
+:seed one employee, no clocking for today;
+:open a real PostgreSQL 18 session (NFR-004);
+:open a session as the employee (CON-003);
+
+|Store under test|
+:TC-001 - submit the SAME pressId twice, 30 s apart;
+if (exactly one row for (ad_user_id, work_date, press_id)?) then (yes)
+  :check the second answer returns the stored clocking,
+  not a new one (R003 holds);
+else (no)
+  :FAIL - two rows: CON-006 and CON-010 are unattainable;
+  stop
+endif
+:TC-002 - submit the SAME pressId from two requests in flight;
+if (exactly one row after both commits?) then (yes)
+  :PASS - the unique index serialised them;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-003 - close the pair, then press again on the same day;
+if (refused, and no second completed employee row?) then (yes)
+  :PASS - CON-006 holds at the store;
+else (no)
+  :FAIL - a day carried two pairs;
+  stop
+endif
+:TC-004 - replay the press at T+4 min with a client-supplied timestamp;
+if (the recorded clock_in_utc is the server UTC of the FIRST accepted request?) then (yes)
+  :PASS - a browser-supplied time is never trusted (CON-004);
+else (no)
+  :FAIL - the replay or the client wrote the time;
+  stop
+endif
+:TC-005 - inject 23:58 local press, let midnight pass, read the day;
+if (the day is incomplete and exports ClockOut and HoursWorked EMPTY?) then (yes)
+  :PASS - a pair never crosses midnight (CON-006);
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-006 - hold a press past the 5-minute window;
+if (nothing recorded and no confirmation claimed?) then (yes)
+  :PASS - the card never claims a clocking that did not land;
+else (no)
+  :FAIL - an unrecorded press was confirmed;
+  stop
+endif
+stop
+@enduml
+```
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-001 | A replay of a press is recorded twice — the response was lost and the browser sends the same press again | Integration, PostgreSQL 18 | Session D7 for the employee; no clocking today; submit pressId P, then submit P again 30 s later | Exactly one `TBL-001` row for `(ad_user_id, work_date, P)`; the second answer returns the stored clocking and creates none. Fail if two rows exist | `ux_clocking_press`; `SELECT count(*) FROM clocking_record WHERE press_id = P`; INT-001 `press` |
+| TC-002 | Two requests carrying the same pressId are in flight at once and both insert | Integration, concurrency | Two tasks issue the same pressId P concurrently | One row after both commits; one request reads back the stored row and no error reaches the employee. Fail if two rows exist or the employee sees a server error | `Task.WhenAll` over the press entry point; INT-009 transaction; INT-001 `press` |
+| TC-003 | A day gets a second pair — the employee presses again after a completed pair | Integration, PostgreSQL 18 | Day complete for D7 today; a press is submitted | Refused; no second employee-recorded completed row; the day still reads Complete. Fail if a second row lands or the status changes | `ux_clocking_day_complete`; INT-001 `press` and `status`; CON-006 |
+| TC-004 | The replay, or the browser, dictates the recorded time | Integration, injected clock | pressId P accepted at T0; replayed at T0+4 min carrying a client-supplied timestamp | `clock_in_utc` equals the server UTC of the first accepted request on both responses. Fail if the replay's arrival time or the client value is stored | Compare `clock_in_utc` to `FixedClock` at T0; CON-004 |
+| TC-005 | A pair crosses midnight and is exported as a closed day | Integration, injected clock | Press at 23:58 Europe/Madrid; advance the injected clock past midnight; read the day and the export row | The day is incomplete (`clock_out_utc` NULL); the exported row carries ClockOut and HoursWorked EMPTY. Fail if a closed pair spans two dates or a zero is exported | INT-010 `toUtc(local, date)`; `TBL-001` read; INT-002 `exportCsv`; CON-006 |
+| TC-006 | A press that never reached the portal is shown as confirmed | System, browser | Press the button with the request path to the portal failing; keep it failing past 5 minutes | Nothing is recorded and the card claims no clocking; the employee is told the press is not recorded. Fail if the confirmation renders | `BrowserMeasurementRig`, Chrome and Edge; row count afterwards; UC-001 A1 |
+| TC-058 | The clocking card mints a fresh press key per request, so a retried press is recorded as a second row — the key exists in the store and in the API and never reaches the employee's screen | Acceptance, browser and store | Session D7 (data set D5); open the clocking card in Chrome and in Edge; press Clock In; drop the response; submit the press again inside the 5-minute window; read the store | Both submissions carry the SAME `pressId`; exactly one `TBL-001` row exists for `(ad_user_id, work_date, press_id)` after both; the card shows one confirmation. Fail if the second submission carries a different key, or two rows exist | `clocking-press.js` on SCR-01 posts the key to `OnPostPressAsync(Guid pressId)`; `ux_clocking_press`; `SELECT count(*) FROM clocking_record WHERE clock_in_utc >= <today> AND source = 'Employee'`; INT-001 `press`; R003, CON-006, CON-010 |
+| TC-059 | The browser-held retry the declared scope includes is not built: a press whose response is lost is never re-presented and the day is left with no clocking | Acceptance, browser and store | Session D7 (data set D5); press with the request path failing, then restore it inside the 5-minute window; separately, let the window elapse with the path still failing | Inside the window: the card re-presents the held press with the same key and exactly one row lands. Past the window: the held key is abandoned, nothing is recorded and nothing is claimed — the card states the window elapsed. Fail if a press is never re-presented, if it lands twice, or if anything is confirmed past the window | `clocking-press.js` (`sessionStorage`, `WINDOW_MS = 5 min`); the card's state line and the row count; UC-001 A1, FR-007, R003 |
+
 ## Test Data
 No test data holds private personal information: the seeded directory carries the six corporate fields only (FR-006). Every integration case seeds its own data and rolls back or truncates, so a case never depends on another case's leftovers.
 

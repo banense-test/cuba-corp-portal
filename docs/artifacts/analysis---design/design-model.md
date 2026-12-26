@@ -651,7 +651,6 @@ end note
 The remaining seven use cases (UC-002, UC-005 – UC-009, UC-011) are realized by the same design classes and add no collaboration of their own: each reads or writes through CLS-020/CLS-021, CLS-028, CLS-035 and CLS-032 exactly as the sequences above do.
 
 ## Design Packages and Classes
-
 ### Package COMP-002 Clocking Record and COMP-003 Clocking Report
 
 ```plantuml
@@ -745,18 +744,28 @@ interface "IClockingDayStore" as STORE <<repository>> {
   + loadMonth(fromUtc : DateTimeOffset, toUtc : DateTimeOffset) : ClockingRecord list
 }
 
-class "CLS-021 ClockingRecord" as C021 <<data class>> {
-  + ClockingId : Guid
-  + AdUserId : string
-  + WorkDate : DateOnly
-  + PressId : Guid
-  + ClockInUtc : DateTimeOffset
-  + ClockOutUtc : DateTimeOffset
-  + Source : ClockingSource
-  + RecordedBy : string
-  + RecordedAtUtc : DateTimeOffset
-  + PreviousValue : string
-  + Reason : string
+package "COMP-008 Portal Data Store - the stored record" {
+
+  class "CLS-021 ClockingRecord" as C021 <<data class>> {
+    + ClockingId : Guid
+    + AdUserId : string
+    + WorkDate : DateOnly
+    + PressId : Guid
+    + ClockInUtc : DateTimeOffset
+    + ClockOutUtc : DateTimeOffset
+    + Source : ClockingSource
+    + RecordedBy : string
+    + RecordedAtUtc : DateTimeOffset
+    + PreviousValue : string
+    + Reason : string
+  }
+}
+
+enum "CLS-029 WorkerCategory" as WC {
+  FullTime
+  PartTime
+  Contractor
+  Intern
 }
 
 enum "DayState" as DayState {
@@ -769,13 +778,6 @@ enum "ClockingSource" as Src {
   Employee
   HrCorrection
   HrInsertion
-}
-
-enum "WorkerCategory" as WC {
-  FullTime
-  PartTime
-  Contractor
-  Intern
 }
 
 IClockDay <|.. C019
@@ -806,6 +808,13 @@ note right of C025
   is missing - never "0" and never "00:00".
   HoursWorked is computed from the recorded instants, not from
   the minute-rounded ClockIn/ClockOut strings.
+end note
+
+note bottom of WC
+  CON-001: exactly four values, closed - not configurable, no
+  screen creates or renames one, no fifth value without a CR.
+  CON-014: descriptive only - shown and filtered in the directory
+  and a column of the export; it drives no access decision.
 end note
 
 note bottom of C023

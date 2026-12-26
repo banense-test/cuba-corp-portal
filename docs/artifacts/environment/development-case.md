@@ -357,11 +357,11 @@ Deltas over the baseline's artifact set:
 | Version policy | Enterprise version policy recorded for this project: `.NET` framework pin `net10.0`, governing the `nuget` registry (declared in the mandatory design input and constrained by CON-005); `PostgreSQL` pin `18` (NFR-004, major pinned, patch floats). The Software Architect anchors both in the SAD; the pins govern over the registry "latest". |
 
 ## Optional Artifact Triggers
-Verdicts for the six OPTIONAL artifacts, DC §5.2, re-evaluated at the open of Elaboration 1. **None fires** in any phase. The verdicts recorded here are the ones in force for this iteration: a trigger whose condition does not hold is not fired, and no optional artifact is produced and none is expected by a plan, an exit criterion or a finding.
+Verdicts for the six OPTIONAL artifacts, DC §5.2, re-evaluated at the open of Elaboration 2. **None fires** in any phase. The verdicts recorded here are the ones in force for this iteration: a trigger whose condition does not hold is not fired, and no optional artifact is produced and none is expected by a plan, an exit criterion or a finding.
 
 ```plantuml
 @startuml
-title Optional artifact triggers re-evaluated at the Elaboration 1 open - verdict per artifact, DC 5.2
+title Optional artifact triggers re-evaluated at the Elaboration 2 open - verdict per artifact, DC 5.2
 
 hide empty members
 
@@ -397,12 +397,12 @@ end note
 note right of O2
   The phase condition holds in Elaboration. The second condition
   - at least one technical risk requiring empirical validation
-  (Risk List) - does not: each of R003, R005, R001, R006 and R004
-  has its cause removed by a mechanism the architecture fixes
-  (the press key in the store, the one audited-write mechanism,
-  the projected live LDAP query, the export contract), and the
-  measure that confirms each is the Tester's Architecture Test
-  Execution. No risk needs a prototype branch to be decided.
+  (Risk List) - does not. The Risk List owns the scores: R003,
+  R005, R004, R006 and R001 each have their cause removed by a
+  design decision the Design Model already fixes, with a Test
+  Case bound to the measure; R008 is avoided by the rework of
+  PR #1 (Issue #6) and the idempotent solution sync (Issue #2),
+  then those same measures. No risk is decided by a prototype.
 end note
 
 note right of O3
@@ -444,12 +444,11 @@ end note
 | Optional artifact | Verdict | The fact it is judged on | Where it lives instead |
 |---|---|---|---|
 | Glossary | NOT TRIGGERED | No specialist, regulated or legal vocabulary; terms are fixed by CON-001, CON-006, CON-008 | Supplementary Specification, where each term is defined |
-| Architectural Proof-of-Concept | NOT TRIGGERED | Elaboration phase condition MET; no technical risk requires empirical validation — every cause has a design mechanism and a Tester measure | Software Architecture Document §Design Mechanisms and §Quality (risk retirement disposition, mode `analysis-only`) |
+| Architectural Proof-of-Concept | NOT TRIGGERED | Elaboration phase condition MET; no technical risk requires empirical validation — every cause has a design decision and a Test Case bound to its measure, and R008 is avoided by rework, not by a prototype | Software Architecture Document §Design Mechanisms and §Quality; Test Case for the bound measure |
 | Data Model | NOT TRIGGERED | Four stored records, no migration in scope; a person contributes two columns (CON-016) | Design Model — persistent data classes, the Database Designer's stage |
 | Deployment Model | NOT TRIGGERED | Elaboration phase condition MET; one application node and one PostgreSQL 18 node inside the corporate network (CON-005, NFR-004, CON-007) | Software Architecture Document §Deployment View |
 | User-Interface Prototype | NOT TRIGGERED | The visual layer is fixed by the mandatory stakeholder input `docs/inputs/employee-portal-design.html` | Design Model §Boundary Classes and Navigation Map, following that input |
 | Test Plan | NOT TRIGGERED | No formal delivery, no regulatory audit, no contractual test reporting (NFR-001) | Iteration Plan — per-iteration test scope; Test Evaluation Summary — Evaluation Mission |
-
 ## Roles and Ownership
 No artifact primary ownership is reassigned, no role is merged, and no role is added.
 

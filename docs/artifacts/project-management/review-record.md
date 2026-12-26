@@ -564,7 +564,9 @@ The Use-Case Model was read to verify the absence rather than assumed from the I
 
 <!-- review: Elaboration I1 -->
 
-Fourteen findings at this milestone: 0 Critical, 3 Major, 11 Minor, 0 Info. Each is recorded through `record_artifact_finding` under the key cited here; the remediation follows the recording, `record_artifact_inspection` carries the verdict per point.
+<!-- review: Elaboration I1 -->
+
+Fifteen findings at this milestone: 0 Critical, 3 Major, 12 Minor, 0 Info. Each is recorded through `record_artifact_finding` under the key cited here; the remediation follows the recording, `record_artifact_inspection` carries the verdict per point.
 
 ```plantuml
 @startuml
@@ -584,6 +586,7 @@ object "SAD#F4" as SADF4
 object "Test Case#F1" as TCF1
 object "Test Evaluation Summary#F2" as TESF2
 object "Test Evaluation Summary#F3" as TESF3
+object "Test Evaluation Summary#F4" as TESF4
 object "Development Case#F1" as DCF1
 object "Use-Case Model#F1" as UCMF1
 object "Iteration Plan#F6" as ITPF6
@@ -591,7 +594,7 @@ object "Iteration Plan#F6" as ITPF6
 package "Major - 3, hold the milestone" {
   object "major" as MAJ
 }
-package "Minor - 11" {
+package "Minor - 12" {
   object "minor" as MIN
 }
 package "Critical - none recorded by this lens" {
@@ -605,7 +608,7 @@ IMF1 : identical to main, no CI run, no baseline tagged
 
 DMF1 : criterion = trace-gap
 DMF1 : CLS-001..CLS-017 declared Realizes rows,
-DMF1 : no link in the trace tree — the whole
+DMF1 : no link in the trace tree - the whole
 DMF1 : boundary/controller layer hangs under no UC
 
 ITPF5 : criterion = consumed-defect
@@ -627,7 +630,7 @@ DMF4 : use-case realization
 
 SADF3 : contained-defect
 SADF3 : day-pair key stated as a plain unique key
-SADF3 : on (adUserId, workDate) — forbids the HR
+SADF3 : on (adUserId, workDate) - forbids the HR
 SADF3 : correction row CON-010 requires
 
 SADF4 : contained-defect
@@ -647,6 +650,12 @@ TESF2 : (severity:blocker, priority:critical)
 TESF3 : contained-defect
 TESF3 : CI evidence cites superseded run 51934064508,
 TESF3 : main is at 51941776330 / db667416
+
+TESF4 : contained-defect
+TESF4 : Conclusions: 'R003 (UC-001, COMP-002, the
+TESF4 : one High risk)' - the Risk List carries two
+TESF4 : High risks, R008 (16) and R003 (15);
+TESF4 : Testing risks lists R002, R007 only
 
 DCF1 : contained-defect
 DCF1 : Risk profile row says seven risks and
@@ -671,12 +680,13 @@ MIN --> SADF4
 MIN --> TCF1
 MIN --> TESF2
 MIN --> TESF3
+MIN --> TESF4
 MIN --> DCF1
 MIN --> UCMF1
 MIN --> ITPF6
 
 note bottom
-  Critical 0 - Major 3 - Minor 11 - Info 0 (this lens, this milestone)
+  Critical 0 - Major 3 - Minor 12 - Info 0 (this lens, this milestone)
   Prior findings of this lens reconciled: 9 closed as Resolved
   (Vision#F1, Risk List#F1, Iteration Plan#F1 - #F4,
    Software Architecture Document#F1 and #F2, Test Evaluation Summary#F1)
@@ -810,9 +820,11 @@ No finding. 10 of 11 points Pass; one NotApplicable (RSK-RETIRED — no risk ret
 
 **Test Evaluation Summary#F3** — `contained-defect`, Minor. The CI evidence cited throughout is a superseded run (51934064508 at 77c3f76) while `main` stands at run 51941776330, commit db667416 — the build the Test Case names as the build under test and Issue #6 is raised against. *Remediation:* restate the CI evidence against the current run.
 
+**Test Evaluation Summary#F4** — `contained-defect`, Minor. §Conclusions repeats a count of High risks the Risk List — the owner of the scores — does not hold: the closing paragraph writes "R003 (UC-001, COMP-002, the one High risk)". At this milestone the Risk List carries two High risks: R008 (P4 × I4 = 16, raised at the Elaboration 1 close) and R003 (P3 × I5 = 15). R008 is named nowhere in this artifact, and the "Testing risks — what a test can confront and what no test confronts" table enumerates only R002 and R007 as confronted by no test. The measure order the paragraph states holds (R003 first among the mechanism measures, as the Iteration Plan and the SAD Use-Case View give it); the count it is phrased on is not the owner's, and the one risk raised at this close is absent from the table a milestone reader checks for what no test confronts. *Remediation:* drop the count and cite the Risk List — "R003 (P3 × I5 = 15, High)" — add an R008 row to the "Testing risks" table naming it confronted by no test and what closes it (the rework of PR #1, Issue #6, the idempotent solution sync, Issue #2, then the five measures), and name both High risks wherever the artifact enumerates the open risks.
+
 Prior finding reconciled: **#F1** (`unsourced-figure`, Major) — Resolved: the unsourced percentage is gone and the Metrics section states that test effort is not sized until a test execution exists to size it from.
 
-All other 7 points Pass: the Evaluation Mission is stated and judged; every figure comes from the Test Case verdicts or a CI run by id; what no test confronts is stated with the risk it leaves; the Conclusions state the mission is not met and recommend carrying the five measures into Elaboration 2.
+All other 6 points Pass: the Evaluation Mission is stated and judged; every figure comes from the Test Case verdicts or a CI run by id; what no test confronts is stated with the risk it leaves; the Conclusions state the mission is not met and recommend carrying the five measures into Elaboration 2.
 
 #### Test Case
 

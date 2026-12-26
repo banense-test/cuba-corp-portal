@@ -1630,18 +1630,15 @@ state "NO-GO - the LCA is not sanctioned at Elaboration iteration 2" as NoGo
 NoGo : the architecture baseline is not certified
 NoGo : no high-magnitude risk is retired on a recorded measure
 NoGo : Elaboration iterates - Elaboration 3
-NoGo --> Sanction2
-state "Sanction put to the stakeholder, once - the review is satisfactory" as Sanction2
-Sanction2 : Stakeholder confirmation: CONFIRMED
-Sanction2 : Stakeholder sanction: REFUSED
-Sanction2 : direction - fix and close the Major findings
-Sanction2 --> Recorded
+NoGo --> Sanction
+state "Sanction put to the stakeholder, once - the review is satisfactory" as Sanction
+Sanction : Stakeholder confirmation: CONFIRMED
+Sanction : Stakeholder sanction: REFUSED
+Sanction : direction - fix and close the Major findings
+Sanction --> Recorded
 state "Recorded" as Recorded
 Recorded : requiresIteration = true
 Recorded --> [*]
-state "Sanction" as Sanction
-Sanction : the Management Reviewer asks the stakeholder once
-Sanction --> [*]
 
 note bottom of NoGo
   A Major finding holds the milestone while it stands; the LCA exit

@@ -205,7 +205,7 @@ stop
 
 **Primary actor:** HR staff. **Source:** FR-005. **Priority:** Must. **Volatility:** High.
 
-**Trigger:** HR opens the clocking report for a calendar month and requests the export.
+**Trigger:** HR opens the clocking report (SCR-06) for a calendar month and requests the export; or HR presses the HR-only `[Export CSV (HR)]` control on the header of the SCR-02 clocking-history card, which exports the month that card names.
 **Precondition:** the actor is a member of the HR AD group (CON-011).
 **Postcondition:** a CSV covering one calendar month has been produced with the declared columns; no clocking and no employee data has been changed.
 
@@ -220,11 +220,14 @@ stop
 7. The system writes the columns in this order: EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected.
 8. The system returns the CSV to HR.
 
-**A1 — a day with no clocking:** no row is produced — weekends, holidays, sick days and days before the employee joined produce nothing. The portal records clockings, not absences.
+**Alternatives and exception paths**
 
-**A2 — the employee has no worker category:** WorkerCategory is blank on every row of that employee; no default is invented (CON-009).
-
-**A3 — Active Directory cannot be read:** the export is not produced. FullName is AD data and the portal holds no local copy to fall back on (CON-002).
+| Path | Condition | Outcome |
+|---|---|---|
+| A1 | A day with no clocking | No row is produced — weekends, holidays, sick days and days before the employee joined produce nothing. The portal records clockings, not absences |
+| A2 | The employee has no worker category | WorkerCategory is blank on every row of that employee; no default is invented (CON-009) |
+| A3 | Active Directory cannot be read | The export is not produced. FullName is AD data and the portal holds no local copy to fall back on (CON-002) |
+| A4 | The export is entered from SCR-02 Clocking history instead of SCR-06 | The HR-only `[Export CSV (HR)]` control in the clocking-history card header runs this same export over the month the card names — one calendar month, all employees, the same eight columns. SCR-06 remains the primary screen because it is the one showing the cross-employee month table the export comes from |
 
 **Column contract:** EmployeeId is the AD `sAMAccountName` read from the authenticated session and written as-is — no mapping table (CON-008). Date is ISO 8601 (`2026-06-22`). The eight columns and their order are verbatim FR-005 and are not re-orderable by the implementation. **Risk:** R004 (the export contract is the artefact HR's habit will want changed first).
 
@@ -233,7 +236,7 @@ stop
 title FCU-003 - Export monthly clocking report (UC-003)
 
 start
-:HR opens the clocking report for a calendar month;
+:HR opens the clocking report for a calendar month\n(or presses [Export CSV (HR)] on the SCR-02 card,\nexporting the month that card names - A4);
 if (the actor is in the HR AD group?) then (no)
   :the report is not offered (CON-011);
   stop

@@ -2478,9 +2478,12 @@ package "PR #3 chore/remove-stray-paths -> main" {
   }
 }
 
-P1 --> P3 : both terminal, none left open
-P1 --> "Integrator" as I : may not merge PR #1 while CHANGES_REQUESTED
-P3 --> I : may merge PR #3 in its scheduled stage
+class "Integrator" as I <<role>> {
+  action = merges only APPROVED PRs
+}
+
+P1 --> I : may not merge while CHANGES_REQUESTED
+P3 --> I : may merge in its scheduled stage
 
 note bottom of P1
   PR #1 is terminal and the Integrator may not merge it:

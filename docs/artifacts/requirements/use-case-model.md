@@ -1584,9 +1584,9 @@ stop
 
 ### Use-Case Storyboards — the three High-volatility flows at screen level
 
-The storyboards for the three use cases the Use-Case Survey marks «Volatility: High» — UC-001, UC-003 and UC-010 — and the one flow the mandatory design input makes most visible to every employee. They translate the declared flows of events into observable screen states, so the stakeholder can validate the interaction before implementation starts. Each storyboard is a Salt sequence of screen states: what the actor sees, what they operate, and what the portal renders back. The navigation that connects these states is the state machine in the Design Model's **Boundary Classes and Navigation Map** section.
+The storyboards for the three use cases the Use-Case Survey marks «Volatility: High» — UC-001, UC-003 and UC-010 — translated from the declared flows of events into observable screen states, so the stakeholder can validate the interaction before implementation starts. Each storyboard is a Salt sequence of screen states: what the actor sees, what they operate, and what the portal renders back. The navigation that connects these states is the state machine in the Design Model's **Boundary Classes and Navigation Map** section.
 
-The visual layer is the mandatory design input `docs/inputs/employee-portal-design.html`; a departure from it is a Change Request with `impact:architectural`. Every storyboard step names the flow or the constraint it realizes.
+The visual layer is the mandatory design input `docs/inputs/employee-portal-design.html`; a departure from it is a Change Request with `impact:architectural`. Every storyboard step names the flow step or the constraint it realizes.
 
 ```plantuml
 @startsalt
@@ -1660,7 +1660,7 @@ The visual layer is the mandatory design input `docs/inputs/employee-portal-desi
         "m.torres,Miguel Torres,Full-time,2026-06-22,08:02,,,N"
         "a.ramirez,Ana Ramirez,,2026-06-19,09:00,17:30,8.50,Y"
       }
-      "The eighth column order is FR-005 verbatim and is not re-orderable."
+      "The eight columns and their order are FR-005 verbatim - not re-orderable."
     } | {
       "STEP 3 - Active Directory cannot be read"
       .

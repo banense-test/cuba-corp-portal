@@ -938,52 +938,95 @@ No finding is re-recorded under a `findingKey`: the ledger carries no finding wi
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+#### Resolutions and Actions — Elaboration iteration 3, technical lens
 
-#### Resolutions and Actions — Elaboration iteration 2, technical lens
+Thirteen findings of this lens were open at the open of this milestone. Each was disposed in the reconciliation state, before any new defect was recorded, on the artifact's current content: eleven closed as **Resolved** on the corrected text, two recorded again under their `findingKey` because the defect still stands.
 
-Fifteen findings of this lens were open at the open of this milestone. Each was disposed in the reconciliation state, before any new defect was recorded, on the artifact's current content: thirteen closed as **Resolved** on the corrected text; two recorded again under their `findingKey` because the defect still stands.
+```plantuml
+@startuml
+title Finding closure state - Reviewer lens, Elaboration iteration 3
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Prior findings of this lens - 13 disposed" {
+  class "Resolved - 11" as RES <<closed>> {
+    f2 = Development Case#F2 - diagram title
+    f2b = Use-Case Model#F2 - SUSPECT links cleared
+    f3 = Use-Case Model#F3 - diagram title
+    f7 = Iteration Plan#F7 - R008 exposure cited
+    f5 = SAD#F5 - R008 exposure cited
+    f6 = SAD#F6 - confrontation order restated
+    f5t = Test Evaluation Summary#F5 - R008 at 20
+    f6t = Test Evaluation Summary#F6 - Issue #13, #12 listed
+    f7t = Test Evaluation Summary#F7 - iteration dating removed
+    f2c = Test Case#F2 - R008 at 20, as the Risk List scores it
+    f1cr = Change Request#F1 - ledger matches the tracker
+  }
+  class "Recorded again under key - 2" as RER <<open>> {
+    f3t = Test Evaluation Summary#F3 - superseded CI runs
+    f1im = Implementation Model#F1 - PR #17 not delivered
+  }
+}
+
+package "New defects recorded this milestone - 6" {
+  class "Major - 1" as NEWM <<Major>> {
+    f4ucm = Use-Case Model#F4 trace-gap
+  }
+  class "Minor - 5" as NEWN <<Minor>> {
+    f3dc = Development Case#F3
+    f7sad = Software Architecture Document#F7
+    f8itp = Iteration Plan#F8
+    f8tes = Test Evaluation Summary#F8
+    f2rl = Risk List#F2
+  }
+}
+
+RES --> NEWM : closure precedes recording
+RER --> NEWN : one key, one row, never a duplicate
+
+note bottom
+  No finding was deferred and none rejected at this milestone.
+  Every closure rests on the artifact's own corrected text or on a
+  tool result, never on a narrative claim: the trace tree for the
+  Use-Case Model links, scm_list_issues for the Change Request
+  ledger, scm_get_build_status for the CI facts.
+end note
+@enduml
+```
 
 | Artifact | findingKey | Was | Disposition | Basis |
 |---|---|---|---|---|
-| Development Case | F1 | Minor | Resolved | Risk profile row cites the Risk List and restates no score |
-| Use-Case Model | F1 | Minor | Resolved | SCR-02 screen-inventory row names UC-003 through the HR-only export control |
-| Iteration Plan | F5 | Major | Resolved | "Risk confronted first" opens on R008 with Issue #6 and Issue #2 named; "What it must add" carries the rework |
-| Iteration Plan | F6 | Minor | Resolved | "Is anything blocking?" answers Yes naming Issue #6 and Issue #2 |
-| Software Architecture Document | F3 | Minor | Resolved | §Data View and §Design Mechanisms state the two partial unique indexes over `source = 'Employee'`; the plain key is named as rejected |
-| Software Architecture Document | F4 | Minor | Resolved | Press-key ADR Context cites R003 and names R008; R008 named in §Use-Case View, §Quality and "What the next iteration inherits" |
-| Test Evaluation Summary | F2 | Minor | Resolved | Issue #6 is the first row of "Defects and Incidents", with its labels and what it puts at risk |
-| Test Evaluation Summary | F4 | Minor | Resolved | High-risk count dropped; R008 row added to "Testing risks"; §Conclusions cites both High risks without a count |
-| Design Model | F1 | Major | Resolved | `Realizes` edges of CLS-001 – CLS-017 registered and read in the tree |
-| Design Model | F2 | Minor | Resolved | CLS-020 state machine declares the three `DayState` values; `IsCorrected` is a flag; SEQ-008 note agrees |
-| Design Model | F3 | Minor | Resolved | SEQ-008 carries UC-002 EX1 and EX3; SEQ-003 carries UC-010 A4 |
-| Design Model | F4 | Minor | Resolved | `toLocal` of INT-010 called in SEQ-002, SEQ-007 and SEQ-008 |
-| Test Case | F1 | Minor | Resolved | High-risk count dropped; R008 row in "What no test confronts"; scores cited from the Risk List |
-| Test Evaluation Summary | F3 | Minor | **recorded again** | The summary still cites run 51960603471 at `3bf724b8`; `main` stands at 51961594495, `b36ad169` |
-| Implementation Model | F1 | Major | **recorded again** | `PR #9` (`iteration/E2` → `main`) is OPEN and CHANGES_REQUESTED; the iteration is not delivered |
+| Development Case | F2 | Minor | Resolved | Organization-baseline diagram title carries no iteration qualifier |
+| Use-Case Model | F2 | Major | Resolved | SEQ-002 → UC-003 and SEQ-008 → UC-002 no longer «SUSPECT» in the trace tree; the two links are absent from the Work Order's awaiting-review list |
+| Use-Case Model | F3 | Minor | Resolved | Use-Case Diagram title reads "Cuba Corp Portal - Use-Case Diagram" |
+| Iteration Plan | F7 | Minor | Resolved | Gantt note and Stretch 4 note cite the Risk List, restating no exposure; "What it inherits" cites it too |
+| Software Architecture Document | F5 | Minor | Resolved | No occurrence of R008 at P4 × I4 = 16 remains; the press-key ADR, §Use-Case View, §Quality, the retirement table and "What the next iteration inherits" all cite the Risk List |
+| Software Architecture Document | F6 | Minor | Resolved | "What the next iteration inherits" carries the order R003, then R006 and R001, then R004, then R005 |
+| Test Evaluation Summary | F5 | Minor | Resolved | R008 stated at P5 × I4 = 20 in the "Testing risks" row, the measures closing paragraph and §Conclusions |
+| Test Evaluation Summary | F6 | Minor | Resolved | Issue #13 and Issue #12 are in "Defects and Incidents" with their labels and consequences |
+| Test Evaluation Summary | F7 | Minor | Resolved | No line of the body dates the artifact to another iteration; the workflow diagram partition reads "The integration line of this iteration" |
+| Test Case | F2 | Minor | Resolved | All three occurrences carry R008 at P5 × I4 = 20 "as the Risk List scores it" |
+| Change Request | F1 | Major | Resolved | §Register, §Register metrics and §Decisions and Status match `scm_list_issues(all)` exactly — 14 registered, 8 open, 6 `cr:complete` |
+| Test Evaluation Summary | F3 | Minor | **recorded again** | The summary still cites run 51961594495 / `b36ad169` on `main` and run 52006393640 / `b83e3182` with 12 failed on `iteration/E3`; the tools report `main` at 52011246058 / `9022f6c3` and `iteration/E3` at 52007323998 / `30386a52` with 10 failed |
+| Implementation Model | F1 | Major | **recorded again** | PR #17 (`iteration/E3` → `main`) is OPEN and CHANGES_REQUESTED by the Architecture Baseline Gate; `iteration/E3` is CI-red at run 52007323998 (10 of 135 failed) |
 
-**Moderation round 1 — three concerns answered, all upheld.** The Review Coordinator questioned the `IARI-DOC` Pass this lens recorded on three artifacts. Each concern was verified against the artifact's own text and upheld, the point re-recorded Fail naming its finding, and the concern answered with that key.
+**Actions that follow from this milestone, by owner.** Each is the owner's work on the artifact or the record it names. No action cuts or defers declared scope.
 
-| Artifact | Concern | Quote the concern rests on | Disposition | Finding |
-|---|---|---|---|---|
-| Test Evaluation Summary | IARI-DOC, concern 1 | "No architecture measure has been taken in Elaboration 1 …" (§Test Summary) | Upheld — the body dates the artifact to Elaboration 1: the §Test Summary opening, the "Coverage in Elaboration 1" column header, "Elaboration 2, Tester" as the stage that takes the measures, the diagram partition naming Elaboration 2 | Test Evaluation Summary#F7 |
-| Use-Case Model | IARI-DOC, concern 1 | "title Cuba Corp Portal - Use-Case Diagram (Elaboration, iteration 1)" (§Use-Case Diagram) | Upheld — the diagram caption dates the artifact to Elaboration iteration 1; a diagram title is not Document Control | Use-Case Model#F3 |
-| Development Case | IARI-DOC, concern 1 | "title Organization baseline - roles at work in Elaboration 1, disciplines active, tool references" (§Tailoring Overview) | Upheld — the organization-baseline caption dates the artifact to Elaboration 1 while the tailoring it carries is Elaboration 2's | Development Case#F2 |
+| Action | Owner | Finding |
+|---|---|---|
+| Clear the red on `iteration/E3`: serialize the integration classes against the one PostgreSQL 18 database (Issue #21) and fix the schema apply / `TRUNCATE` path and the store test path (Issue #16) on a `feature/E3-*` branch cut from `iteration/E3`; Code Reviewer approves; merge with an APPROVED review state recorded (Issue #11) | Implementer, Code Reviewer, Integrator | Implementation Model#F1 |
+| Resubmit PR #17 on a CI-green `iteration/E3` — correcting the `@endenduml` delimiter (Issue #18) — for the Architecture Baseline Gate; tag the baseline on the green merge commit; emit the terminal decision on PR #9 and PR #1 (Issue #15) | Integrator, Software Architect, Code Reviewer | Implementation Model#F1 |
+| Review the eight «SUSPECT» links (ACL-001 → UC-001, ACL-002 → UC-001, ACL-002 → UC-004, ACL-005 → UC-001, INT-001 → UC-001, INT-001 → UC-002, INT-001 → UC-004, SEQ-001 → UC-001) against the UC-001 / UC-002 / UC-004 flows and clear them, or correct the flow where a realization carries a step the flow does not hold | System Analyst | Use-Case Model#F4 |
+| Restate both lines that keep R009 open — the Organization assessment "Risk profile" row and the Proof-of-Concept trigger note — against the Risk List, which retired it | Process Engineer | Development Case#F3 |
+| Cite the Risk List for R009's status, name Issue #16 and Issue #21 as the live block, and stop resting the untaken measures on the closed `Implementation Model#F2`, `#F3`, `#F4` | Software Architect | Software Architecture Document#F7 |
+| Restate the LCA readiness rows: the gate verdict exists and is REQUEST CHANGES on PR #17; the blockers are Issue #16 and Issue #21 on `iteration/E3` CI, with Issue #6 for `main` and Issue #15 for the terminal decisions; Issue #10 is executed with 0 Skipped | Project Manager | Iteration Plan#F8 |
+| Cite `main` at run 52011246058 / `9022f6c3` and `iteration/E3` at run 52007323998 / `30386a52` with 10 failed; add Issue #21 to "Defects and Incidents" with its labels and consequence | Test Manager | Test Evaluation Summary#F3, #F8 |
+| Cite the current run and count for R008's cause and attribute the 12-failed figure to Issue #16's record | Project Manager | Risk List#F2 |
 
-**Actions that follow from this milestone.** Each is the owner's work on the artifact it names; no action is a scope cut, a deferral, or a parallel role added.
-
-1. **The one thing that decides the LCA.** `Implementation Model#F1` — the iterative architecture baseline is not on the integration line. `PR #9` is the Software Architect's gate and reads CHANGES_REQUESTED: its diff carries the idempotent solution sync (`Issue #2`, closed `cr:complete`) and the removal of two stray paths (`Issue #4`), and no productive code. Before any merge: move the productive branch onto `iteration/E2` (`Issue #13`), close `Implementation Model#F8` (the client-held `pressId` on the clocking card) and `#F2` (the `NewsStore`, `CategoryLinkRepository` and Pages-layer tests), provision the PostgreSQL 18 service in the CI `test` job (`Issue #10`), have the Code Reviewer approve it and merge with an APPROVED review state recorded (`Issue #11`), then resubmit the iteration-close PR and tag the baseline.
-2. **The risk record.** `Change Request#F1` — register Issue #13 so every role reads from the ledger that the productive branch must move onto the integration line; restate the register and its metrics against the tracker.
-3. **The trace chain.** `Use-Case Model#F2` — the System Analyst reviews SEQ-002 against UC-003 and SEQ-008 against UC-002 and clears both «SUSPECT» links.
-4. **One score, cited once.** `Software Architecture Document#F5`, `Iteration Plan#F7`, `Test Evaluation Summary#F5`, `Test Case#F2` — the four artifacts that repeat R008's exposure restate it to the P5 × I4 = 20 the Risk List holds, or drop the figure and cite the identifier.
-5. **One order.** `Software Architecture Document#F6` — the confrontation order in "What the next iteration inherits" restated to the order §Use-Case View and the Risk List hold: R003 → R006, R001 → R004 → R005.
-6. **One build.** `Test Evaluation Summary#F3` — the CI evidence restated against run 51961594495, commit `b36ad169`, the build the Test Case records as the build under test.
-7. **Every open defect listed.** `Test Evaluation Summary#F6` — Issue #13 and Issue #12 added to "Defects and Incidents" with their labels and their consequence for the mission.
-8. **No line but Document Control dates the artifact to another iteration.** `Test Evaluation Summary#F7`, `Use-Case Model#F3`, `Development Case#F2` — the iteration-dating lines of each artifact (the §Test Summary opening, the coverage column header, the "Stage that takes it" cells and the diagram partition; the Use-Case Diagram title; the organization-baseline title) are restated to the iteration this review closes, or the iteration qualifier is dropped from the title. Document Control stays the only carrier of phase, status and milestone metadata.
-
-**The five architecture measures remain the LCA exit criterion nothing else substitutes for.** No measure is taken (0 of 5; 57 of 57 test cases Blocked); R003, R005, R004, R006 and R001 stand at the score they held; R008 was re-scored upward to P5 × I4 = 20 and R009 raised at P3 × I3 = 9 by the Risk List at this close.
+**The five architecture measures remain the LCA exit criterion nothing else substitutes for.** No measure is taken (0 of 5, the Test Evaluation Summary records); R003 at P3 × I5 = 15, R005 at 10 and R001, R004, R006 at 9 hold the score they held; R008 is held at P5 × I4 = 20; R009 is retired at the Elaboration 3 close on the CI service that executes its cases. The productive rework landed — PR #14 merged with review 6516640719 APPROVED and `Implementation Model#F8`, `#2` and `#9` closed — and the red of the first run that exercises a store is the integration fixture's own defect (Issue #21, Issue #16).
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->

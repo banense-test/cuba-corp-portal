@@ -186,8 +186,10 @@ A6 --> APPHOST : read by Infrastructure in operation
 note bottom of A1
   One process, one instance, no message broker, no background
   service, no queue, no per-office instance: none is declared.
-  The six projects under src/ compile into this one build; the
-  deployment places no per-subsystem node.
+  Every project under src/ compiles into this one build; the
+  deployment places no per-subsystem node and does not depend
+  on how many projects the layout holds (Software Architecture
+  Document, Implementation View).
 end note
 
 note bottom of A3
@@ -206,7 +208,7 @@ end note
 
 | Artifact | Content | Built or owned by | Placed on |
 |---|---|---|---|
-| Application build | The `net10.0` Release build of the solution under `src/` — the six projects compiled into one process | Integrator's CI (`.github/workflows/ci.yml`, build job) | Application host |
+| Application build | The `net10.0` Release build of the solution under `src/` — every project under `src/` compiled into one process; the layout is the Software Architecture Document §Implementation View's | Integrator's CI (`.github/workflows/ci.yml`, build job) | Application host |
 | Portal schema | `V001__baseline.sql` — `TBL-001`–`TBL-004`, one transaction, guarded statements, re-runnable | Database Designer (Design Model, Persistent Data Classes) | Database node |
 | Portal configuration | Three values: PostgreSQL connection string, LDAP endpoint, OIDC client credential | Infrastructure supplies; the OIDC credential is with the development team (CON-003) | Application host |
 | Installation checklist | The Gate 1 and Gate 2 checks below | Deployment Manager (this document) | Application host |
@@ -215,7 +217,7 @@ end note
 
 Not in the release: a realm or client provisioning for Keycloak, any change to Active Directory, any local copy of employee data (CON-002, CON-016), any service worker or PWA asset, and any audit view screen (NFR-001). **No data migration is designed**: the portal records clockings from first use, the directory is read live from Active Directory (CON-002), the worker-category link starts empty (CON-009), and BG-003 asks only that Excel stops being used for *new* clockings.
 
-The design contract the schema fixes is what the install checks read: `ux_clocking_press` holds the press key of R003; `ux_clocking_day_open` and `ux_clocking_day_complete` hold CON-006; `ux_news_featured` holds CON-013; and an HR correction appends to `TBL-001` with its `TBL-002` row in the same transaction (CON-010, NFR-001).
+The design contract the schema fixes is what the install checks read: `ux_clocking_press` holds the press key of R003; the two partial unique indexes scoped to the employee-recorded rows, `ux_clocking_day_open` and `ux_clocking_day_complete`, hold CON-006 while leaving the day free for an HR-appended correction row (CON-010); `ux_news_featured` holds CON-013; and an HR correction appends to `TBL-001` with its `TBL-002` row in the same transaction (NFR-001).
 
 ### Install order and the two acceptance gates
 
@@ -286,6 +288,8 @@ stop
 | Audited correction | An HR correction appends to `TBL-001` and writes its `TBL-002` row in the same transaction | NFR-001, CON-010 |
 | Performance | Page load under 3 s and clocking under 1 s, measured end to end on the corporate network | NFR-002 |
 
+**What the CI green of the first check does not prove.** The test job of `.github/workflows/ci.yml` provisions no PostgreSQL service and sets no test database variable, so the store-level suites do not execute a statement against PostgreSQL 18 in CI. The schema check and the invariant checks at Gate 1 are therefore the first execution of the portal schema and of the store contracts against PostgreSQL 18 — they are not a formality, and Gate 1 is not passed on a green CI run alone.
+
 The two gates are distinct: Gate 1 proves the install and the behaviour on a site where a failure costs nothing; Gate 2 is the formal confirmation on the live site. The install on the estate is Infrastructure's operation (CON-005); the Deployment Manager supplies the checklist above and records the verdict in the Release Notes.
 
 ## Deployment Constraints
@@ -305,14 +309,20 @@ The two gates are distinct: Gate 1 proves the install and the behaviour on a sit
 
 ## Deployment Risks
 
-Every exposure below is scored in the Risk List; this strategy raises no new risk and references the registered ones.
+Every risk below is cited by its identifier from the Risk List, which owns its scoring; no exposure is restated here. The table names the bearing each risk has on the deployment and the gate check or gate step that answers it.
 
 | Risk | Bearing on the deployment | How the deployment answer treats it |
 |---|---|---|
-| R001 (Significant) | The directory screen is only as complete as the AD attributes across the three offices. | The Gate 1 install runs the live LDAP read against the directory; a gap is an AD data question to Infrastructure, never a local copy (CON-002). |
-| R002 (Moderate) | Adoption after the install site goes live — BG-001's 80 % of 200 employees in 3 months, BG-003. | The portal is usable for all three declared areas at first release; HR communicates the change. No forcing mechanism is invented and no Excel access is blocked. |
-| R007 (Moderate) | The milestone and acceptance confirmations queue on the stakeholder, ceiling 14 days. | Gate 2's acceptance verdict is recorded in the Release Notes; queue time is measured apart from agent time. No calendar date is projected from an estimate. |
-| Riskpolicy exclusions | Availability, configuration and ownership of Keycloak and Active Directory; delay of their human validation. | Not registered as risks: those systems are operated by Infrastructure, and the remedy if validation delays a milestone is another iteration. |
+| R008 | The release baseline can be tagged only when the build serves its declared function; the rework that makes that true is the first work of the iteration that precedes the tag. | Gate 1 opens on a tagged baseline whose CI build and test jobs are green and runs every check below against the product itself, not against a build that serves nothing. No gate step is waived while the product cannot serve a declared function. |
+| R003 | The clocking press is the one write every employee performs; a replayed press that writes a second row is a deployment defect visible on day one. | Gate 1 replays the same `pressId` and reads `TBL-001`: one row, not two. `ux_clocking_press` is verified present with the schema. |
+| R001 | The directory screen is only as complete as the AD attributes across the three offices. | The Gate 1 install runs the live LDAP read against the directory across the three offices; a gap is an AD data question to Infrastructure, never a local copy (CON-002). |
+| R004 | The monthly export is the artefact HR takes out of the portal; a wrong column, boundary or empty-not-zero rendering is a deployment defect. | Gate 1 exports one calendar month and reads the eight FR-005 columns in order, the Europe/Madrid boundary, and the empty-not-zero rendering for a missing clock-out. |
+| R005 | An audited write that lands without its audit row is a compliance defect found only when the trail is read. | Gate 1 performs an HR correction and reads `TBL-001` and `TBL-002` directly: one appended row and one audit row in the same transaction (NFR-001, CON-010). |
+| R006 | The directory page load carries a live LDAP read with no cache; the corporate-network page-load threshold is where it bears. | Gate 1 measures page load under 3 s end to end with the directory page included (NFR-002). |
+| R007 | Milestone and acceptance confirmations queue on the stakeholder. | Gate 2's acceptance verdict is recorded in the Release Notes; queue time is measured apart from agent time. No calendar date is projected from an estimate. |
+| R002 | Adoption after the install site goes live — BG-001's 80 % of 200 employees in 3 months, BG-003. | The portal is usable for all three declared areas at first release; HR communicates the change. No forcing mechanism is invented and no Excel access is blocked. |
+
+Availability, configuration and ownership of Keycloak and Active Directory are not registered risks of this project (Riskpolicy): those systems are operated by Infrastructure, and the remedy if a human validation delays a milestone is another iteration.
 
 ## Beta Test Programme and Rollout
 

@@ -1261,6 +1261,36 @@ What the process does next, in the order the milestone prescribes:
 3. The Management Reviewer puts the sanction question to the stakeholder, once, only when no Major finding remains open.
 4. If the two Major findings are not closed in this cycle, the phase iterates on this review's record; no question is put to the stakeholder.
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+<!-- review: Elaboration I1 -->
+
+`read_artifact_findings(projectId)` returns no finding with `reviewerRole == CodeReviewer`: this is the lens's first code review of the cycle, so it closes no prior finding and re-records none under a `findingKey`. The seven findings above are new and all open. Findings of the `Reviewer` and `ManagementReviewer` lenses are not touched — each is closed only by the lens that recorded it.
+
+| Finding | Severity | Owner to act | Order |
+|---|---|---|---|
+| Implementation Model#F4 | Major | Implementer | First — with no OIDC handler the product serves no request, so nothing else can be exercised |
+| Implementation Model#F1 | Major | Implementer, with the Integrator on the CI path | Second — the project layout is the container the remaining rework lands in |
+| Implementation Model#F3 | Major | Implementer, with the Designer on the Design Model | Third — the entry points the Design Model names |
+| Implementation Model#F2 | Major | Implementer | Fourth — the store, surface and clock tests the fixed layout and surface make placeable |
+| Implementation Model#F5, #F6, #F7 | Minor | Implementer (with the Designer for #F7) | In the owner's next turn, after the four Major findings |
+
+The four Major findings are held open against PR #1 and the PR carries no approval. Under `docs/CONTRIBUTING.md` §5 a review that finds a defect records a finding against the artifact it concerns, and the artifact's owner reworks it in its next turn.
+
+What the Code Reviewer verifies when the branch is handed off again:
+
+| Finding | What re-opens the gate |
+|---|---|
+| F1 | Six projects under `src/` per SAD §Implementation View, `ProjectReference` between them, Npgsql and the LDAP client referenced by `CubaCorpPortal.Platform` alone — or a Change Request on `.github/workflows/ci.yml` with the SAD and §4 updated in the same chain — or a `[DEFERRED — …]` marker |
+| F2 | A test against PostgreSQL 18 for the replayed press (R003) and the audited write's rollback (R005), entry-point tests for the HR guard and the unauthenticated refusal, and a test of `CorporateClock.TodayInMadrid` — or a `[DEFERRED — …]` marker naming the Test Case |
+| F3 | Routes to `CorrectAsync`, `OwnMonthAsync` and `INewsEditorial`, or the Design Model recording the deferral, or the Design Model matching the minimal-API surface |
+| F5 | `EditAsync` refusing or excluding an Unpublished item |
+| F6 | One answer for an unparseable category across both endpoints |
+| F7 | INT-009 row and the code in one statement |
+
+The Mechanism discipline the PR already satisfies is not re-litigated at the next hand-off: the interface seams, the store-held invariants, the immutable clocking row, the absence of a news delete path, the clock as the one owner of UTC and Europe/Madrid, and the read-only LDAP boundary all passed and stay passed.
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I1 -->

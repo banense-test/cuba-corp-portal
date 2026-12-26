@@ -41,20 +41,26 @@
 - Stakeholder sanction: not asked at this review — no Critical finding is open; the Review Coordinator moderates first and the Management Reviewer puts the milestone question once the review is satisfactory
 
 ### Review Coordinator lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-- Phase: Elaboration
-- Status: Draft
-- Milestone Target: LCA (end of Elaboration) — not yet achieved
+| Field | Value |
+|---|---|
+| Phase | Elaboration |
+| Status | Draft |
+| Milestone Target | LCA (end of Elaboration) — not yet achieved |
+| Review event | LCA milestone review, Elaboration iteration 2 |
+| Work order date | 2026-12-26 |
+| Moderation round | 1 of at most 3 — OPEN |
+| Milestone verdict | not achieved |
 
-- Moderation round: 3 of at most 3 — CLOSED; the review is moderated satisfactory
+- Moderation round: 1 of at most 3 — OPEN; 4 concerns raised, no answer recorded yet
 - Lens participation in this review: Technical/Reviewer EXECUTED; Business/BusinessReviewer EXECUTED — nothing to inspect (INACTIVE, did not evaluate this review, never a verdict); Management/ManagementReviewer EXECUTED
-- Inspection coverage in this review: Reviewer inspected 11 of 11 of its assigned artifacts; Business Reviewer had nothing to inspect; Management Reviewer inspected 3 of 3 of its assigned artifacts
-- Concerns raised by this moderation: 3 — 3 upheld, 0 dismissed, 0 left without an answer
-- Findings open at this milestone: 25 records — 0 Critical, 8 Major, 17 Minor
-- Milestone verdict: not achieved — the eight open Major findings hold the LCA sanction; no Critical finding is open, so nothing escalates to the stakeholder
+- Inspection coverage in this review: Reviewer inspected 11 of 11 of its artifacts; Business Reviewer had nothing to inspect; Management Reviewer inspected 3 of 3 of its artifacts
+- Concerns raised by this moderation: 4 — all VerdictsHold
+- Findings open at this milestone: 17 records — 0 Critical, 5 Major, 11 Minor, 1 Info
+- Milestone verdict: not achieved — no Critical finding is open, so nothing escalates to the stakeholder; five open Major findings stand in front of the sanction
 
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->

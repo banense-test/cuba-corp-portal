@@ -504,7 +504,7 @@ No percentile, no concurrency and no throughput figure is declared, so none is s
 | CON-005 | A .NET application deployed on and operated from the internal Windows Server estate Infrastructure already runs. Version policy recorded for this project: `net10.0` framework pin, governing the `nuget` registry; PostgreSQL pin `18`. The Software Architect anchors both in the SAD; the pins govern over the registry "latest". |
 | CON-003 | Keycloak is the existing OIDC provider federating AD, operated by Infrastructure; the portal is a client. No Keycloak hosting or configuration work of any kind. |
 | CON-015 | Target browsers: current Chrome and Edge. |
-| CON-016 | Worker category is stored as an AD user id → category link; the local table holds two columns and nothing else. |
+| CON-016 | Worker category is an AD user id → category link; the local table holds two columns and nothing else. |
 | CON-007 | Internal corporate network access only. |
 | — | No service worker, no PWA, no client cache of directory or news is permitted (declared exclusions). |
 

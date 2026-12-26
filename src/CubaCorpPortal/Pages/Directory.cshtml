@@ -1,0 +1,67 @@
+@page
+@model CubaCorpPortal.Pages.DirectoryModel
+@{
+    ViewData["Title"] = "Directory";
+}
+<h3>Employee directory</h3>
+@if (Model.Message is not null)
+{
+    <p class="refusal">@Model.Message</p>
+}
+<form method="get" class="search">
+    <input type="search" name="term" value="@Model.Term" placeholder="Search by name..." aria-label="Search employee" />
+    <input type="text" name="department" value="@Model.Department" placeholder="Department" aria-label="Department" />
+    <input type="text" name="office" value="@Model.Office" placeholder="Office" aria-label="Office" />
+    <select class="select" name="category" aria-label="Worker category">
+        <option value="">All categories</option>
+        @foreach (var category in Enum.GetValues<WorkerCategory>())
+        {
+            <option value="@WorkerCategoryText.ToText(category)">@WorkerCategoryText.ToText(category)</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+@if (Model.Unavailable)
+{
+    <p class="refusal">The directory cannot be read now (UC-010 A2).</p>
+}
+else if (Model.Entries.Count == 0)
+{
+    <p class="muted">No employee matches (UC-010 A1).</p>
+}
+else
+{
+    <div class="people">
+        @foreach (var entry in Model.Entries)
+        {
+            <div class="person">
+                <div class="who">
+                    <span class="avatar">@(string.IsNullOrEmpty(entry.Name) ? "?" : entry.Name.Substring(0, 1))</span>
+                    <div>
+                        <div class="name">@Model.OrDash(entry.Name)</div>
+                        <div class="role">@Model.OrDash(entry.JobTitle)</div>
+                    </div>
+                </div>
+                <div class="field"><span class="k">Department</span><span>@Model.OrDash(entry.Department)</span></div>
+                <div class="field"><span class="k">Office</span><span>@Model.OrDash(entry.Office)</span></div>
+                <div class="field"><span class="k">Email</span><span>@Model.OrDash(entry.Email)</span></div>
+                <div class="field"><span class="k">Extension</span><span>@Model.OrDash(entry.Extension)</span></div>
+                <div class="field"><span class="k">Worker category</span><span>@Model.CategoryText(entry.Category)</span></div>
+                @if (Model.IsHr)
+                {
+                    <form method="post" asp-page-handler="SetCategory" asp-route-adUserId="@entry.AdUserId">
+                        <select class="select" name="category" aria-label="Worker category for @entry.AdUserId">
+                            <option value="">(clear)</option>
+                            @foreach (var category in Enum.GetValues<WorkerCategory>())
+                            {
+                                <option value="@WorkerCategoryText.ToText(category)">@WorkerCategoryText.ToText(category)</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-ghost">Worker category</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+}
+<p class="muted">Corporate data only. Name, job title, department, office, email and extension are read from Active Directory - read only, never edited here. Worker category is the one field the portal owns.</p>

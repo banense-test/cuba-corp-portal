@@ -1,0 +1,56 @@
+@page
+@model CubaCorpPortal.Pages.ReportModel
+@{
+    ViewData["Title"] = "Clocking report";
+}
+<h3>Clocking report - @Model.MonthLabel</h3>
+@if (Model.Message is not null)
+{
+    <p class="refusal">@Model.Message</p>
+}
+<form method="get" class="search">
+    <input type="number" name="year" value="@Model.Month.Year" aria-label="Year" />
+    <input type="number" name="month" value="@Model.Month.Month" aria-label="Month" />
+    <button type="submit" class="btn btn-primary">Show</button>
+    <a class="btn btn-ghost" asp-page="/Report" asp-page-handler="Export" asp-route-year="@Model.Month.Year" asp-route-month="@Model.Month.Month">Export CSV</a>
+</form>
+@if (Model.Unreadable)
+{
+    <p class="refusal">The report cannot be read now.</p>
+}
+else
+{
+    <div class="card"><div class="bd" style="padding:0">
+        <table>
+            <thead>
+                <tr><th>Employee</th><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Hours</th><th>Corrected</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row.EmployeeId</td>
+                        <td>@row.Date</td>
+                        <td>@row.ClockIn</td>
+                        <td>@Model.Dash(row.ClockOut)</td>
+                        <td>@Model.ScreenHoursOrDash(row.HoursWorked)</td>
+                        <td>@row.Corrected</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div></div>
+    <p class="muted">One line per employee per day that has at least one clocking. A missing clock-out exports ClockOut and HoursWorked EMPTY - never a zero.</p>
+}
+<section class="card"><div class="hd"><h2>Correct or insert a clocking</h2></div>
+<div class="bd">
+    <form method="post" asp-page-handler="Correct">
+        <div class="field"><span class="k">Employee (AD user id)</span><input type="text" asp-for="AdUserId" required /></div>
+        <div class="field"><span class="k">Date</span><input type="date" asp-for="WorkDate" required /></div>
+        <div class="field"><span class="k">Clock In</span><input type="time" asp-for="ClockIn" required /></div>
+        <div class="field"><span class="k">Clock Out</span><input type="time" asp-for="ClockOut" /></div>
+        <div class="field"><span class="k">Reason</span><input type="text" asp-for="Reason" required /></div>
+        <p class="muted">Required. Free text. The original record is never overwritten and never deleted - the correction appends.</p>
+        <button type="submit" class="btn btn-primary">Save correction</button>
+    </form>
+</div></section>

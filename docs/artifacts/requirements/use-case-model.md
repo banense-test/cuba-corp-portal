@@ -5,13 +5,12 @@
 - Milestone Target: LCO (end of Inception) — not yet achieved
 
 ## Use-Case Diagram
-
 ```plantuml
 @startuml
 left to right direction
 skinparam packageStyle rectangle
 
-title Cuba Corp Portal - Use-Case Diagram (Inception outline, actor goals)
+title Cuba Corp Portal - Use-Case Diagram (Elaboration, iteration 1)
 
 actor "Employee" as EMP
 actor "HR staff" as HR
@@ -51,7 +50,8 @@ HR --> UC009
 HR --> UC011
 
 UC010 --> AD : LDAP read (CON-002)
-UC011 --> AD : resolve AD user id (CON-016)
+UC011 --> AD : resolve the AD user id (CON-016)
+UC003 --> AD : FullName per employee (CON-002)
 KC ..> UC001 : <<authenticates session>>\nCON-003, precedes every UC
 
 note right of HR
@@ -62,22 +62,18 @@ note right of HR
   employee UCs.
 end note
 
-note bottom of UC001
-  Alternative flow: network unreachable on press -
-  the clocking is held in the browser and retried
-  up to 5 minutes. Not a separate use case.
-end note
-
-note bottom of UC010
-  Every listed worker category is the local
-  AD user id -> category link (CON-016); the
-  six identity fields come from AD (CON-002).
-end note
+legend bottom right
+  Volatility High - the areas of change the
+  architecture is decomposed on:
+  UC-001 -> COMP-002 Clocking Record
+  UC003 -> COMP-003 Clocking Report
+  UC-010 -> COMP-005 Directory and Person Identity
+  Every other use case: Volatility Low.
+end legend
 @enduml
 ```
 
-The system boundary is the rectangle. Inside it: eleven use cases in the three declared areas — clocking (UC01), news (UC02), directory (UC03). Outside it: three actors on the boundary line. `Active Directory` is read over LDAP and never written. `Keycloak` authenticates every session; it is not a use case (a cross-cutting mechanism), and its constraint lives in the Supplementary Specification.
-
+The system boundary is the rectangle. Inside it: eleven use cases in the three declared areas — clocking (UC01), news (UC02), directory (UC03). Outside it: four actors on the boundary line. `Active Directory` is read over LDAP and never written. `Keycloak` authenticates every session; it is not a use case (a cross-cutting mechanism), and its constraint lives in the Supplementary Specification. Volatility is carried per use case in the Use-Case Survey — the three High use cases are the ones the candidate architecture is decomposed on, and every use case is identified by its `UC-NNN` label.
 ## Actors
 | Actor | Type | Who / what | How it uses the portal | Declared in |
 |---|---|---|---|---|

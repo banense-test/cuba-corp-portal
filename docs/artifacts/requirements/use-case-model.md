@@ -365,6 +365,7 @@ stop
 | A1 | The month holds no clocking for this employee | The system states that the month has no clockings. No line is invented — the portal records clockings, not absences |
 | A2 | The employee wants a day corrected | No self-service correction screen exists (FR-009). The employee asks HR outside the portal; HR runs UC-004 |
 | A3 | HR reads their own clocking | The same view, own clockings only. The cross-employee read is the monthly export (UC-003) |
+| A4 | The actor is HR and presses the `[Export CSV (HR)]` control in the header of this screen's card | The FR-005 export runs over the month this card names — one calendar month, all employees, the same eight columns (UC-003 A4). The control renders for a member of the HR AD group only (CON-011); the view below it stays own-clockings-only either way |
 | EX1 | The store cannot be read | The system states that the history cannot be read now and shows no lines. A partial month is never presented as the month |
 | EX2 | The session is absent or expired | The system rejects the request and returns to the Keycloak sign-in (CON-003). Nothing is read |
 | EX3 | A calendar day holds more than one pair | A state CON-006 forbids. The day is shown as recorded, never silently dropped — dropping it would hide a data defect from the employee it concerns |
@@ -381,6 +382,7 @@ stop
 - Given a day recorded with a clock-in and no clock-out, when the employee opens the month, then that day is shown with ClockOut and HoursWorked empty, not zero.
 - Given clockings recorded in the previous month, when the employee opens their view, then no line of the previous month is shown.
 - Given another employee's clockings in the store, when the employee opens their view, then none of them is shown.
+- Given an employee who is not in the HR AD group, when they open the view, then the `[Export CSV (HR)]` control is not rendered. Given an HR member, when they press it, then the CSV covers the month the card names for all employees (UC-003 A4).
 
 ```plantuml
 @startuml
@@ -420,6 +422,10 @@ note right
   The employee asks HR outside the portal, HR runs UC-004.
   A3 - HR sees their own clockings here too. The
   cross-employee read is the monthly export (UC-003).
+  A4 - for a member of the HR AD group the card header
+  also carries the [Export CSV (HR)] control: a second
+  entry point into UC-003's export, over the month this
+  card names. The table below it stays own-clockings-only.
   EX3 - a day holding more than one pair (a state CON-006
   forbids) is shown as recorded, not silently dropped.
 end note

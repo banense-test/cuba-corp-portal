@@ -261,15 +261,15 @@ No variance in scope at Inception: 11 declared FRs, 16 constraints, 4 NFR thresh
 
 #### Inception measurement
 
-Both currencies are reported apart and never summed: agent work in tokens and elapsed agent time, the human gate in days of queue time.
+Both currencies are reported apart and never summed: agent work in tokens and elapsed agent time, the human gate in days of queue time. The figures are the recorded actual of the closed Inception phase.
 
 | Metric | Primitive measure | Goal — the decision it enables |
 |---|---|---|
-| Spend of the phase | 14,656,935 tokens | Forecast Elaboration 1 from the first measured actual of a closed phase. No forecast existed before this phase closed, and none is invented |
-| Agent elapsed time | 0:36:46.6272655 | Compare the clock the sequential discipline order costs against the tokens it spends when placing work in parallel later |
-| Human queue time at the gate | 0:00:00; the end-of-iteration approval gate is excluded and not measured | Bound the human gate as R007 at the 14-day ceiling. Queue time is not work and is never added to agent time |
-| Agent invocations, user interactions | 13 and 13 | Judge whether the iteration ran on the process the Development Case tailors — one turn per role stage, no stage reworked |
-| Artifacts and their surface | 8 artifacts, 180,018 characters; the SAD alone 45,019, the Development Case 24,061, the Iteration Plan 21,790 | Judge whether the live artifact surface stays worth the cost of being re-read every phase (DC §8.1). Eight artifacts is the surface Elaboration re-reads; one iteration sets no threshold |
+| Spend of the phase | 23,546,362 tokens | Forecast Elaboration 1 from the first measured actual of a closed phase. No forecast existed before this phase closed, and none is invented |
+| Agent elapsed time | 1.1 h | Compare the clock the sequential discipline order costs against the tokens it spends when placing work in parallel later |
+| Human queue time at the gate | 10.0 h of stakeholder queue time for the closed Inception phase; the end-of-iteration approval gate is excluded and not measured | Bound the human gate as R007 at the 14-day ceiling. Queue time is not work and is never added to agent time |
+| Agent runs | 18 | Judge whether the iteration ran on the process the Development Case tailors — one turn per role stage, no stage reworked |
+| Artifacts and their surface | 10 artifacts; the surface measured at that close was 180,018 characters, the SAD alone 45,019, the Development Case 24,061, the Iteration Plan 21,790 | Judge whether the live artifact surface stays worth the cost of being re-read every phase (DC §8.1). Ten artifacts is the surface Elaboration re-reads; one iteration sets no threshold |
 
 ## Use Cases and Scenarios Implemented
 No use case is delivered to an employee in Elaboration 1, as the Iteration Plan states. All eleven are specified and all eleven are realized in the design; none is reachable in a running product: no OIDC handler is registered (`Implementation Model#F4`) and no route reaches the correction, own-month, export or editorial operations (`Implementation Model#F3`).

@@ -1150,7 +1150,7 @@ end note
 
 ### Coverage of the declared use cases
 
-Every one of the eleven declared use cases now has a sequence diagram. The four architecturally forcing ones carry the detailed collaborations (SEQ-001, SEQ-002, SEQ-003, SEQ-004); the seven remaining carry SEQ-005 to SEQ-008.
+Each of the eleven declared use cases has a sequence diagram. The four architecturally forcing ones carry the detailed collaborations (SEQ-001, SEQ-002, SEQ-003, SEQ-004); the seven remaining carry SEQ-005 to SEQ-008.
 
 | Use case | Volatility | Realization | Participants |
 |---|---|---|---|

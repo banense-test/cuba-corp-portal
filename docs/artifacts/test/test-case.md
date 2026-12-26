@@ -507,6 +507,144 @@ note bottom of R3
 end note
 @enduml
 ```
+
+### Execution findings
+
+Build under test: `main` at `b36ad169c0eea6864f05ba83baf6c4228110a6a1`, CI run 51961594495 — job Build and job Test, success. `iteration/E2` carries run 51961137708 at `231fbdfefd3b2682dc26f15971a37dfcac450256`, success, over the same tree: no product source reaches the integration line. `iteration/E1` carries no CI run. The architectural prototype sits on `feature/E1-R003-clocking-press` (run 51958848751 at `25c7307ce4964247f50f08c0d703f85278ddf137`, success), where the Code Reviewer lens holds PR #1 CHANGES_REQUESTED.
+
+```plantuml
+@startuml
+title Architecture Test Execution - Elaboration 2, the sequence as executed against build b36ad169
+
+start
+:Read the Test Case baseline, the Review Record findings and the issue tracker;
+:Smoke gate - read the CI build of this project;
+note right
+  main at b36ad169, run 51961594495 - success.
+  iteration/E2 at 231fbd, run 51961137708 - success,
+  the same tree: no product source reached the integration line.
+end note
+if (does the built product serve a declared entry point?) then (no)
+  :Observed - Program.cs maps /healthz and the Razor page;\nSkeletonTests asserts true; no OIDC handler is registered;
+  :Smoke gate Fail - a green build of a host that\nserves no declared function;
+  :STOP detailed execution - heuristic #1;
+  :Issue #6 persists - one defect, one issue, no second one raised;
+  :Inspect the prototype that carries the mechanisms -\nPR #1 at 25c7307c, run 51958848751, CHANGES_REQUESTED;
+  :Record per measure why it is still not taken -\nnot integrated, store-backed cases skip in CI (Issue #10),\nthe press key is not on the screen path (Implementation Model#F8);
+  :Record all 57 test cases Blocked, blocker named per case;
+  :Re-score no risk - a measure not taken is not a measure passed;
+else (yes)
+  :Run the five measures of the Evaluation Mission -\nR003, R005, R004, R006, R001;
+  :Record Pass or Fail with the observed value;
+endif
+stop
+
+note right
+  A measure taken on a branch is not a measure on the product:
+  PR #1 carries the mechanisms, the integration line serves
+  no declared function, and the store-backed cases skip in CI.
+end note
+@enduml
+```
+
+**Smoke gate: Fail.** The CI build is green and the product serves no declared function. `src/CubaCorpPortal/Program.cs` on the integration line (blob 67c73e11) maps `/healthz` and the Razor page and registers no authentication; `src/CubaCorpPortal/Pages/Index.cshtml` is the bootstrap heading; `tests/CubaCorpPortal.Tests/SkeletonTests.cs` (blob dbb10ab5) is one fact asserting `true`. Detailed execution does not start. Defect filed at the previous execution: **Issue #6** — `change-request, cr:logged, nature:defect, severity:blocker`. One defect, one issue: the gate has not moved, so no second issue is raised for it.
+
+| What the gate rests on | Observed on the integration line (`main` b36ad169, `iteration/E2` 231fbd) |
+|---|---|
+| CI build of this project | run 51961594495, success; `iteration/E2` run 51961137708, success, same tree |
+| Routes the product maps | `/healthz` and the Razor page — no declared use case reached |
+| Authentication registered | none — no `AddOpenIdConnect`, no `UseAuthentication` (`Implementation Model#F4`) |
+| Entry points the Design Model names | absent — no clocking press, correction, own month, export, directory search or news editorial path (`Implementation Model#F3`) |
+| Test project under `tests/` | one placeholder fact asserting `true` |
+| Store schema on the integration line | none — no baseline schema file, no PostgreSQL 18 instance to query |
+| Files under `src/` on the integration line | 4 in `CubaCorpPortal/` — `Program.cs`, `CubaCorpPortal.csproj`, `Pages/Index.cshtml`, `Pages/Index.cshtml.cs` |
+| Measures of the Evaluation Mission taken | 0 of 5 |
+| Risks re-scored | 0 — R003, R005, R004, R006, R001 carry no new score |
+
+#### Why each measure is still not taken
+
+The mechanisms the design fixes exist on the prototype branch and none of them reaches a running product on the integration line. Per measure:
+
+| Measure (TC) | Risk | What the prototype carries on `feature/E1-R003-clocking-press` | Why the measure is still not taken |
+|---|---|---|---|
+| TC-001 – TC-006, the replayed press records one row | R003 | `ClockingDay`, `PressKey`, `ClockingService`, `ClockingDayStore`, `Migrations/V001__baseline.sql` with the press key index; `PostgresClockingStoreTests`, `ClockingDayTests`, `ClockingServiceTests` | the branch is not integrated (Issue #6); the PostgreSQL cases skip in CI because no PostgreSQL 18 service is provisioned and `CUBA_PORTAL_TEST_POSTGRES` is unset (Issue #10, `Implementation Model#F10`); the clocking card posts a freshly minted GUID per press instead of the press key it holds, so R003's key is not on the screen path (`Implementation Model#F8`) |
+| TC-007 – TC-012, the audited write and its rollback | R005 | `AuditedWriteService`, `AuditStore`, `RecordingAuditedWrite` with its Fail switch; `AuditedWriteServiceTests`, `PostgresPortalStoreTests`, `NoDeletePathTests`, `SchemaInvariantTests` | not integrated (Issue #6); the store-backed cases skip in CI (Issue #10) |
+| TC-013 – TC-020, TC-056, the FR-005 export contract and the Madrid month boundary | R004 | `MonthReportService`, `YearMonth`, `DateRange`, `CorporateClock`; `MonthReportServiceTests`, `CorporateClockTests` | not integrated (Issue #6); the export contract is asserted against the in-memory fake only and not against PostgreSQL (`Implementation Model#F2`) |
+| TC-021 – TC-026, the directory read and the page load | R006 | `DirectoryQueryService`, `LdapPersonDirectory`, `UnavailablePersonDirectory`; `DirectoryQueryServiceTests` | not integrated (Issue #6); no page is measurable on the integration line, and the 3-second check runs in Chrome and Edge on the corporate network against the running portal |
+| TC-021, TC-022, TC-025, the live LDAP read across the three offices | R001 | `LdapPersonDirectory` — the projected paged read over LDAP, read-only and uncached (CON-002) | not integrated (Issue #6); the live read has never been exercised against the three offices, which is where R001 is confronted |
+
+No risk is re-scored on a branch: a measure not taken against the product is not a measure passed.
+
+#### Verdict per test case
+
+Elaboration iteration 2, build `b36ad169`, CI run 51961594495. Every case is Blocked at the smoke gate; none is Scripted against the running product and none has executed. A blocked case is not a failed measure: it carries its threshold and the blocker that re-opens it.
+
+| TC | UC | Verdict | Blocker |
+|---|---|---|---|
+| TC-001 | UC-001 | Blocked | not integrated on the integration line (Issue #6); the store case skips in CI (Issue #10) |
+| TC-002 | UC-001 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-003 | UC-001 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-004 | UC-001 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-005 | UC-001 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-006 | UC-001 | Blocked | not integrated (Issue #6); the browser-held press key is not on the screen path (`Implementation Model#F8`) |
+| TC-007 | UC-004 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-008 | UC-004 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-009 | UC-004 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-010 | UC-004 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-011 | UC-004 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-012 | UC-004 | Blocked | not integrated (Issue #6); no HR screen is measurable on the integration line |
+| TC-013 | UC-003 | Blocked | not integrated (Issue #6); the export contract is asserted against the fake only (`Implementation Model#F2`) |
+| TC-014 | UC-003 | Blocked | not integrated (Issue #6); the export contract is asserted against the fake only (`Implementation Model#F2`) |
+| TC-015 | UC-003 | Blocked | not integrated (Issue #6); the export contract is asserted against the fake only (`Implementation Model#F2`) |
+| TC-016 | UC-003 | Blocked | not integrated (Issue #6); the export contract is asserted against the fake only (`Implementation Model#F2`) |
+| TC-017 | UC-003 | Blocked | not integrated (Issue #6); the export contract is asserted against the fake only (`Implementation Model#F2`) |
+| TC-018 | UC-003 | Blocked | not integrated (Issue #6); the export contract is asserted against the fake only (`Implementation Model#F2`) |
+| TC-019 | UC-003 | Blocked | not integrated (Issue #6); the export contract is asserted against the fake only (`Implementation Model#F2`) |
+| TC-020 | UC-003 | Blocked | not integrated (Issue #6); no HR screen is measurable on the integration line |
+| TC-021 | UC-010 | Blocked | not integrated (Issue #6); the live read path is exercised against the three offices by no running portal |
+| TC-022 | UC-010 | Blocked | not integrated (Issue #6); the live read path is exercised by no running portal |
+| TC-023 | UC-010 | Blocked | not integrated (Issue #6) |
+| TC-024 | UC-010 | Blocked | not integrated (Issue #6); no directory screen exists on the integration line |
+| TC-025 | UC-010 | Blocked | not integrated (Issue #6) |
+| TC-026 | UC-010 | Blocked | not integrated (Issue #6); no page is measurable in Chrome or Edge against the running portal |
+| TC-027 | UC-011 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-028 | UC-011 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-029 | UC-011 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-030 | UC-011 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-031 | UC-011 | Blocked | not integrated (Issue #6); no directory screen exists on the integration line |
+| TC-032 | UC-006 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-033 | UC-006 | Blocked | not integrated (Issue #6) |
+| TC-034 | UC-007 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-035 | UC-008 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-036 | UC-008 | Blocked | not integrated (Issue #6) |
+| TC-037 | UC-009 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-038 | UC-009 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-039 | UC-009 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-040 | UC-009 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-041 | UC-009 | Blocked | not integrated (Issue #6) |
+| TC-042 | UC-005 | Blocked | not integrated (Issue #6) |
+| TC-043 | UC-005 | Blocked | not integrated (Issue #6) |
+| TC-044 | UC-005 | Blocked | not integrated (Issue #6); no news screen exists on the integration line |
+| TC-045 | UC-002 | Blocked | not integrated (Issue #6) |
+| TC-046 | UC-002 | Blocked | not integrated (Issue #6) |
+| TC-047 | UC-002 | Blocked | not integrated (Issue #6) |
+| TC-048 | CON-003 | Blocked | not integrated (Issue #6); no OIDC client is registered on the integration line (`Implementation Model#F4`) |
+| TC-049 | CON-011 | Blocked | not integrated (Issue #6); no OIDC handler to establish either authorization level |
+| TC-050 | CON-014 | Blocked | not integrated (Issue #6); no screen or route exists to diff across two sessions |
+| TC-051 | NFR-002 | Blocked | not integrated (Issue #6); no clocking page is measurable against the running portal |
+| TC-052 | NFR-001 | Blocked | not integrated (Issue #6); the store case skips in CI (Issue #10) |
+| TC-053 | NFR-004 | Blocked | not integrated (Issue #6); the integration line reaches no PostgreSQL 18 instance to query |
+| TC-054 | NFR-003 | Blocked | not integrated (Issue #6); no use case is served, so no probe of the window can be answered |
+| TC-055 | CON-015 | Blocked | not integrated (Issue #6); the six screens do not exist on the integration line |
+| TC-056 | UC-003 | Blocked | not integrated (Issue #6); the export contract is asserted against the fake only (`Implementation Model#F2`); no clocking-history card exists on the integration line |
+| TC-057 | UC-002 | Blocked | not integrated (Issue #6); no clocking-history card exists on the integration line |
+
+**Verdict tally, Elaboration iteration 2:** Pass 0 — Fail 0 — Scripted 0 — Blocked 57. Every case keeps its threshold and the element it measures; Issue #6, Issue #10 and the named Implementation Model findings name what re-opens them. The cases are re-run unchanged as regression cases from the iteration that first scripts them.
+
+#### Regression status
+
+No test has executed on the integration line in either Elaboration iteration, so nothing was re-run and no regression is observable. The CI job Test discovers every `tests/**/*.csproj` by name and runs it with `dotnet run`; the set it holds on the integration line is the placeholder fact of `SkeletonTests.cs`, which is not a test case of this artifact. Every one of the 57 cases is recorded to be re-run unchanged once a product path reaches the element it measures.
+
 ## Test Data
 No test data holds private personal information: the seeded directory carries the six corporate fields only (FR-006). Every integration case seeds its own data and rolls back or truncates, so a case never depends on another case's leftovers.
 

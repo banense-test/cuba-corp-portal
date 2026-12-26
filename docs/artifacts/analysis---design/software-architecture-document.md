@@ -4,20 +4,19 @@
 - Milestone Target: Lifecycle Architecture (end of Elaboration) — not yet achieved
 
 ## Architectural Representation
+This document is the 4+1 view model of the Cuba Corp Portal, baselined at Elaboration 1. Views are slices through the model; only elements with wide impact on structure, performance, robustness or evolvability are in them. The Designer refines the subsystems defined here into classes; the Implementer builds against the interfaces named here.
 
-This document is the 4+1 view model of the Cuba Corp Portal at Inception: a candidate architecture, sufficient to start Elaboration and to expose the architectural risks. Views are slices through the model; only elements with wide impact on structure, performance, robustness or evolvability are in them.
-
-| View | Addresses | Where it stands at Inception | Section |
+| View | Addresses | Where the baseline stands | Section |
 |---|---|---|---|
-| Logical | The subsystems and the interfaces between them | Sketch — decomposition and interface boundaries fixed | Logical View |
-| Process | Concurrency, transaction boundaries, invariants under a race | Sketch — the four threads of control that matter | Process View |
-| Deployment | Executables on nodes | Sketch — one application node, one database node | Deployment View |
-| Implementation | Static organization of the source | Sketch — subsystem to project mapping, version stack | Implementation View |
-| Use-Case | Validates the four above against the scenarios that force decisions | Two scenarios realized: UC-001 and UC-010 | Use-Case View |
+| Logical | The nine elements, the interfaces between them, and the use case each subsystem rests on | Baselined — decomposition, interface contracts and volatility per subsystem | Logical View |
+| Process | Concurrency, transaction boundaries, invariants under a race | Baselined — the four threads of control that matter | Process View |
+| Deployment | Executables on nodes | Baselined — one application node, one database node, inside the corporate network | Deployment View |
+| Implementation | Static organization of the source | Baselined — subsystem to project mapping, version stack | Implementation View |
+| Use-Case | Validates the four above against the scenarios that force decisions | Baselined — the three High use cases realized; each view exercised by a scenario | Use-Case View |
 
-A Data View sketch is included because the declared constraints (CON-006, CON-010, CON-013, CON-016) are stated as invariants over stored data, and the interface boundaries above are only credible if the store can hold them.
+A Data View is included because the declared constraints (CON-006, CON-010, CON-013, CON-016) are stated as invariants over stored data, and the interface boundaries above are only credible if the store can hold them.
 
-Baseline-level elaboration of the Process and Implementation views, class design of the subsystems, and the full 4+1 treatment are Elaboration work. The Designer refines the subsystems defined here into classes; the Implementer builds against the interfaces named here.
+The Design Mechanisms section (under Architectural Goals and Constraints) maps each analysis mechanism to the shape of the solution that provides it. Design Mechanisms is a subsection, not a sixth view: the 4+1 views stay as the model of record.
 
 ## Architectural Goals and Constraints
 | Goal | Source | Architectural consequence |

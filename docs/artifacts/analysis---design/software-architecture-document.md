@@ -83,13 +83,13 @@ The Design Mechanisms section (under Architectural Goals and Constraints) maps e
 
 ### ADR: invariants that survive a race live in the store, not in the caller
 
-**Context.** Three declared invariants are stated as absolutes: at most one clocking pair per employee per calendar day (CON-006), a clocking row never rewritten or deleted (CON-010), at most one featured news item wherever the change comes from (CON-013).
+**Context.** Three declared invariants are stated as absolutes: at most one clocking pair per employee per calendar day (CON-006), a clocking row never rewritten or deleted (CON-010), at most one featured news item wherever the change comes from (CON-013). The first two pull against each other if stated naively: CON-010 requires an HR correction to append a second row for a day that already holds the employee's row, so a plain unique key on (adUserId, workDate) would make the correction impossible.
 
-**Decision.** Each is a constraint of the store: a uniqueness key for the press, a unique key for the day's pair, and a partial unique index permitting at most one featured news row. Featuring a new item unsets the previous one and sets the new one in the same transaction. No application-level lock, no singleton, no scheduled reconciliation.
+**Decision.** Each is a constraint of the store: a uniqueness key for the press on (adUserId, workDate, pressId); for the day's pair, two partial unique indexes scoped to the employee-recorded rows only (`source = 'Employee'`) — at most one open and at most one completed employee row per employee per calendar date, HR-appended rows being unbounded by design and the effective row of a day being the greatest append order; and a partial unique index permitting at most one featured news row. Featuring a new item unsets the previous one and sets the new one in the same transaction. No application-level lock, no singleton, no scheduled reconciliation.
 
-**Alternatives.** (a) Application checks before write — rejected: two concurrent requests both pass. (b) A background job that repairs the state — rejected: no background task exists in this architecture and a repaired violation is a violation that happened.
+**Alternatives.** (a) Application checks before write — rejected: two concurrent requests both pass. (b) A background job that repairs the state — rejected: no background task exists in this architecture and a repaired violation is a violation that happened. (c) A plain unique key on (adUserId, workDate) — rejected: it forbids the HR-appended correction row CON-010 requires, and would force a correction to overwrite the original, which CON-010 forbids.
 
-**Consequences.** Violations are impossible rather than unlikely, and the failure a race produces is a refused request, not a corrupted record.
+**Consequences.** Violations are impossible rather than unlikely, and the failure a race produces is a refused request, not a corrupted record. The day-pair key is a key over the employee-recorded rows only; a day may hold any number of HR-appended rows and the reader folds them by append order to the effective one.
 
 ### ADR: persistence is PostgreSQL 18 read through Npgsql with explicit SQL
 

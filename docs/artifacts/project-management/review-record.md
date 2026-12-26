@@ -349,106 +349,61 @@ end note
 The review rests on the artifacts of the phase — Vision, Use-Case Model, Supplementary Specification, Software Architecture Document, Design Model, Test Case, Test Evaluation Summary, Development Case, Change Request — read as the evidence behind each criterion, and on the Risk List, the Iteration Plan and the Iteration Assessment as the artifacts this lens inspects.
 
 ### Review Coordinator lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-This block is the Review Coordinator's moderation of the LCO review event — not an inspection. The lenses inspected; the verdicts below are theirs. What this block records is whether each inspection holds.
+This block is the Review Coordinator's moderation of the LCA review event — not an inspection. The lenses inspected; the verdicts are theirs. What this block records is whether each inspection holds.
 
 ```plantuml
 @startuml
-title LCO milestone review - Review Coordinator moderation, round 1 of at most 3
+title LCA milestone review - Review Coordinator moderation, Elaboration iteration 1, round 1 of at most 3
 
 start
-:lenses that executed this review
-Reviewer - 8 of 8 artifacts inspected, 113 verdicts
-Business Reviewer - nothing to inspect, Business Modeling INACTIVE
-Management Reviewer - 3 of 3 artifacts inspected, 36 verdicts;
-
-partition "Verification of the recorded inspections" {
-  :read_artifact_inspections - every verdict on every point;
-  :read_artifact_findings - the ledger of every registered artifact
-and of the Implementation Model;
-  :get_trace_chain rootLevel=Business - 48 roots, 143 nodes,
-FR-001 .. FR-011 each refined by one UC, every UC realized,
-R001 .. R007 registered, no NO TRACE, no SUSPECT, no UNKNOWN LABEL;
-  :read every artifact against the verdicts recorded on it,
-and against the artifacts that declare the elements it cites;
-  :four questions asked of each verdict and each finding
-VerdictsHold - the text defeats a Pass or NotApplicable
-AgreesWithItsSources - contradicts a source it cites
-CopiesMatchTheirOwner - a repeated value differs from its owner
-FindingHolds - an open finding the artifact shows does not hold;
-  if (any of the four holds?) then (yes)
-    :raise_inspection_concern, with the quote and its place;
-    :the lens answers - upheld with its finding, or dismissed;
+:read_artifact_inspections - every verdict of the three lenses on every point\nReviewer 11 artifacts, Management Reviewer 3 artifacts, Business Reviewer nothing to inspect;
+:read_artifact_findings - the ledger - 22 open findings, 0 Critical, 8 Major, 14 Minor\non the thirteen registered artifacts and the Implementation Model;
+:get_inspection_checklist on Iteration Plan and Test Case - the question each verdict answers;
+partition "Every inspected artifact read against its verdicts" {
+  :the 11 artifacts of the Reviewer lens and the 3 of the Management Reviewer read;
+  :model_get_upstream on CLS-001, CLS-012, COMP-009 - the trace claims checked;
+  if (a Pass verdict the artifact text defeats, or a value\nit repeats differing from the one its owner gives?) then (yes)
+    :raise_inspection_concern - with the quote and its place;
   else (no)
-    :the inspection holds - no concern;
+    :the inspection holds on this point;
   endif
 }
-
 partition "Round 1 outcome" {
-  :concerns raised = 0 - every recorded inspection holds;
-  :open Critical = 0 - no question escalates to the stakeholder;
-  :open Major = 2 - the sanction stays withheld,
-the Management Reviewer asks nothing while a Major finding stands;
+  :2 concerns raised, both CopiesMatchTheirOwner on the Reviewer lens -\nthe count of High risks repeated in the Software Architecture Document\nand in the Test Case against the Risk List, which carries two;
+  :all 22 findings of this milestone hold against the artifacts - no FindingHolds concern;
+  :0 Critical open - nothing escalates to the stakeholder;
+  :round OPEN - the Reviewer lens is called again to answer both concerns;
 }
 stop
 @enduml
 ```
 
-```plantuml
-@startuml
-title LCO review - state of the moderation round and the gate it leaves
-
-[*] --> InspectionsRecorded : Reviewer 8 of 8, Management Reviewer 3 of 3,\nBusiness Reviewer nothing to inspect (Business Modeling INACTIVE)
-
-state "InspectionsRecorded" as IR
-state "ModerationRound1" as MR1
-state "ConcernRaised" as CR
-state "LensAnswers" as LA
-state "ReviewSatisfactory" as RS
-state "ReviewUnsatisfactory - phase iterates" as RU
-state "SanctionQuestion - Management Reviewer" as SQ
-state "MilestoneSanctioned" as MS
-
-IR --> MR1 : Review Coordinator reads every verdict\nagainst the artifact it was recorded on
-MR1 --> CR : a verdict or an open finding\ndoes not hold
-CR --> LA : the lens answers\nupheld with its finding - or dismissed
-LA --> MR1 : answered concern re-read
-MR1 --> RS : round 1 closes with 0 concerns raised;\n0 open Critical findings
-MR1 --> RU : a concern still unanswered\nafter the second call
-RS --> SQ : only when no Major finding is open
-SQ --> MS : stakeholder confirms and sanctions\n(asked once, by the Management Reviewer)
-
-note right of RS
-  Round 1 of the moderation is SATISFACTORY:
-  every recorded verdict holds against the artifact,
-  and every one of the 14 findings holds against it.
-  No concern was raised and none was answered.
-end note
-
-note bottom of SQ
-  Two Major findings stand open at this milestone -
-  Software Architecture Document#F1 and
-  Test Evaluation Summary#F1 - so the sanction question
-  is NOT put to the stakeholder in this round.
-  The milestone is not achieved.
-end note
-@enduml
-```
-
 | Input consulted | What it settled |
 |---|---|
-| `read_artifact_inspections(projectId)` | Every verdict the Reviewer and the Management Reviewer recorded, point by point, with its evidence or its finding key — 149 verdicts across 11 artifact-lens pairs |
-| `read_artifact_findings(projectId)` and per artifact | 14 findings, all with no resolution object: 0 Critical, 2 Major, 12 Minor |
-| `list_artifacts` | 10 registered artifacts — the eight inspected, plus the Iteration Assessment and the Review Record itself |
-| `get_inspection_checklist` for the four lists I read against (Software Architecture Document, Use-Case Model, Test Evaluation Summary, Iteration Plan) and for the Vision | The question each verdict answers — a Pass can only be checked against the question it answers |
-| `read_artifact` on all eight inspected artifacts, the Iteration Assessment, and the Implementation Model's absence from the registry | The text every verdict rests on |
-| `get_trace_chain(rootLevel=Business)` — 48 roots, 143 nodes | Confirmed the trace claim both lenses recorded: FR-001 – FR-011 each refined by one UC, every UC realized by a component, R001 – R007 registered, no NO TRACE, no SUSPECT edge, no UNKNOWN LABEL |
-| The Work Order's lens participation and inspection coverage | Reviewer EXECUTED 8 of 8; Business Reviewer EXECUTED with nothing to inspect; Management Reviewer EXECUTED 3 of 3 |
+| `read_artifact_inspections(projectId)` | Every verdict of the three lenses on every point, with its evidence or its finding key — 160 points on the Reviewer lens's 11 artifacts, 32 on the Management Reviewer's 3, none on the Business Reviewer's 0 |
+| `read_artifact_findings(projectId)` | 22 findings with no resolution object: 0 Critical, 8 Major, 14 Minor, across 7 artifacts plus the Implementation Model |
+| `get_inspection_checklist` on the Software Architecture Document, Design Model, Use-Case Model, Development Case, Iteration Plan, Test Evaluation Summary, Iteration Assessment, Test Case | The question each verdict answers — a Pass can only be checked against the question it answers |
+| `read_artifact` on all 14 inspected artifacts and on the Review Record | The text every verdict rests on |
+| `model_get_upstream` on CLS-001 and CLS-012 | Both return no trace links, confirming the trace gap the Reviewer lens recorded as Design Model#F1 — the boundary and controller layer hangs under no use case |
+| `model_get_upstream` on COMP-009 | Five registered links (COMP-002, COMP-003, COMP-004, R004, CON-004) — the architecture's trace chain holds where the Design Model's boundary layer does not |
+| The Work Order's lens participation and inspection coverage | Reviewer EXECUTED 11 of 11; Business Reviewer EXECUTED, nothing to inspect; Management Reviewer EXECUTED 3 of 3 |
 
-**The round's finding.** Every verdict on every point was read against the artifact it was recorded on, and every finding was read against the artifact's own text. No verdict is defeated by the text it was recorded on, no finding is shown false by the artifact or by the trace graph, and no artifact contradicts a source it cites. Round 1 therefore raises **no concern** — the review is moderated **satisfactory**. It is not, however, sanctionable: the two Major findings the Reviewer lens recorded are open, and a milestone is not sanctioned while a Major finding stands.
+**What the moderation asked of every verdict.** Four questions, applied to each verdict recorded and each finding left open:
+
+| Question | Raised as | Result this round |
+|---|---|---|
+| Does the artifact's own text defeat a Pass or a NotApplicable verdict? | `VerdictsHold` with the point's id | 2 instances — both recorded below as `CopiesMatchTheirOwner`, since the defeating text is a value repeated from another artifact |
+| Does the artifact contradict a source it cites? | `AgreesWithItsSources` with the source and its quote | None — the trace graph and the artifacts the inspected ones cite agree |
+| Does a value the artifact repeats differ from the one its owner gives? | `CopiesMatchTheirOwner` with the owner and its quote | 2 — both on `IARI-COPY`, raised on the Reviewer lens |
+| Does an open finding hold against what the artifact shows? | `FindingHolds` with the finding key | None — all 22 findings hold against the artifact text and the trace graph |
+
+**Where the two concerns sit.** The Risk List owns the risk scores and carries two High risks at this milestone — R008 (P4 × I4 = 16) raised at the Elaboration 1 close and heading the Scoring record, and R003 (P3 × I5 = 15). Two artifacts inspected by the Reviewer lens still repeat the count as one: the Software Architecture Document's ADR on the retried press and the Test Case's test-idea enumeration. Both were answered Pass on `IARI-COPY` — the point that asks whether a repeated value is the one its owner gives — with evidence that reached the Use-Case Survey and the counts inside the artifact, not the Risk List.
+
+**A lens that did not inspect.** The Business Reviewer EXECUTED this review and had nothing to inspect — Business Modeling is INACTIVE (`business-process-led = false`, Development Case) and the Work Order assigns that lens no artifact. That is recorded as INACTIVE — did not evaluate this review, never as an approval and never as a verdict on any artifact.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->

@@ -82,6 +82,77 @@ end note
 
 No use case is delivered to an employee in this iteration: Elaboration produces the architecture baseline, the design and the executable architecture, not a released slice of the portal.
 
+### Inception iteration 1 — the closed record of the previous iteration
+
+Inception iteration 1 is the project's first iteration and the only one Inception plans. The four objectives the phase planned and the evidence that closes each:
+
+```plantuml
+@startuml
+title Iteration objectives reached - Inception iteration 1: each objective and the evidence that closes it
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Objectives the phase planned" {
+  class "Define Project Scope\nmet" as O1 <<objective>>
+  class "Identify Critical Risks\nmet" as O2 <<objective>>
+  class "Tailor Development Process\nmet" as O3 <<objective>>
+  class "Establish Feasibility\nmet" as O4 <<objective>>
+}
+
+package "Evidence delivered in the iteration" {
+  class "Use-Case Model\nUC-001 - UC-011, one per FR-001 - FR-011" as E_UCM <<artifact>>
+  class "Vision\nscope and the declared exclusions" as E_VIS <<artifact>>
+  class "Supplementary Specification\nCON-001 - CON-016, NFR-001 - NFR-004" as E_SS <<artifact>>
+  class "Risk List\nR001 - R007, scored and treated" as E_RL <<artifact>>
+  class "Development Case\ntailoring, triggers, measurement policy" as E_DC <<artifact>>
+  class "Software Architecture Document\nnine components, six ADRs, the views" as E_SAD <<artifact>>
+  class "Build pipeline\n.github/workflows/ci.yml, run 51853637796" as E_CI <<artifact>>
+  class "Test Evaluation Summary\nEvaluation Mission, testability per requirement" as E_TES <<artifact>>
+}
+
+O1 --> E_UCM
+O1 --> E_VIS
+O1 --> E_SS
+O2 --> E_RL
+O3 --> E_DC
+O4 --> E_SAD
+O4 --> E_CI
+O4 --> E_TES
+
+note bottom of O4
+  Feasibility is established on a candidate architecture, not on a
+  working slice: no use case is implemented and no test has run.
+  Elaboration 1 validates the six architectural decisions.
+end note
+
+note bottom of E_RL
+  Re-scored at this close and the re-score recorded: no risk is
+  retired, because no artifact removes a cause. Each cause now sits
+  inside a named element and a named stage of Elaboration 1.
+end note
+@enduml
+```
+
+| Objective | Verdict | Evidence |
+|---|---|---|
+| Define Project Scope | Met | Use-Case Model — UC-001 – UC-011, one per declared FR, none outside the declared scope; Vision — the product position, the features, the declared exclusions; Supplementary Specification — CON-001 – CON-016 and NFR-001 – NFR-004 with their thresholds. |
+| Identify Critical Risks | Met | Risk List — R001 – R007, each scored on the IARI scale with magnitude = its exposure's band, a strategy each, mitigation and contingency each; R003 (P3 × I5 = 15, High) identified as the one High risk and put first. |
+| Tailor Development Process | Met | Development Case — Business Modeling inactive, six OPTIONAL triggers recorded not fired, version policy recorded, tool references named by path and owner with their owning role, measurement policy stated. |
+| Establish Feasibility | Met | Software Architecture Document — nine components behind interfaces, six architecture decisions (ADRs), the 4+1 views plus a Data View, the store-level invariants of CON-006, CON-010, CON-013; build pipeline `.github/workflows/ci.yml` green (run 51853637796, `main`, success); Test Evaluation Summary — one testability verdict per declared requirement, all 15 testable. |
+
+#### The seven objectives the Inception Iteration Plan stated
+
+| # | Objective the plan stated | Verdict | Evidence |
+|---|---|---|---|
+| 1 | Establish the process that governs the work | Met | Development Case; `docs/CONTRIBUTING.md` named as the Process Engineer's document in the Development Case's tool reference table |
+| 2 | Fix the scope in a model the rest of the project traces to | Met | Use-Case Model traceability (UC-001 → FR-007 … UC-011 → FR-002), Supplementary Specification, Vision |
+| 3 | Put the project under active risk management | Met | Risk List — R001 – R007 scored and treated, the Re-score recorded at this close |
+| 4 | Fix a candidate architecture good enough to start Elaboration | Met | SAD: ADR on the idempotent press, on the audited-write mechanism, on the person boundary, on store-held invariants, on `net10.0` + PostgreSQL 18 |
+| 5 | Leave a working build environment behind | Met | `.github/workflows/ci.yml`, run 51853637796 on `main`, build status success |
+| 6 | Declare how the portal reaches the estate Infrastructure operates | Met | The Deployment Manager's strategy document is registered in the Development Case's tool reference table (`docs/DEPLOYMENT_STRATEGY.md`, owner Deployment Manager) and the SAD's Deployment View fixes the topology |
+| 7 | Declare the branching and baseline scheme | Met | The Configuration Manager's branching strategy document is registered in the same table (`docs/BRANCHING_STRATEGY.md`, owner Configuration Manager) |
+
 ## Adherence to Plan
 Variance is what the plan committed against what the iteration delivered. Five variances are recorded, each with its root cause and the adjustment it forces in Elaboration 2.
 

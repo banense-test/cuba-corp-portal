@@ -1516,3 +1516,33 @@ This is the project's first review event: there is no prior review of any artifa
 Coverage is the only effectiveness measure this first event can carry; defect density per KLOC and defect removal efficiency (defects found in review against defects found in test) have no denominator yet — no source line exists to count against and no test has executed, as the Test Evaluation Summary states. Both become reportable at the next milestone review, against this event as the baseline.
 
 This block records the moderation of the review. It records no finding, and it does not assert the milestone verdict on iteration: that is the Management Reviewer's, after the stakeholder's single answer. **Nothing in this record marks the milestone, the iteration or the phase as achieved.**
+
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+<!-- review: Elaboration I1 -->
+
+**CHANGES REQUESTED — PR #1.** One ready-for-review branch, one pull request opened and disposed; 4 Major and 3 Minor findings recorded against the Implementation Model.
+
+| Question the code review asks | Verdict |
+|---|---|
+| Does the PR trace to a declared use case? | Yes — `Implements: UC-001` in the PR body; every element traces to FR-001, FR-003, FR-004, FR-005, FR-006, FR-009, FR-010 or FR-011 |
+| Is the CI build green? | Yes — run 51932306918, commit `bed695cc7f76c34df8d816396883e11e322b97ad` |
+| Do the changed files land inside the build tree? | Yes — 71 files, all under `src/` and `tests/` |
+| Does the code follow `docs/CONTRIBUTING.md` §4? | No on the project layout (F1); yes on the version stack, the closed category list, UTC storage with Europe/Madrid display, the read-only AD fields and the sAMAccountName identifier |
+| Is the delivery covered black-box and white-box? | No — the service layer is covered on both; the store, the surface and one clock method are not (F2) |
+| Does the code match the SAD and the Design Model? | No — the compile-time boundary (F1), the web surface (F3) and the OIDC handler (F4) diverge, with no Design Model update and no `[DEFERRED]` marker in the PR chain |
+| Are the declared invariants held by the store, not by a caller? | Yes — `ux_clocking_press`, the two day-pair partial indexes and `ux_news_featured` in `V001__baseline.sql`; no update or delete on a clocking row, no delete path on a news item |
+| Is every audited write co-written in the caller's transaction? | Yes in the code — `IAuditedWrite.append` inside an open `IPortalStore` transaction on every audited path; not yet proven by a test (F2) |
+| Is the PR approved? | No — four Major findings stand, so the verdict is `request_changes` |
+
+| Disposition this turn | Count |
+|---|---|
+| PRs created by this lens | 1 — PR #1, base `iteration/E1` |
+| PRs approved | 0 |
+| PRs with changes requested | 1 |
+| PRs left without a terminal decision | 0 |
+| Findings recorded on `Implementation Model` | 7 — 0 Critical, 4 Major, 3 Minor |
+| Prior findings of this lens closed | 0 |
+
+PR #1 is terminal and the Integrator may not merge it: `scm_get_pull_request_review_state(1)` reads NONE before this verdict and CHANGES_REQUESTED after it. **Nothing in this block marks the iteration, the milestone or the phase as achieved.**

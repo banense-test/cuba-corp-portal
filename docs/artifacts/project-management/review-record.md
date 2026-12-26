@@ -1471,85 +1471,113 @@ end note
 The two Major findings that hold this milestone — Use-Case Model#F4 and Implementation Model#F1 — belong to the Reviewer lens and are no business modeling defect: neither concerns a business use case, a business rule attachment, or the derivation bridge from a business model.
 
 ### Management Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
 #### Disposition — Management Reviewer lens
 
-**Verdict: NO-GO. The Lifecycle Architecture milestone is not sanctioned at Elaboration iteration 2. Elaboration iterates — Elaboration 3.**
+**Verdict: NO-GO. The Lifecycle Architecture milestone is not sanctioned at Elaboration iteration 3. Elaboration needs a fourth iteration.**
 
-This verdict is on the milestone, not on the lens. The management artifacts this lens inspected carry one Major and three Minor findings of its own. What holds the LCA is the exit criterion the phase turns on and the findings across the lenses that state it: the architecture baseline is not certified and no high-magnitude risk is retired on evidence.
+This verdict is on the milestone, not on the lens. The three management artifacts this lens inspected carry three Minor findings of its own and no Major; what holds the LCA is the exit criterion the phase turns on and the two Major findings that stand across the lenses: the architecture baseline is not certified and no high-magnitude risk is retired on a recorded measure.
 
-Stakeholder confirmation: CONFIRMED
-Stakeholder sanction: REFUSED
+No sanction question is put to the stakeholder this round: the review stands mid-moderation and two Major findings stand open.
 
-Stakeholder acceptance: "Do you accept the restated Elaboration plan of record — the Iteration Plan now carries Elaboration 3 as the iteration R008's avoidance adds to the phase, with the Construction schedule behind it? (Its scope is unchanged: no declared requirement is cut or deferred.)" — Yes. "LCA review — my verdict: No-Go. Open defects at this milestone: 0 Critical, 6 Major. Knowing this, do you sanction advancing past the Lifecycle Architecture milestone?" — No. "Anything the team must know — a decision, a correction, a priority." — let's try to fix and close major findings.
+#### Project health — four axes
 
 ```plantuml
 @startuml
-title Milestone decision and stakeholder sanction - LCA at the Elaboration 2 close, Management Reviewer lens
+title Project health scorecard - four axes, Management Reviewer lens, LCA milestone, Elaboration iteration 3
 
-hide empty methods
+hide empty members
+skinparam classAttributeIconSize 0
 
-[*] --> Assessed
-state "Assessed on the record" as Assessed
-Assessed : exit criteria E1-E10 - 4 met of 10
-Assessed : 0 of 5 architecture measures taken
-Assessed : Risk List - no risk retired; R008 at P5 x I4 = 20
-Assessed : R009 raised at P3 x I3 = 9
-Assessed --> Gate
-state "Gate test" as Gate <<choice>>
-Gate --> Critical : any open Critical finding?
-Gate --> Major : no Critical, any open Major?
-Gate --> Sanction : neither
-state "Critical - escalate" as Critical
-Critical : 0 open - nothing escalates to the stakeholder
-state "Major - 6 open across lenses" as Major
-Major : Implementation Model#F1, #F2, #F8
-Major : Use-Case Model#F2
-Major : Change Request#F1
-Major : Iteration Assessment#F3 - this lens
-Major --> NoGo
-state "NO-GO - the LCA is not sanctioned at Elaboration iteration 2" as NoGo
-NoGo : the architecture baseline is not certified
-NoGo : no high-magnitude risk is retired on a recorded measure
-NoGo : Elaboration iterates - Elaboration 3
-NoGo --> Sanction
-state "Sanction put to the stakeholder, once - the review is satisfactory" as Sanction
-Sanction : Stakeholder confirmation: CONFIRMED
-Sanction : Stakeholder sanction: REFUSED
-Sanction : direction - fix and close the Major findings
-Sanction --> Recorded
-state "Recorded" as Recorded
-Recorded : requiresIteration = true
-Recorded --> [*]
+package "Scope - GREEN" {
+  class "Scope" as SCOPE <<axis>> {
+    status = Green
+    evidence = 11 declared FR realised 1:1 by UC-001 to UC-011
+    evidence = 16 CON, 4 NFR, 3 BG carried
+    evidence = no undeclared element; no scope cut or deferred
+    finding = none
+  }
+}
 
-note bottom of NoGo
-  A Major finding holds the milestone while it stands; the LCA exit
-  criterion fails on the record as well. The remedy is the team's own
-  rework in Elaboration 3 - no scope cut, no deferral, no agent
-  parallelism, no token box.
+package "Schedule - RED" {
+  class "Schedule" as SCHED <<axis>> {
+    status = Red
+    evidence = R008 held at P5 x I4 = 20; the phase needs a
+               fourth Elaboration iteration it did not plan
+    evidence = 0 of 5 architecture measures taken
+    evidence = no baseline gate pass; no baseline tag
+    finding = none of this lens; R008 in the Risk List
+  }
+}
+
+package "Cost - AMBER" {
+  class "Cost" as COST <<axis>> {
+    status = Amber
+    evidence = no token budget declared - no box, no cut
+    evidence = Elaboration 3 measured 53,209,309 tokens,
+               3:02:25 agent time
+    evidence = Elaboration has not closed: no phase actual
+    finding = none of this lens
+  }
+}
+
+package "Quality - RED" {
+  class "Quality" as QUAL <<axis>> {
+    status = Red
+    evidence = 0 of 5 architecture measures taken
+    evidence = PR #17 CHANGES_REQUESTED; iteration/E3 CI-red
+    evidence = 2 Major findings open across lenses
+    finding = Implementation Model#F1 and Use-Case Model#F4
+  }
+}
+
+package "What the four axes force" {
+  class "Recommendation" as RECO <<verdict>> {
+    verdict = NO-GO - the LCA is not sanctioned at Elaboration 3
+    path = Elaboration needs a fourth iteration
+    remedy = repair the integration fixture (Issue #21, #16),
+             then the five measures and the baseline tag
+    sanction = not asked this round; 0 Critical open
+  }
+}
+
+SCOPE --> RECO : one of four green - not a green project
+SCHED --> RECO : red
+COST --> RECO : amber
+QUAL --> RECO : red
+
+note bottom
+  Green on one axis, amber on one, red on two. The two red axes are
+  the LCA's own exit criteria: the architecture is baselined on the
+  documents and is neither certified nor proven.
 end note
 @enduml
 ```
 
-| Question the sanction turns on | Finding of this lens |
+| Axis | Verdict | Evidence |
+|---|---|---|
+| Scope | Green | Eleven declared FRs realised 1:1 by UC-001 – UC-011; sixteen constraints, four NFR thresholds and three business goals carried; no element outside the declared scope; no declared scope cut or deferred |
+| Schedule | Red | R008 held at P5 × I4 = 20 and the phase needs a fourth Elaboration iteration it did not plan; 0 of 5 architecture measures taken; 4 of 10 exit criteria met (E1, E4, E6, E9); no baseline tagged |
+| Cost | Amber | No token budget declared — no box, no cut. Elaboration 3 measured 53,209,309 tokens and 3:02:25 of agent time (Elaboration 2: 52,106,813 and 1:50:08; Elaboration 1: 64,100,372 and 3:22:40). Elaboration has not closed, so no phase actual is quoted and no per-iteration velocity derived. The clock rose and the milestone still did not move |
+| Quality | Red | 0 of 5 architecture measures taken; PR #17 CHANGES_REQUESTED by the Architecture Baseline Gate and `iteration/E3` CI-red at run 52007323998 (10 of 135 failed — Issue #21, Issue #16); two Major findings open across the lenses (`Implementation Model#F1`, `Use-Case Model#F4`); 3 Minor of this lens |
+
+| Question the sanction turns on | Answer of this lens |
 |---|---|
-| Is the architecture baselined, certified and stable? | On the documents the baseline is consistent — nine components, ten interfaces, six ADRs, the views, the design classes and interface contracts. It is not **certified**: no Architecture Baseline Gate verdict, no iteration-close PR merged, no baseline tagged. `Implementation Model#F1` (Major, Reviewer lens) states the same on the iteration |
-| Are the high-magnitude risks retired? | No. 0 of 5 architecture measures taken; R008 re-scored upward to P5 × I4 = 20 with its trigger fired a second time; R003 15, R005 10, R001, R004, R006 at 9 unchanged; R009 raised at P3 × I3 = 9; no risk retired and none moved down |
-| Did the iteration meet its own plan? | 4 of 10 exit criteria met (E1, E6, E9, E10); E2, E3, E4, E5, E7, E8 not met. All six objectives the Iteration Plan stated are answered met or not met with evidence; four are not met. One of those verdicts — row 6, "Close what the LCO milestone left" — does not hold on the ledger and is recorded as `Iteration Assessment#F3` (Major) |
-| Is there anything only the stakeholder can unblock? | No. No Critical finding is open on any artifact. `Issue #6` (`severity:blocker`, `priority:critical`) and `Issue #10` are the team's own rework: CON-003 keeps the OIDC client credentials with the development team and the AD read is read-only (CON-002) |
-| Was any declared scope cut or deferred? | No. Eleven declared FRs realised 1:1 by UC-001 – UC-011, sixteen constraints, four NFR thresholds and three business goals carried. R008's contingency is an added Elaboration iteration, not a scope cut, and no token budget is declared so no box exists to cut against |
-| Is the plan of record fit to carry Elaboration 3? | Yes, and the stakeholder accepted it: the roadmap holds three Elaboration iterations with the Construction schedule restated; "Next iteration plan" opens on R008 with the work its avoidance names (`Issue #6` — `Implementation Model#F8` and `#F2` — and `Issue #2`), then R009 with the CI PostgreSQL service (`Issue #10`), then the five measures in the confrontation order the plan and the Risk List state identically. Its spend is in the two currencies the system measures, the Inception measured actual is quoted once and correctly, and the Elaboration forecast carries `[ASSUMPTION — requires validation]` with its basis |
+| Is the architecture baselined, certified and stable? | Baslined on the documents and **not certified**: the Architecture Baseline Gate on PR #17 returned REQUEST CHANGES, `iteration/E3` is CI-red on the store mechanisms, no baseline is tagged. `Implementation Model#F1` (Major, Reviewer lens) states it on the iteration |
+| Are the high-magnitude risks retired? | No. One risk retired on a removed cause (R009, the CI service); 0 of 5 architecture measures taken; R008 held at P5 × I4 = 20, R003 15, R005 10, R001/R004/R006 9 unchanged. No High or Significant risk has a decreasing trend line on a recorded measure |
+| Did the iteration meet its own plan? | 4 of 10 exit criteria met and 6 not met; four of the seven plan objectives are not met (1, 3, 4) |
+| Is there anything only the stakeholder can unblock? | No. 0 Critical findings open; Issue #16 (`severity:blocker`, `priority:critical`) and Issue #21 are the team's own rework (CON-003, CON-002) |
+| Was any declared scope cut or deferred? | No. R008's contingency is an added Elaboration iteration, not a scope cut, and no token budget is declared so no box exists to cut against |
+| Were the Elaboration 2 No-Go's Major findings closed? | Partly. Four of six were closed by the lenses that recorded them; two stand (`Implementation Model#F1`, `Use-Case Model#F4`) and three new Minor of this lens are recorded |
 
-**What the stakeholder decided.** The stakeholder confirmed the restated Elaboration plan of record — the Iteration Plan carrying Elaboration 3 as the iteration R008's avoidance adds to the phase, with the Construction schedule behind it, scope unchanged — and refused the LCA sanction on the verdict and the six open Major findings put before them. The direction recorded is to fix and close the Major findings. No scope decision, no deferral and no condition beyond that direction was stated, and none is recorded here.
+**What the stakeholder decided at Elaboration 2, and what carries into this round.** The stakeholder accepted the restated Elaboration plan of record — Elaboration 3 as the iteration R008's avoidance adds to the phase, scope unchanged — and refused the LCA sanction on the verdict and the six open Major findings put before them, with the direction to fix and close the Major findings. That direction has been advanced: four of the six Major findings are closed and the productive rework is on the integration line (PR #14, APPROVED, review 6516640719). The sanction question is put again only once the moderation of this review is satisfactory and no Major finding stands; it is not put this round.
 
-**What `Iteration Assessment#F3` changes in this verdict.** The iteration's record of its own objectives is the evidence the milestone reads for whether the iteration met its plan; row 6 states the closure of the two findings the LCO milestone left as not recorded, which the finding ledger contradicts — both are Resolved by the Reviewer in Elaboration iteration 1. The Major finding does not decide the milestone: 4 of 10 exit criteria met, 0 of 5 measures taken and no certified baseline do. It does mean the iteration's outcome is stated one objective short of the ledger, and the Project Manager restates row 6 to Met before the next review reads it.
+**What closes the verdict.** Elaboration opens a fourth iteration with the integration fixture repair — the integration classes serialized against the one PostgreSQL 18 database (Issue #21) and the schema apply / `TRUNCATE` path (Issue #16) — then the resubmission of PR #17 for the Architecture Baseline Gate and the baseline tag, then the five measures in the confrontation order R003 → R006, R001 → R004 → R005, each with its result recorded against its Test Case. The LCA is sanctioned when both exit criteria hold on the record: the baseline certified, and the high-magnitude risks with a decreasing trend line on a recorded measure.
 
-**What closes the verdict.** Elaboration 3 opens with the residual rework of PR #1 — the client-held `pressId` (`Implementation Model#F8`) and the `NewsStore`, `CategoryLinkRepository`, Pages-layer and PostgreSQL export-contract tests (`Implementation Model#F2`) — with the PostgreSQL 18 service and `CUBA_PORTAL_TEST_POSTGRES` in the CI test job (`Issue #10`, R009), then the five measures in the confrontation order R003 → R006, R001 → R004 → R005, each with its result recorded against its Test Case, the Architecture Baseline Gate on the iteration-close PR and the baseline tagged. The LCA is sanctioned when both exit criteria hold on the record: the baseline certified, and the high-magnitude risks with a decreasing trend line on a recorded measure.
-
-**The four findings of this lens** (Iteration Assessment#F3 Major; Iteration Plan#F6, Risk List#F2, Iteration Assessment#F2 Minor) are the Project Manager's in its next turn. The Major is the assessment's own record of the iteration's objectives; the three Minor are one figure stated wrongly or twice — R008's exposure, R009's ranking, and the assessment's claim about corrections that have not landed.
+**The three findings of this lens** (`Risk List#F3`, `Iteration Plan#F7`, `Iteration Assessment#F4`, all Minor) are the Project Manager's in its next turn. They are one root: an artifact restates a state another owner holds — the Architecture Baseline Gate's verdict in two artifacts, the build failure count in two others, and one risk's own first-iteration column against the List's own treatment diagram.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->

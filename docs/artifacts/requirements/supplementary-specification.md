@@ -118,22 +118,16 @@ The only offline behaviour in scope is the browser-held clocking retry; its boun
 title Reliability - the browser-held clocking retry (the only offline behaviour in scope)
 
 start
-:Employee presses Clock In / Clock Out;
-:Portal records the clocking;
+:Employee presses Clock In / Clock Out (UC-001);
 if (Request reached the portal?) then (yes)
+  :Portal appends the clocking row (CON-010);
   :Browser shows the confirmation;
 else (no - network request failed)
   :Browser holds the press;
   :Browser retries for up to 5 minutes;
   if (Retry delivered within 5 minutes?) then (yes)
-    :Portal records the clocking once;
+    :Portal records the clocking once - a press whose\nfirst request did arrive is not recorded twice;
     :Browser shows the confirmation;
-    note right
-      The retry must not produce a second record
-      for a press whose first request did arrive.
-      Idempotency of the retried press is a design
-      obligation carried into Elaboration.
-    end note
   else (no)
     :The press is not recorded;
     note right
@@ -150,11 +144,11 @@ stop
 | Aspect | Requirement |
 |---|---|
 | Availability window (NFR-003) | Available during extended working hours Monday–Friday 07:00–19:00, with fault tolerance within the corporate network. 24/7 is not required. |
-| Offline behaviour | The only offline behaviour in scope is the browser-held clocking retry of up to 5 minutes. No PWA, no service worker, no installable app, no client cache of the directory or the news. |
-| Recoverability | A clocking whose network request fails is held in the browser for up to 5 minutes and retried. The retry must not produce a second record for a press whose first request did arrive — the idempotency of the retried press is a design obligation carried into Elaboration. |
+| Offline behaviour | The only offline behaviour in scope is the browser-held clocking retry of up to 5 minutes (UC-001, A1). No PWA, no service worker, no installable app, no client cache of the directory or the news. |
+| Recoverability of a press | The retry must not produce a second record for a press whose first request did arrive — the idempotency of a retried press is a design obligation carried into the Design Model (UC-001, R003). A clocking still open at midnight is an incomplete day, never a pair spanning two dates (CON-006). |
+| Active Directory unreachable | There is no local copy of the employee and no cache, so the portal has nothing to fall back on (CON-002). The directory search states that the directory cannot be read now (UC-010, A2); the monthly export is not produced at all (UC-003, A3), because FullName and WorkerCategory resolution depend on it. Neither degrades silently to a partial answer. |
 | Network reachability (CON-007) | The portal is accessible only from the internal corporate network. Loss of the corporate network is outside the availability commitment. |
-| Data integrity | A clocking record is immutable: the original is never overwritten in place and never deleted; only HR corrects or inserts, and each change is audited (CON-010). A news item is edited or unpublished, never deleted (CON-012). |
-
+| Data integrity | A clocking record is immutable: the original is never overwritten in place and never deleted; only HR corrects or inserts, and each change is audited (CON-010). A news item is edited or unpublished, never deleted (CON-012). At most one news item is featured at any moment, wherever the change comes from (CON-013); at most one clocking pair exists per employee per calendar day (CON-006). |
 ## Performance
 The two thresholds of NFR-002 and the boundary at which each is measured:
 

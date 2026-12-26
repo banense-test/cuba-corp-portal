@@ -336,52 +336,79 @@ stop
 **Primary actor:** Employee. **Source:** FR-004. **Priority:** Must. **Volatility:** Low.
 
 **Trigger:** the employee opens their own clocking view.
-**Precondition:** an authenticated OIDC session (CON-003).
-**Postcondition:** the employee has seen their own clockings for the current month; nothing is written.
+**Precondition:** an authenticated OIDC session (CON-003); the employee's `sAMAccountName` is taken from the session and never from a request parameter (CON-008); the corporate network is reachable (CON-007).
+**Postcondition:** the employee has seen every day of the current month that carries a clocking, or has been told the month holds none or that the history cannot be read now. Nothing is written.
 
 **Main flow**
 
-1. The employee opens their own clocking history.
+1. The employee opens their own clocking view.
 2. The system bounds the month — 00:00 on the first day to 23:59:59 on the last day, Europe/Madrid (CON-004).
-3. The system reads the clockings recorded for the authenticated employee for that month only.
-4. Per calendar day with at least one clocking the system shows Date, ClockIn, ClockOut, HoursWorked and whether HR corrected the day.
+3. The system reads the clockings of the session employee for that month only, keyed by the session identity (CON-008).
+4. Per calendar day holding at least one clocking the system shows Date, ClockIn, ClockOut, HoursWorked and whether HR corrected the day.
 5. A day whose clock-out is missing shows ClockOut and HoursWorked empty — empty states the value is unknown, not zero.
 
-**A1 — a day with no clocking:** no line is shown. The portal records clockings, not absences; no leave, holiday or absence is presented.
+**Alternatives and exception paths**
 
-**A2 — the employee asks for a correction:** there is no self-service correction screen. The employee asks HR outside the portal and HR corrects or inserts (UC-004, FR-009).
+| Path | Condition | Outcome |
+|---|---|---|
+| A1 | The month holds no clocking for this employee | The system states that the month has no clockings. No line is invented — the portal records clockings, not absences |
+| A2 | The employee wants a day corrected | No self-service correction screen exists (FR-009). The employee asks HR outside the portal; HR runs UC-004 |
+| A3 | HR reads their own clocking | The same view, own clockings only. The cross-employee read is UC-003 |
+| EX1 | The store cannot be read | The system states that the history cannot be read now and shows no lines. A partial month is never presented as the month |
+| EX2 | The session is absent or expired | The system rejects the request and returns to the Keycloak sign-in (CON-003). Nothing is read |
+| EX3 | A calendar day holds more than one pair | A state CON-006 forbids. The day is shown as recorded, never silently dropped — dropping it would hide a data defect from the employee it concerns |
 
-**Scope of the read:** only the authenticated employee's own clockings appear. The cross-employee read is HR's monthly export (UC-003).
+**Acceptance criteria**
+
+- Given an employee whose current month holds clockings, when they open their clocking view, then every calendar day of that month holding at least one clocking is shown once, with its ClockIn and its Corrected flag.
+- Given a day recorded with a clock-in and no clock-out, when the employee opens the month, then that day is shown with ClockOut and HoursWorked empty, not zero.
+- Given clockings recorded in the previous month, when the employee opens their view, then no line of the previous month is shown — the current month is the whole scope (FR-004).
+- Given another employee's clockings in the store, when the employee opens their view, then none of them is shown — the read is keyed by the session identity (CON-008).
 
 ```plantuml
 @startuml
-title FCU-002 - View own clocking history (UC-002)
+title FCU-002 - View own clocking history (current month) (UC-002)
 
+|Employee|
 start
-:Employee opens their own clocking history;
+:Open own clocking view;
+
+|Portal|
+if (session valid? CON-003) then (no)
+  :EX2 - reject the request and return to the\nKeycloak sign-in. Nothing is read;
+  stop
+else (yes)
+endif
 :bound the month - 00:00 on the first day to\n23:59:59 on the last day, Europe/Madrid (CON-004);
-:read the clockings recorded for the\nauthenticated employee for that month only;
-note right
-  No clocking of another employee is shown here.
-  The cross-employee read is HR's monthly export (UC-003).
-end note
-partition "per calendar day of the month" {
-  if (the day has at least one clocking?) then (no)
-    :no row - the portal records clockings,\nnot absences;
-  else (yes)
-    if (the clock-out is recorded?) then (yes)
-      :show Date, ClockIn, ClockOut, HoursWorked\nand whether HR corrected the day;
-    else (no)
-      :show the day with ClockOut and HoursWorked empty -\nthe clock-out is unknown, not zero;
-      note right
-        HR corrects a missing clock-out (UC-004).
-        The employee asks HR outside the portal: there is
-        no self-service correction screen (FR-009).
-      end note
-    endif
+if (store readable?) then (no)
+  :EX1 - state that the history cannot be read now\nand show no lines. A partial month is never\npresented as the month;
+  stop
+else (yes)
+endif
+:read the clockings keyed by the session employee\nonly, never by a request parameter (CON-008);
+if (the month holds any clocking?) then (no)
+  :A1 - state that the month has no clockings.\nNo line invented - the portal records\nclockings, not absences;
+  stop
+else (yes)
+endif
+partition "per calendar day with at least one clocking" {
+  if (a clock-out is recorded?) then (yes)
+    :show Date, ClockIn, ClockOut, HoursWorked\nand whether HR corrected the day;
+  else (no)
+    :show the day with ClockOut and HoursWorked EMPTY -\nthe clock-out is unknown, not zero;
   endif
 }
-:Employee reviews the month;
+note right
+  A2 - there is no self-service correction screen (FR-009).
+  The employee asks HR outside the portal, HR runs UC-004.
+  A3 - HR sees their own clockings here too. The
+  cross-employee read is the monthly export (UC-003).
+  EX3 - a day holding more than one pair (a state CON-006
+  forbids) is shown as recorded, not silently dropped.
+end note
+
+|Employee|
+:read the month;
 stop
 @enduml
 ```

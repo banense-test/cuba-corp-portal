@@ -1,0 +1,179 @@
+name: CI
+
+# Cuba Corp Portal - baseline CI pipeline
+# Owner: Integrator (.github/workflows/ is the Integrator's path per docs/CONTRIBUTING.md).
+#
+# Stack: .NET 10 (net10.0), Razor Pages, no SPA (docs/inputs/employee-portal-design.html,
+# CON-005). PostgreSQL 18 is the data store (NFR-004) and needs no build step.
+# The portal runs on the internal Windows Server estate (CON-005), so the jobs run on
+# windows-latest.
+#
+# Triggers: push AND pull_request on every branch family the process uses -
+# main, iteration/**, chore/**, feature/**, hotfix/** - so every role's push gets CI
+# feedback on its own branch, not only when a PR is opened.
+#
+# Build cadence: at least one CI-verified build per day toward iteration end (one merge
+# per day into iteration/Cn); every merge into iteration/Cn is followed by a build
+# status check before the next merge.
+#
+# Test projects: xunit.v3 (Microsoft.Testing.Platform executables). Each test project
+# under tests/ is run directly, discovered by name - never a fixed project name.
+#
+# Subsystem dependency hierarchy (SAD Logical View) - the order feature branches are
+# integrated, bottom-up:
+#
+# @startuml
+# skinparam componentStyle rectangle
+# title Cuba Corp Portal - subsystem dependency hierarchy, CI integration order bottom-up
+#
+# package "Delivery surface" {
+#   component "COMP-001 Portal Web Surface" as C1
+# }
+# package "Subsystems" {
+#   component "COMP-002 Clocking Record" as C2
+#   component "COMP-003 Clocking Report" as C3
+#   component "COMP-004 News Publishing" as C4
+#   component "COMP-005 Directory and Person Identity" as C5
+#   component "COMP-006 Audit Trail" as C6
+#   component "COMP-007 Access Guard" as C7
+# }
+# package "Platform mechanisms" {
+#   component "COMP-008 Portal Data Store" as C8
+#   component "COMP-009 Corporate Clock" as C9
+# }
+# package "External - operated by Infrastructure, never deployed here" {
+#   component "Active Directory" as AD
+#   component "Keycloak" as KC
+# }
+#
+# C1 --> C2
+# C1 --> C3
+# C1 --> C4
+# C1 --> C5
+# C1 --> C7
+# C2 --> C5
+# C2 --> C8
+# C2 --> C9
+# C3 --> C5
+# C3 --> C8
+# C3 --> C9
+# C4 --> C6
+# C4 --> C8
+# C4 --> C9
+# C5 --> C6
+# C5 --> C8
+# C5 --> AD
+# C6 --> C8
+# C7 --> C5
+# C7 --> KC
+#
+# note bottom
+#   Merge order follows this graph upwards: the platform mechanisms
+#   (COMP-008, COMP-009) and the leaf subsystems (COMP-005, COMP-006)
+#   merge into iteration/Cn before the subsystems that depend on them.
+#   One approved feature branch at a time, CI green after each merge.
+# end note
+# @enduml
+
+on:
+  push:
+    branches:
+      - main
+      - 'iteration/**'
+      - 'chore/**'
+      - 'feature/**'
+      - 'hotfix/**'
+  pull_request:
+    branches:
+      - main
+      - 'iteration/**'
+      - 'chore/**'
+      - 'feature/**'
+      - 'hotfix/**'
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+
+jobs:
+  build:
+    name: Build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # The solution is regenerated from the src/ and tests/ tree on every run so the
+      # manifest can never drift out of sync with the merged code: every project under
+      # src/ and tests/ is added, whatever its name.
+      - name: Sync solution with the src/ and tests/ tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f CubaCorpPortal.sln CubaCorpPortal.slnx
+          dotnet new sln -n CubaCorpPortal
+          if [ -f CubaCorpPortal.sln ]; then
+            SLN=CubaCorpPortal.sln
+          elif [ -f CubaCorpPortal.slnx ]; then
+            SLN=CubaCorpPortal.slnx
+          else
+            echo "no solution file was generated" >&2
+            exit 1
+          fi
+          echo "solution file: $SLN"
+          echo "SOLUTION=$SLN" >> "$GITHUB_ENV"
+          found=0
+          while IFS= read -r project; do
+            found=1
+            echo "adding project: $project"
+            dotnet sln "$SLN" add "$project"
+          done < <(find src tests -name '*.csproj' -not -path '*/obj/*' -not -path '*/bin/*' | sort)
+          if [ "$found" -eq 0 ]; then
+            echo "no project file found under src/ or tests/" >&2
+            exit 1
+          fi
+
+      - name: Restore
+        shell: bash
+        run: dotnet restore "$SOLUTION"
+
+      - name: Build
+        shell: bash
+        run: dotnet build "$SOLUTION" --configuration Release --no-restore
+
+  test:
+    name: Test
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # Every test project under tests/ is a xunit.v3 Microsoft.Testing.Platform
+      # executable and is run directly. The test project is discovered by name, so the
+      # Implementer adds new test projects under tests/ and this job picks them up.
+      - name: Run every test project under tests/
+        shell: bash
+        run: |
+          set -euo pipefail
+          found=0
+          while IFS= read -r project; do
+            found=1
+            echo "::group::test $project"
+            dotnet run --project "$project" --configuration Release
+            echo "::endgroup::"
+          done < <(find tests -name '*.csproj' -not -path '*/obj/*' -not -path '*/bin/*' | sort)
+          if [ "$found" -eq 0 ]; then
+            echo "no test project found under tests/" >&2
+            exit 1
+          fi

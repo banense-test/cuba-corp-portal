@@ -129,43 +129,41 @@ Inception details 10–20 % of the model. These three force architectural decisi
 The declared scope groups its requirements into three areas it labels `UC01` (clocking), `UC02` (news) and `UC03` (directory). Those are grouping tags of the declared input, not use-case identifiers. The use cases of this model are numbered `UC-001`..`UC-011`; the declared area is carried in the Survey's `Area` column and nowhere else. A reference of the form `UC01` is an area; `UC-001` is a use case.
 
 ## Use-Case Specifications
+All eleven use cases are fully specified. The activity diagram FCU-NNN is the flow of events; the text around it carries only what a diagram cannot state — trigger, precondition, postcondition, the rules the flow must honour and the risk it carries.
+
 ### UC-001 — Clock in / Clock out
 
-**Primary actor:** Employee. **Source:** FR-007. **Priority:** Must. **Volatility:** Medium.
+**Primary actor:** Employee. **Source:** FR-007. **Priority:** Must. **Volatility:** High.
 
-**Trigger:** the employee opens the main screen, or presses the clocking button.
-**Precondition:** an authenticated session (CON-003); the employee has not yet completed a clocking pair for today (CON-006).
-**Postcondition:** the clocking record for the employee for today exists in its new state — a new row written, never overwriting a previous one in place (CON-010); the status shown reflects the new state.
+**Trigger:** the employee opens the main screen.
+**Precondition:** an authenticated OIDC session (CON-003); the corporate network is reachable (CON-007); no clocking pair is completed for today (CON-006).
+**Postcondition:** today's clocking row exists in its new state — appended, never overwriting and never deleting an earlier row (CON-010); the status and the button label reflect the new state.
 
 **Main flow**
+
 1. The employee opens the main screen.
-2. The system shows Clock In or Clock Out according to the employee's current status.
+2. The system shows Clock In when no pair is open for today, Clock Out when one is.
 3. The employee presses the button.
-4. The system records the exact time in UTC (CON-004) against the employee and today.
-5. The system shows a confirmation.
-6. The system updates the status and the button label for the next press.
+4. The system records the exact press time in UTC against the employee and today's calendar date (CON-004).
+5. The system appends a new row; the day's earlier row is untouched (CON-010).
+6. The system shows the confirmation and the new status and button label (FR-007).
 
-**Alternative flow A1 — the network is unreachable when the button is pressed**
-3a. The press cannot reach the portal. The browser holds the clocking and retries it.
-3b. If the retry reaches the portal within 5 minutes, the clocking is recorded and the employee sees the confirmation.
-3c. Past 5 minutes the clocking is no longer held — the only offline behaviour the portal has.
+**A1 — the network is unreachable when the button is pressed:** the browser holds the press and retries it for up to 5 minutes; delivered inside that window the clocking is recorded once and the confirmation shown; past it the press is no longer held. This is the only offline behaviour in scope — no PWA, no service worker, no installable app, no client cache.
 
-**Alternative flow A2 — a pair is already completed for today**
-2a. CON-006 allows at most one clocking pair per employee per calendar day. With the pair closed, the day is complete: the screen shows the recorded pair and no clocking button is offered for today. A wrong or missing clocking of that day is HR's to correct or insert (UC-004).
+**A2 — a pair is already completed for today:** the screen shows the recorded pair and offers no clocking button for today (CON-006). A wrong or missing clocking of that day is HR's to correct or insert (UC-004).
 
-**Alternative flow A3 — the pair is still open at midnight**
-A clocking still open at midnight closes nothing: CON-006 states a pair never crosses midnight, so the day is an incomplete day and follows the missing-clock-out rule — the row exports with ClockOut and HoursWorked empty (UC-003).
+**A3 — a pair is still open at midnight:** the open clocking closes nothing — a pair never crosses midnight (CON-006), so the day is incomplete and follows the missing-clock-out rule: the row exports ClockOut and HoursWorked empty (UC-003).
 
-**Open constraint for the Specification:** the retry must not create a second record if the first request did in fact arrive; the idempotency of a retried press is a design decision recorded in the Supplementary Specification.
+**Carried into the design:** a retried press must not create a second record when the first request did arrive (idempotency of the press). **Risk:** R003 (concurrent presses on the same employee and date), R002 (employees keeping Excel out of habit).
 
 ```plantuml
 @startuml
 title FCU-001 - Clock in / Clock out (UC-001)
 
 start
-:employee opens the main screen\nin an authenticated OIDC session (CON-003);
+:Employee opens the main screen\nin an authenticated OIDC session (CON-003);
 if (a clocking pair is already completed today?) then (yes)
-  :show the day's recorded clocking;\nno clocking button for today (CON-006);
+  :show the day's recorded pair;\nno clocking button today (CON-006);
   stop
 else (no)
 endif
@@ -173,20 +171,26 @@ if (a pair is open for today?) then (no)
   :button shows "Clock In";
 else (yes)
   :button shows "Clock Out";
+  note right
+    A pair open at midnight closes nothing (CON-006):
+    the day is an incomplete day and follows the
+    missing-clock-out rule - the row exports ClockOut
+    and HoursWorked empty (UC-003).
+  end note
 endif
-:employee presses the button;
+:Employee presses the button;
 if (the request reaches the portal?) then (yes)
-  :record the exact time in UTC (CON-004)\nagainst the employee and today;
-  :write the record as a new row,\nnever overwriting one in place (CON-010);
-  :show the confirmation and update\nthe status for the next press (FR-007);
+  :record the exact press time in UTC (CON-004)\nagainst the employee and today's calendar date;
+  :write a new row - never overwriting\nand never deleting an earlier row (CON-010);
+  :show the confirmation and update\nthe status and the button label (FR-007);
   stop
-else (no - network unreachable)
-  :the browser holds the clocking and retries it;
+else (no)
+  :the browser holds the press\nand retries it for up to 5 minutes;
   if (the retry reaches the portal within 5 minutes?) then (yes)
-    :record the clocking once - a retried press whose\nfirst request did arrive must not create\na second record;
+    :record the clocking once - a press whose first\nrequest did arrive is not recorded twice;
     :show the confirmation;
   else (no)
-    :the clocking is no longer held\n- the only offline behaviour in scope;
+    :the press is no longer held; nothing is recorded.\nA wrong or missing clocking of the day is HR's\nto correct or insert (UC-004);
   endif
 endif
 stop
@@ -195,49 +199,69 @@ stop
 
 ### UC-003 — Export monthly clocking report (CSV)
 
-**Primary actor:** HR staff. **Source:** FR-005. **Priority:** Must. **Volatility:** Medium.
+**Primary actor:** HR staff. **Source:** FR-005. **Priority:** Must. **Volatility:** High.
 
-**Trigger:** HR asks for the export of a calendar month.
+**Trigger:** HR opens the clocking report for a calendar month and requests the export.
 **Precondition:** the actor is a member of the HR AD group (CON-011).
-**Postcondition:** a CSV covering one calendar month is produced with the declared columns; no employee data is changed.
+**Postcondition:** a CSV covering one calendar month has been produced with the declared columns; no clocking and no employee data has been changed.
 
 **Main flow**
-1. HR selects the calendar month.
-2. The system collects every clocking of that month, bounded 00:00 on the first day to 23:59:59 on the last, Europe/Madrid (CON-004).
-3. The system builds one row per employee per day that has at least one clocking; days with no clockings produce no row.
-4. The system writes the columns in this order: EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected.
-5. A day whose clock-out is missing exports with ClockOut and HoursWorked empty and the row is still exported.
-6. Corrected is Y if HR corrected or inserted any clocking of that day, N otherwise.
-7. The system returns the CSV.
 
-**Rules the flow carries:** EmployeeId is the AD sAMAccountName from the session (CON-008); HoursWorked is decimal hours with two decimals computed from the recorded clocking times, not from the minute-rounded display values; a worker with no category exports that field blank (CON-009); Date is ISO 8601, ClockIn/ClockOut are 24-hour HH:mm without seconds.
+1. HR opens the clocking report for a calendar month and sees the month's clockings across all employees — one line per employee per day that has at least one clocking.
+2. HR requests the export of that month.
+3. The system bounds the month — 00:00 on the first day to 23:59:59 on the last day, Europe/Madrid (CON-004).
+4. The system resolves each employee's FullName from Active Directory over LDAP (CON-002) and groups the clockings by employee and calendar date.
+5. Per group it builds one row: ClockIn and ClockOut as 24-hour `HH:mm`; HoursWorked as decimal hours with two decimals computed from the recorded clocking times, not from the minute-rounded display values; Corrected = Y when HR corrected or inserted any clocking of that day, N otherwise.
+6. A day whose clock-out is missing exports ClockOut and HoursWorked **empty** — a zero would state the employee worked no hours, which is false — and the row is still exported (CON-006).
+7. The system writes the columns in this order: EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected.
+8. The system returns the CSV to HR.
+
+**A1 — a day with no clocking:** no row is produced — weekends, holidays, sick days and days before the employee joined produce nothing. The portal records clockings, not absences.
+
+**A2 — the employee has no worker category:** WorkerCategory is blank on every row of that employee; no default is invented (CON-009).
+
+**A3 — Active Directory cannot be read:** the export is not produced. FullName is AD data and the portal holds no local copy to fall back on (CON-002).
+
+**Column contract:** EmployeeId is the AD `sAMAccountName` read from the authenticated session and written as-is — no mapping table (CON-008). Date is ISO 8601 (`2026-06-22`). The eight columns and their order are verbatim FR-005 and are not re-orderable by the implementation. **Risk:** R004 (the export contract is the artefact HR's habit will want changed first).
 
 ```plantuml
 @startuml
 title FCU-003 - Export monthly clocking report (UC-003)
 
 start
-:HR selects a calendar month;
-if (actor in HR AD group?) then (no)
-  :offer only the employee UCs (CON-011);
+:HR opens the clocking report for a calendar month;
+if (the actor is in the HR AD group?) then (no)
+  :the report is not offered (CON-011);
   stop
 else (yes)
 endif
-:read every clocking of the month\n00:00 first day .. 23:59:59 last day,\nEurope/Madrid (CON-004);
-partition "one row per employee per day with at least one clocking" {
-  :group clockings by employee and calendar date;
-  if (day has any clocking?) then (no)
-    :no row is produced\n(portal records clockings, not absences);
+:show the month's clockings across all employees -\none line per employee per day that has a clocking (FR-005);
+:HR requests the export of that month;
+:bound the month - 00:00 on the first day to\n23:59:59 on the last day, Europe/Madrid (CON-004);
+if (Active Directory answers the name lookup?) then (no)
+  :the export is not produced - FullName is AD data and\nthe portal holds no local copy to fall back on (CON-002);
+  stop
+else (yes)
+endif
+:resolve FullName per employee from AD over LDAP;\ngroup the clockings by employee and calendar date;
+partition "one row per employee per day that has at least one clocking" {
+  if (the day has at least one clocking?) then (no)
+    :no row - weekends, holidays, sick days and days\nbefore joining produce nothing\n(the portal records clockings, not absences);
   else (yes)
-    if (clock-out present?) then (yes)
-      :ClockOut = HH:mm, HoursWorked = decimal 2 places\nfrom recorded times, not rounded display values;
+    if (the clock-out is present?) then (yes)
+      :ClockOut = HH:mm (24h, no seconds);\nHoursWorked = decimal hours, two decimals,\nfrom the recorded times and not from the\nminute-rounded display values;
     else (no)
-      :ClockOut and HoursWorked EMPTY,\nrow still exported;
+      :ClockOut and HoursWorked EMPTY;\nthe row is still exported;
+      note right
+        Empty states the value is unknown.
+        A zero would state the employee
+        worked no hours, which is false.
+      end note
     endif
-    :Corrected = Y if HR touched any clocking of the day, else N;
+    :Corrected = Y if HR corrected or inserted\nany clocking of that day, else N;
   endif
 }
-:write EmployeeId (sAMAccountName), FullName,\nWorkerCategory (blank if none), Date, ClockIn,\nClockOut, HoursWorked, Corrected;
+:write one line per row with the columns in this order:\nEmployeeId (sAMAccountName from the session, CON-008),\nFullName, WorkerCategory (blank when none, CON-009),\nDate (ISO 8601), ClockIn, ClockOut, HoursWorked, Corrected;
 :return the CSV to HR;
 stop
 @enduml
@@ -290,6 +314,237 @@ if (the employee opens an entry?) then (yes)
   :show the entry detail;
 else (no)
 endif
+stop
+@enduml
+```
+
+### UC-002 — View own clocking history (current month)
+
+**Primary actor:** Employee. **Source:** FR-004. **Priority:** Must. **Volatility:** Low.
+
+**Trigger:** the employee opens their own clocking view.
+**Precondition:** an authenticated OIDC session (CON-003).
+**Postcondition:** the employee has seen their own clockings for the current month; nothing is written.
+
+**Main flow**
+
+1. The employee opens their own clocking history.
+2. The system bounds the month — 00:00 on the first day to 23:59:59 on the last day, Europe/Madrid (CON-004).
+3. The system reads the clockings recorded for the authenticated employee for that month only.
+4. Per calendar day with at least one clocking the system shows Date, ClockIn, ClockOut, HoursWorked and whether HR corrected the day.
+5. A day whose clock-out is missing shows ClockOut and HoursWorked empty — empty states the value is unknown, not zero.
+
+**A1 — a day with no clocking:** no line is shown. The portal records clockings, not absences; no leave, holiday or absence is presented.
+
+**A2 — the employee asks for a correction:** there is no self-service correction screen. The employee asks HR outside the portal and HR corrects or inserts (UC-004, FR-009).
+
+**Scope of the read:** only the authenticated employee's own clockings appear. The cross-employee read is HR's monthly export (UC-003).
+
+```plantuml
+@startuml
+title FCU-002 - View own clocking history (UC-002)
+
+start
+:Employee opens their own clocking history;
+:bound the month - 00:00 on the first day to\n23:59:59 on the last day, Europe/Madrid (CON-004);
+:read the clockings recorded for the\nauthenticated employee for that month only;
+note right
+  No clocking of another employee is shown here.
+  The cross-employee read is HR's monthly export (UC-003).
+end note
+partition "per calendar day of the month" {
+  if (the day has at least one clocking?) then (no)
+    :no row - the portal records clockings,\nnot absences;
+  else (yes)
+    if (the clock-out is recorded?) then (yes)
+      :show Date, ClockIn, ClockOut, HoursWorked\nand whether HR corrected the day;
+    else (no)
+      :show the day with ClockOut and HoursWorked empty -\nthe clock-out is unknown, not zero;
+      note right
+        HR corrects a missing clock-out (UC-004).
+        The employee asks HR outside the portal: there is
+        no self-service correction screen (FR-009).
+      end note
+    endif
+  endif
+}
+:Employee reviews the month;
+stop
+@enduml
+```
+
+### UC-004 — Correct or insert a clocking
+
+**Primary actor:** HR staff. **Source:** FR-009. **Priority:** Must. **Volatility:** Low.
+
+**Trigger:** an employee asks HR (outside the portal) to fix a day, or HR finds a day to correct while reviewing the month.
+**Precondition:** the actor is a member of the HR AD group (CON-011).
+**Postcondition:** the day carries the corrected or inserted clocking as a new record; the earlier record is still present and unaltered (CON-010); an audit entry names who, when, the previous value and the free-text reason (NFR-001); Corrected becomes Y for that day in the monthly export (FR-005).
+
+**Main flow**
+
+1. HR opens one employee's clocking for one calendar day.
+2. The system shows the recorded pair as it stands, or shows the day with no clocking when HR is about to insert.
+3. HR enters the corrected or inserted times for that day and a free-text reason.
+4. The system appends a new record for the day — the original is never overwritten in place and never deleted (CON-010).
+5. The system writes the audit entry: who, when, the previous value and the free-text reason (NFR-001).
+6. The system confirms the change.
+
+**A1 — the reason is missing:** the change is refused; a free-text reason is part of every correction and every insertion (FR-009).
+
+**A2 — the values break the shape of a day:** a day carries at most one pair and a pair never crosses midnight (CON-006) — the change is refused and nothing is written.
+
+**A3 — a clock-out is missing and HR inserts one:** the appended record closes the pair; the day then exports with its ClockOut and HoursWorked.
+
+**A4 — an employee asks for a correction:** there is no self-service correction screen for the employee (FR-009); HR alone corrects or inserts.
+
+**Audit contract (NFR-001):** a clocking correction is the one audited write that keeps a previous value and a free-text reason; no in-portal audit view screen exists — the trail is read directly from the database. **Risk:** R005 (a correction path bypassing the audit write).
+
+```plantuml
+@startuml
+title FCU-004 - Correct or insert a clocking (UC-004)
+
+start
+:HR opens one employee's clocking for one calendar day;
+if (the actor is in the HR AD group?) then (no)
+  :not offered - no self-service correction screen\nexists for the employee (FR-009, CON-011);
+  stop
+else (yes)
+endif
+if (the day already has a clocking?) then (yes)
+  :show the recorded pair as it stands;
+else (no)
+  :show the day with no clocking - HR will insert;
+endif
+:HR enters the corrected or inserted times for the day\nand a free-text reason;
+if (the reason is given?) then (no)
+  :refuse the change - a free-text reason is part of\nevery correction and insertion (FR-009);
+  stop
+else (yes)
+endif
+if (the values respect CON-006 - one pair for the day,\nnever crossing midnight, both inside the date?) then (no)
+  :refuse the change; nothing is written (CON-006);
+  stop
+else (yes)
+endif
+:write a new record for the day - the original is never\noverwritten in place and never deleted (CON-010);
+:write the audit entry: who, when, the previous value\nand the free-text reason (NFR-001);
+:confirm the change; Corrected becomes Y for that day\nin the monthly export (FR-005);
+stop
+@enduml
+```
+
+### UC-005 — Read and filter news
+
+**Primary actor:** Employee. **Source:** FR-008. **Priority:** Must. **Volatility:** Low.
+
+**Trigger:** the employee opens the news view or picks a category.
+**Precondition:** an authenticated OIDC session (CON-003).
+**Postcondition:** the employee has read the published news; nothing is written.
+
+**Main flow**
+
+1. The employee opens the news view.
+2. The system shows the featured item in a banner at the top when one item is featured; when none is featured, no banner is shown (CON-013).
+3. The system lists the published items sorted by date, newest first.
+4. The employee filters by category — General, HR, IT, Events — and the list narrows to that category, still newest first.
+5. The employee opens an item and reads its body.
+
+**A1 — no item matches the filter:** the system states that no news matches; no other list is offered.
+
+**A2 — the item is unpublished:** it never appears. Unpublishing hides the item and keeps the record (CON-012, UC-008) — there is no archive screen, so newest-first plus the category filter is the whole navigation.
+
+**Read-only:** for an employee the news has no comments and no reactions (FR-008). The featured banner is set by HR alone and never by a rule — no most-recent, no most-read, no expiry date (CON-013).
+
+```plantuml
+@startuml
+title FCU-005 - Read and filter news (UC-005)
+
+start
+:Employee opens the news view;
+if (a news item is featured?) then (yes)
+  :show the featured item in a banner\nat the top of the page;
+else (no)
+  :no banner is shown (CON-013);
+endif
+:list the published items newest first -\ntitle, date, category, body;
+if (the employee picks a category?) then (yes)
+  :narrow the list to that category -\nGeneral, HR, IT, Events - newest first;
+  if (any item matches?) then (no)
+    :show that no news matches the filter;
+  else (yes)
+  endif
+else (no - no filter)
+endif
+if (the employee opens an item?) then (yes)
+  :show the item body;
+else (no)
+endif
+note right
+  Read-only for employees: no comments, no reactions.
+  No archive screen exists - newest-first plus the
+  category filter is the whole navigation.
+  An unpublished item never appears: unpublishing
+  hides it and keeps the record (CON-012, UC-008).
+end note
+stop
+@enduml
+```
+
+### UC-006 — Publish news
+
+**Primary actor:** HR staff. **Source:** FR-011. **Priority:** Must. **Volatility:** Low.
+
+**Trigger:** HR opens the publishing form.
+**Precondition:** the actor is a member of the HR AD group (CON-011).
+**Postcondition:** a published news item exists with title, body, date, one of the four categories and the author and timestamp recorded (NFR-001); if the featured flag was set, no other item is featured (CON-013).
+
+**Main flow**
+
+1. HR opens the publishing form and enters title, body, date and one category from the four in use — General, HR, IT, Events.
+2. HR may set the featured flag here or leave it unset (FR-010).
+3. When the flag is set, the system clears the featured flag on the previously featured item — at most one item is featured at any moment (CON-013).
+4. The system stores the item as published.
+5. The system writes the audit entry: author and timestamp (NFR-001).
+6. The system shows the published item to HR.
+
+**A1 — title, body, date or category is missing:** the item is not published; the form states what is missing. No draft state exists.
+
+**A2 — HR sets no featured flag:** nothing changes about the banner; a previously featured item stays featured. With none featured, no banner renders.
+
+**A3 — HR wants a change after publishing:** the item is edited, not republished (UC-007, FR-003).
+
+**Category list:** the four in use are General, HR, IT, Events (FR-011, FR-008) — a closed list for the news, distinct from the closed worker-category list of CON-001.
+
+```plantuml
+@startuml
+title FCU-006 - Publish news (UC-006)
+
+start
+:HR opens the publishing form;
+if (the actor is in the HR AD group?) then (no)
+  :the form is not offered (CON-011);
+  stop
+else (yes)
+endif
+:HR enters title, body, date and a category\nfrom the four in use - General, HR, IT, Events;
+:HR optionally sets the featured flag;
+if (title, body, date and one category are all given?) then (no)
+  :the item is not published;\nthe form states what is missing;
+  stop
+else (yes)
+endif
+if (the featured flag is set?) then (yes)
+  :clear the featured flag on the previously\nfeatured item - at most one at any moment (CON-013);
+else (no)
+endif
+:store the item as published;
+:write the audit entry - author and timestamp (NFR-001);
+:show the published item;
+note right
+  Featuring is a manual flag HR sets: never automatic,
+  no criteria, no dates, no promotion rule (FR-010).
+end note
 stop
 @enduml
 ```

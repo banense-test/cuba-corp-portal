@@ -467,9 +467,11 @@ The Use-Case Model was read to verify the absence rather than assumed from the I
 ### Reviewer lens
 <!-- review: Elaboration I2 -->
 
+<!-- review: Elaboration I2 -->
+
 #### Findings — Elaboration iteration 2, technical lens
 
-Ten findings of this lens stand at this milestone: 0 Critical, 3 Major, 7 Minor. Two of them are prior findings recorded again under their `findingKey` (Test Evaluation Summary#F3 Minor; Implementation Model#F1 Major); eight are new. Thirteen prior findings of this lens were closed as Resolved in the reconciliation state before any new defect was recorded.
+Thirteen findings of this lens stand at this milestone: 0 Critical, 3 Major, 10 Minor. Two of them are prior findings recorded again under their `findingKey` (Test Evaluation Summary#F3 Minor; Implementation Model#F1 Major); eleven are new, three of them recorded in moderation round 1 for the IARI-DOC defects the artifact's own text carried. Thirteen prior findings of this lens were closed as Resolved in the reconciliation state before any new defect was recorded.
 
 ```plantuml
 @startuml
@@ -485,11 +487,14 @@ package "Major - 3" {
   class "Implementation Model#F1\nexit-criterion-unmet\nPR #9 CHANGES_REQUESTED, not delivered" as M3 <<Major>>
 }
 
-package "Minor - 7" {
+package "Minor - 10" {
   class "Software Architecture Document#F5, #F6\ncontained-defect\nR008 exposure 16 vs 20; confrontation order" as N1 <<Minor>>
   class "Iteration Plan#F7\ncontained-defect\nR008 exposure 16 vs 20" as N2 <<Minor>>
   class "Test Evaluation Summary#F3, #F5, #F6\ncontained-defect\nCI run superseded; R008 exposure; issues omitted" as N3 <<Minor>>
   class "Test Case#F2\ncontained-defect\nR008 exposure 16 vs 20" as N4 <<Minor>>
+  class "Use-Case Model#F3\ncontained-defect\ndiagram title dates it to iteration 1" as N5 <<Minor>>
+  class "Development Case#F2\ncontained-defect\nbaseline diagram titled Elaboration 1" as N6 <<Minor>>
+  class "Test Evaluation Summary#F7\ncontained-defect\nbody dates it to Elaboration 1" as N7 <<Minor>>
 }
 
 package "Reconciled at this milestone - 15 findings of this lens" {
@@ -511,6 +516,9 @@ package "Reconciled at this milestone - 15 findings of this lens" {
 M1 --> R2 : new
 M3 --> R2 : F1 recorded again
 N3 --> R2 : F3 recorded again
+N5 --> R2 : recorded in moderation round 1
+N6 --> R2 : recorded in moderation round 1
+N7 --> R2 : recorded in moderation round 1
 
 note bottom of M3
   The one finding that decides the milestone: the E2 iteration-close
@@ -519,9 +527,11 @@ note bottom of M3
   architecture measure can run.
 end note
 
-note bottom of R13
-  Thirteen prior findings of this lens closed as Resolved on the
-  corrected content; two recorded again under their findingKey.
+note bottom of N7
+  F3, F2 and F7 are the three IARI-DOC defects moderation round 1
+  showed the artifact's own text carried. The Pass recorded on that
+  point was defeated by a quote; the verdict is re-recorded Fail and
+  the concern upheld.
 end note
 @enduml
 ```
@@ -543,9 +553,10 @@ Traceability: CLS-001 – CLS-039, ACL-001 – ACL-019, INT-001 – INT-010, SEQ
 
 #### Use-Case Model
 
-Approved on the technical lens with one Major finding. Use-Case Model#F1 is closed as Resolved: the SCR-02 screen-inventory row now names UC-003 through the HR-only `[Export CSV (HR)]` control and the screen inventory is one set with the Design Model. All eleven use cases are specified at Elaboration depth, 1:1 to FR-001 – FR-011, with the three High-volatility use cases (UC-001, UC-003, UC-010) agreeing with the architecture.
+Approved on the technical lens with one Major and one Minor finding. Use-Case Model#F1 is closed as Resolved: the SCR-02 screen-inventory row now names UC-003 through the HR-only `[Export CSV (HR)]` control and the screen inventory is one set with the Design Model. All eleven use cases are specified at Elaboration depth, 1:1 to FR-001 – FR-011, with the three High-volatility use cases (UC-001, UC-003, UC-010) agreeing with the architecture.
 
 - **Use-Case Model#F2** (Major, `trace-gap`) — two trace links into this artifact stand «SUSPECT → System Analyst» in the trace tree: SEQ-002 → UC-003 and SEQ-008 → UC-002 (Realizes). The Design Model changed both realizations — SEQ-002 gained the second export entry point (UC-003 A4 / UC-002 A4) and SEQ-008 gained the branch that renders the control — and the System Analyst, steward of the trace repository, has not reviewed the changed end. The System Analyst reviews the two realizations against the flows this artifact already declares and clears both links.
+- **Use-Case Model#F3** (Minor, `contained-defect`) — the Use-Case Diagram caption dates the artifact to another iteration: its PlantUML title reads "Cuba Corp Portal - Use-Case Diagram (Elaboration, iteration 1)", while this review closes Elaboration iteration 2. A diagram title is not Document Control; the artifact's own caption places it in Elaboration iteration 1. *Remediation:* drop the iteration qualifier from the title and check the remaining diagram captions for the same dating.
 
 #### Supplementary Specification
 
@@ -567,11 +578,12 @@ One Minor finding stands; the two Major findings of the previous milestone (Iter
 
 #### Test Evaluation Summary
 
-Three Minor findings stand: Test Evaluation Summary#F2 (Issue #6 listed) and #F4 (High-risk count dropped, R008 row added) are closed as Resolved; #F3 is recorded again, and two new ones are recorded.
+Four Minor findings stand: Test Evaluation Summary#F2 (Issue #6 listed) and #F4 (High-risk count dropped, R008 row added) are closed as Resolved; #F3 is recorded again, #F5 and #F6 stand, and #F7 was recorded in moderation round 1.
 
 - **Test Evaluation Summary#F3** (Minor, `contained-defect`, recorded again) — the summary still cites run 51960603471 at `3bf724b8` as "the CI signal of this iteration" while `main` now stands at run 51961594495, commit `b36ad169` — the build the Test Case records as the build under test. One build per summary and Test Case.
 - **Test Evaluation Summary#F5** (Minor, `contained-defect`) — R008 stated at P4 × I4 = 16 in "Testing risks", in "Measures taken against the mission" and in §Conclusions while the Risk List holds 20, in an artifact that opens the same table with "the scores are cited from the Risk List, which owns them".
 - **Test Evaluation Summary#F6** (Minor, `contained-defect`) — "Defects and Incidents" omits two open `nature:defect` issues: Issue #13 (`severity:major`, `priority:high`, `cr:logged` — PR #1 targets the superseded workspace `iteration/E1`) and Issue #12 (`severity:minor`, `priority:low`).
+- **Test Evaluation Summary#F7** (Minor, `contained-defect`) — the artifact dates itself to Elaboration iteration 1 throughout its body, an iteration other than the one this review closes. §Test Summary opens "No architecture measure has been taken in Elaboration 1: no product path reaches the mechanisms the iteration's risks turn on"; the "Testability per declared requirement" table's coverage column is headed "Coverage in Elaboration 1"; the "Measures taken against the mission" table names "Elaboration 2, Tester" as the stage that takes each of the five measures; and the test-workflow diagram carries a partition "Elaboration 2 - the measures this iteration leaves open". *Remediation:* restate every iteration-dating line to the iteration this review closes — the §Test Summary opening sentence, the coverage column header, every "Stage that takes it" cell and the diagram partition — so Document Control stays the only carrier of the iteration and milestone metadata.
 
 The mission verdict itself holds: 0 of 5 architecture measures taken, 57 of 57 test cases Blocked, the blocker named (Issue #6).
 
@@ -589,7 +601,9 @@ Traceability: TC-001 – TC-057 each carry a `Tests` edge (66 registered); every
 
 #### Development Case
 
-No finding. Thirteen of thirteen points Pass: deltas only, no baseline restated, intensity per canonical matrix, Business Modeling INACTIVE on `business-process-led = false`, Discovery INACTIVE per baseline, a verdict with its project fact for each of the six optional triggers, ownership untouched, tool references by path and owner. Development Case#F1 (the stale Risk profile count) is closed as Resolved.
+One Minor finding stands; Development Case#F1 (the stale Risk profile count) is closed as Resolved. Twelve of thirteen points Pass: deltas only, no baseline restated, intensity per canonical matrix, Business Modeling INACTIVE on `business-process-led = false`, Discovery INACTIVE per baseline, a verdict with its project fact for each of the six optional triggers, ownership untouched, tool references by path and owner.
+
+- **Development Case#F2** (Minor, `contained-defect`) — the organization-baseline diagram of §Tailoring Overview is titled "Organization baseline - roles at work in Elaboration 1, disciplines active, tool references", dating the artifact to Elaboration iteration 1 while the tailoring this section carries is Elaboration 2's — the optional artifact triggers are re-evaluated at the open of Elaboration 2 and the Risk profile row names the Elaboration 2 close (Implementation Model#F2, Implementation Model#F8). One artifact, two iterations: its caption names the previous one. *Remediation:* remove the iteration number from the diagram title and check the artifact's other captions for the same dating.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->

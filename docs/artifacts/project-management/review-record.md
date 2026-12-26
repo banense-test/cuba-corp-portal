@@ -105,7 +105,7 @@ package "Several failing points" {
 
 note bottom
   11 of 11 artifacts of the Work Order inspected at this milestone.
-  145 points answered: 123 Pass, 1 NotApplicable-block of 12, 10 Fail.
+  160 points answered in total: 139 Pass, 12 NotApplicable, 9 Fail.
   Each Fail names the finding recorded for it.
   A point that fails nowhere records a finding: what shows an artifact was
   reviewed is its recorded inspection.
@@ -126,6 +126,7 @@ end note
 | Design Model | 21 | 19 | 2 (DSM-CAPSULES, DSM-CAPSULE-BEHAVIOUR) | 0 |
 | Test Case | 14 | 13 | 0 | 1 — IARI-COPY (Test Case#F2) |
 | Change Request | 12 | 9 | 1 (CRQ-RELEASE — Elaboration, no release gate) | 2 — IARI-SCM, CRQ-OPEN (Change Request#F1) |
+| **Total** | **160** | **139** | **12** | **9** |
 
 **Upstream artifacts read before the verdicts:** the Use-Case Model, the Supplementary Specification, the Software Architecture Document, the Design Model, the Risk List, the Test Case, the Test Evaluation Summary, the Change Request ledger — and the SCM state: four pull requests (`PR #9` open, `iteration/E2` → `main`, CHANGES_REQUESTED; `PR #1` open, `feature/E1-R003-clocking-press` → `iteration/E1`, CHANGES_REQUESTED; `PR #8` and `PR #3` closed), nine issues, `main` at run 51961594495, commit `b36ad169`, success. The trace tree was read at root level Business: no declared requirement and no use case is «NO TRACE»; two links stand «SUSPECT» (SEQ-002 → UC-003, SEQ-008 → UC-002), recorded as Use-Case Model#F2.
 

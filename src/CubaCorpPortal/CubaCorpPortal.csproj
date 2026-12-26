@@ -20,21 +20,23 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- [DEFERRED — requires Integrator, Issue #2: the CI solution sync in
-         .github/workflows/ci.yml cannot add the six-project ProjectReference layout] -->
+    <!-- [DEFERRED — requires Integrator: the CI solution sync in .github/workflows/ci.yml
+         cannot add the six-project ProjectReference layout]. Issue #2 made the sync step
+         idempotent, but `dotnet sln add` on the regenerated .slnx still refuses a project
+         whose ProjectReference chain names a project the solution already holds - CI run
+         51996279817: "Solution folder 'src' already contains a project with the filename
+         'CubaCorpPortal.Audit.csproj'" - and writes nothing before failing, so the sync's
+         own fallback check finds the project absent and the job exits 1. -->
     <!-- The Software Architecture Document section Implementation View fixes one project per
          subsystem - CubaCorpPortal (COMP-001), CubaCorpPortal.Clocking, CubaCorpPortal.News,
          CubaCorpPortal.Directory, CubaCorpPortal.Audit, CubaCorpPortal.Platform - referenced
-         with ProjectReference so the interface boundary is a compile-time boundary. That
-         layout cannot be built while the CI solution sync is not idempotent: the step runs
-         `dotnet sln add` per csproj, a referenced project is pulled in transitively, the
-         second add is refused and `set -euo pipefail` fails the job. Issue #2 (change
-         request approved, assigned:integrator) makes the step idempotent; this marker
-         stands until it lands.
-         Until then the five subsystem sources stay under src/CubaCorpPortal.Platform, each
-         with its own namespace and the interface it offers, and are compiled into this, the
-         one product project, by the Compile Include below. The consequence the Code Reviewer
-         recorded stands with it: the same types are compiled into the host and the test
+         with ProjectReference so the interface boundary is a compile-time boundary. The
+         layout is prepared and blocked only by the sync step of the Integrator's CI path, a
+         change to which needs an approved change request.
+         Until the sync admits it, the five subsystem sources stay under
+         src/CubaCorpPortal.Platform, each with its own namespace and the interface it offers,
+         and are compiled into this, the one product project, by the Compile Include below.
+         The consequence stands: the same types are compiled into the host and the test
          assembly, and Npgsql / System.DirectoryServices.Protocols / the OIDC package are
          referenced by more than one assembly - the rule of docs/CONTRIBUTING.md section 4
          that Npgsql is referenced only by CubaCorpPortal.Platform is not enforced until the

@@ -871,6 +871,26 @@ Two checks against their sources confirmed that a verdict and an open finding st
 
 Four concerns raised in round 1: four upheld, none dismissed, none left without an answer. Each lens re-recorded the point Fail naming the finding it recorded for it. No further concern was raised in round 2, so the moderation closes here.
 
+#### Concerns raised in this review
+
+Four concerns, all `VerdictsHold`, each on a Pass verdict the artifact's own text defeats. Each rests on a quote copied from the artifact it names. All four were answered: upheld, and the point re-recorded Fail naming the finding recorded for it. Moderation round 2 raised none — every verdict of every executed lens was read against the artifact it was recorded on and against the artifact that declares each element it cites, and none is defeated.
+
+| # | Lens | Artifact | Point | The quote the concern rests on | Answer | Finding |
+|---|---|---|---|---|---|---|
+| 1 | Reviewer | Test Evaluation Summary | IARI-DOC | "No architecture measure has been taken in Elaboration 1: no product path reaches the mechanisms the iteration's risks turn on." (§Test Summary) | Upheld — point re-recorded Fail | Test Evaluation Summary#F7 |
+| 2 | Reviewer | Use-Case Model | IARI-DOC | "title Cuba Corp Portal - Use-Case Diagram (Elaboration, iteration 1)" (§Use-Case Diagram) | Upheld — point re-recorded Fail | Use-Case Model#F3 |
+| 3 | Reviewer | Development Case | IARI-DOC | "title Organization baseline - roles at work in Elaboration 1, disciplines active, tool references" (§Tailoring Overview) | Upheld — point re-recorded Fail | Development Case#F2 |
+| 4 | Management Reviewer | Iteration Assessment | ITA-OBJECTIVES | "`Software Architecture Document#F1` and `Test Evaluation Summary#F1` are corrected in the artifacts' content and remain open: closure is the Reviewer lens's act and no resolution is recorded" (§Iteration Objectives Reached, row 6) | Upheld — point re-recorded Fail | Iteration Assessment#F3 |
+
+Four raised, four upheld, none dismissed, none left without an answer.
+
+Two checks against their sources confirmed that an open finding still holds:
+
+| Check | Read | Result |
+|---|---|---|
+| `Change Request` — "Decisions and Status" read against the tracker: does the ledger's omission that `Change Request#F1` records still stand? | `read_artifact(Change Request, section="Decisions and Status")` | Five open rows — `Issue #6`, `#10`, `#11`, `#12`, `#4`; `Issue #13` absent. `Change Request#F1` holds |
+| `get_trace_chain(UC-003)` — do the two links `Use-Case Model#F2` records still stand unreviewed? | `get_trace_chain(rootId=UC-003, maxDepth=4)` | `SEQ-002 (Logical/Sequence) [Realizes] «SUSPECT → System Analyst»`. `Use-Case Model#F2` holds |
+
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->
 

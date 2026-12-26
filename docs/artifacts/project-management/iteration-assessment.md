@@ -553,7 +553,14 @@ No architecture measure was taken in Elaboration 2 and no defect was raised by a
 
 ### Elaboration iteration 2 — the closed record of the previous iteration
 
-Findings open at that assessment: **21 records on 8 artifacts — 0 Critical, 6 Major, 14 Minor, 1 Info**. The milestone review that followed re-inspected every one: 4 Major (`Change Request#F1`, `Implementation Model#F1`, `Iteration Assessment#F3`, `Use-Case Model#F2`) and 13 Minor remained, while `Design Model#F1` – `#F4`, `Software Architecture Document#F3`, `#F4`, `Test Evaluation Summary#F2`, `#F4`, `Test Case#F1`, `Development Case#F1`, `Iteration Plan#F4`, `#F5`, `Iteration Assessment#F1`, `Implementation Model#F2`, `#F8` and `#F9` were closed as Resolved.
+| Item | Change at that iteration | Effect on the plan |
+|---|---|---|
+| Change Request ledger | Five issues open, each with an owner role: `Issue #6`, `Issue #10`, `Issue #11`, `Issue #4`, `Issue #12`. `Issue #2` closed — the solution sync is idempotent on `main` at `744b1e1` | All five were Elaboration 3's work. No declared scope was changed, cut or deferred |
+| Stakeholder decisions | No question was put to the stakeholder: no `[SCOPE_QUESTION]` and no consequential `[ASSUMPTION]` raised by any role | The stakeholder's single confirmation of the LCA milestone was not asked there and was not asked by this Project Manager |
+| Risk record | R009 raised at P3 × I3 = 9, Significant; R008 re-scored upward from P4 × I4 = 16 to P5 × I4 = 20, High; no risk retired | Elaboration 3 opened with the residual rework and the CI PostgreSQL service, then the five measures |
+| Mandatory design input | No change: `docs/inputs/employee-portal-design.html` stood as the authoritative input. `Implementation Model#F9` recorded a departure in the built code, since closed by `PR #14` | Corrected in the rework |
+| Active Directory and Keycloak | No change; no request raised to Infrastructure (STK-004) | Neither was a gate |
+| Environment | The build of this project was green on `main` at run 51961594495, commit `b36ad169`; the PostgreSQL integration cases reported Skipped (`Issue #10`) | `Issue #10` was a precondition of the three store measures executing in the pipeline |
 
 ## Rework Required
 Findings open at this assessment: **21 records on 8 artifacts — 0 Critical, 6 Major, 14 Minor, 1 Info**. The milestone review that follows re-inspects every one. Each line names the owner role; closure belongs to the lens that recorded the finding.

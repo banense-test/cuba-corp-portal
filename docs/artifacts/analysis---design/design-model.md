@@ -4,7 +4,6 @@
 - Milestone Target: end of Elaboration — not yet achieved
 
 ## Boundary Classes and Navigation Map
-
 The user-interface realization of the Use-Case Model: the screens of the portal, the boundary and controller classes that own them, the navigation topology that connects them, the wireframes the Implementer builds from, and the UI patterns every screen follows. The visual layer is governed by the mandatory design input `docs/inputs/employee-portal-design.html` — layout, components, states, palette, typography, the three views and the HR Administrator actions. A departure from it is a Change Request with `impact:architectural`.
 
 Everything in this section is derived from the Use-Case Model's **UI interaction flows** subsection and from CON-011 (two authorization levels), CON-013 (one featured item), CON-015 (current Chrome and Edge) and NFR-002 (3 s page load, 1 s clocking press).
@@ -29,7 +28,7 @@ state "SCR-SIGNIN\nKeycloak OIDC sign-in (CON-003)" as SIGNIN
 state "SCR-01 Home" as S1
 state "SCR-02 Clocking history" as S2
 state "SCR-03 News" as S3
-state "SCR-04 Directory" as S4
+state "SCR-04 Directory\n(in-scope state: category management,\nHR AD group only)" as S4
 state "SCR-05 Publish news" as S5
 state "SCR-06 Clocking report" as S6
 state "D-EDIT Edit news form" as DEDIT
@@ -43,6 +42,7 @@ SIGNIN --> END : [authentication refused]
 S1 --> S2 : sidebar [Clock In/Out]
 S1 --> S3 : sidebar [News] / [View all news]
 S1 --> S4 : sidebar [Directory]
+S1 --> S4 : sidebar [Worker categories]\n[actor in HR AD group] - opens the\ncategory-management state of SCR-04
 S1 --> S5 : sidebar [Publish news]\n[actor in HR AD group]
 S1 --> S6 : sidebar [Clocking report]\n[actor in HR AD group]
 
@@ -95,8 +95,11 @@ note bottom of S4
   "no employee matches" (UC-010 A1);
   "the directory cannot be read now" (UC-010 A2);
   the [Worker category] control on a card opens for a
-  member of the HR AD group only (UC-011) - it stays on
-  SCR-04, no screen of its own.
+  member of the HR AD group only (UC-011).
+  The HR sidebar entry [Worker categories] opens this same
+  screen in its category-management state - FR-002 puts the
+  assignment on the directory screen itself, so there is no
+  separate category screen.
 end note
 
 note bottom of S6
@@ -120,6 +123,8 @@ S1 --> END : [Sign out]
 ```
 
 **Reachability check.** Every screen is reachable from SCR-01 Home in one transition or one action; SCR-05 and SCR-06 are reachable only under the HR AD group guard (CON-011). No screen is a dead end: every screen carries the shell, and the shell carries the sidebar. The three dialogs are reachable only from the screen that owns them and return to it on both the confirm and the cancel path — no dialog is reachable directly from navigation.
+
+**Sidebar entries are not screens.** The design input's sidebar carries seven entries, four of them employee-level and three HR-level. They map onto six screens: `Home` → SCR-01, `Clock In/Out` → SCR-02, `News` → SCR-03, `Directory` → SCR-04, `Publish news` → SCR-05, `Clocking report` → SCR-06, and `Worker categories` → SCR-04 in its category-management state, because FR-002 puts the assignment on the directory screen itself. No separate category screen exists.
 
 **Screens and the use cases that render on them**
 

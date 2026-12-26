@@ -100,7 +100,7 @@ end note
 | CapsuleDesigner | takes no stage — real-time-system = false | | | |
 | BusinessProcessAnalyst | takes no stage — business-process-led = false | | | |
 | SoftwareArchaeologist | takes no stage — Discovery inactive | | | |
-| Reviewer, BusinessReviewer, ManagementReviewer, ReviewCoordinator | LCO lenses | LCA lenses | IOC lenses | PL lenses |
+| Reviewer, BusinessReviewer, ManagementReviewer, ReviewCoordinator | LCO lenses | LCA lenses | IOC lenses | PR lenses |
 
 Working roles per phase: Inception 9, Elaboration 18, Construction 17, Transition 16. The role count is a measure of coordination surface, not of speed — adding a role that the process does not run in a phase buys nothing and costs tokens.
 

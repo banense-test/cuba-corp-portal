@@ -342,6 +342,131 @@ end note
 
 **The round's finding.** Every verdict on every point was read against the artifact it was recorded on, and every finding was read against the artifact's own text. No verdict is defeated by the text it was recorded on, no finding is shown false by the artifact or by the trace graph, and no artifact contradicts a source it cites. Round 1 therefore raises **no concern** — the review is moderated **satisfactory**. It is not, however, sanctionable: the two Major findings the Reviewer lens recorded are open, and a milestone is not sanctioned while a Major finding stands.
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+<!-- review: Elaboration I1 -->
+
+Review point: the Elaboration architectural prototype is evolutionary production code, reviewed as a feature PR. The question is whether the mechanism this PR builds is the mechanism the Software Architecture Document and the Design Model name, whether the programming guidelines of `docs/CONTRIBUTING.md` hold, whether the delivery carries dual coverage, and whether the change traces to a declared use case.
+
+| Input consulted | What it settled |
+|---|---|
+| `scm_list_branches_with_label(ready-for-review)` | One branch handed off: `feature/E1-R003-clocking-press` |
+| `scm_list_pull_requests(state=all)` | No pull request existed — per RUP Ch.11 the Code Reviewer opens the PR against `iteration/E1` |
+| `scm_create_pull_request` | PR #1 opened, base `iteration/E1`, head `feature/E1-R003-clocking-press`, body carries `Implements: UC-001` |
+| `scm_get_pull_request_diff(1)` | 71 files, +4264 / −0 — the whole review subject |
+| `scm_get_build_status(feature/E1-R003-clocking-press)` | CI green — run 51932306918, commit `bed695cc7f76c34df8d816396883e11e322b97ad` |
+| `scm_get_repo_tree` on `main` and on the PR head | The build tree loaded once; the six-project folder layout the SAD fixes vs the two projects the branch carries |
+| `docs/CONTRIBUTING.md` §4 and §5 | The rule every style and mechanism finding cites |
+| `scm_get_file_content .github/workflows/ci.yml` | The Integrator's solution sync: `dotnet new sln -n CubaCorpPortal`, `dotnet sln add` per `*.csproj` — the fact the csproj comment cites as its reason |
+| Software Architecture Document §Logical View, §Implementation View | The nine components, the ten interfaces, the nine-edge dependency graph, the project layout |
+| Design Model §Interface Contracts, §Persistent Data Classes | INT-001 – INT-010 operations, preconditions and postconditions; TBL-001 – TBL-004, their constraints and indexes |
+| Iteration Plan | Work item 10 — code review of the architectural mechanism; exit criterion E7 |
+| `read_artifact_findings(projectId)` | No finding carries `reviewerRole == CodeReviewer` — nothing of this lens to reconcile |
+| `read_artifact(Review Record)` | The lens-block layout this block follows |
+| `scm_get_pull_request_review_state(1)` | NONE before the verdict — no other reviewer's blocker to restate |
+
+[PLAN] PR #1 — modules of the SAD's Implementation View it touches: COMP-001 Portal Web Surface, COMP-002 Clocking Record, COMP-003 Clocking Report, COMP-004 News Publishing, COMP-005 Directory and Person Identity, COMP-006 Audit Trail, COMP-007 Access Guard, COMP-008 Portal Data Store, COMP-009 Corporate Clock. TOTAL: 9.
+[EXIT] PR #1 inspected = 9 of 9.
+
+```plantuml
+@startuml
+title Compliance matrix - code review checklist by criterion, PR #1, Code Reviewer lens
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Checklist item - result" {
+
+  class "Programming guidelines\nCONTRIBUTING 4" as K1 <<checklist>> {
+    result = FAIL - Major (F1)
+    evidence = project layout: 6 projects fixed, 2 built
+    evidence = Npgsql referenced by two assemblies
+    pass = net10.0 pin, Npgsql 11.0.0, LDAP 11.0.1, no ORM,
+           explicit parameterised SQL, closed category list,
+           UTC store / Madrid display, read-only AD fields
+  }
+
+  class "Dual coverage - black-box\nand white-box tests" as K2 <<checklist>> {
+    result = FAIL - Major (F2)
+    evidence = service layer: black-box + branch paths present
+    evidence = store layer, entry points, CorporateClock.TodayInMadrid:
+               no test; Session throws NotSupportedException
+    evidence = R003 measured by Assert.Contains on SQL text only
+  }
+
+  class "SAD conformance\nLogical View + Implementation View" as K3 <<checklist>> {
+    result = FAIL - Major (F1, F3, F4)
+    evidence = mechanisms wired through the named interfaces - pass
+    evidence = compile-time boundary lost; web surface and OIDC
+               handler not the ones the model names
+  }
+
+  class "Design Model conformance\ninterface contracts + persistent classes" as K4 <<checklist>> {
+    result = FAIL - Major (F3); Minor (F5, F7)
+    evidence = schema matches TBL-001..TBL-004 and every index - pass
+    evidence = INT-004 edit precondition not enforced
+    evidence = INT-009 operation set differs
+  }
+
+  class "Traceability trailer\nUC-NNN in PR body or commits" as K5 <<checklist>> {
+    result = PASS
+    evidence = PR #1 body carries "Implements: UC-001"
+    evidence = branch named per BRANCHING_STRATEGY
+  }
+
+  class "Build-tree coverage\nchanged files under the tree CI builds" as K6 <<checklist>> {
+    result = PASS
+    evidence = 71 changed files, all under src/ and tests/
+    evidence = CI run 51932306918 green on bed695cc
+  }
+
+  class "Mechanism discipline\nCONTRIBUTING 4 mechanism entry points" as K7 <<checklist>> {
+    result = PASS
+    evidence = every store access through IPortalStore
+    evidence = every clocking write through IClockDay
+    evidence = every audited write through IAuditedWrite.append
+               inside the caller's transaction
+    evidence = no controller holds a rule of its own
+  }
+
+  class "Declared invariants\nCON-001, 006, 010, 012, 013, 016, R003" as K8 <<checklist>> {
+    result = PASS
+    evidence = ux_clocking_press, two day-pair partial indexes,
+               ux_news_featured, ck_worker_category in V001
+    evidence = no delete path on news, no update/delete on a
+               clocking row
+  }
+
+  class "Identity and authorization\nCON-008, CON-011, CON-014" as K9 <<checklist>> {
+    result = PASS on the code, Major (F4) on the missing handler
+    evidence = identity from the session, never a request parameter
+    evidence = no access decision reads the worker category
+  }
+
+  class "FR-005 export contract" as K10 <<checklist>> {
+    result = PASS
+    evidence = eight columns in order, Madrid month boundary,
+               empty-not-zero, HoursWorked from recorded instants
+  }
+
+  class "LDAP boundary\nCON-002, R001, R006" as K11 <<checklist>> {
+    result = PASS
+    evidence = one projected, paged, server-side-filtered query,
+               no cache, no write operation on the port
+  }
+}
+
+note bottom
+  11 checklist items: Pass 7, Fail 4 (F1, F2, F3, F4)
+  Major findings 4 - Minor findings 3 - Critical 0
+  Every failing item names the finding key that carries it.
+end note
+@enduml
+```
+
+**Entry criteria.** CI green and the tree loaded; the PR has a traceability trailer; the diff was read module by module against the SAD and the Design Model. No `[SCOPE_QUESTION]` arises: every element the diff adds traces to a declared requirement through UC-001, UC-003, UC-004, UC-010 or UC-011, and nothing in it addresses an undeclared functional area.
+
 ## Findings
 ### Reviewer lens
 <!-- review: Inception I1 -->

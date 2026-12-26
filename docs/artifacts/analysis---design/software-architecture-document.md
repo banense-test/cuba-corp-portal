@@ -913,7 +913,6 @@ end note
 Naming note for the Designer and the Database Designer: the attribute names above are the candidate's, chosen to make the constraints readable; the final names, column types and the pair-versus-rows representation of a clocking day are the Design Model's and the Data Model's, in Elaboration. What is architectural here is the set of invariants and the fact that each is held by the store.
 
 ## Size and Performance
-
 NFR-002 sets two thresholds, measured end-to-end as the employee experiences them on the corporate network, including the clocking page's script. The architecture answers each with a specific path.
 
 | Threshold | The path that meets it | What the architecture forbids |
@@ -921,7 +920,7 @@ NFR-002 sets two thresholds, measured end-to-end as the employee experiences the
 | Page load under 3 s | One LDAP query per directory search, server-side filter, projected to the six attributes the screen shows, paged result; categories for the matched ids fetched in one store query; no per-entry lookup | A local copy or a TTL cache of the directory (CON-002 forbids it and it would not answer R001) |
 | Clock in / out under 1 s | One status read and one insert within one transaction; no second hop to Active Directory on the press path | A lookup of the employee's AD attributes to record a clocking — the session already carries the `sAMAccountName` (CON-008) |
 
-No throughput, concurrency or resource-usage figure is declared and none is invented here: the declared population is 200 employees in 3 offices, and no scaling requirement beyond that is stated. R006 is the risk that the directory read path does not fit the 3-second budget; the shape named above is the candidate's answer and the measurement is the Tester's, in Elaboration, per the Risk List.
+No throughput, concurrency or resource-usage figure is declared and none is invented here: the declared population is 200 employees in 3 offices, and no scaling requirement beyond that is stated. The read path above is what R006 is measured against; the measurement is the Tester's, per the Risk List.
 
 ## Quality
 | Quality attribute | Tactic in this architecture | Declared source |

@@ -232,23 +232,34 @@ stop
 
 | Issue | Affected use cases | Affected requirements | Affected architecture | Architectural gate | Schedule |
 |---|---|---|---|---|---|
+| `Issue #16` | UC-001, UC-004, UC-009 — the store measures | CON-006, CON-010, CON-013, NFR-001 | none — `impact:local`; the schema script and the store tests conform with the Design Model as it stands | not opened | `priority:critical` — work starts at the next implementing turn on a `feature/E3-*` branch cut from `iteration/E3` |
+| `Issue #21` | UC-009, and the store measures of UC-001 and UC-004 | CON-013, CON-006, CON-010, NFR-001 | none — `impact:local`; the integration test harness only | not opened | `priority:critical` — lands before the residual failures of `Issue #16` can be read |
 | `Issue #6` | UC-001 – UC-011 | FR-001 – FR-011; NFR-001, NFR-002, NFR-003, NFR-004 | COMP-001, COMP-007 — remedy restores conformance with the baseline, no architectural change | not opened | `priority:critical` — work starts at the next implementing turn |
-| `Issue #10` | none directly — makes the R003, R005, R004 measures execute | none directly | none — `.github/workflows/ci.yml` `test` job only | not opened | `priority:high` — next Elaboration iteration, Integrator's Architecture Build |
-| `Issue #11` | none | none | none — the process invariant governing a merge | not opened | `priority:high` — binds the next merge the Integrator performs, including the iteration-close pull request |
-| `Issue #12` | none | none | none | not opened | `priority:low` — approved now; the recording is the condition `Issue #4` closes on |
+| `Issue #10` | none directly — makes the R003, R005, R004 measures execute | none directly | none — `.github/workflows/ci.yml` `test` job only | not opened | `priority:high` — executed on `iteration/E3`; `CI run 52006121722` shows all 135 cases executing, 0 Skipped |
+| `Issue #18` | none | none | none — the body of `PR #17` | not opened | `priority:high` — at the close resubmission once `Issue #16` clears `iteration/E3` |
+| `Issue #15` | none | none | none — a terminal review decision on `PR #1` and `PR #9` | not opened | `priority:high` — both pull requests stand in the merge loop this iteration closes |
+| `Issue #12` | none | none | none | not opened | `priority:low` — the recording is the condition `Issue #4` closes on |
 | `Issue #4` | none | none | none | not opened | `priority:low` — repository maintenance; closed by the inert-path recording of `Issue #12` |
+| `Issue #19` | none | none directly — it makes the R003, R005, R004 measures execute | **yes** — the CI `test` job's host, against the `Build host` row of the Software Architecture Document §Implementation View | **opened and cleared** — `needs-architect-review` → `architect:concurs`, alternative 1 accepted by the Software Architect; the SAD carries the decision in §Implementation View (`Test host` row) and §Deployment View | closed `cr:complete` — the artifact correction is verified |
+| `Issue #13` | UC-001 and the entry points CLS-001 – CLS-018 the rework realises | FR-001 – FR-011, NFR-001 – NFR-004 | none — `impact:local`; the branching strategy already fixes the per-iteration workspace | not opened | closed `cr:complete` — superseded by `PR #14` on `iteration/E3` |
+| `Issue #20` | none | none | none — `impact:local` | not opened | closed `cr:complete` — a record of what the repository carried transiently; no remedy asked of any role |
+| `Issue #11` | none | none | none — the process invariant governing a merge | not opened | closed `cr:complete` — honoured at the `PR #14` merge (APPROVED, review 6516640719) |
 | `Issue #2` | none directly — unblocks the six-project `ProjectReference` layout of the Implementation View | none directly | none — the Software Architecture Document §Implementation View already fixes the layout | not opened | closed `cr:complete` — solution sync idempotent on `main` |
 | `Issue #7` | none | none | none | not opened | closed `cr:complete` — no work outstanding |
 
 Cost is recorded in the currency this project measures: `[ASSUMPTION — requires validation]` for every open change request, because no Elaboration iteration has closed and the spend of an implementing turn cannot be measured before it runs. The one closed phase measured is Inception, and no per-iteration velocity is derived from it.
 
-No approved CR changes the architecture baseline: `Issue #6`, `Issue #10` and `Issue #4` remove obstacles to conforming with the Software Architecture Document as it stands, `Issue #12` records a repository fact, and `Issue #11` restores a process invariant. `impact:architectural` is therefore stamped on none, and no CR waits on the Software Architect.
+One change request carried architectural impact: `Issue #19`. The Software Architect decided it in the issue itself — alternative 1 accepted, the `test` job on `ubuntu-latest` with the `postgres:18` service container, the `build` job on `windows-latest`, CON-005 untouched because a CI runner is build infrastructure and not a deployment node. The Software Architecture Document now states it in §Implementation View and §Deployment View, and the decision raised no further change request. Every other approved change request removes an obstacle to conforming with the baseline as it stands, records a repository fact, or restores a process invariant.
 
 ### Verification basis of the closed change requests
 
 | Issue | Closed on | Evidence |
 |---|---|---|
-| `Issue #2` | 2026-12-26 | `PR #8` (`chore/ci-solution-sync-idempotent → main`) closed and its change on `main` — the approval's scope, the solution-sync step's idempotence, is met |
+| `Issue #19` | 2026-12-26 | `Software Architecture Document` §Implementation View (`Build host` and `Test host` rows) and §Deployment View read; both carry the Architect's decision |
+| `Issue #13` | 2026-12-26 | `PR #14` (`feature/E3-R003-clocking-press → iteration/E3`) merged, review state APPROVED, merge SHA `124be8759893dd3dad244a51281ad115356c9d62`; `PR #17` carries `iteration/E3` to `main` |
+| `Issue #20` | 2026-12-26 | A process record: the paths it names are its own record of what was removed, and its suggestion concerns repository tooling no role of this project owns |
+| `Issue #11` | 2026-12-26 | `PR #14` merged with review state APPROVED (review 6516640719) — the invariant is honoured at the one merge since the record |
+| `Issue #2` | 2026-12-26 | `PR #8` (`chore/ci-solution-sync-idempotent → main`) closed and its change on `main` — the solution-sync step is idempotent |
 | `Issue #7` | 2026-12-26 | A terminal review decision now exists for `PR #3`: APPROVED (review 6514958701), Review Record, Code Reviewer lens |
 
 ## Decisions and Status

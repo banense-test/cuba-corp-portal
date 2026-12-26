@@ -1954,45 +1954,81 @@ end note
 ```
 
 ### Review Coordinator lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-**Moderation round 1 of at most 3: SATISFACTORY. Milestone: NOT ACHIEVED — the sanction is withheld.**
+**Moderation round 1 of at most 3: OPEN — two concerns await the Reviewer lens's answer. Milestone: NOT ACHIEVED — the sanction is withheld.**
 
-| Question the moderation asks | Answer | Basis |
-|---|---|---|
-| Did each lens that was assigned artifacts inspect them? | Yes | Reviewer 8 of 8 artifacts, 113 verdicts; Management Reviewer 3 of 3 artifacts, 36 verdicts; no point of any list left without a verdict |
-| Did the lens with nothing to inspect record that, not a verdict? | Yes | Business Reviewer recorded Business Modeling INACTIVE (`business-process-led = false`, Development Case §4) with 0 inspections and 0 findings — a discipline that did not execute, never an approval |
-| Does every recorded verdict hold against the artifact it was recorded on? | Yes | Every Pass and every NotApplicable was read against the artifact's own text; none is defeated by it. No VerdictsHold concern was warranted |
-| Does any artifact contradict a source it cites? | No | The trace graph confirms what both lenses claimed: FR-001 – FR-011 each refined by one UC, UC-001 – UC-011 each realized by a component, R001 – R007 registered, no NO TRACE, no SUSPECT, no UNKNOWN LABEL |
-| Does any repeated value differ from the one its owner gives? | Yes — and both lenses already recorded it | UC-001's volatility: the Use-Case Model says Medium, the Vision's Features table says Low — Vision#F1 under both lenses. No new concern: the defect is on the ledger |
-| Does every open finding hold against what the artifact shows? | Yes | All 14 findings were checked against the artifact text and the trace graph. None is shown false |
-| Must I raise a concern on any of it? | No | Round 1 raises 0 concerns. The lenses' findings are their output, and they hold |
+```plantuml
+@startuml
+title Moderation round 1 of at most 3 - state of the LCA review and the two open concerns
 
-**Round 1 of 3 is the last this review needs.** The review is moderated satisfactory and no lens must be called again. What remains is not a matter for moderation but for rework: the two open Major findings belong to the Reviewer lens that recorded them and the owners that must correct them.
+hide empty methods
 
-**The milestone does not close here.** Two Major findings stand open — Software Architecture Document#F1 (criterion `subsystem-partition`: the four domain subsystems rest on an area of change while the Use-Case Model marks no use case Volatility High) and Test Evaluation Summary#F1 (criterion `unsourced-figure`: a 30–50 % test-effort share with no citation and no marker). No Critical finding is open, so nothing escalates to the stakeholder from this review; and the sanction question the Management Reviewer puts once is not put while a Major finding stands.
+[*] --> InspectionsRecorded : Reviewer 11 of 11 artifacts, Management Reviewer 3 of 3,\nBusiness Reviewer nothing to inspect - INACTIVE, did not evaluate this review
+
+state "InspectionsRecorded" as IR
+state "ModerationRound1" as MR1
+state "ConcernAnswered" as CA
+state "RoundClosed" as RC
+
+IR --> MR1 : every verdict read against the artifact it was recorded on
+MR1 --> CR : 2 Pass verdicts on IARI-COPY defeated by the text -\nboth CopiesMatchTheirOwner
+
+state "ConcernRaised" as CR {
+  state "concern 1\nSoftware Architecture Document\n'R003 is the one High risk'\nagainst the Risk List" as C1
+  state "concern 2\nTest Case\n'every idea of the one High risk'\nagainst the Risk List" as C2
+}
+
+CR --> CA : the Reviewer lens is called again -\nat most twice - and answers every concern
+CA --> RC : upheld with the finding it records,\nor dismissed with its reason
+RC --> [*]
+
+note right of CR
+  Every other verdict holds against the artifact:
+  the 14 Fail verdicts each name the finding key that
+  carries them, and the 22 open findings hold against
+  the text and the trace graph.
+  No FindingHolds concern was warranted.
+end note
+
+note bottom of RC
+  The round is OPEN. Until both concerns are answered the
+  review is not moderated satisfactory, and the sanction
+  question is not put to the stakeholder.
+  8 Major findings are open, so the LCA milestone is not
+  achieved in any case.
+end note
+@enduml
+```
 
 #### Review coverage and finding counts — this review event
 
-This is the project's first review event: there is no prior review of any artifact, so no trend is computed and none is implied. The figures below are this event's own.
+Figures from the artifacts and the ledger read this round: `read_artifact_inspections`, `read_artifact_findings`, `list_artifacts`. The prior review event is the LCO milestone review at the Inception close, whose record is in the finding ledger.
 
-| Measure | This review |
-|---|---|
-| Review coverage — Reviewer lens | 8 of 8 assigned artifacts inspected; 113 inspection points, each with a verdict |
-| Review coverage — Management Reviewer lens | 3 of 3 assigned artifacts inspected; 36 inspection points, each with a verdict |
-| Review coverage — Business Reviewer lens | 0 assigned, 0 inspected — Business Modeling INACTIVE, nothing to inspect |
-| Findings recorded at this milestone | 14 — 0 Critical, 2 Major, 12 Minor |
-| Findings per inspected artifact | Software Architecture Document 2, Iteration Plan 7 (4 Reviewer, 3 Management Reviewer), Vision 2 (both lenses), Risk List 2 (both lenses), Test Evaluation Summary 1, Development Case / Use-Case Model / Supplementary Specification 0 |
-| Findings closed at this milestone | 0 — no finding carries a resolution object; closure is the recording lens's act and no lens closed one |
-| Findings re-recorded under a findingKey | 0 — no finding of any lens predates this review |
-| Concerns raised by the moderation | 0 |
-| Rework effort measured | Not measurable at this review: no finding has an owner's corrective work recorded against it yet, and this project measures effort in tokens and elapsed time only |
+| Measure | This review (LCA) | Prior review (LCO) |
+|---|---|---|
+| Review coverage — Reviewer lens | 11 of 11 assigned artifacts; 160 inspection points, each with a verdict | 8 of 8 assigned artifacts; 113 points |
+| Review coverage — Management Reviewer lens | 3 of 3 assigned artifacts; 32 points | 3 of 3 assigned artifacts; 36 points |
+| Review coverage — Business Reviewer lens | 0 of 0 — Business Modeling INACTIVE, nothing to inspect | 0 of 0 |
+| Findings recorded at this milestone | 22 records — 0 Critical, 8 Major, 14 Minor | 14 records — 0 Critical, 2 Major, 12 Minor |
+| Findings closed at this milestone | 0 — no finding carries a resolution object; closure is the recording lens's act and no lens closed one | 0 |
+| Concerns raised by the moderation | 2 — both `CopiesMatchTheirOwner` on the Reviewer lens | 0 |
+| Findings per inspected artifact | Iteration Plan 5 records (3 Reviewer, 2 Management Reviewer), Implementation Model 7 (1 Reviewer, 6 Code Reviewer), Design Model 4, Test Evaluation Summary 2, Software Architecture Document 1, Use-Case Model 1, Development Case 1, Iteration Assessment 1, Vision / Supplementary Specification / Risk List / Test Case / Change Request 0 | — |
+| Rework effort measured | Not measurable at this review: no corrective work is recorded against a finding yet, and this project measures effort in tokens and elapsed time only | — |
 
-Coverage is the only effectiveness measure this first event can carry; defect density per KLOC and defect removal efficiency (defects found in review against defects found in test) have no denominator yet — no source line exists to count against and no test has executed, as the Test Evaluation Summary states. Both become reportable at the next milestone review, against this event as the baseline.
+Review coverage holds at 100% of the assigned surface on both lenses that had artifacts to inspect: 14 of 14 artifacts inspected against a checklist, every point answered. The finding count rose from 14 to 22 across the two events (2 Major to 8) — the second event inspected 11 artifacts against 8 and added the Implementation Model, whose four Code Reviewer Major findings are what blocks the iteration's delivery.
 
-This block records the moderation of the review. It records no finding, and it does not assert the milestone verdict on iteration: that is the Management Reviewer's, after the stakeholder's single answer. **Nothing in this record marks the milestone, the iteration or the phase as achieved.**
+Defect removal efficiency (defects found in review against defects found in test) is not reportable this event: no test has executed — the Test Evaluation Summary records 0 of 5 architecture measures taken and the Test Case records 55 of 55 Blocked — so the denominator does not exist. Defect density per KLOC is likewise not reportable: no source line count is recorded in any artifact this round.
+
+#### What this round leaves
+
+No question is put to the stakeholder: no Critical finding is open. Eight Major findings hold the LCA sanction — the iteration is not delivered (`Implementation Model#F1`, Reviewer), the compile-time boundary, the store tests, the entry points and the OIDC handler are not built (`Implementation Model#F1` – `#F4`, Code Reviewer), the boundary/controller trace layer hangs under no use case (`Design Model#F1`), and the Elaboration 2 boundary omits R008 (`Iteration Plan#F5` and `#F4`).
+
+The review is not yet moderated satisfactory: the two concerns stand unanswered. Both raise the same defect on two artifacts — a count of High risks repeated from the Risk List as one where the Risk List carries two — and both are for the Reviewer lens to answer.
+
+**Nothing in this record marks the milestone, the iteration or the phase as achieved.**
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->

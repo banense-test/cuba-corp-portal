@@ -413,10 +413,11 @@ Stated so that no later role reads an absence as an oversight and invents a numb
 
 | Quantity | Not declared | What the scope says instead |
 |---|---|---|
+| Response percentile (p95, p99) | — | Two thresholds, end to end, as the employee experiences them (NFR-002). No distribution is stated and none is invented |
+| Concurrent-user count, throughput, resource usage | — | The declared population is 200 employees in 3 offices (STK-002). No concurrency, throughput or resource figure is stated |
 | Uptime percentage | — | Available during extended working hours Monday–Friday 07:00–19:00 with fault tolerance within the corporate network; 24/7 is not required (NFR-003) |
-| Concurrency, throughput, response percentile | — | The declared population: 200 employees, 3 offices (STK-002). No scaling requirement beyond it |
-| Audit retention period | — | No retention period is mandated; no external compliance regime applies; HR or Infrastructure read the trail ad hoc (NFR-001) |
 | Recovery-time or recovery-point objective | — | "Fault tolerance within the corporate network" (NFR-003) is the whole commitment; no RTO or RPO is stated |
+| Audit retention period | — | No retention period is mandated; no external compliance regime applies; HR or Infrastructure read the trail ad hoc (NFR-001) |
 | Accessibility standard beyond the design input | — | AA contrast, visible focus, targets at least 40 px, keyboard-only usable — as declared by the mandatory design input |
 | Test-effort or coverage percentage | — | None. No figure exists in the declared scope and none is derived here |
 | Service-level agreement, penalty or escalation | — | None declared |

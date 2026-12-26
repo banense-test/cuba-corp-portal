@@ -110,7 +110,7 @@ Each analysis mechanism becomes a design mechanism: the capability it provides, 
 | Persistence (CON-005, NFR-004) | Store the four records the Data View declares and enforce the invariants a race could break | Transactional; constraint-enforcing; one store; no ORM in the path of an invariant | `IPortalStore` (COMP-008) over PostgreSQL 18 with explicit parameterised SQL through Npgsql 11.0.0. Uniqueness keys and a partial unique index carry the invariants; the store refuses a duplicate rather than the caller checking first |
 | Audited write (NFR-001, CON-010) | Append an audit row for each of the five audited writes, together with the write it audits | Atomic with the write; the only way in; a correction records a previous value and a reason | `IAuditedWrite` (COMP-006): `append(entry)` runs inside the caller's open transaction, so both rows commit or neither does. No interceptor, no trigger, no queue |
 | Idempotent clocking press (FR-007, UC-001 A1, R003) | A replayed press records one row and never two | Server time recorded, never browser time; the outcome independent of which request arrives first | `IClockDay.press(employee, pressId)` (COMP-002) with a unique key on (adUserId, workDate, pressId) in the store; a repeat returns the stored row |
-| Clocking day shape (CON-006) | At most one pair per employee per calendar day; a pair never crosses midnight | Enforced for any caller, including HR correction | Unique key on (adUserId, workDate) for the day's pair; a date-boundary check at the write; an open-at-midnight day follows the missing-clock-out rule |
+| Clocking day shape (CON-006, CON-010) | At most one employee-recorded open row and one employee-recorded completed row per employee per calendar date; a pair never crosses midnight | Enforced for any caller, including HR correction; an HR correction appends a row for the same day and must remain possible | Two partial unique indexes over the employee-recorded rows only (`source = 'Employee'`) — `ux_clocking_day_open` and `ux_clocking_day_complete` on (adUserId, workDate). HR-appended rows are unbounded by design (CON-010): the effective row of a day is the greatest append order. A date-boundary check at the write; an open-at-midnight day follows the missing-clock-out rule |
 | Single featured item (CON-013) | At most one featured news item at every instant | Holds wherever the flag is set — publish, edit, the dedicated control | Partial unique index over `isFeatured`; the set of a new featured item unsets the previous one in the same transaction |
 | News lifecycle without delete (CON-012) | Hide a news item and keep the record | No delete path exists in the API or the store | `state` is the lifecycle field; unpublish is a state change |
 | Identity (CON-003) | Establish who the caller is, once per session | Delegated; the portal holds no password | `ISessionIdentity` (COMP-007) resolved at OIDC sign-in against the existing Keycloak; the portal holds a client credential and a session |
@@ -159,6 +159,13 @@ package "Idempotent press mechanism - UC-001 A1, R003" {
     + pressId : uuid
     <<unique index>>
   }
+  class "ClockingDayKey" as DK <<store constraint>> {
+    + adUserId : string
+    + workDate : date <<Europe/Madrid calendar date, CON-006>>
+    + ux_clocking_day_open : at most one open employee row per day
+    + ux_clocking_day_complete : at most one completed employee row per day
+    + both scoped to source = Employee; HR-appended rows unbounded (CON-010)
+  }
 }
 
 package "Featured-invariant mechanism - CON-013" {
@@ -183,6 +190,7 @@ package "Session mechanism - CON-003, CON-011" {
 IAW <|.. AW
 AW --> AE : appends one
 CP --> PK : insert keyed by
+CP --> DK : day shaped by
 FF ..> CP : the featured flag is set through the same store transaction
 ISI <|.. SI
 SI ..> AE : actorAdUserId
@@ -200,6 +208,17 @@ note bottom of PK
   insert attempt fails on the key and no second row is made.
   The key is in the store, so two requests in flight at once
   are serialised by it and no caller-side check is trusted.
+end note
+
+note bottom of DK
+  The day-pair key of CON-006 is not a plain unique key on
+  (adUserId, workDate): that would make an HR correction
+  impossible, since CON-010 requires a correction to APPEND a
+  second row for the same day. Two partial unique indexes over
+  source = Employee hold at most one open and at most one
+  completed employee row per day; HR-appended rows are
+  unbounded, and the effective row of a day is the greatest
+  append_seq.
 end note
 @enduml
 ```

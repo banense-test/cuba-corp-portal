@@ -399,70 +399,80 @@ No pass rate, no defect count and no coverage percentage is stated for this iter
 | Active Directory and Keycloak | No change. Both remain operated by Infrastructure (STK-004); no request was raised to them and none is queued | The OIDC credentials are with the development team and the AD read is read-only (CON-003, CON-002); neither is a gate on Elaboration 3 |
 | Environment | The build of this project is green on `main` at run 51961594495, commit `b36ad169c0eea6864f05ba83baf6c4228110a6a1`. The PostgreSQL integration cases report Skipped in CI (`Issue #10`) — no service is provisioned and no test database variable is set | `Issue #10` is a precondition of the three store measures executing in the pipeline; it is raised as R009 in the Risk List |
 ## Rework Required
-Findings open at this assessment: twenty-one records on six artifacts, reducing to sixteen distinct `artifact#key` pairs — five pairs are recorded by two lenses each (`Iteration Plan#F1`, `Iteration Plan#F2`, `Iteration Plan#F3`, `Risk List#F1`, `Vision#F1`). The milestone review that follows re-inspects every one. Each line names the owner role; closure belongs to the lens that recorded the finding.
+Findings open at this assessment: **21 records on 9 artifacts — 0 Critical, 6 Major, 14 Minor, 1 Info**. The milestone review that follows re-inspects every one. Each line names the owner role; closure belongs to the lens that recorded the finding.
 
-| Finding | Artifact | Owner | Level |
-|---|---|---|---|
-| Implementation Model#F1 | Implementation Model | Implementer, with the Integrator on the CI path | Major |
-| Implementation Model#F2 | Implementation Model | Implementer | Major |
-| Implementation Model#F3 | Implementation Model | Implementer, with the Designer on the Design Model | Major |
-| Implementation Model#F4 | Implementation Model | Implementer | Major |
-| Implementation Model#F5 | Implementation Model | Implementer | Minor |
-| Implementation Model#F6 | Implementation Model | Implementer | Minor |
-| Implementation Model#F7 | Implementation Model | Implementer, with the Designer on the Design Model | Minor |
-| Software Architecture Document#F1 | Software Architecture Document | Software Architect, with the System Analyst on the volatility rating | Major |
-| Software Architecture Document#F2 | Software Architecture Document | Software Architect | Minor |
-| Test Evaluation Summary#F1 | Test Evaluation Summary | Test Manager | Major |
-| Iteration Plan#F1 | Iteration Plan | Project Manager | Minor |
-| Iteration Plan#F2 | Iteration Plan | Project Manager | Minor |
-| Iteration Plan#F3 | Iteration Plan | Project Manager | Minor |
-| Iteration Plan#F4 | Iteration Plan | Project Manager | Minor |
-| Vision#F1 | Vision | System Analyst | Minor |
-| Risk List#F1 | Risk List | Project Manager | Minor |
+| Finding | Artifact | Lens | Owner | Level |
+|---|---|---|---|---|
+| Implementation Model#F1 | Implementation Model | Reviewer | Implementer, with the Integrator | Major |
+| Implementation Model#F2 | Implementation Model | Code Reviewer | Implementer | Major |
+| Implementation Model#F8 | Implementation Model | Code Reviewer | Implementer | Major |
+| Design Model#F1 | Design Model | Reviewer | Designer | Major |
+| Iteration Plan#F5 | Iteration Plan | Reviewer | Project Manager | Major |
+| Iteration Plan#F4 | Iteration Plan | Management Reviewer | Project Manager | Major |
+| Implementation Model#F9 | Implementation Model | Code Reviewer | Implementer | Minor |
+| Design Model#F2 | Design Model | Reviewer | Designer | Minor |
+| Design Model#F3 | Design Model | Reviewer | Designer | Minor |
+| Design Model#F4 | Design Model | Reviewer | Designer | Minor |
+| Software Architecture Document#F3 | Software Architecture Document | Reviewer | Software Architect | Minor |
+| Software Architecture Document#F4 | Software Architecture Document | Reviewer | Software Architect | Minor |
+| Test Evaluation Summary#F2 | Test Evaluation Summary | Reviewer | Test Manager | Minor |
+| Test Evaluation Summary#F3 | Test Evaluation Summary | Reviewer | Test Manager | Minor |
+| Test Evaluation Summary#F4 | Test Evaluation Summary | Reviewer | Test Manager | Minor |
+| Development Case#F1 | Development Case | Reviewer | Process Engineer | Minor |
+| Use-Case Model#F1 | Use-Case Model | Reviewer | System Analyst | Minor |
+| Iteration Plan#F6 | Iteration Plan | Reviewer | Project Manager | Minor |
+| Iteration Plan#F5 | Iteration Plan | Management Reviewer | Project Manager | Minor |
+| Iteration Assessment#F1 | Iteration Assessment | Management Reviewer | Project Manager | Minor |
+| Implementation Model#F10 | Implementation Model | Code Reviewer | Integrator, Tester | Info |
 
 No Critical finding is open: nothing this iteration leaves requires the stakeholder to unblock it.
 
-The four Major findings of the Code Reviewer lens against the Implementation Model are the rework that carries the priority order: `#F4` first (no OIDC handler means the product serves no request), then `#F1` (the project layout is the container the remaining rework lands in), then `#F3` (the entry points the Design Model names), then `#F2` (the tests the fixed layout and surface make placeable). The two Major findings the LCO milestone left — `Software Architecture Document#F1` and `Test Evaluation Summary#F1` — are corrected in the artifacts' content and remain open for the Reviewer lens to close.
+**The two Code Reviewer findings on `PR #1` are the priority.** `Implementation Model#F8` (the press key is minted per request and no screen carries the `pressId`) and `Implementation Model#F2` (`NewsStore`, `CategoryLinkRepository` and the Pages layer untested, the export contract asserted against the in-memory fake only) are rework on the branch, not closure, and they hold the merge that every measure waits on. `Implementation Model#F1` (Reviewer) is the same outcome seen from the iteration: no iteration-close PR, no baseline tag.
 
-The Minor findings on the Iteration Plan and the Risk List are corrected in the artifacts read at this close — the plan no longer calls the Test Evaluation Summary unwritten, carries no day duration on any iteration bar, declares the rule its confrontation order follows, and states no status column; the Risk List cites the IARI risk scale directly and drops the anchor that did not hold. Each remains open for the lens that recorded it to close.
+**`Design Model#F1` is a trace gap in the graph and is corrected for the pair the Review Record names**: `CLS-001` and `CLS-012` now carry their `Realizes` links to `UC-001`. The Designer confirms the full set `CLS-001` – `CLS-017` against the table before the review re-inspects it.
+
+**The findings against the artifacts this Project Manager owns:** `Iteration Plan#F4` and `#F5` (two lenses, one defect) — the boundary fixed for Elaboration 3 now opens on R008 with the work its avoidance names (`Issue #6`, `Implementation Model#F8` and `#F2`) and on R009 with the CI PostgreSQL service (`Issue #10`), and "What it must add" carries the rework. `Iteration Plan#F6` and the Management Reviewer's `#F5` — the LCA readiness row now answers against the tracker: `Issue #6` (`severity:blocker`) with `Issue #2`, and states that neither is a stakeholder gate. `Iteration Assessment#F1` — the Inception measurement block states the recorded actual of the closed phase (23,546,362 tokens, 1.1 h agent time, 10.0 h stakeholder queue, 18 agent runs, 10 artifacts). Each correction is in the artifact; the lens that recorded each finding closes it.
+
+**The findings against the other artifacts rest with their owners:** the Software Architecture Document's day-pair key and High-risk count; the Test Evaluation Summary's `Issue #6` row, its CI run and its High-risk count; the Development Case's Risk profile row; the Use-Case Model's SCR-02 row; the Design Model's state set, its three flow branches and the `toLocal` caller; `Implementation Model#F9` on the SCR-06 correction panel.
 
 ```plantuml
 @startuml
-title Iteration Assessment - Elaboration iteration 1: the chain as it ran, and where it broke
+title Iteration Assessment - Elaboration iteration 2: the chain as it ran, and where it broke
 
 start
 partition "Stretches 1 - 3: Requirements (High), Environment (Medium), Analysis & Design (Critical)" {
   :Use-Case Model, Supplementary Specification, Vision;
   :Development Case, docs/CONTRIBUTING.md;
-  :Software Architecture Document - nine elements, ten interfaces;
+  :Software Architecture Document - nine components, ten interfaces;
   :Design Model - CLS, INT-001 to INT-010, TBL-001 to TBL-004,
-  eighteen boundary and controller classes;
+  the Realizes edges of CLS-001 to CLS-017 in the trace tree;
   note right
-    Delivered. E1, E2, E4, E5, E6 and E10 rest on these outputs.
+    Delivered. The corrections the Elaboration 1 review named are
+    in the artifacts; the findings stand open to the lens that
+    recorded each.
   end note
 }
-partition "Stretch 4: Implementation (Medium) - where the chain broke" {
-  :Implementer - PR #1, two projects under src/;
-  :Code Reviewer - FOUR Major findings:
-  Implementation Model#F1 (layout, not the six projects),
-  #F2 (store and entry points untested),
-  #F3 (no entry point reaches correction, own-month,
-  export or the editorial operations),
-  #F4 (no OIDC handler - no request is served);
-  :Software Architect - the Architecture Baseline Gate
-  has no iteration-close PR to sit on;
-  :Integrator - iteration/E1 carries no commit ahead of main;
+partition "Stretch 4: Implementation (Medium) - where the chain broke again" {
+  :Integrator - Issue #2: the solution sync made idempotent on main
+  (744b1e1); Issue #2 closed;
+  :Implementer - PR #1 reworked: the OIDC client wired, the entry
+  points exposed, the six-project layout deferred under Issue #2;
+  :Code Reviewer - PR #1 CHANGES REQUESTED (review 6514958609):
+  Implementation Model#F8 - the press key is minted per request and
+  carried by no screen; Implementation Model#F2 - NewsStore,
+  CategoryLinkRepository and the Pages layer untested;
+  :Software Architect - the Architecture Baseline Gate has no
+  iteration-close PR to sit on;
+  :Integrator - iteration/E1 carries no CI run, no baseline tagged;
   note right
-    PR #1 is under change request, Issue #6.
-    The CI solution sync refuses the six-project layout:
-    Issue #2. The iteration-close PR was refused: Issue #5.
+    Issue #6 severity:blocker stays open. Issue #10: the PostgreSQL
+    integration cases report Skipped in CI.
   end note
 }
 partition "Stretch 6: Test (Medium) - the consequence" {
-  :Test Designer - one Test Case bound to each measure,
-  R003, R005, R004, R006, R001;
-  :Tester - NO measure taken: no product path reaches
-  the mechanism under test;
+  :Test Designer - a Test Case bound to each of the five measures;
+  :Tester - NO measure taken: no product path on the integration
+  line reaches the mechanism under test;
   :Test Analyst - coverage stated with the gap named;
   :Test Manager - Test Evaluation Summary: five measures bound,
   none taken, the finding that blocks each named;
@@ -474,13 +484,13 @@ partition "Stretches 5, 7, 8: Project Management, Deployment, Configuration & Ch
   :Iteration Plan, Risk List delivered;
   :Deployment View in the Software Architecture Document;
   :docs/BRANCHING_STRATEGY.md, Change Request ledger;
-  :Change Request ledger holds Issue #2, Issue #4, Issue #6;
+  :Change Request ledger holds Issue #6, #10, #11, #4, #12;
 }
 partition "Iteration close - Project Manager" {
-  :judge each exit criterion E1 - E11 of the Iteration Plan:
-  seven met, four not met;
-  :re-score R001 - R007 with no measure taken: no score moved;
-  :raise R008 - the LCA needs an iteration the phase did not plan;
+  :judge each exit criterion E1 - E10 of the Iteration Plan:
+  four met, six not met;
+  :re-score on the record: R008 moved to P5 x I4 = 20,
+  R009 raised P3 x I3 = 9, no risk retired;
   :write this Iteration Assessment;
   note right
     The milestone is not declared here. This record does not gate
@@ -498,31 +508,3 @@ partition "LCA milestone review - not yet run" {
 stop
 @enduml
 ```
-
-### Adjustments for Elaboration 2
-
-| # | Adjustment | Owner |
-|---|---|---|
-| A1 | Elaboration 2 opens with the rework, not with the measures: the Implementer wires the OIDC client CON-003 already provides and exposes the entry points the Design Model names (Issue #6), and the Integrator makes the solution sync idempotent (Issue #2). The Architecture Baseline Gate runs on Elaboration 2's iteration-close PR | Implementer, Integrator, then Software Architect |
-| A2 | The five measures then run in the confrontation order this plan sets — R003 → R006, R001 → R004 → R005 — against the Test Cases already bound to them. No clocking write, directory read, export or audited write is implemented ahead of the measure that confirms its decision | Tester |
-| A3 | R008 is carried into Elaboration 2 at P4 × I4 = 16, High, avoided by the rework. Its contingency is a further Elaboration iteration if Elaboration 2 closes with the measures still not taken. Adding agent roles in parallel is not the remedy: the discipline order is sequential and an iteration ends when its exit criteria pass | Project Manager |
-| A4 | The LCA milestone slips: the phase now needs an iteration its roadmap did not plan. Elaboration 2's plan restates the coarse roadmap to three Elaboration iterations and moves the Construction schedule it baselines by one — the roadmap is restated at that stage, not here. Declared scope is neither cut nor deferred | Project Manager |
-| A5 | The Iteration Plan's Elaboration forecast is replaced by the measured actual — 64,100,372 tokens, 3:22:40.6582481 of agent time, 13 artifacts and 707,677 characters. The Construction forecast is built on it; no per-iteration velocity is derived from a phase figure; no token budget is declared | Project Manager |
-| A6 | Both Major findings the LCO milestone left — `Software Architecture Document#F1` and `Test Evaluation Summary#F1` — go to the Reviewer lens for closure in Elaboration 2's review round; a Major finding holds the milestone while it stands | Reviewer, then the owning roles |
-| A7 | The artifact surface is reported at every iteration close: 707,677 characters across 13 artifacts, the Design Model the largest at 160,809. No threshold is set from one iteration; the Process Engineer reviews the tailoring against the trend | Project Manager, Process Engineer |
-
-### Inception iteration 1 — the closed record of the previous iteration
-
-Findings open against the artifacts of that iteration at the Inception assessment: **none**. The LCO milestone review that followed re-inspected every artifact and recorded its own findings; the two Major findings it left — `Software Architecture Document#F1` and `Test Evaluation Summary#F1` — and the Minor findings on the Iteration Plan, the Risk List and the Vision were carried into Elaboration under the stakeholder's direction that they be fixed and closed there.
-
-#### Adjustments Inception set for Elaboration 1
-
-| # | Adjustment | Owner |
-|---|---|---|
-| A1 | The Iteration Plan's work-item list names the Test Evaluation Summary — the Evaluation Mission — as an expected deliverable of the Test Manager's stage at every iteration close; exit criterion E8 is rewritten to say that an artifact whose condition is unmet is absent, and the summary is no longer named as unwritten | Project Manager |
-| A2 | Elaboration 1 opens with the idempotency decision of R003 in the Design Model, on the SAD's ADR as input and not as answer: the key is fixed in the design and a test shows one row for a replayed press, before any clocking code exists | Designer, then Tester |
-| A3 | Elaboration 1's fine plan carries the confrontation order the SAD's Use-Case View states — R003 (UC-001), the directory read path (UC-010, R001 and R006), the export contract (UC-003, R004), the audited write (UC-004, R005) | Software Architect, Project Manager |
-| A4 | The Process Engineer re-evaluates the six OPTIONAL triggers at the open of Elaboration 1; the Architectural Proof-of-Concept condition is the one that can newly hold, with R001 as its candidate | Process Engineer |
-| A5 | The artifact surface is reported at every iteration close: ten artifacts and 180,018 characters at the Inception close, with the SAD the largest. Elaboration adds the Design Model, the detailed use cases and the test cases to that surface. No threshold is set from one iteration | Project Manager, Process Engineer |
-| A6 | The measurement of R007 starts at the LCO milestone review that followed: the queue time of the stakeholder's single confirmation is reported in the Elaboration 1 assessment, apart from agent time | Project Manager |
-

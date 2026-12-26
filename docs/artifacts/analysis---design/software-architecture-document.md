@@ -104,19 +104,19 @@ Baseline-level elaboration of the Process and Implementation views, class design
 **Consequences.** The store's constraints are visible in the schema and reviewable, which is what makes the ADR above enforceable. `Microsoft.Extensions.*` abstractions arrive with Npgsql and are not added separately.
 
 ## Use-Case View
-The use cases that force an architectural decision, and the decision each forces. This is the prioritization the Project Manager plans Elaboration 1 from.
+The use cases that force an architectural decision, and the decision each forces. This is the prioritization the Project Manager plans Elaboration 1 from. Volatility is the Use-Case Model's assessment, carried unchanged: the three **High** use cases are the ones the decomposition rests on and the ones realized below.
 
-| UC | Forced decision | Architecture element it validates | Risk carried |
-|---|---|---|---|
-| UC-001 Clock in / Clock out | The idempotency of a retried press, the status-dependent button, and the under-1-second response | Clocking Record, Audit Trail, Portal Data Store, Retry Buffer | R003 (High) |
-| UC-010 Search employee directory | A live read-only LDAP query per search with the category link joined, inside the 3-second page load | Directory and Person Identity, Access Guard, Portal Data Store | R001, R006 |
-| UC-003 Export monthly clocking report | The eight-column contract, the Europe/Madrid month boundary, empty-not-zero for a missing clock-out | Clocking Report, Corporate Clock, Portal Data Store | R004 |
-| UC-004 Correct or insert a clocking | An audited write that appends rather than overwrites | Audit Trail, Clocking Record | R005 |
-| UC-009 Feature or unfeature news | At most one featured item as a store invariant | News Publishing | — |
+| UC | Volatility | Forced decision | Architecture element it validates | Risk carried |
+|---|---|---|---|---|
+| UC-001 Clock in / Clock out | **High** | The idempotency of a retried press, the status-dependent button, and the under-1-second response | COMP-002 Clocking Record, COMP-006 Audit Trail, COMP-008 Portal Data Store, COMP-001 Retry Buffer | R003 (High), R002 |
+| UC-010 Search employee directory | **High** | A live read-only LDAP query per search, with the AD user id → category link joined and the category filter applied, inside the 3-second page load | COMP-005 Directory and Person Identity, COMP-007 Access Guard, COMP-008 Portal Data Store, COMP-001 Portal Web Surface | R001, R006 |
+| UC-003 Export monthly clocking report | **High** | The eight-column contract, the Europe/Madrid month boundary, empty-not-zero for a missing clock-out | COMP-003 Clocking Report, COMP-009 Corporate Clock, COMP-008 Portal Data Store, COMP-005 | R004 |
+| UC-004 Correct or insert a clocking | Low | An audited write that appends rather than overwrites | COMP-006 Audit Trail, COMP-002 Clocking Record | R005 |
+| UC-009 Feature or unfeature news | Low | At most one featured item as a store invariant | COMP-004 News Publishing | — |
 
-UC-002 and UC-005 – UC-008, UC-011 force no architectural decision: they run on the subsystems the five above fix, and they are detailed in Elaboration without touching the structure defined here.
+UC-002, UC-005 – UC-008 and UC-011 are Volatility Low and force no architectural decision: they run on the subsystems the five above fix, and they are detailed without touching the structure defined here.
 
-Elaborating order for Elaboration 1 follows the Risk List: R003 first (UC-001), then the directory read path (UC-010), then the export contract (UC-003) and the audited write (UC-004).
+**Elaborating order for Elaboration 1** follows the Risk List: R003 first (UC-001), then R006 and R001 on the directory read path (UC-010), then R004 (UC-003) and R005 (UC-004).
 
 ### UC-001 realization — the retried press records one row
 
@@ -237,6 +237,87 @@ note right of DB
   The local table holds the AD user id and the category,
   two columns and nothing else (CON-016). The category
   narrows the result set; it never decides access (CON-014).
+end note
+@enduml
+```
+
+### Which view each scenario validates
+
+No view exists here without a scenario exercising it.
+
+| Scenario realized below | Logical | Process | Deployment | Implementation |
+|---|---|---|---|---|
+| UC-001 — the retried press records one row | COMP-001, COMP-002, COMP-006, COMP-007, COMP-008 | Two presses in flight serialised by the store key | Portal → application host → database node | `CubaCorpPortal.Clocking` → `CubaCorpPortal.Platform` |
+| UC-010 — the live LDAP read inside the page-load budget | COMP-001, COMP-005, COMP-007, COMP-008 | One read path, no deferred work | Application host → Active Directory over LDAPS | `CubaCorpPortal.Directory` → `CubaCorpPortal.Platform` |
+| UC-003 — the export contract and the month boundary | COMP-003, COMP-005, COMP-009, COMP-008 | One read, one AD query, no transaction | Application host → Active Directory → the CSV to the browser | `CubaCorpPortal.Clocking` → `CubaCorpPortal.Directory` |
+
+### UC-003 realization — the export contract and the month boundary
+
+```plantuml
+@startuml
+title UC-003 - Export the monthly clocking report: the eight-column contract, the Europe/Madrid boundary, empty-not-zero (R004)
+
+actor "HR staff" as HR
+participant "Portal Web Surface\nCOMP-001\nCLS-006 ClockingReportPage" as UI
+participant "Clocking Report\nCOMP-003\nIMonthReport" as REP
+participant "Directory and Person Identity\nCOMP-005\nIPersonLookup + ICategoryLink" as DIR
+participant "Corporate Clock\nCOMP-009\nICorporateClock" as CLK
+database "Portal Data Store\nCOMP-008\nIPortalStore" as DB
+participant "Active Directory\nLDAP, read-only" as AD
+
+HR -> UI : opens the clocking report for a month
+UI -> REP : IMonthReport.month(month)
+REP -> CLK : monthBoundary(month)\n00:00 first day to 23:59:59 last day, Europe/Madrid
+CLK --> REP : [from, to] in UTC
+REP -> DB : select the clockings of that month\none line per employee per day that has at least one
+DB --> REP : rows, or none
+REP -> DIR : ICategoryLink.forUserIds(employee ids)
+DIR -> DB : select the category links for that id set
+DB --> DIR : id -> category, or nothing (CON-009)
+DIR --> REP : category per id, blank when absent
+REP --> UI : the month table
+UI --> HR : one line per employee per day with a clocking
+
+HR -> UI : presses [Export CSV]
+UI -> REP : IMonthReport.exportCsv(month)
+REP -> DIR : IPersonLookup.resolveNames(employee ids)
+DIR -> AD : one LDAP query, projected to the name attribute
+
+alt Active Directory does not answer
+  DIR --> REP : directory unavailable
+  REP --> UI : the export is not produced
+  UI --> HR : "the export could not be produced"\nno local copy exists to fall back on (CON-002)
+else Active Directory answers
+  AD --> DIR : name per user id
+  DIR --> REP : FullName per employee
+  REP -> DB : select the clockings of the month again\nwith the Corrected flag per day
+  DB --> REP : rows
+  loop one row per employee per day that has a clocking
+    alt the clock-out is recorded
+      REP -> REP : ClockOut = HH:mm (24h, no seconds, Europe/Madrid)\nHoursWorked = decimal hours, two decimals,\nfrom the recorded times - not the minute-rounded display values
+    else the clock-out is missing (CON-006, UC-001 A3)
+      REP -> REP : ClockOut and HoursWorked EMPTY - never a zero
+    end
+    REP -> REP : Corrected = Y when HR corrected or inserted\na clocking of that day, N otherwise
+  end
+  REP --> UI : the CSV with the columns in the FR-005 order
+  UI --> HR : the CSV file
+end
+
+note right of REP
+  The eight columns, in this order and not re-orderable:
+  EmployeeId, FullName, WorkerCategory, Date,
+  ClockIn, ClockOut, HoursWorked, Corrected.
+  EmployeeId = sAMAccountName from the session, as-is (CON-008).
+  Date ISO 8601; ClockIn/ClockOut 24-hour HH:mm; HoursWorked two decimals.
+  A day with no clocking produces NO row - the portal records
+  clockings, not absences.
+end note
+
+note right of DB
+  Read only: no clocking and no employee data is changed by
+  the export (UC-003 postcondition). The employee's category is
+  descriptive here - it never decides what may be exported (CON-014).
 end note
 @enduml
 ```

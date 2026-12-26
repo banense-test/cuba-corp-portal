@@ -1566,7 +1566,7 @@ end note
 
 | Question the sanction turns on | Answer of this lens |
 |---|---|
-| Is the architecture baselined, certified and stable? | Baslined on the documents and **not certified**: the Architecture Baseline Gate on PR #17 returned REQUEST CHANGES, `iteration/E3` is CI-red on the store mechanisms, no baseline is tagged. `Implementation Model#F1` (Major, Reviewer lens) states it on the iteration |
+| Is the architecture baselined, certified and stable? | Baselined on the documents and **not certified**: the Architecture Baseline Gate on PR #17 returned REQUEST CHANGES, `iteration/E3` is CI-red on the store mechanisms, no baseline is tagged. `Implementation Model#F1` (Major, Reviewer lens) states it on the iteration |
 | Are the high-magnitude risks retired? | No. One risk retired on a removed cause (R009, the CI service); 0 of 5 architecture measures taken; R008 held at P5 × I4 = 20, R003 15, R005 10, R001/R004/R006 9 unchanged. No High or Significant risk has a decreasing trend line on a recorded measure |
 | Did the iteration meet its own plan? | 4 of 10 exit criteria met and 6 not met; four of the seven plan objectives are not met (1, 3, 4) |
 | Is there anything only the stakeholder can unblock? | No. 0 Critical findings open; Issue #16 (`severity:blocker`, `priority:critical`) and Issue #21 are the team's own rework (CON-003, CON-002) |

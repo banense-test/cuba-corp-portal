@@ -14,11 +14,17 @@
 - Prior findings of this lens reconciled at this milestone: 9 — closed as Resolved 9, Deferred 0, Rejected 0, re-recorded 0
 
 ### Business Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-- Lens: Business Reviewer — business modeling lens, LCO milestone review
-- Artifacts inspected at this milestone: none (the Work Order assigns this lens no inspection — Business Modeling INACTIVE)
-- Business modeling sections reviewed: 0
+- Phase: Elaboration
+- Status: Draft
+- Milestone Target: LCA (end of Elaboration) — not yet achieved
+
+- Lens: Business Reviewer — business modeling lens, LCA milestone review, Elaboration iteration 1
+- Disposition: BR-OK-INACTIVE — Business Modeling NOT APPLICABLE per DC §4 (`business-process-led = false`)
+- Artifacts inspected at this milestone: none — the Work Order assigns this lens no inspection
+- Findings recorded by this lens at this milestone: 0 — 0 Critical, 0 Major, 0 Minor
+- Prior findings of this lens reconciled at this milestone: 0 — no finding of this lens exists before this review
 
 ### Management Reviewer lens
 <!-- review: Inception I1 -->

@@ -811,7 +811,6 @@ end note
 No coding convention is invented in this document: the conventions that the architecture fixes are the ones `docs/CONTRIBUTING.md` §4 already carries (UTC storage with Europe/Madrid display, the closed worker-category list, the read-only AD fields, `sAMAccountName` as EmployeeId); the rest comes from `.editorconfig`, owned by the Integrator.
 
 ## Data View
-
 Everything the portal stores. A person contributes two columns and nothing else (CON-016); the directory fields have no table because they have no local home (CON-002).
 
 ```plantuml
@@ -910,7 +909,7 @@ end note
 | A worker has at most one category, possibly none | `adUserId` is the key; no row is a valid state | CON-009 |
 | The portal stores nothing else about a person | `WorkerCategoryLink` has exactly two columns | CON-016 |
 
-Naming note for the Designer and the Database Designer: the attribute names above are the candidate's, chosen to make the constraints readable; the final names, column types and the pair-versus-rows representation of a clocking day are the Design Model's and the Data Model's, in Elaboration. What is architectural here is the set of invariants and the fact that each is held by the store.
+The attribute names above are provisional, chosen to make the constraints readable; the final names, column types and the pair-versus-rows representation of a clocking day are the Design Model's and the Data Model's. What is architectural here is the set of invariants and the fact that each is held by the store — the mechanism for each is in §Design Mechanisms.
 
 ## Size and Performance
 NFR-002 sets two thresholds, measured end-to-end as the employee experiences them on the corporate network, including the clocking page's script. The architecture answers each with a specific path.

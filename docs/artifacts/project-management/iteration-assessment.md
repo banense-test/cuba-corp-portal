@@ -286,14 +286,14 @@ No architecture measure has been taken in this iteration and no defect has been 
 No pass rate, no defect count and no coverage percentage is stated for this iteration: the declared scope gives none and none was measured.
 
 ## External Changes
-
 | Item | Change this iteration | Effect on the plan |
 |---|---|---|
-| Change Request ledger | No change request exists — the Change Control Manager wrote no entry, and the ledger artifact is not created until a change request exists. | None; no declared scope was changed, cut or deferred. |
-| Stakeholder decisions | No question was put to the stakeholder this iteration beyond the declared scope: no `[SCOPE_QUESTION]` and no consequential `[ASSUMPTION]` was raised by any role. | The stakeholder's single confirmation of the LCO milestone has not yet been asked. The Management Reviewer asks it at the milestone review that follows. |
-| Active Directory and Keycloak | No change. Both remain operated by Infrastructure (STK-004); no request was raised to them and none is queued. | The OIDC client's credentials are with the development team and the AD read path is read-only; Elaboration 1 needs neither a gate nor a queue (CON-003, CON-002). |
-| Mandatory design input | No change: `docs/inputs/employee-portal-design.html` stands as the authoritative input for the UI visual layer. | No departure from it is claimed by any artifact. |
-| Environment | The build pipeline is live on `main` and green (run 51853637796). | Elaboration 1 pushes its first test into a route that already runs. |
+| Change Request ledger | Three issues open, each with an owner role: `Issue #6` (Implementer — wire the OIDC client CON-003 provides and expose the entry points the Design Model names), `Issue #2` (Integrator — make the solution sync idempotent, so the six-project layout builds), `Issue #4` (Integrator — the three stray paths on `main`, inert). Nothing deferred, rejected or complete | All three are Elaboration 2's first work. No declared scope was changed, cut or deferred |
+| Stakeholder decisions | No question put to the stakeholder this iteration beyond the declared scope: no `[SCOPE_QUESTION]` and no consequential `[ASSUMPTION]` raised by any role | The stakeholder's single confirmation of the LCA milestone has not been asked and is not asked here; the Management Reviewer asks it at the milestone review that follows |
+| Mandatory design input | No change: `docs/inputs/employee-portal-design.html` stands as the authoritative input for the UI visual layer. The Design Model records one reading of it — the `[Export CSV (HR)]` ghost button on the clocking-history card as a second entry point to the same FR-005 export — and no departure from it is claimed | The visual layer is designed against it; no Change Request is raised against it |
+| Active Directory and Keycloak | No change. Both remain operated by Infrastructure (STK-004); no request was raised to them and none is queued | The OIDC credentials are with the development team and the AD read is read-only (CON-003, CON-002); neither is a gate on Elaboration 2 |
+| Environment | The build of this project is green on `main` (run 51941776330, commit `db667416066f23d71161a748e0a7b2cebdc4865b`). The solution-sync step of `.github/workflows/ci.yml` refuses the six-project layout (`Issue #2`) | The Integrator's change request is a precondition of the layout the architecture measures are organized by |
+| Risk record | One risk raised — R008 (P4 × I4 = 16, High) — and no risk retired. All seven prior risks stay at the score they held | Elaboration 2 opens with the rework, then the five measures in the confrontation order, R003 first |
 
 ## Rework Required
 

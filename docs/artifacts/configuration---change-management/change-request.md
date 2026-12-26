@@ -271,35 +271,52 @@ title Open change requests by executor role - what each role reads in the ledger
 
 skinparam componentStyle rectangle
 
-package "Implementer - one open" {
-  component "Issue #6\nwire the OIDC client CON-003 provides and\nexpose the entry points the Design Model names\npriority:critical" as I6
-}
-package "Integrator - three open" {
-  component "Issue #10\nPostgreSQL 18 service and CUBA_PORTAL_TEST_POSTGRES\nin the CI test job\npriority:high" as I10
-  component "Issue #11\nrecord the pull-request review state at every merge\npriority:high" as I11
-  component "Issue #4\nstray path on main - the inert-path recording closes it\npriority:low" as I4
-}
-package "Configuration Manager - one open" {
-  component "Issue #12\nrecord the inert path in docs/BRANCHING_STRATEGY.md\nsection 1 and section 5\npriority:low" as I12
+package "Implementer - three open" {
+  component "Issue #16\nCI regression on iteration/E3: 12 PostgreSQL\nintegration cases fail - merge loop halted\nseverity:blocker priority:critical" as I16
+  component "Issue #21\nintegration suite fails in its own harness:\nparallel classes TRUNCATE the shared database\nseverity:major priority:critical" as I21
+  component "Issue #6\nwire the OIDC client CON-003 provides and\nexpose the entry points the Design Model names\nseverity:blocker priority:critical" as I6
 }
 
+package "Integrator - three open" {
+  component "Issue #10\nPostgreSQL 18 service and CUBA_PORTAL_TEST_POSTGRES\nin the CI test job\nseverity:minor priority:high" as I10
+  component "Issue #18\ncorrect the @endenduml delimiter of the first\ndiagram in the PR #17 body at the resubmission\nseverity:minor priority:high" as I18
+  component "Issue #4\nstray path on main - the inert-path recording\nof Issue #12 is the condition it closes on\nseverity:minor priority:low" as I4
+}
+
+package "Configuration Manager - one open" {
+  component "Issue #12\nrecord the inert path in docs/BRANCHING_STRATEGY.md\nsection 1 and section 5\nseverity:minor priority:low" as I12
+}
+
+package "Code Reviewer - one open" {
+  component "Issue #15\nemit a terminal decision on PR #9 and PR #1\nseverity:minor priority:high" as I15
+}
+
+I21 --> I16 : the harness defect lands before\nthe residual failures are read
 I12 --> I4 : the recording is the condition\nthat closes Issue #4
+I18 --> I16 : the close resubmission waits\non Issue #16
 
 note bottom
-  Five open change requests, one executor each.
+  Eight open change requests, one executor each.
   Issue #6 and Issue #4 crossed the Elaboration 1 close.
-  No change request waits on the Software Architect.
+  No change request waits on the Software Architect:
+  Issue #19 carried the one architectural impact and
+  the Software Architect's decision is recorded in it.
 end note
 @enduml
 ```
 
 | Issue | Artifact § section | Owner role | Change required |
 |---|---|---|---|
-| `Issue #6` | Implementation Model — the sources on `PR #1`; Software Architecture Document §Implementation View (OIDC client); Design Model §Boundary Classes and Navigation Map and §Interface Contracts (entry points) | Implementer | Wire the OIDC client CON-003 already provides, expose the entry points the Design Model names, have the clocking card generate and post the press key of R003, ship the tests `Implementation Model#F2` names, so the five architecture measures can run against a product that serves its declared function |
-| `Issue #10` | `.github/workflows/ci.yml` — the `test` job only | Integrator | Provision a PostgreSQL 18 service in the `test` job and export `CUBA_PORTAL_TEST_POSTGRES` so the seven integration cases execute instead of reporting Skipped |
-| `Issue #11` | every merge the Integrator performs — the iteration-close pull request `PR #9` and the merge of `PR #1` | Integrator | Record the pull-request review state at the merge and merge nothing whose review state is not APPROVED |
+| `Issue #16` | `src/CubaCorpPortal.Platform/Migrations/V001__baseline.sql` and the PostgreSQL integration cases of `tests/CubaCorpPortal.Tests/Integration/` | Implementer | Fix the schema script and the store test path so the 12 failing PostgreSQL 18 integration cases pass on a `feature/E3-*` branch cut from `iteration/E3`; the day-pair partial unique indexes, the press key, the featured index and the `TRUNCATE` of the four tables are the observed failure points |
+| `Issue #21` | `tests/CubaCorpPortal.Tests/Integration/PostgresTestDatabase.cs`, the integration classes it serves and `tests/CubaCorpPortal.Tests/CubaCorpPortal.Tests.csproj` | Implementer | Serialize the integration classes against the one PostgreSQL 18 database — one xunit collection with `DisableParallelization = true`, or one collection fixture preparing the schema once and truncating between cases — so no case truncates another case's rows; re-run afterwards, and whatever still fails belongs to `Issue #16` |
+| `Issue #6` | Implementation Model — the sources on `PR #1`; Software Architecture Document §Implementation View (OIDC client); Design Model §Boundary Classes and Navigation Map and §Interface Contracts (entry points) | Implementer | Wire the OIDC client CON-003 already provides, expose the entry points the Design Model names, have the clocking card generate and post the press key of R003, ship the tests `Implementation Model#F2` names — the rework that delivered this on `PR #14` is on `iteration/E3`; what remains is the measure it must serve |
+| `Issue #10` | `.github/workflows/ci.yml` — the `test` job only | Integrator | Provision a PostgreSQL 18 service in the `test` job and export `CUBA_PORTAL_TEST_POSTGRES` so the integration cases execute instead of reporting Skipped — executed on `iteration/E3`, `CI run 52006121722`: 135 cases, 0 Skipped, 12 failed; the change closes when the red is cleared and the iteration-close pull request is merged |
+| `Issue #18` | the body of `PR #17` — the closing delimiter of its first PlantUML block | Integrator | Correct `@endenduml` to `@enduml` at the close resubmission, once `Issue #16` clears `iteration/E3`; no other change to the body is asked for |
+| `Issue #15` | `PR #9` and `PR #1` — the terminal review decision of each | Code Reviewer | Emit a terminal decision — APPROVED or CHANGES_REQUESTED — on `PR #9` and on `PR #1`, recorded against the review each stands on; where a pull request is superseded, say so in the decision |
 | `Issue #12` | `docs/BRANCHING_STRATEGY.md` §1 (component diagram note plus one table row) and §5 | Configuration Manager | Record the path whose directory name begins with a space as an inert path, not a configuration item, and state that an inert path is a recorded fact of the repository, never a naming violation |
 | `Issue #4` | `main` branch tree — the path whose directory name begins with a space | Integrator | Remove the stray path; where no removal path exists, the item closes on the inert-path recording `Issue #12` carries |
 
-No change request is deferred or rejected. Nothing in this register is awaiting the Software Architect, and no approved change request is without an executor. Every open row above is the work of the role it names in the next Elaboration iteration.
+No change request is deferred or rejected. Nothing in this register is awaiting the Software Architect, and no approved change request is without an executor. Every open row above is the work of the role it names at the next implementing turn.
+
+**The merge loop this ledger gates.** `PR #17` (`iteration/E3` → `main`) is the iteration-close pull request of Elaboration iteration 3 and it is held on `Issue #16`: no baseline is tagged while `iteration/E3` is red. `PR #14` merged into `iteration/E3` with review state APPROVED, so the productive code of this iteration is on the integration line. `PR #9` (`iteration/E2` → `main`) and `PR #1` (`feature/E1-R003-clocking-press` → `iteration/E1`) stand open carrying no terminal review decision — `Issue #15` names that for the Code Reviewer, and `Issue #13` closed `cr:complete` on the supersession that left them without the productive branch.
 

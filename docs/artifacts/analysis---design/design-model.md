@@ -2720,7 +2720,8 @@ package "Boundary classes - one per screen of the design input (CON-015: current
                (HR AD group only, ghost button) -
                the FR-005 export of the month the card
                names; no correction control on any row
-    realizes = UC-002, and the export of UC-003 when HR presses it here
+    realizes = UC-002, UC-003 (the HR-only export
+               entry point, for the month the card names)
   }
 
   class "CLS-003 NewsPage" as B3 <<boundary>> {
@@ -2728,7 +2729,7 @@ package "Boundary classes - one per screen of the design input (CON-015: current
     controls = category chips
                [Edit] / [Unpublish] / featured flag
                (HR AD group only)
-    realizes = UC-005, UC-007, UC-008, UC-009
+    realizes = UC-005, UC-009
   }
 
   class "CLS-004 DirectoryPage" as B4 <<boundary>> {
@@ -2760,6 +2761,9 @@ package "Shared boundary parts and dialogs" {
     controls = four employee nav entries always;
                three HR nav entries for the
                HR AD group only
+    realizes = UC-001 (the shell every screen is
+               rendered inside); the two-level
+               visibility of CON-011
   }
   class "CLS-008 DayCorrectionPanel" as B8 <<boundary>> {
     controls = Clock In, Clock Out, reason,
@@ -2779,6 +2783,8 @@ package "Shared boundary parts and dialogs" {
   class "CLS-011 RefusalMessage" as B11 <<boundary>> {
     renders = what is missing or refused,
               and why - never a silent failure
+    realizes = the refusal and degraded state of
+               UC-004, UC-005, UC-006, UC-007, UC-010
   }
 }
 
@@ -2787,13 +2793,13 @@ package "Controllers - one per screen group, holding no rule of its own" {
     realizes = UC-001
   }
   class "CLS-013 ClockingHistoryController" as C2 <<controller>> {
-    realizes = UC-002
+    realizes = UC-002, UC-003
   }
   class "CLS-014 NewsController" as C3 <<controller>> {
-    realizes = UC-005
+    realizes = UC-005, UC-009
   }
   class "CLS-015 DirectoryController" as C4 <<controller>> {
-    realizes = UC-010
+    realizes = UC-010, UC-011
   }
   class "CLS-016 PublishNewsController" as C5 <<controller>> {
     realizes = UC-006, UC-007, UC-008, UC-009
@@ -2866,6 +2872,8 @@ note bottom of C7
 end note
 @enduml
 ```
+
+**Realizes edges of this layer.** Each class above carries a row in `## Traceability`: CLS-001 – CLS-017 carry a `Realizes` row naming the use cases its `realizes` note names, and CLS-018 carries a `Derives` row from CON-003 and CON-011. The note on the class and the row in the table name one set — the same use cases, and a declared requirement alongside them only where the use case refines that requirement (FR-004, FR-005, FR-006, FR-007, FR-008, FR-011). The Traceability table owns the declared edge; an edge named in the table and absent from the graph is a gap in the chain, not a different declaration.
 
 ### Wireframes — the primary screens
 

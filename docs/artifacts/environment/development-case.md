@@ -1,9 +1,7 @@
 ## Document Control
-
-- Phase: Inception
+- Phase: Elaboration
 - Status: Draft
-- Milestone Target: LCO (Inception close) — not yet achieved
-
+- Milestone Target: LCA (end of Elaboration) — not yet achieved
 ## Tailoring Overview
 This project runs the IARI DC baseline unchanged except for the deltas recorded in the sections below. The baseline's 26-role roster, 16 CORE artifacts, artifact ownership and intensity matrix are inherited as given; nothing in this document redefines them.
 

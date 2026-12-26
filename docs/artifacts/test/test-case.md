@@ -134,7 +134,7 @@ partition "Test case design - TC-NNN" {
   :Declare the substitute the case needs, or the real system it requires;
 }
 if (a product entry point reaches the element under test?) then (no)
-  :the test case is DESIGNED and recorded\nwith the blocker named (Implementation Model#F3, F4);
+  :the test case is DESIGNED and recorded\nwith the blocker named (Implementation Model#F3, #F4);
   :the measure is NOT TAKEN - never recorded as passed;
   stop
 else (yes)
@@ -168,7 +168,7 @@ hide empty methods
 [*] --> Designed : Test Designer writes the case against the design baseline
 state "Designed\npreconditions, data, expected outcome, threshold, interface point" as Designed
 Designed --> Blocked : no product entry point reaches the element under test
-state "Blocked\nImplementation Model#F3, F4 - not a failed measure" as Blocked
+state "Blocked\nImplementation Model#F3, #F4 - not a failed measure" as Blocked
 Blocked --> Designed : the entry point is integrated, the case is re-handled
 Designed --> Scripted : the test project carries the case, CI job Test discovers it
 state "Scripted\nxunit.v3 MTP, run via dotnet run" as Scripted

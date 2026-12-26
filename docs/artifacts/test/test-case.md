@@ -1246,6 +1246,15 @@ No test data holds private personal information: the seeded directory carries th
 | A non-HR session on SCR-02 | The `[Export CSV (HR)]` control is not rendered; the table shows only the session employee's own rows of the current month | TC-057 | CON-011, FR-004, UC-002 A4 |
 | An HR session on SCR-02 | The control renders; the table beneath it still shows the session employee's own rows of the current month only | TC-057 | CON-011, FR-004 |
 
+### Where the data must come from a real system
+
+| Data | Source | Test cases | Why a fixture will not do |
+|---|---|---|---|
+| The store, with the declared indexes | A real PostgreSQL 18 with `V001__baseline.sql` applied | every integration case | CON-006, CON-010, CON-013 and the press key are held by indexes; an in-memory store cannot be violated at the same place a race violates it |
+| The six directory fields and their real gaps | The live read-only LDAP path to the three offices | TC-021, TC-022, TC-025 | R001 is a question about what Active Directory holds, not about the portal; a fixture would answer the wrong question |
+| The authenticated session | The registered Keycloak OIDC client, credentials with the development team | TC-048, TC-049, TC-057 | The two authorization levels are read from AD group membership at sign-in (CON-011); a stubbed session proves nothing about that read, and the control's visibility to HR is one of its consequences |
+| The end-to-end timings | Chrome and Edge on the corporate network | TC-026, TC-051, TC-055 | NFR-002 is measured as the employee experiences it, including the clocking page's script; a server-side stopwatch is the engineering target, not the check |
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |

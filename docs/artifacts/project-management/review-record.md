@@ -826,21 +826,6 @@ end note
 
 <!-- review: Elaboration I2 -->
 
-#### Concerns raised in this round — moderation round 1
-
-Four concerns, all `VerdictsHold`, each on a Pass verdict the artifact's own text defeats. Each rests on a quote copied from the artifact it names. No answer is recorded yet.
-
-| # | Lens | Artifact | Point | The verdict it questions | The quote it rests on | Why the quote defeats the verdict |
-|---|---|---|---|---|---|---|
-| 1 | Reviewer | Test Evaluation Summary | IARI-DOC | Pass — "Document Control: Phase Elaboration, Status Draft, Milestone Target LCA — not yet achieved" | "No architecture measure has been taken in Elaboration 1: no product path reaches the mechanisms the iteration's risks turn on." (§Test Summary) | The artifact's own body dates it to Elaboration 1 — the testability column reads "Coverage in Elaboration 1" and the measures table names Elaboration 2 as the stage that takes them — which is another iteration than the one this review closes |
-| 2 | Reviewer | Use-Case Model | IARI-DOC | Pass — "Document Control: Phase Elaboration, Status Draft, Milestone Target end of Elaboration — not yet achieved; the Use-Case Diagram title reads «Elaboration, iteration 1», one diagram caption only" | "title Cuba Corp Portal - Use-Case Diagram (Elaboration, iteration 1)" (§Use-Case Diagram) | The evidence the Pass quotes is itself the defect: the diagram title dates the artifact to Elaboration iteration 1, the iteration this review does not close |
-| 3 | Reviewer | Development Case | IARI-DOC | Pass — "Document Control: Phase Elaboration, Status Draft, Milestone Target LCA — not yet achieved" | "title Organization baseline - roles at work in Elaboration 1, disciplines active, tool references" (§Tailoring Overview) | The organization-baseline diagram titles itself to Elaboration 1 while the artifact carries Elaboration 2's tailoring — its triggers are "re-evaluated at the open of Elaboration 2" |
-| 4 | Management Reviewer | Iteration Assessment | ITA-OBJECTIVES | Pass — "each with met or not met and the evidence that closes it" | "`Software Architecture Document#F1` and `Test Evaluation Summary#F1` are corrected in the artifacts' content and remain open: closure is the Reviewer lens's act and no resolution is recorded" (§Iteration Objectives Reached, the seven objectives the Iteration Plan stated, row 6) | `read_artifact_findings` returns a resolution object with status Resolved for both findings, recorded by the Reviewer in Elaboration iteration 1 — the "Not met" verdict that rests on them states a status the finding ledger contradicts |
-
-#### Answers given to the concerns of an earlier round
-
-None. This is round 1 of this review: no concern of an earlier round exists on this milestone's inspections.
-
 #### Open Critical findings — CONFIRMED
 
 None. No finding of severity Critical is open on any artifact of this phase; no Critical finding is confirmed and nothing escalates to the stakeholder through this lens.
@@ -848,28 +833,6 @@ None. No finding of severity Critical is open on any artifact of this phase; no 
 ```
 [FINDINGS] read=all 21 open records across Iteration Plan, Risk List, Software Architecture Document, Test Evaluation Summary, Implementation Model, Development Case, Use-Case Model, Iteration Assessment, Test Case, Change Request (project-wide read_artifact_findings), unread=none, open Critical=0 [], open Major=6 [Implementation Model#F1, Implementation Model#F2, Implementation Model#F8, Use-Case Model#F2, Iteration Assessment#F3, Change Request#F1]
 ```
-
-#### Concerns raised in this round — moderation round 2
-
-None. Every verdict recorded by an executed lens was read against the artifact it was recorded on, and against the artifact that declares each element it cites. No Pass verdict is defeated by the artifact's own text; no artifact contradicts the artifact that declares an element it cites; no repeated value differs from the one its owner gives; no open finding is shown not to hold by what the artifact and its sources show.
-
-Two checks against their sources confirmed that a verdict and an open finding still hold:
-
-| Check | Read | Result |
-|---|---|---|
-| `Change Request` — "Decisions and Status" read against the tracker: does the ledger's omission that `Change Request#F1` records still stand? | `read_artifact(Change Request, section="Decisions and Status")` | Five open rows — `Issue #6`, `#10`, `#11`, `#12`, `#4`; `Issue #13` absent. `Change Request#F1` holds |
-| `get_trace_chain(UC-003)` — do the two links `Use-Case Model#F2` records still stand unreviewed? | `get_trace_chain(rootId=UC-003, maxDepth=4)` | `SEQ-002 (Logical/Sequence) [Realizes] «SUSPECT → System Analyst»`. `Use-Case Model#F2` holds |
-
-#### The concerns of round 1 — the answers given to them
-
-| # | Lens | Artifact | Point | The quote the concern rested on | Answer | Finding |
-|---|---|---|---|---|---|---|
-| 1 | Reviewer | Test Evaluation Summary | IARI-DOC | "No architecture measure has been taken in Elaboration 1: no product path reaches the mechanisms the iteration's risks turn on." (§Test Summary) | Upheld — point re-recorded Fail | Test Evaluation Summary#F7 |
-| 2 | Reviewer | Use-Case Model | IARI-DOC | "title Cuba Corp Portal - Use-Case Diagram (Elaboration, iteration 1)" (§Use-Case Diagram) | Upheld — point re-recorded Fail | Use-Case Model#F3 |
-| 3 | Reviewer | Development Case | IARI-DOC | "title Organization baseline - roles at work in Elaboration 1, disciplines active, tool references" (§Tailoring Overview) | Upheld — point re-recorded Fail | Development Case#F2 |
-| 4 | Management Reviewer | Iteration Assessment | ITA-OBJECTIVES | "`Software Architecture Document#F1` and `Test Evaluation Summary#F1` are corrected in the artifacts' content and remain open: closure is the Reviewer lens's act and no resolution is recorded" (§Iteration Objectives Reached, row 6) | Upheld — point re-recorded Fail | Iteration Assessment#F3 |
-
-Four concerns raised in round 1: four upheld, none dismissed, none left without an answer. Each lens re-recorded the point Fail naming the finding it recorded for it. No further concern was raised in round 2, so the moderation closes here.
 
 #### Concerns raised in this review
 

@@ -4,7 +4,7 @@
 - Milestone Target: Lifecycle Architecture (end of Elaboration) — not yet achieved
 
 ## Architectural Representation
-This document is the 4+1 view model of the Cuba Corp Portal, baselined at Elaboration 1. Views are slices through the model; only elements with wide impact on structure, performance, robustness or evolvability are in them. The Designer refines the subsystems defined here into classes; the Implementer builds against the interfaces named here.
+This document is the 4+1 view model of the Cuba Corp Portal. Views are slices through the model; only elements with wide impact on structure, performance, robustness or evolvability are in them. The Designer refines the subsystems defined here into classes; the Implementer builds against the interfaces named here.
 
 | View | Addresses | Where the baseline stands | Section |
 |---|---|---|---|

@@ -627,8 +627,8 @@ stop
 **Primary actor:** HR staff. **Source:** FR-011. **Priority:** Must. **Volatility:** Low.
 
 **Trigger:** HR opens the publishing form.
-**Precondition:** the actor is a member of the HR AD group (CON-011).
-**Postcondition:** a published news item exists with title, body, date, one of the four categories and the author and timestamp recorded (NFR-001); if the featured flag was set, no other item is featured (CON-013).
+**Precondition:** the actor is a member of the HR AD group (CON-011); the corporate network is reachable (CON-007).
+**Postcondition:** a published news item exists with title, body, date, one of the four categories in use, and its author and timestamp recorded (NFR-001); if the featured flag was set, no other item is featured (CON-013).
 
 **Main flow**
 
@@ -636,45 +636,92 @@ stop
 2. HR may set the featured flag here or leave it unset (FR-010).
 3. When the flag is set, the system clears the featured flag on the previously featured item — at most one item is featured at any moment (CON-013).
 4. The system stores the item as published.
-5. The system writes the audit entry: author and timestamp (NFR-001).
+5. The system writes the audit entry in the same database transaction: author and timestamp (NFR-001).
 6. The system shows the published item to HR.
 
-**A1 — title, body, date or category is missing:** the item is not published; the form states what is missing. No draft state exists.
+**Alternatives and exception paths**
 
-**A2 — HR sets no featured flag:** nothing changes about the banner; a previously featured item stays featured. With none featured, no banner renders.
+| Path | Condition | Outcome |
+|---|---|---|
+| A1 | Title, body, date or a category is missing | The item is not published; the form states what is missing. No draft state exists |
+| A2 | HR sets no featured flag | Nothing changes about the banner; a previously featured item stays featured. With none featured, no banner renders |
+| A3 | HR wants a change after publishing | The item is edited, not republished (UC-007, FR-003) |
+| EX1 | The actor is not a member of the HR AD group | The publishing form is not offered (CON-011) |
+| EX2 | The audit row cannot be written | The transaction rolls back: nothing is published without its audit row (R005) |
+| EX3 | A category outside the four in use is submitted | Refused. The news category list is the four in use (FR-011) |
+| EX4 | Two HR members publish with the featured flag at the same moment | Both items are published; at most one stays featured — the store holds the invariant (CON-013) |
 
-**A3 — HR wants a change after publishing:** the item is edited, not republished (UC-007, FR-003).
+**Rules the flow carries**
 
-**Category list:** the four in use are General, HR, IT, Events (FR-011, FR-008) — a closed list for the news, distinct from the closed worker-category list of CON-001.
+- The four categories in use are General, HR, IT, Events (FR-011, FR-008) — a closed list for the news, distinct from the worker-category list of CON-001.
+- Featuring is a manual flag HR sets: never automatic, no criteria, no dates, no promotion rule (FR-010, CON-013).
+- A news item is never deleted; unpublishing hides it and keeps the record (CON-012).
+- Publication is audited with author and timestamp (NFR-001). No in-portal audit view screen exists.
+
+**Acceptance criteria**
+
+- Given HR is a member of the HR AD group, when they submit a complete item, then the item is published, appears in the news list newest first, and an audit row carries the author and the timestamp.
+- Given HR submits an item with no category, when the form is submitted, then the item is not published and the form states what is missing.
+- Given an item is currently featured and HR publishes a new item with the featured flag set, when the item is published, then the earlier item is no longer featured and exactly one item is featured.
+- Given HR publishes an item without the featured flag, when the item is published, then the previously featured item stays featured.
+- Given an employee (not in the HR AD group) attempts to reach the publishing form, then the form is not offered.
+
+**Risk carried:** R005 — an audited write path that bypasses the audit row; the mitigation is the single transaction of step 5.
 
 ```plantuml
 @startuml
 title FCU-006 - Publish news (UC-006)
 
+|HR staff|
 start
-:HR opens the publishing form;
-if (the actor is in the HR AD group?) then (no)
-  :the form is not offered (CON-011);
+:Open the publishing form;
+
+|Portal|
+if (actor in the HR AD group? CON-011) then (no)
+  :EX1 - the form is not offered;
   stop
 else (yes)
 endif
-:HR enters title, body, date and a category\nfrom the four in use - General, HR, IT, Events;
-:HR optionally sets the featured flag;
-if (title, body, date and one category are all given?) then (no)
-  :the item is not published;\nthe form states what is missing;
+
+|HR staff|
+:enter title, body, date and one category\nfrom the four in use - General, HR, IT, Events;
+:optionally set the featured flag (FR-010);
+
+|Portal|
+if (title, body, date and one category all given?) then (no)
+  :A1 - the item is not published;\nthe form states what is missing.\nNo draft state exists;
   stop
 else (yes)
 endif
+if (the category is one of the four in use?) then (no)
+  :refuse - the news category list is the four\nin use and is not extended by the portal (FR-011);
+  stop
+else (yes)
+endif
+:open one database transaction;
 if (the featured flag is set?) then (yes)
-  :clear the featured flag on the previously\nfeatured item - at most one at any moment (CON-013);
+  :clear the featured flag on the previously\nfeatured item, if there is one (CON-013);
 else (no)
+  :A2 - nothing changes about the banner;\na previous featured item stays featured;
 endif
-:store the item as published;
-:write the audit entry - author and timestamp (NFR-001);
+:insert the item as published;
+:insert the audit row in the SAME transaction -\nauthor and timestamp (NFR-001);
+if (both rows written?) then (no)
+  :EX2 - roll back. Nothing is published\nwithout its audit row (R005);
+  stop
+else (yes)
+endif
+:commit;
+
+|Portal|
 :show the published item;
 note right
-  Featuring is a manual flag HR sets: never automatic,
-  no criteria, no dates, no promotion rule (FR-010).
+  A3 - HR wants a change after publishing: the item is
+  edited, not republished (UC-007, FR-003).
+  EX3 - two HR members feature different items at once:
+  the store holds at most one featured item; the second
+  transaction un-features the first (CON-013).
+  Item is never deleted - unpublish hides it (CON-012).
 end note
 stop
 @enduml

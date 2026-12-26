@@ -93,26 +93,28 @@ Priority is MoSCoW. Volatility is assessed on two axes: does this change for Cub
 
 | UC | Area | Name | Primary actor | Source | Priority | Volatility |
 |---|---|---|---|---|---|---|
-| UC-001 | UC01 | Clock in / Clock out | Employee | Source: FR-007 | Must | Medium |
+| UC-001 | UC01 | Clock in / Clock out | Employee | Source: FR-007 | Must | High |
 | UC-002 | UC01 | View own clocking history (current month) | Employee | Source: FR-004 | Must | Low |
-| UC-003 | UC01 | Export monthly clocking report (CSV) | HR staff | Source: FR-005 | Must | Medium |
+| UC-003 | UC01 | Export monthly clocking report (CSV) | HR staff | Source: FR-005 | Must | High |
 | UC-004 | UC01 | Correct or insert a clocking | HR staff | Source: FR-009 | Must | Low |
 | UC-005 | UC02 | Read and filter news | Employee | Source: FR-008 | Must | Low |
 | UC-006 | UC02 | Publish news | HR staff | Source: FR-011 | Must | Low |
 | UC-007 | UC02 | Edit published news | HR staff | Source: FR-003 | Must | Low |
 | UC-008 | UC02 | Unpublish news | HR staff | Source: FR-001 | Must | Low |
 | UC-009 | UC02 | Feature or unfeature news | HR staff | Source: FR-010 | Must | Low |
-| UC-010 | UC03 | Search employee directory | Employee | Source: FR-006 | Must | Medium |
+| UC-010 | UC03 | Search employee directory | Employee | Source: FR-006 | Must | High |
 | UC-011 | UC03 | Assign or clear worker category | HR staff | Source: FR-002 | Must | Low |
 
 ### Volatility notes
 
+The three High use cases are the areas of change the candidate architecture is decomposed on: UC-001 → COMP-002 Clocking Record, UC-003 → COMP-003 Clocking Report, UC-010 → COMP-005 Directory and Person Identity. Every other use case is Low, and each is fixed by a declared constraint.
+
 | UC | Why the volatility is what it is |
 |---|---|
-| UC-001 | The clocking definition is fixed today (CON-006: one pair per employee per calendar day, never crossing midnight) but the offline retry of up to five minutes is the one behaviour whose boundary — a browser-held buffer — is the most likely thing to be revisited. |
-| UC-003 | The column contract is fixed verbatim in FR-005 and the timezone is fixed in CON-004, but the export's format is the artefact most exposed to HR's evolving reporting habit — the place where a change request would arrive first. |
-| UC-010 | The six fields are fixed by CON-002, but which LDAP attributes are actually populated is exactly risk R001 and may differ per office — a volatility the data, not the requirement, carries. |
-| All others | The declared constraint fixes them: the four categories (CON-001), the immutable clocking record (CON-010), the two-level authorization (CON-011), the no-delete news rule (CON-012), the single-featured invariant (CON-013), the descriptive-only category (CON-014). |
+| UC-001 | High. The shape of a clocking day is fixed (CON-006, CON-010), but the retry semantics of the press — a browser-held buffer of up to 5 minutes, and the idempotency of a replayed press — is the decision most likely to be revisited, and it is where R003 and R002 land. The Clocking Record subsystem exists to encapsulate exactly that decision. |
+| UC-003 | High. The column contract is verbatim in FR-005 and the timezone in CON-004, but the export is the artefact most exposed to HR's evolving reporting habit and the first place a change request arrives. R004 carries it. The Clocking Report subsystem exists to encapsulate the contract. |
+| UC-010 | High. The six fields are fixed (CON-002) and the read is live with no cache (R006), but which LDAP attributes are populated differs per office right now — R001 is a volatility the data carries, not the requirement. The Directory and Person Identity subsystem encapsulates the AD boundary and the one local link (CON-016). |
+| All others | Low — the declared constraint fixes them: the four categories (CON-001), the immutable clocking record (CON-010), the two-level authorization (CON-011), the no-delete news rule (CON-012), the single-featured invariant (CON-013), the descriptive-only category (CON-014). |
 
 ### Architecturally significant use cases — detailed in Inception
 
@@ -127,6 +129,16 @@ Inception details 10–20 % of the model. These three force architectural decisi
 ### Declared area tags
 
 The declared scope groups its requirements into three areas it labels `UC01` (clocking), `UC02` (news) and `UC03` (directory). Those are grouping tags of the declared input, not use-case identifiers. The use cases of this model are numbered `UC-001`..`UC-011`; the declared area is carried in the Survey's `Area` column and nowhere else. A reference of the form `UC01` is an area; `UC-001` is a use case.
+
+### Architecturally significant use cases
+
+These three are the use cases the architecture is decomposed on: each one encapsulates an area of change (Volatility: High) and carries a registered risk. The Elaboration use-case specifications detail all eleven; these three are the ones the Designer realizes first.
+
+| UC | What it forces | Encapsulated by |
+|---|---|---|
+| UC-001 | The offline retry and the idempotency of a replayed press (R003, R002), the status-dependent button, the under-1-second response (NFR-002), and the session contract with Keycloak and AD (CON-003). | COMP-002 Clocking Record |
+| UC-003 | The exact eight-column CSV contract, the Europe/Madrid month boundary, the empty-not-zero rule and the Corrected flag (R004) — a read contract whose wrong implementation silently corrupts HR's report. | COMP-003 Clocking Report |
+| UC-010 | A live, read-only LDAP read on every search over 3 offices (R006) with the AD user id → category link joined in (CON-016), under the completeness risk R001. | COMP-005 Directory and Person Identity |
 
 ## Use-Case Specifications
 All eleven use cases are fully specified. The activity diagram FCU-NNN is the flow of events; the text around it carries only what a diagram cannot state — trigger, precondition, postcondition, the rules the flow must honour and the risk it carries.

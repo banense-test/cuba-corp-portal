@@ -501,7 +501,7 @@ end note
 
 ### Use-case realization — UC-003 Export monthly clocking report (SEQ-002)
 
-`CLS-023`, `CLS-024`, `CLS-025`, `CLS-026`, `CLS-028`, `CLS-031` and `CLS-032` are the design classes `ACL-007`, `ACL-008`, `ACL-009`, `ACL-011`, `ACL-013`, `ACL-016` and `ACL-017` become. The `ClockIn` and `ClockOut` cells are rendered by `toLocal` of INT-010 — the stored UTC instant turned into the Europe/Madrid wall-clock time the export states (CON-004).
+`CLS-023`, `CLS-024`, `CLS-025`, `CLS-026`, `CLS-028`, `CLS-031` and `CLS-032` are the design classes `ACL-007`, `ACL-008`, `ACL-009`, `ACL-011`, `ACL-013`, `ACL-016` and `ACL-017` become. The `ClockIn` and `ClockOut` cells are rendered by `toLocal` of INT-010 — the stored UTC instant turned into the Europe/Madrid wall-clock time the export states (CON-004). The export has two entry points (UC-003 A4): the primary screen SCR-06 (`CLS-006` → `CLS-017`) and the HR-only `[Export CSV (HR)]` control of the clocking-history card header on SCR-02 (`CLS-002` → `CLS-013`, which checks `actor.isHr` and delegates to `CLS-017`). Both entries reach the same `IMonthReport.exportCsv` over the same Europe/Madrid month boundary and produce the same eight columns — nothing in the export content changes with the entry point.
 
 ```plantuml
 @startuml
@@ -509,6 +509,8 @@ title SEQ-002 - UC-003 Export monthly clocking report: the eight-column contract
 
 actor "HR staff" as HR
 participant "CLS-006\nClockingReportPage" as PAGE
+participant "CLS-002\nClockingHistoryPage\n(A4 second entry)" as HIST
+participant "CLS-013\nClockingHistoryController\n(A4 second entry)" as HCTRL
 participant "CLS-017\nClockingReportController" as CTRL
 participant "CLS-023\nMonthReportService\nIMonthReport" as SVC
 participant "CLS-032\nCorporateClock\nICorporateClock" as CLK
@@ -534,9 +536,22 @@ SVC --> CTRL : MonthReport
 CTRL --> PAGE : the month table
 PAGE --> HR : one line per employee per day with a clocking
 
-== the export ==
-HR -> PAGE : presses [Export CSV]
-PAGE -> CTRL : exportCsv(yearMonth)
+== the export - two entry points, one export (UC-003 A4) ==
+alt entry point A - the clocking report screen SCR-06, the primary screen
+  HR -> PAGE : presses [Export CSV]
+  PAGE -> CTRL : exportCsv(yearMonth)
+else entry point B - the HR-only [Export CSV (HR)] control of the clocking-history card header, SCR-02 (UC-002 A4)
+  HR -> HIST : presses [Export CSV (HR)] in the card header
+  HIST -> HCTRL : exportCsv(currentMonth) - the month the card names
+  HCTRL -> HCTRL : require(actor.isHr) - CON-011, checked here and not\nonly by hiding the control
+  HCTRL -> CTRL : exportCsv(yearMonth)
+  note right of HCTRL
+    UC-003 A4: the same FR-005 export - the same eight columns,
+    in the same order, over the same Europe/Madrid month boundary.
+    The month exported is the month the clocking-history card names.
+    SCR-06 remains the primary screen of the use case.
+  end note
+end
 CTRL -> SVC : exportCsv(yearMonth)
 SVC -> DIR : resolveNames(employeeIds) : Map of adUserId to FullName
 DIR -> LDAP : resolveNames(ids)
@@ -547,6 +562,7 @@ alt Active Directory does not answer - UC-003 A3
   DIR --> SVC : DirectoryUnavailable
   SVC --> CTRL : DirectoryUnavailable
   CTRL --> PAGE : "the export could not be produced"
+  CTRL --> HIST : the same refusal when entry point B asked for it
   PAGE --> HR : refusal - no local copy exists to fall back on (CON-002)
 else Active Directory answers
   AD --> LDAP : name per user id
@@ -1112,7 +1128,7 @@ end note
 
 ### Use-case realization — UC-002 View own clocking history (SEQ-008)
 
-The employee's own month, read from the session identity only. `CLS-013` is the controller; the design class is `CLS-019` on `INT-001`'s `ownMonth`. Three declared paths of the Use-Case Model are carried here as branches: EX1 (the store cannot be read), EX3 (a day holding more than one pair is shown as recorded), and the display conversion `toLocal` of INT-010 that turns the stored UTC instant into the Europe/Madrid wall-clock time the row renders.
+The employee's own month, read from the session identity only. `CLS-013` is the controller; the design class is `CLS-019` on `INT-001`'s `ownMonth`. Five declared paths of the Use-Case Model are carried here as branches: EX1 (the store cannot be read), EX3 (a day holding more than one pair is shown as recorded), A4 (an HR actor's card header additionally renders the `[Export CSV (HR)]` control — a second entry point into UC-003's export, realized at SEQ-002 entry point B), and the display conversion `toLocal` of INT-010 that turns the stored UTC instant into the Europe/Madrid wall-clock time the row renders.
 
 ```plantuml
 @startuml
@@ -1172,6 +1188,24 @@ else the store answers
       end note
     end
   end
+end
+
+== the export control on this card - UC-002 A4, HR AD group only ==
+alt the actor belongs to the HR AD group - UC-002 A4
+  CTRL -> PAGE : render the [Export CSV (HR)] control in the\nclocking-history card header (UC-003 A4, FR-005)
+  PAGE --> EMP : the control sits in the card header, beside the month title
+  note right of PAGE
+    UC-002 A4: for a member of the HR AD group the card header also
+    renders [Export CSV (HR)] - a second entry point into UC-003's
+    FR-005 export over the month this card names. The card's own table
+    is unchanged: own clockings, current month only. The press and the
+    eight-column export it produces are SEQ-002, entry point B.
+    Hiding the control is not the check - CLS-013 checks actor.isHr
+    again on the press (CON-011).
+  end note
+else the actor is an employee
+  CTRL -> PAGE : no export control renders
+  PAGE --> EMP : the card header shows the month title only
 end
 
 note over PAGE

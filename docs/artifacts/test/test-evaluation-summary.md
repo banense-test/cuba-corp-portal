@@ -185,11 +185,14 @@ package "Exists in the repository" {
   component ".github/workflows/ci.yml\njob build, job Test\nwindows-latest, dotnet 10.0.x" as CI
   component "CI job Test\ndiscovers every tests/**/*.csproj by name\nand runs dotnet run --project" as CITEST
   component "tests/ xunit.v3 MTP executables\nrun via dotnet run; VSTest path rejected\non .NET 10 SDK" as TESTS
-  component "Run 51934064508 on main\nbuild and test job" as RUN
+  component "main at run 51960603471\ncommit 3bf724b8 - success\n(the CI signal of this iteration)" as RUN
+  component "main at run 51941776330\ncommit db667416 - success\nthe build Issue #6 is raised against" as RUN1
 }
 
-package "Needed by the architecture measures" {
-  component "A product entry point that reaches\nthe mechanism under test\nImplementation Model#F3, #F4" as NEED0
+package "Needed before a measure can be taken" {
+  component "PR #1 merged to the integration line\nrework of Issue #6 - assigned:implementer" as NEED0
+  component "the pressId of a press carried by the\nclocking card to the server\nImplementation Model#F8" as NEED0A
+  component "a PostgreSQL 18 service in the CI\ntest job and CUBA_PORTAL_TEST_POSTGRES\nIssue #10, Implementation Model#F10" as NEED0B
   component "PostgreSQL 18 instance the tests reach\nNFR-004, major pinned, patch floats" as NEED1
   component "OIDC session against the registered\nKeycloak client, credentials held (CON-003)" as NEED2
   component "Read-only Active Directory path\nto the three offices (CON-002, R001)" as NEED3
@@ -200,23 +203,29 @@ package "Needed by the architecture measures" {
 CI --> CITEST : job Test, needs build
 CITEST --> TESTS : discovers by name
 RUN --> CI
+RUN1 --> CI
 
-NEED1 --> NEED0
 NEED2 --> NEED0
 NEED3 --> NEED0
 NEED4 --> NEED0
 NEED5 --> NEED0
+NEED1 --> NEED0B
+NEED0A --> NEED0
+NEED0B --> NEED0
 NEED0 --> TESTS
 
 note right of NEED0
-  Until a product path reaches the mechanism, the measure
-  cannot be taken: a test over code no product path calls
-  proves nothing about the running portal.
+  On main the product still serves no declared
+  function: Program.cs and Index.cshtml.cs carry the
+  blobs Issue #6 quotes. A test over code no product
+  path calls proves nothing about the running portal.
 end note
 note bottom of NEED1
   Integration against a real PostgreSQL 18, not an in-memory
   substitute: CON-006, CON-010 and CON-013 are held by the
-  store (SAD Process View, Design Model).
+  store (SAD Process View, Design Model). Issue #10: no
+  PostgreSQL service is provisioned in the CI test job, so the
+  integration cases report Skipped on every run.
 end note
 @enduml
 ```
@@ -224,8 +233,9 @@ end note
 | Resource | Why the mission needs it | Constraint it carries | Owner |
 |---|---|---|---|
 | CI pipeline `.github/workflows/ci.yml`, job Test | The only place a test result becomes a quality signal; runs on push and pull request across all branch families | xunit.v3 Microsoft.Testing.Platform executables run with `dotnet run`; a new project under `tests/` is picked up by the name discovery, with no manifest edit | Integrator |
-| A product entry point reaching the mechanism under test | Every architecture measure is taken against the running product, not against a class no call path reaches | `Implementation Model#F3`, `Implementation Model#F4` record the gap; it is the Implementer's rework on PR #1 | Implementer |
-| A PostgreSQL 18 instance the tests can reach | Three declared invariants are held by the store, so they are tested against a real store | NFR-004 major 18, patch floats; no in-memory substitute holds a store-level invariant | Integrator, on the estate STK-004 operates |
+| A product entry point reaching the mechanism under test | Every architecture measure is taken against the running product, not against a class no call path reaches | On `main` the product still serves no declared function (`Issue #6`, `severity:blocker`; `Program.cs` blob 67c73e11, `Index.cshtml.cs` blob 472cd8fd). It is the Implementer's rework on PR #1 | Implementer |
+| A pressId carried from the clocking card to the server | The R003 measure is a replayed press with the same key; a server-minted key never repeats | `Implementation Model#F8` — `OnPostPressAsync` mints `Guid.NewGuid()` per press and no screen emits a pressId, so the browser-held retry of the declared scope is not on the product path | Implementer |
+| A PostgreSQL 18 service provisioned in the CI test job | The three store-held invariants and the export contract are measured against a real store inside CI, not only locally | `Issue #10` (`cr:new`) — `CUBA_PORTAL_TEST_POSTGRES` is unset in CI, so the integration cases report Skipped on every run (`Implementation Model#F10`). NFR-004 major 18, patch floats | Integrator |
 | The registered Keycloak OIDC client | Every use case runs inside an authenticated session; the authorization cases need both levels (CON-011) | Client already registered, credentials with the development team (CON-003) — login testable from day one, no gate | Development team |
 | A read-only Active Directory path from the test | R001 and R006 are confronted only against the real directory | Read-only; no write-back, no local copy (CON-002) | Infrastructure (STK-004) |
 | A Chrome or Edge browser on the corporate network | NFR-002 is measured end to end as the employee experiences it, including the clocking page's script | CON-015, CON-007; no separate test environment is declared — the measurement is taken on the estate the portal runs on (CON-005) | Deployment Manager, Test Analyst |

@@ -138,41 +138,42 @@ end note
 ```
 
 ## Test Summary
-No architecture measure has been taken in Elaboration 1: no product path reaches the mechanisms the iteration's risks turn on. This section records, per measure, why it is not taken, the element the product does not reach, and the stage that takes it.
+No architecture measure has a recorded result yet: the mechanisms reached the iteration's integration line with PR #14, and the first CI run that executes the store against PostgreSQL 18 fails twelve integration cases before their assertions (`Issue #16`). This section records, per measure, why it is not taken, the element the product does not reach, and the stage that takes it.
 
 ### Testability per declared requirement
 
-Each requirement carries the element the architecture places it in and the state of its coverage by a measure in this iteration. Volatility is the Use-Case Model's, carried unchanged. Every requirement is blocked by the same record: `Issue #6` — on `main` no entry point reaches any use case.
+Each requirement carries the element the architecture places it in and the state of its coverage by a measure. Volatility is the Use-Case Model's, carried unchanged.
 
-| Requirement | Testable | Element under test | What closes it | Coverage in Elaboration 1 |
+| Requirement | Testable | Element under test | What closes it | Coverage |
 |---|---|---|---|---|
-| FR-001 Unpublish news | Yes | COMP-004, COMP-006 — `INT-004 unpublish` | An unpublished item leaves the employee list and its record still exists, with the audit row carrying author and timestamp (CON-012, NFR-001) | No measure taken — no route reaches `INewsEditorial` on `main` (`Issue #6`) |
-| FR-002 Assign or clear worker category | Yes | COMP-005, COMP-006 — `INT-006 assign`, `clear` | One of the four declared categories assigned or cleared; the audit row carries who and when; the link holds the AD user id and the category and nothing else (CON-001, CON-016) | No measure taken — no route reaches the category action (`Issue #6`); `Implementation Model#F2` records that no test constructs `CategoryLinkRepository` |
-| FR-003 Edit published news | Yes | COMP-004, COMP-006 — `INT-004 edit` | An edit lands without republishing, its audit row carries who and when, and an unpublished item cannot be edited (`Implementation Model#F5`, closed) | No measure taken — `Issue #6` |
-| FR-004 View current-month clocking history | Yes | COMP-002, COMP-001 — `INT-001 ownMonth` | An employee sees their own clockings for the current month and no other employee's; a missing clock-out shows empty, not zero | No measure taken — no route reaches `ownMonth` on `main` (`Issue #6`) |
-| FR-005 Export monthly clocking report (CSV) | Yes — the contract is the test | COMP-003, COMP-009 — `INT-002 exportCsv`, `INT-010 monthBoundary` | The eight columns in the declared order; the Europe/Madrid month boundary; no row for a day with no clocking; ClockOut and HoursWorked empty, never zero; Corrected Y or N (CON-004, CON-008). R004 | Measure bound, not taken. `Implementation Model#F2` records the contract is asserted against the in-memory fake only, and `Issue #10` that the PostgreSQL cases skip in CI |
+| FR-001 Unpublish news | Yes | COMP-004, COMP-006 — `INT-004 unpublish` | An unpublished item leaves the employee list and its record still exists, with the audit row carrying author and timestamp (CON-012, NFR-001) | Not measured — the entry point is on `iteration/E3` (PR #14); the store cases fail before their assertion (`Issue #16`) |
+| FR-002 Assign or clear worker category | Yes | COMP-005, COMP-006 — `INT-006 assign`, `clear` | One of the four declared categories assigned or cleared; the audit row carries who and when; the link holds the AD user id and the category and nothing else (CON-001, CON-016) | Not measured — the store cases fail before their assertion (`Issue #16`); `Implementation Model#F11` records that the `[Worker categories]` entry opens no distinct state |
+| FR-003 Edit published news | Yes | COMP-004, COMP-006 — `INT-004 edit` | An edit lands without republishing, its audit row carries who and when, and an unpublished item cannot be edited (`Implementation Model#F5`, closed) | Not measured — `Issue #16` |
+| FR-004 View current-month clocking history | Yes | COMP-002, COMP-001 — `INT-001 ownMonth` | An employee sees their own clockings for the current month and no other employee's; a missing clock-out shows empty, not zero | Not measured — the page exists on `iteration/E3`; no measure has executed it |
+| FR-005 Export monthly clocking report (CSV) | Yes — the contract is the test | COMP-003, COMP-009 — `INT-002 exportCsv`, `INT-010 monthBoundary` | The eight columns in the declared order; the Europe/Madrid month boundary; no row for a day with no clocking; ClockOut and HoursWorked empty, never zero; Corrected Y or N (CON-004, CON-008). R004 | Measure bound, not taken. The export contract is now asserted against PostgreSQL (`Implementation Model#F2` closed); those cases fail at the fixture before their assertion (`Issue #16`) |
 | FR-006 Search employee directory | Yes, conditional on R001 | COMP-005, COMP-001 — `INT-005 search`, `INT-006 forUserIds` | Search by name, department or office returns the six AD fields plus the category; the six fields are read-only and no local copy exists; an employee with no category is listed with the column blank (CON-002, CON-009, CON-014) | Measure bound, not taken. An empty attribute is an AD data question, never a test failure of the read |
-| FR-007 Clock in and clock out | Yes | COMP-002, COMP-008, COMP-009 — `INT-001 press`, `INT-009` | The button reflects the status; a press records the exact time and confirms; a press on a complete day is refused (CON-006); a press replayed with the same pressId records one row (R003); the response is under 1 s (NFR-002) | Measure bound, not taken. `Implementation Model#F8` records that `OnPostPressAsync` mints a fresh GUID per press, so no screen carries the pressId |
-| FR-008 Read and filter news | Yes | COMP-004 — `INT-003 list`, `featured` | News newest first, filtered by the four categories, the featured item in a banner when one is featured, read-only for employees | No measure taken — `Issue #6`. Both category filters now refuse an unparseable value with 400 (`Implementation Model#F6`, closed) |
-| FR-009 Correct or insert a clocking (HR) | Yes | COMP-002, COMP-006 — `INT-001 correct`, `INT-007 append` | Only an HR session can correct or insert; the original row is never updated and never deleted; the appended record carries who, when, the previous value and a free-text reason (CON-010, NFR-001) | Measure bound, not taken — no route reaches the correction on `main` (`Issue #6`) |
-| FR-010 Feature or unfeature news | Yes | COMP-004, COMP-008 — `INT-004 setFeatured`, `INT-009` | At most one item featured wherever the change comes from; featuring one un-features the previous; un-featuring leaves no banner; no rule features an item by itself (CON-013) | No measure taken — `Issue #6` |
-| FR-011 Publish news | Yes | COMP-004, COMP-006 — `INT-004 publish` | HR publishes title, body, date and one of the four categories; the publication carries author and timestamp (NFR-001) | No measure taken — `Issue #6` |
-| NFR-001 Audit trail | Yes — read from the database | COMP-006, COMP-008 — `INT-007 append` | Each of the five audited writes leaves its audit row; a clocking correction keeps who, when, previous value and reason; the trail is read directly from the store because no in-portal screen exists | Measure bound, not taken (R005) — `Issue #10` reports the audit integration cases skip in CI |
+| FR-007 Clock in and clock out | Yes | COMP-002, COMP-008, COMP-009 — `INT-001 press`, `INT-009` | The button reflects the status; a press records the exact time and confirms; a press on a complete day is refused (CON-006); a press replayed with the same pressId records one row (R003); the response is under 1 s (NFR-002) | Measure bound, not taken. `Implementation Model#F8` is closed — the clocking card now generates the `pressId` once per press and posts it unchanged on a retry; the store cases fail before their assertion (`Issue #16`) |
+| FR-008 Read and filter news | Yes | COMP-004 — `INT-003 list`, `featured` | News newest first, filtered by the four categories, the featured item in a banner when one is featured, read-only for employees | Not measured — `Issue #16`. Both category filters refuse an unparseable value with 400 (`Implementation Model#F6`, closed) |
+| FR-009 Correct or insert a clocking (HR) | Yes | COMP-002, COMP-006 — `INT-001 correct`, `INT-007 append` | Only an HR session can correct or insert; the original row is never updated and never deleted; the appended record carries who, when, the previous value and a free-text reason (CON-010, NFR-001) | Measure bound, not taken — the entry point is on `iteration/E3`; the store cases fail before their assertion (`Issue #16`) |
+| FR-010 Feature or unfeature news | Yes | COMP-004, COMP-008 — `INT-004 setFeatured`, `INT-009` | At most one item featured wherever the change comes from; featuring one un-features the previous; un-featuring leaves no banner; no rule features an item by itself (CON-013) | Not measured — `Issue #16` |
+| FR-011 Publish news | Yes | COMP-004, COMP-006 — `INT-004 publish` | HR publishes title, body, date and one of the four categories; the publication carries author and timestamp (NFR-001) | Not measured — `Issue #16` |
+| NFR-001 Audit trail | Yes — read from the database | COMP-006, COMP-008 — `INT-007 append` | Each of the five audited writes leaves its audit row; a clocking correction keeps who, when, previous value and reason; the trail is read directly from the store because no in-portal screen exists | Measure bound, not taken (R005) — the PostgreSQL service is provisioned and the cases execute with 0 Skipped; they fail at the fixture (`Issue #16`) |
 | NFR-002 Performance | Yes — end-to-end measure | COMP-001, COMP-005, COMP-003 — `INT-005`, `INT-002` | Page load under 3 s and clocking response under 1 s, measured from the browser's request to the page displayed and usable, including the clocking page's script, on the corporate network | Measure bound, not taken (R006) |
-| NFR-003 Availability | Yes — inside the declared window | COMP-001, COMP-008 | Portal available Monday–Friday 07:00–19:00 with fault tolerance inside the corporate network; 24/7 is not a criterion and is not tested as one | Not measured this iteration; taken in Transition on the estate Infrastructure operates |
-| NFR-004 PostgreSQL 18 | Yes — declared as deployed | COMP-008 — `INT-009` | The deployed data store reports major version 18, patch level floating; no other major is accepted | Not measured this iteration: the integration measures of R003 and R005 need it and neither has run |
+| NFR-003 Availability | Yes — inside the declared window | COMP-001, COMP-008 | Portal available Monday–Friday 07:00–19:00 with fault tolerance inside the corporate network; 24/7 is not a criterion and is not tested as one | Not measured — taken in Transition on the estate Infrastructure operates |
+| NFR-004 PostgreSQL 18 | Yes — declared as deployed | COMP-008 — `INT-009` | The deployed data store reports major version 18, patch level floating; no other major is accepted | Not measured: the pipeline now provisions the PostgreSQL 18 service container; the cases that would assert it fail at the fixture (`Issue #16`) |
 
 ### Testing risks — what a test can confront and what no test confronts
 
-Rows are in the Risk List's Scoring order — the two High risks first, R008 and R003 — and the scores are cited from the Risk List, which owns them. No count of High risks is restated here.
+Rows are in the Risk List's Scoring order — the three Highest-exposure risks first: R008, R003, R005. The scores are cited from the Risk List, which owns them; no count of High risks is restated here.
 
 | Risk | The measure that confronts it | Element under test | What closes it |
 |---|---|---|---|
-| R008 (P4 × I4 = 16, High) | Confronted by no test | — | The rework of PR #1 (`Issue #6`) and the idempotent solution sync (`Issue #2`), then the five architecture measures below. A test retires it only by unblocking the measures, never by itself |
-| R003 (P3 × I5 = 15, High) | A press replayed with the same pressId inside the 5-minute window records one row, including two requests in flight at once (UC-001 A1) | COMP-002, COMP-008 — `CLS-022 PressKey`, `CLS-039 PortalDataStore` | The unique key on (adUserId, workDate, pressId) holds; a test shows one row. `Implementation Model#F8` records that `IndexModel.OnPostPressAsync` mints a fresh GUID per press, so no screen carries the pressId on the product path |
-| R005 (P2 × I5 = 10, Significant) | Each of the five audited writes leaves its audit row, and an audit row that cannot be written rolls the write back | COMP-006 — `CLS-035 AuditedWriteService`, `INT-007` | A test per audited write finds its audit row; the rollback case leaves the audited record unchanged. `Implementation Model#F2` records that no test constructs `NewsStore` or `CategoryLinkRepository`, and `Implementation Model#F10` records that the PostgreSQL integration cases skip in CI (`Issue #10`) |
+| R008 (P5 × I4 = 20, High) | Confronted by no test | — | The rework that landed with PR #14 and the iteration-close merge, then the five architecture measures below. A test retires it only by unblocking the measures, never by itself |
+| R003 (P3 × I5 = 15, High) | A press replayed with the same pressId inside the 5-minute window records one row, including two requests in flight at once (UC-001 A1) | COMP-002, COMP-008 — `CLS-022 PressKey`, `CLS-039 PortalDataStore` | The unique key on (adUserId, workDate, pressId) holds; a test shows one row. `Implementation Model#F8` is closed — the press key now reaches the server from the clocking card; the store cases fail before their assertion (`Issue #16`) |
+| R005 (P2 × I5 = 10, Significant) | Each of the five audited writes leaves its audit row, and an audit row that cannot be written rolls the write back | COMP-006 — `CLS-035 AuditedWriteService`, `INT-007` | A test per audited write finds its audit row; the rollback case leaves the audited record unchanged. `Implementation Model#F2` is closed — `NewsStore`, `CategoryLinkRepository` and the Pages layer now carry tests; those cases fail at the fixture (`Issue #16`) |
+| R009 (P3 × I3 = 9, Significant) | The store cases execute in CI instead of reporting Skipped | `.github/workflows/ci.yml` — the `test` job, `postgres:18` service container, `CUBA_PORTAL_TEST_POSTGRES` | The CI `test` job provisions the service and exports the variable (`Issue #10`, `Issue #19`): CI run 52006393640 executes 135 cases with 0 Skipped. The cause is removed; what remains is `Issue #16` |
 | R001 (P3 × I3 = 9, Significant, accepted under the Riskpolicy grant) | The live LDAP read exercised against the three offices | COMP-005 — `CLS-031 LdapPersonDirectory` | The attributes AD actually holds are recorded; a gap is an AD data question to STK-004, never a local copy |
-| R004 (P3 × I3 = 9, Significant) | The FR-005 contract: column order, Europe/Madrid month boundary, empty-not-zero, Corrected Y or N | COMP-003, COMP-009 — `CLS-023 MonthReportService`, `CLS-025 ReportRow`, `CLS-032 CorporateClock` | The boundary and empty-not-zero tests pass against the specified contract. `Implementation Model#F2` records that the export contract is asserted against the in-memory fake only, not against PostgreSQL |
+| R004 (P3 × I3 = 9, Significant) | The FR-005 contract: column order, Europe/Madrid month boundary, empty-not-zero, Corrected Y or N | COMP-003, COMP-009 — `CLS-023 MonthReportService`, `CLS-025 ReportRow`, `CLS-032 CorporateClock` | The boundary and empty-not-zero tests pass against the specified contract. `Implementation Model#F2` is closed — the contract is asserted against PostgreSQL; those cases fail at the fixture (`Issue #16`) |
 | R006 (P3 × I3 = 9, Significant) | The directory page load measured end to end against 3 s | COMP-001, COMP-005 — `INT-005`, `CLS-031` | The end-to-end measurement is reported in the Iteration Assessment, in Chrome or Edge on the corporate estate (CON-015) |
 | R007 (P2 × I4 = 8, Moderate) | Confronted by no test | — | Queue time at the milestone, measured in the Iteration Assessment |
 | R002 (P3 × I2 = 6, Moderate) | Confronted by no test | — | Adoption is measured after first release against BG-001 |
@@ -186,60 +187,60 @@ skinparam componentStyle rectangle
 title Test infrastructure for the architecture measures - what the repository holds, what each measure needs
 
 package "Exists in the repository" {
-  component ".github/workflows/ci.yml\njob build, job Test\nwindows-latest, dotnet 10.0.x" as CI
+  component ".github/workflows/ci.yml\njob build: windows-latest, dotnet 10.0.x\njob Test: ubuntu-latest, postgres:18 service container,\nCUBA_PORTAL_TEST_POSTGRES exported (Issue #19, Issue #10)" as CI
   component "CI job Test\ndiscovers every tests/**/*.csproj by name\nand runs dotnet run --project" as CITEST
   component "tests/ xunit.v3 MTP executables\nrun via dotnet run; VSTest path rejected\non .NET 10 SDK" as TESTS
-  component "main at run 51960603471\ncommit 3bf724b8 - success\n(the CI signal of this iteration)" as RUN
-  component "main at run 51941776330\ncommit db667416 - success\nthe build Issue #6 is raised against" as RUN1
+  component "main at run 51961594495\ncommit b36ad169 - success\nthe head of main the repository reports" as RUN
+  component "iteration/E3 at run 52006393640\ncommit b83e3182 - failure\n135 executed, 12 failed, 0 skipped (Issue #16)" as RUN3
+  component "iteration/E3 carries PR #14\nreview 6516640719 APPROVED\nthe mechanisms reached the integration line" as PR14
 }
 
 package "Needed before a measure can be taken" {
-  component "PR #1 merged to the integration line\nrework of Issue #6 - assigned:implementer" as NEED0
-  component "the pressId of a press carried by the\nclocking card to the server\nImplementation Model#F8" as NEED0A
-  component "a PostgreSQL 18 service in the CI\ntest job and CUBA_PORTAL_TEST_POSTGRES\nIssue #10, Implementation Model#F10" as NEED0B
-  component "PostgreSQL 18 instance the tests reach\nNFR-004, major pinned, patch floats" as NEED1
-  component "OIDC session against the registered\nKeycloak client, credentials held (CON-003)" as NEED2
-  component "Read-only Active Directory path\nto the three offices (CON-002, R001)" as NEED3
-  component "Chrome or Edge on the corporate network\nfor the NFR-002 end-to-end measure (CON-015)" as NEED4
-  component "An injected time source at the\nEurope/Madrid boundary (CON-004)" as NEED5
+  component "the integration fixture repaired\nPostgresTestDatabase.PrepareAsync -\nschema apply and TRUNCATE (Issue #16)" as NEED0
+  component "the iteration-close PR merged and the\nbaseline tagged - PR #17, open (Issue #16)" as NEED1
+  component "PostgreSQL 18 instance the tests reach\nNFR-004, major pinned, patch floats" as NEED2
+  component "OIDC session against the registered\nKeycloak client, credentials held (CON-003)" as NEED3
+  component "Read-only Active Directory path\nto the three offices (CON-002, R001)" as NEED4
+  component "Chrome or Edge on the corporate network\nfor the NFR-002 end-to-end measure (CON-015)" as NEED5
+  component "An injected time source at the\nEurope/Madrid boundary (CON-004)" as NEED6
 }
 
 CI --> CITEST : job Test, needs build
 CITEST --> TESTS : discovers by name
 RUN --> CI
-RUN1 --> CI
+RUN3 --> CI
+PR14 --> RUN3
 
 NEED2 --> NEED0
-NEED3 --> NEED0
-NEED4 --> NEED0
-NEED5 --> NEED0
-NEED1 --> NEED0B
-NEED0A --> NEED0
-NEED0B --> NEED0
-NEED0 --> TESTS
+NEED0 --> NEED1
+NEED3 --> NEED1
+NEED4 --> NEED1
+NEED5 --> NEED1
+NEED6 --> NEED1
+NEED1 --> TESTS
 
-note right of NEED0
-  On main the product still serves no declared
-  function: Program.cs and Index.cshtml.cs carry the
-  blobs Issue #6 quotes. A test over code no product
-  path calls proves nothing about the running portal.
+note right of RUN3
+  The first CI run that has executed a store against
+  PostgreSQL 18: the service starts, the variable is
+  exported and every case runs instead of reporting
+  Skipped. Twelve fail at the fixture (Issue #16).
 end note
-note bottom of NEED1
-  Integration against a real PostgreSQL 18, not an in-memory
-  substitute: CON-006, CON-010 and CON-013 are held by the
-  store (SAD Process View, Design Model). Issue #10: no
-  PostgreSQL service is provisioned in the CI test job, so the
-  integration cases report Skipped on every run.
+note bottom of RUN
+  On main the product still serves no declared function
+  (Issue #6): Program.cs blob 67c73e11 maps /healthz only
+  and registers no authentication. A green build of a host
+  that serves no declared function is not a quality signal
+  for the mission.
 end note
 @enduml
 ```
 
 | Resource | Why the mission needs it | Constraint it carries | Owner |
 |---|---|---|---|
-| CI pipeline `.github/workflows/ci.yml`, job Test | The only place a test result becomes a quality signal; runs on push and pull request across all branch families | xunit.v3 Microsoft.Testing.Platform executables run with `dotnet run`; a new project under `tests/` is picked up by the name discovery, with no manifest edit | Integrator |
-| A product entry point reaching the mechanism under test | Every architecture measure is taken against the running product, not against a class no call path reaches | On `main` the product still serves no declared function (`Issue #6`, `severity:blocker`; `Program.cs` blob 67c73e11, `Index.cshtml.cs` blob 472cd8fd). It is the Implementer's rework on PR #1 | Implementer |
-| A pressId carried from the clocking card to the server | The R003 measure is a replayed press with the same key; a server-minted key never repeats | `Implementation Model#F8` — `OnPostPressAsync` mints `Guid.NewGuid()` per press and no screen emits a pressId, so the browser-held retry of the declared scope is not on the product path | Implementer |
-| A PostgreSQL 18 service provisioned in the CI test job | The three store-held invariants and the export contract are measured against a real store inside CI, not only locally | `Issue #10` (`cr:new`) — `CUBA_PORTAL_TEST_POSTGRES` is unset in CI, so the integration cases report Skipped on every run (`Implementation Model#F10`). NFR-004 major 18, patch floats | Integrator |
+| CI pipeline `.github/workflows/ci.yml`, job Test | The only place a test result becomes a quality signal; runs on push and pull request across all branch families | xunit.v3 Microsoft.Testing.Platform executables run with `dotnet run`; a new project under `tests/` is picked up by the name discovery, with no manifest edit. The `build` job runs on `windows-latest`, the `test` job on `ubuntu-latest` with a `postgres:18` service container (`Issue #19`) | Integrator |
+| A product entry point reaching the mechanism under test | Every architecture measure is taken against the running product, not against a class no call path reaches | The mechanisms are on `iteration/E3` through PR #14 (review 6516640719 APPROVED). `Issue #6` remains open: `main` still serves no declared function (`Program.cs` blob 67c73e11) | Implementer, Integrator |
+| A working integration fixture | The store cases must reach their assertion before they can be a measure | `Issue #16` (`severity:blocker`, `integration-regression`): the schema apply and `TRUNCATE` in `PostgresTestDatabase.PrepareAsync` fail, and `PostgresClockingStoreTests` fails with them — 12 of 135 cases on CI run 52006393640 | Implementer |
+| A PostgreSQL 18 service provisioned in the CI test job | The three store-held invariants and the export contract are measured against a real store inside CI, not only locally | Provisioned (`Issue #10`, `Issue #19`): `CUBA_PORTAL_TEST_POSTGRES` is exported and the integration cases execute with 0 Skipped. NFR-004 major 18, patch floats | Integrator |
 | The registered Keycloak OIDC client | Every use case runs inside an authenticated session; the authorization cases need both levels (CON-011) | Client already registered, credentials with the development team (CON-003) — login testable from day one, no gate | Development team |
 | A read-only Active Directory path from the test | R001 and R006 are confronted only against the real directory | Read-only; no write-back, no local copy (CON-002) | Infrastructure (STK-004) |
 | A Chrome or Edge browser on the corporate network | NFR-002 is measured end to end as the employee experiences it, including the clocking page's script | CON-015, CON-007; no separate test environment is declared — the measurement is taken on the estate the portal runs on (CON-005) | Deployment Manager, Test Analyst |
@@ -249,13 +250,13 @@ end note
 
 | Measure | Risk | State | What blocks it | Stage that takes it |
 |---|---|---|---|---|
-| Replayed press records one row (UC-001 A1) | R003 | Not taken | `Issue #6` (`severity:blocker`, `priority:critical`): on `main` the product serves no declared function — `Program.cs` blob 67c73e11 maps `/healthz` only and registers no authentication, `Index.cshtml.cs` blob 472cd8fd has an empty `OnGet()`. On PR #1 additionally `Implementation Model#F8` records that `OnPostPressAsync` mints `Guid.NewGuid()` per press, so the press key does not reach the server twice; `Implementation Model#F2` records the PostgreSQL cases assert it against the store and `Issue #10` that they skip in CI | Elaboration 2, Tester — Architecture Test Execution, once the rework of PR #1 (`Issue #6`) and the CI PostgreSQL service (`Issue #10`) land |
-| Five audited writes, five audit rows; a failed audit row rolls the write back | R005 | Not taken | `Issue #6` — no route on `main` reaches the news editorial or the clocking-correction operations; on PR #1 `Implementation Model#F2` records that no test constructs `NewsStore` or `CategoryLinkRepository` and that the Pages layer is not compiled into the test project; `Issue #10` — the integration cases skip in CI | Elaboration 2, Tester |
-| FR-005 export contract, month boundary, empty not zero | R004 | Not taken | `Issue #6` — no route on `main` reaches the export; on PR #1 `Implementation Model#F2` records the contract is asserted against the in-memory fake only; `Issue #10` | Elaboration 2, Tester |
-| Directory page load end to end against NFR-002 | R006 | Not taken | `Issue #6` — the directory has no entry point on `main`; the measurement needs a corporate browser on the estate Infrastructure operates (CON-005, CON-015) | Elaboration 2, Tester |
-| Live LDAP read across the three offices | R001 | Not taken | `Issue #6` — the directory read has no entry point on `main`; the read is read-only and reachable (CON-002, CON-003) | Elaboration 2, Tester |
+| Replayed press records one row (UC-001 A1) | R003 | Not taken | `Issue #16` (`severity:blocker`, `integration-regression`): the CI run on `iteration/E3` (52006393640, `b83e3182`) executes 135 cases with 0 Skipped and fails 12 at the integration fixture — `PostgresTestDatabase.PrepareAsync` schema apply and `TRUNCATE`, and `PostgresClockingStoreTests`. The assertion the measure needs is never reached. `Implementation Model#F8` is closed: the clocking card now generates the `pressId` once per press and posts it unchanged on a retry | Tester — Architecture Test Execution, once the fixture is repaired (`Issue #16`) |
+| Five audited writes, five audit rows; a failed audit row rolls the write back | R005 | Not taken | `Issue #16` — the store cases fail at the fixture before their assertion; `Implementation Model#F2` is closed (`NewsStore`, `CategoryLinkRepository` and the Pages layer now carry tests) | Tester — Architecture Test Execution |
+| FR-005 export contract, month boundary, empty not zero | R004 | Not taken | `Issue #16` — the export contract is now asserted against PostgreSQL (`Implementation Model#F2` closed) and fails at the fixture | Tester — Architecture Test Execution |
+| Directory page load end to end against NFR-002 | R006 | Not taken | No measurement has run: the directory entry point is on `iteration/E3` (PR #14) and the end-to-end measurement needs a corporate browser on the estate Infrastructure operates (CON-005, CON-015) | Tester — Architecture Test Execution |
+| Live LDAP read across the three offices | R001 | Not taken | No live read has been exercised: the directory read is on `iteration/E3` and the read is read-only and reachable (CON-002, CON-003) | Tester — Architecture Test Execution |
 
-No measure is recorded as passed and none as failed. On `main` the product still serves no declared function: `Issue #6` stands and the two blobs it quotes are unchanged at run 51960603471 (`3bf724b8`). The CI build of this project is green on `main` — a green build of a host that serves no declared function is not a quality signal for the mission. `R008` (P4 × I4 = 16, High) is the risk this outcome carries, and it is confronted by no test: it closes on the rework of PR #1 (`Issue #6`) and the idempotent solution sync (`Issue #2`), then on the five measures above.
+No measure is recorded as passed and none as failed. A measure not taken is not a measure passed, and a case that fails in its own fixture is not a verdict on the invariant it carries. `R008` (P5 × I4 = 20, High) is the risk this outcome carries, and it is confronted by no test: it closes on the iteration-close merge and on the five measures above. The CI build on `main` is green at run 51961594495 (`b36ad169`) over a host that serves no declared function; the CI build on `iteration/E3` is red at run 52006393640 (`b83e3182`) over the mechanisms now integrated there. Neither green nor red is a measure.
 
 ## Defects and Incidents
 The defect data of this section is the issue tracker, the code review and the CI signal, read this iteration. No measure has executed, so no defect has been raised by a failing measure; the records below are what the tracker and the review hold. The tracker is the authority for the state of each issue, and it is read here, never summarised.

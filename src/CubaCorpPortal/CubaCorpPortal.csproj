@@ -9,20 +9,40 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The OIDC client of the existing Keycloak (CON-003), resolved for net10.0. -->
+    <!-- The version stack of the Software Architecture Document Implementation View:
+         Npgsql 11.0.0 (PostgreSQL 18, NFR-004), System.DirectoryServices.Protocols 11.0.1
+         (the read-only LDAP read, CON-002) and
+         Microsoft.AspNetCore.Authentication.OpenIdConnect 10.0.16 (the OIDC client of the
+         existing Keycloak, CON-003). -->
+    <PackageReference Include="Npgsql" Version="11.0.0" />
+    <PackageReference Include="System.DirectoryServices.Protocols" Version="11.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The six-project layout of the Software Architecture Document §Implementation View:
-         one project per subsystem, referenced so the interface boundary of the Logical View
-         is a compile-time boundary. Issue #2 made the CI solution sync idempotent, which is
-         what the layout waited on; the [DEFERRED] marker this file carried has ended. -->
-    <ProjectReference Include="..\CubaCorpPortal.Platform\CubaCorpPortal.Platform.csproj" />
-    <ProjectReference Include="..\CubaCorpPortal.Audit\CubaCorpPortal.Audit.csproj" />
-    <ProjectReference Include="..\CubaCorpPortal.Directory\CubaCorpPortal.Directory.csproj" />
-    <ProjectReference Include="..\CubaCorpPortal.Clocking\CubaCorpPortal.Clocking.csproj" />
-    <ProjectReference Include="..\CubaCorpPortal.News\CubaCorpPortal.News.csproj" />
+    <!-- [DEFERRED — requires Integrator, Issue #2: the CI solution sync in
+         .github/workflows/ci.yml cannot add the six-project ProjectReference layout] -->
+    <!-- The Software Architecture Document section Implementation View fixes one project per
+         subsystem - CubaCorpPortal (COMP-001), CubaCorpPortal.Clocking, CubaCorpPortal.News,
+         CubaCorpPortal.Directory, CubaCorpPortal.Audit, CubaCorpPortal.Platform - referenced
+         with ProjectReference so the interface boundary is a compile-time boundary. That
+         layout cannot be built while the CI solution sync is not idempotent: the step runs
+         `dotnet sln add` per csproj, a referenced project is pulled in transitively, the
+         second add is refused and `set -euo pipefail` fails the job. Issue #2 (change
+         request approved, assigned:integrator) makes the step idempotent; this marker
+         stands until it lands.
+         Until then the five subsystem sources stay under src/CubaCorpPortal.Platform, each
+         with its own namespace and the interface it offers, and are compiled into this, the
+         one product project, by the Compile Include below. The consequence the Code Reviewer
+         recorded stands with it: the same types are compiled into the host and the test
+         assembly, and Npgsql / System.DirectoryServices.Protocols / the OIDC package are
+         referenced by more than one assembly - the rule of docs/CONTRIBUTING.md section 4
+         that Npgsql is referenced only by CubaCorpPortal.Platform is not enforced until the
+         six projects exist. -->
+    <Compile Include="..\CubaCorpPortal.Platform\**\*.cs"
+             Exclude="..\CubaCorpPortal.Platform\obj\**;..\CubaCorpPortal.Platform\bin\**" />
+    <EmbeddedResource Include="..\CubaCorpPortal.Platform\Migrations\V001__baseline.sql"
+                      LogicalName="CubaCorpPortal.Migrations.V001__baseline.sql" />
   </ItemGroup>
 
 </Project>

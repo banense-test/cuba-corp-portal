@@ -994,25 +994,126 @@ UCM --> BRL : confirms
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
-**Conditional — the LCO milestone is not yet sanctioned.** The five LCO exit criteria of this lens are met on the evidence and the project management artifacts hold, but two Major findings recorded at this milestone stand open: Software Architecture Document#F1 (the subsystem partition rests on a volatility the Use-Case Model does not carry) and Test Evaluation Summary#F1 (a test-effort figure with no stakeholder source). While a Major finding is open the milestone is not sanctioned, and the sanction question is not put to the stakeholder. No Critical finding is recorded in this phase.
+<!-- review: Inception I1 -->
 
-This review does not record the milestone verdict on iteration: the sanction step follows a satisfactory moderation by the Review Coordinator.
+**Conditional Go — the LCO milestone is sanctioned by the stakeholder.** The Review Coordinator closed moderation round 1 satisfactory with no concern raised and no Critical finding open; the single sanction questionnaire was then put to STK-003 and answered Yes to both propositions. The project proceeds to Elaboration with two Major findings still open, both directed by the stakeholder to be fixed and closed in Elaboration.
+
+Stakeholder confirmation: CONFIRMED
+Stakeholder sanction: GRANTED
+
+**Stakeholder acceptance:** "Yes" — the project scope and objectives are accepted. "Yes" — advancement past the Lifecycle Objectives milestone is sanctioned, the question having carried the verdict Conditional Go and the open defects of this milestone (0 Critical, 2 Major) verbatim. "We can fix and close currently findings in elaboration."
+
+```plantuml
+@startuml
+title LCO sanction - the single questionnaire the Management Reviewer puts to the stakeholder
+
+actor "STK-003\nproject sponsor" as STK
+participant "Management Reviewer" as MR
+participant "Review Coordinator" as RC
+database "Milestone gate" as GATE
+
+RC -> MR : moderation round 1 satisfactory, 0 concerns\nno Critical finding open
+MR -> MR : verdict prepared - Conditional Go\n0 Critical, 2 Major findings open at the LCO
+MR -> STK : question 1 - do you accept the project scope and objectives
+MR -> STK : question 2 - do you sanction advancing past the Lifecycle Objectives milestone\nverdict Conditional Go, 0 Critical, 2 Major open
+MR -> STK : question 3 - anything the team must know
+STK --> MR : 1 - Yes
+STK --> MR : 2 - Yes
+STK --> MR : 3 - we can fix and close currently findings in elaboration
+MR -> MR : Stakeholder confirmation: CONFIRMED\nStakeholder sanction: GRANTED
+MR -> GATE : record_milestone_auto_iterate(requiresIteration = false)
+note over MR
+  Questions 1 and 2 are yes_no and both are required.
+  No item of the questionnaire carried a recommendation:
+  a pre-filled sanction would not be a sanction.
+  The two Major findings were put inside question 2 verbatim,
+  with their artifact, level and criterion.
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title LCO verdict after the stakeholder answer - what is sanctioned and what stays open
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Stakeholder answer - LCO sanction, STK-003" {
+  class "Scope and objectives" as A1 <<answer>> {
+    answer = Yes
+    records = Stakeholder confirmation: CONFIRMED
+  }
+  class "Sanction to advance past LCO" as A2 <<answer>> {
+    answer = Yes
+    stated_with = verdict Conditional Go, 0 Critical, 2 Major
+    records = Stakeholder sanction: GRANTED
+  }
+  class "Instruction" as A3 <<answer>> {
+    answer = findings fixed and closed in Elaboration
+    verbatim = We can fix and close currently findings in elaboration.
+  }
+}
+
+package "Open at the LCO - carried into Elaboration, not waived" {
+  class "Software Architecture Document#F1" as M1 <<Major>> {
+    criterion = subsystem-partition
+    lens = Reviewer
+    status = open, resolution null
+    action = fixed and closed in Elaboration
+  }
+  class "Test Evaluation Summary#F1" as M2 <<Major>> {
+    criterion = unsourced-figure
+    lens = Reviewer
+    status = open, resolution null
+    action = fixed and closed in Elaboration
+  }
+  class "Minor findings - 12" as MIN <<Minor>> {
+    lens = Reviewer and Management Reviewer
+    artifacts = Vision, Risk List, Iteration Plan, SAD
+    action = fixed by their owners in their next turn
+  }
+}
+
+A1 --> A2 : both answered Yes in one questionnaire
+A2 --> A3 : instruction taken as given, no condition added
+A2 --> M1 : sanction granted with the finding stated in the question
+A2 --> M2
+A2 --> MIN
+
+note bottom of M1
+  The sanction was asked and granted with both Major findings
+  named verbatim inside the question: the stakeholder knew
+  what it left open and directed that it be fixed and closed
+  in Elaboration. No finding is closed by this record —
+  closure is the lens's act and neither lens has closed one.
+end note
+@enduml
+```
 
 | Question the LCO milestone asks | Answer | Basis |
 |---|---|---|
-| Does this project warrant proceeding into Elaboration? | Yes in substance, and not yet gated | Eleven declared requirements realised 1:1 by eleven use cases, seven risks classified and treated, a candidate architecture answering every declared constraint, and a process that tailors the baseline without redefining it |
-| Is scope agreed and bounded? | Yes on the model; the stakeholder's confirmation is the sanction question | UC-001 – UC-011 realised 1:1 to FR-001 – FR-011; every declared exclusion under «Not in scope»; nothing outside the declared scope; no `[DERIVED]` and no `[SCOPE_QUESTION]` outstanding |
+| Does this project warrant proceeding into Elaboration? | Yes — sanctioned by STK-003 | Eleven declared requirements realised 1:1 by eleven use cases, seven risks classified and treated, a candidate architecture answering every declared constraint, and a process that tailors the baseline without redefining it |
+| Is scope agreed and bounded? | Yes — accepted by STK-003 | UC-001 – UC-011 realised 1:1 to FR-001 – FR-011; every declared exclusion under «Not in scope»; nothing outside the declared scope; no `[DERIVED]` and no `[SCOPE_QUESTION]` outstanding |
 | Are the initial risks identified and classified? | Yes | R001 – R007 scored on the IARI scale, magnitude = the band of the exposure, a strategy each with mitigation and contingency; R003 (15, High) put first; the accepted ones stand on the Riskpolicy grant recorded for STK-003 |
-| Is the plan feasible and acceptable? | Feasible; acceptable is the stakeholder's answer, asked at the sanction | No spend figure, no date, no token box, no human unit; the human gate bounded as R007 at 14 days of queue time; the plan's three defects are Minor and inside the artifact |
+| Is the plan feasible and acceptable? | Feasible, and acceptable on the stakeholder's answer | No spend figure, no date, no token box, no human unit; the human gate bounded as R007 at 14 days of queue time; the plan's defects are Minor and inside the artifact |
 | Is the project healthy on scope, schedule, cost and quality? | Green, green, green, amber | Scope, schedule and cost green on the evidence; quality amber — the two Major findings open at this milestone |
 | Is the process recorded and does the tailoring hold? | Yes | Development Case inherits the 26-role roster, the 16 CORE artifacts, ownership and the canonical intensity matrix; six OPTIONAL triggers recorded not fired; Project Management at High in Inception per matrix |
-| Is anything blocking the move to Elaboration? | Two Major findings, both closeable in this cycle | Software Architecture Document#F1 and Test Evaluation Summary#F1, each closed by the Reviewer lens that raised it |
+| Is anything blocking the move to Elaboration? | No — the stakeholder sanctioned with the two Major findings open | Software Architecture Document#F1 and Test Evaluation Summary#F1 are reworked and closed by the Reviewer lens that raised them in Elaboration |
 
 **Findings closed by this lens at this milestone: 0. Findings recorded: 5, all Minor. Inspections recorded: 3 of 3 artifacts, 36 points.**
 
-The disposition moves to Go when the two Major findings are closed by their lens, the Review Coordinator finds the review satisfactory, and the stakeholder confirms what this milestone reviews and sanctions advancing to Elaboration — the single question the Management Reviewer puts to the stakeholder at that point. If the Major findings are not closed in this cycle, the phase iterates.
+| Open finding at the sanction | Level | Owner to act | Where it closes |
+|---|---|---|---|
+| Software Architecture Document#F1 | Major | Software Architect, with the System Analyst on the volatility rating | Elaboration — fixed and closed by the Reviewer lens |
+| Test Evaluation Summary#F1 | Major | Test Manager | Elaboration — fixed and closed by the Reviewer lens |
+| Iteration Plan#F1, #F2, #F3 | Minor | Project Manager | Owner's next turn |
+| Vision#F1 | Minor | System Analyst | Owner's next turn |
+| Risk List#F1 | Minor | Project Manager | Owner's next turn |
 
-Nothing in this record marks the milestone, the iteration or the phase as achieved.
+The stakeholder's instruction governs how the open findings are handled: they are fixed and closed in Elaboration. No finding is closed, waived or withdrawn by this record — closure remains the act of the lens that recorded it.
+
+The milestone verdict on iteration is recorded as no further iteration of Inception required, the stakeholder having confirmed what this milestone reviews and sanctioned advancing to Elaboration.
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->

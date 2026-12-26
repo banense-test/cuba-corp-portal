@@ -160,15 +160,18 @@ Each requirement carries the element the architecture places it in and the state
 
 ### Testing risks — what a test can confront and what no test confronts
 
+Rows are in the Risk List's Scoring order — the two High risks first, R008 and R003 — and the scores are cited from the Risk List, which owns them. No count of High risks is restated here.
+
 | Risk | The measure that confronts it | Element under test | What closes it |
 |---|---|---|---|
-| R003 (High, P3 × I5 = 15) | A press replayed with the same pressId inside the 5-minute window records one row, including two requests in flight at once (UC-001 A1) | COMP-002, COMP-008 — `CLS-022 PressKey`, `CLS-039 PortalDataStore` | The unique key on (adUserId, workDate, pressId) holds; a test shows one row |
-| R005 (Significant, P2 × I5 = 10) | Each of the five audited writes leaves its audit row, and an audit row that cannot be written rolls the write back | COMP-006 — `CLS-035 AuditedWriteService`, `INT-007` | A test per audited write finds its audit row; the rollback case leaves the audited record unchanged |
-| R004 (Significant, P3 × I3 = 9) | The FR-005 contract: column order, Europe/Madrid month boundary, empty-not-zero, Corrected Y or N | COMP-003, COMP-009 — `CLS-023 MonthReportService`, `CLS-025 ReportRow`, `CLS-032 CorporateClock` | The boundary and empty-not-zero tests pass against the specified contract |
-| R006 (Significant, P3 × I3 = 9) | The directory page load measured end to end against 3 s | COMP-001, COMP-005 — `INT-005`, `CLS-031` | The end-to-end measurement is reported in the Iteration Assessment |
-| R001 (Significant, P3 × I3 = 9, accepted under the Riskpolicy grant) | The live LDAP read exercised against the three offices | COMP-005 — `CLS-031 LdapPersonDirectory` | The attributes AD actually holds are recorded; a gap is an AD data question to STK-004, never a local copy |
-| R002 (Moderate, P3 × I2 = 6) | Confronted by no test | — | Adoption is measured after first release against BG-001 |
-| R007 (Moderate, P2 × I4 = 8) | Confronted by no test | — | Queue time at the milestone, measured in the Iteration Assessment |
+| R008 (P4 × I4 = 16, High) | Confronted by no test | — | The rework of PR #1 (`Issue #6`) and the idempotent solution sync (`Issue #2`), then the five architecture measures below. A test retires it only by unblocking the measures, never by itself |
+| R003 (P3 × I5 = 15, High) | A press replayed with the same pressId inside the 5-minute window records one row, including two requests in flight at once (UC-001 A1) | COMP-002, COMP-008 — `CLS-022 PressKey`, `CLS-039 PortalDataStore` | The unique key on (adUserId, workDate, pressId) holds; a test shows one row. `Implementation Model#F8` records that `IndexModel.OnPostPressAsync` mints a fresh GUID per press, so no screen carries the pressId on the product path |
+| R005 (P2 × I5 = 10, Significant) | Each of the five audited writes leaves its audit row, and an audit row that cannot be written rolls the write back | COMP-006 — `CLS-035 AuditedWriteService`, `INT-007` | A test per audited write finds its audit row; the rollback case leaves the audited record unchanged. `Implementation Model#F2` records that no test constructs `NewsStore` or `CategoryLinkRepository`, and `Implementation Model#F10` records that the PostgreSQL integration cases skip in CI (`Issue #10`) |
+| R001 (P3 × I3 = 9, Significant, accepted under the Riskpolicy grant) | The live LDAP read exercised against the three offices | COMP-005 — `CLS-031 LdapPersonDirectory` | The attributes AD actually holds are recorded; a gap is an AD data question to STK-004, never a local copy |
+| R004 (P3 × I3 = 9, Significant) | The FR-005 contract: column order, Europe/Madrid month boundary, empty-not-zero, Corrected Y or N | COMP-003, COMP-009 — `CLS-023 MonthReportService`, `CLS-025 ReportRow`, `CLS-032 CorporateClock` | The boundary and empty-not-zero tests pass against the specified contract. `Implementation Model#F2` records that the export contract is asserted against the in-memory fake only, not against PostgreSQL |
+| R006 (P3 × I3 = 9, Significant) | The directory page load measured end to end against 3 s | COMP-001, COMP-005 — `INT-005`, `CLS-031` | The end-to-end measurement is reported in the Iteration Assessment, in Chrome or Edge on the corporate estate (CON-015) |
+| R007 (P2 × I4 = 8, Moderate) | Confronted by no test | — | Queue time at the milestone, measured in the Iteration Assessment |
+| R002 (P3 × I2 = 6, Moderate) | Confronted by no test | — | Adoption is measured after first release against BG-001 |
 
 ### Test infrastructure and resources
 

@@ -27,19 +27,18 @@
 - Prior findings of this lens reconciled at this milestone: 0 — no finding of this lens exists before this review
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-- Phase: Inception
+- Phase: Elaboration
 - Status: Draft
-- Milestone Target: LCO (end of Inception)
+- Milestone Target: LCA (end of Elaboration) — not yet achieved
 
-- Lens: Management Reviewer — project management lens, LCO milestone review
-- Artifacts inspected at this milestone: Vision, Risk List, Iteration Plan (3 of 3)
-- Findings recorded by this lens at this milestone: 5 — 0 Critical, 0 Major, 5 Minor
-- Prior findings of this lens reconciled at this milestone: none; no finding of this lens predates this review
-- Stakeholder confirmation: CONFIRMED
-- Stakeholder sanction: GRANTED
-- Stakeholder acceptance: "Yes" — scope and objectives accepted. "Yes" — sanction to advance past the Lifecycle Objectives milestone granted, put with the verdict Conditional Go and the 0 Critical / 2 Major findings open at this milestone. "We can fix and close currently findings in elaboration."
+- Lens: Management Reviewer — project management lens, LCA milestone review, Elaboration iteration 1
+- Artifacts inspected at this milestone: Risk List, Iteration Plan, Iteration Assessment (3 of 3)
+- Findings recorded by this lens at this milestone: 3 — 0 Critical, 1 Major, 2 Minor
+- Prior findings of this lens reconciled at this milestone: 5 — closed as Resolved 5, Deferred 0, Rejected 0, re-recorded 0
+- Verdict recommended: NO-GO — the LCA milestone is not sanctioned at Elaboration 1; Elaboration iterates
+- Stakeholder sanction: not asked at this review — no Critical finding is open
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->

@@ -741,6 +741,108 @@ stop
 @enduml
 ```
 
+### UC-007 — Edit published news
+
+**Primary actor:** HR staff. **Source:** FR-003. **Priority:** Must. **Volatility:** Low.
+
+**Trigger:** HR opens a published item for editing.
+**Precondition:** the actor is a member of the HR AD group (CON-011); the item is published; the corporate network is reachable (CON-007).
+**Postcondition:** the item carries the edited title, body, date or category and stays published; the audit trail holds the edit exactly as it holds the publication — who and when (NFR-001, FR-003).
+
+**Main flow**
+
+1. HR opens a published item for editing.
+2. The system shows the item as it stands — title, body, date, category and featured flag.
+3. HR changes what needs correcting. HR may change the featured flag here too (FR-010).
+4. The system saves the change; the item stays published — a typo does not force a republish (FR-003).
+5. The system writes the audit entry in the same database transaction — who and when, exactly as the publication is audited (NFR-001).
+6. The system shows the edited item.
+
+**Alternatives and exception paths**
+
+| Path | Condition | Outcome |
+|---|---|---|
+| A1 | A required field is emptied — title, body, date or category | The change is refused and nothing is written |
+| A2 | The featured flag is set on this item | The previously featured item is un-featured in the same change — at most one item featured at any moment, wherever the change comes from (CON-013) |
+| A3 | The item is unpublished | It is not reachable — there is no archive screen. HR does not edit it; it stays hidden and kept for the audit trail (CON-012) |
+| EX1 | The actor is not a member of the HR AD group | Editing is not offered (CON-011) |
+| EX2 | The audit row cannot be written | The transaction rolls back; the item keeps its earlier text — a change never lands without its audit row (R005) |
+| EX3 | The item is unpublished between the open and the save | The save is refused; the item stays unpublished (CON-012) |
+| EX4 | The featured flag is cleared on this item | No item is featured; the banner does not render until HR flags one (CON-013) |
+
+**Rules the flow carries**
+
+- The edit records who and when, so the trail shows what the item said when people read it (FR-003, NFR-001).
+- The item is never deleted — editing changes it in place; unpublishing is a state (CON-012).
+- The four categories in use are General, HR, IT, Events.
+
+**Acceptance criteria**
+
+- Given a published item, when HR corrects its title, then the item shows the corrected title, remains published, and an audit row records who edited and when.
+- Given a published item with a body field, when HR empties the body and saves, then the change is refused and the item keeps its earlier body.
+- Given another item is featured, when HR sets the featured flag on this item while editing, then exactly one item is featured and the earlier one no longer is.
+- Given an unpublished item, when HR attempts to open it for editing, then it is not reachable.
+
+**Risk carried:** R005 — an audited write path that bypasses the audit row; the mitigation is the single transaction of step 5.
+
+```plantuml
+@startuml
+title FCU-007 - Edit published news (UC-007)
+
+|HR staff|
+start
+:Open a published item for editing;
+
+|Portal|
+if (actor in the HR AD group? CON-011) then (no)
+  :EX1 - editing is not offered;
+  stop
+else (yes)
+endif
+if (the item is published?) then (no)
+  :A3 - an unpublished item is not reachable -\nthere is no archive screen to reach it.\nIt stays hidden and kept (CON-012);
+  stop
+else (yes)
+endif
+:show the item as it stands - title, body, date,\ncategory and featured flag;
+
+|HR staff|
+:change what needs correcting;\noptionally change the featured flag (FR-010);
+
+|Portal|
+if (title, body, date and one category all present?) then (no)
+  :A1 - the change is refused and nothing is written;
+  stop
+else (yes)
+endif
+:open one database transaction;
+:update the item - it stays published;\na typo does not force a republish (FR-003);
+if (the featured flag is set on this item now?) then (yes)
+  :A2 - clear the flag on the previously\nfeatured item in the same transaction (CON-013);
+else (no)
+  :EX4 - no item is featured after this change;\nno banner renders until HR flags one (CON-013);
+endif
+:insert the audit row in the SAME transaction -\nwho and when, exactly as the publication is (NFR-001);
+if (both rows written?) then (no)
+  :EX2 - roll back. The item keeps its earlier text;\na change never lands without its audit row (R005);
+  stop
+else (yes)
+endif
+:commit;
+
+|Portal|
+:show the edited item;
+note right
+  The audit record shows who edited and when, so the trail
+  shows what the item said when people read it (FR-003, NFR-001).
+  EX3 - the item is unpublished between the open and the save:
+  the save is refused, the item stays unpublished.
+  The item is never deleted (CON-012).
+end note
+stop
+@enduml
+```
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |

@@ -1,9 +1,7 @@
 ## Document Control
-
-- Phase: Inception
+- Phase: Elaboration
 - Status: Draft
-- Milestone Target: LCO (end of Inception) — not yet achieved
-
+- Milestone Target: end of Elaboration — not yet achieved
 ## Problem Statement
 
 Three company-wide processes at Cuba Corp — recording attendance, distributing internal news, and finding a colleague's contact details — are held outside any system today, and each one fails in its own way.

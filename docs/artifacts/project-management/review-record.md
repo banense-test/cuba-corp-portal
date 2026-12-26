@@ -1532,6 +1532,79 @@ end note
 @enduml
 ```
 
+#### Actions on the new findings
+
+| Finding | Severity | Criterion | Owner to act | Order |
+|---|---|---|---|---|
+| Implementation Model#F1 | Major | `exit-criterion-unmet` | Implementer with the Integrator | First — rework PR #1, then open and merge the iteration-close PR so the iteration is delivered |
+| Design Model#F1 | Major | `trace-gap` | Designer | Before the Design Model is consumed again — register the `Realizes` edges for CLS-001 – CLS-017 |
+| Iteration Plan#F5 | Major | `consumed-defect` | Project Manager | Before Elaboration 2 is planned — put R008 (16, High) first with its avoidance work (Issue #6, Issue #2) |
+| Design Model#F2 | Minor | `contained-defect` | Designer | Owner's next turn, after the Major findings |
+| Design Model#F3 | Minor | `contained-defect` | Designer | Owner's next turn |
+| Design Model#F4 | Minor | `contained-defect` | Designer | Owner's next turn |
+| Software Architecture Document#F3 | Minor | `contained-defect` | Software Architect | Owner's next turn |
+| Software Architecture Document#F4 | Minor | `contained-defect` | Software Architect | Owner's next turn — cite the Risk List instead of repeating the count of High risks |
+| Test Case#F1 | Minor | `contained-defect` | Test Designer | Owner's next turn — cite the Risk List instead of repeating the count of High risks |
+| Test Evaluation Summary#F2 | Minor | `contained-defect` | Test Manager | Owner's next turn — add Issue #6 (`severity:blocker`) to Defects and Incidents |
+| Test Evaluation Summary#F3 | Minor | `contained-defect` | Test Manager | Owner's next turn — restate the CI evidence against run 51941776330 / db667416 |
+| Test Evaluation Summary#F4 | Minor | `contained-defect` | Test Manager | Owner's next turn — cite the Risk List instead of repeating the count of High risks, and give R008 (16, High) its row in the Testing risks table |
+| Development Case#F1 | Minor | `contained-defect` | Process Engineer | Owner's next turn |
+| Use-Case Model#F1 | Minor | `contained-defect` | System Analyst | Owner's next turn |
+| Iteration Plan#F6 | Minor | `contained-defect` | Project Manager | Owner's next turn |
+
+No Critical finding is open, so no question escalates to the stakeholder by this lens. The three Major findings hold the LCA sanction; the twelve Minor findings hold no milestone.
+
+```plantuml
+@startuml
+title Finding closure state at the LCA review - what this lens closed, what it recorded open
+
+hide empty members
+
+package "Reconciled at this milestone - 9 prior findings of this lens" {
+  class "Closed Resolved - 9" as CLOSED <<closure>> {
+    vision = Vision#F1
+    riskList = Risk List#F1
+    plan = Iteration Plan#F1, #F2, #F3, #F4
+    sad = Software Architecture Document#F1 (Major), #F2
+    test = Test Evaluation Summary#F1 (Major)
+  }
+}
+
+package "Recorded open at this milestone - 15 new findings" {
+  class "Open Major - 3" as OPEN1 <<open>> {
+    impl = Implementation Model#F1 exit-criterion-unmet
+    dm = Design Model#F1 trace-gap
+    plan = Iteration Plan#F5 consumed-defect
+  }
+  class "Open Minor - 12" as OPEN2 <<open>> {
+    dm = Design Model#F2, #F3, #F4
+    sad = Software Architecture Document#F3, #F4
+    testCase = Test Case#F1
+    test = Test Evaluation Summary#F2, #F3, #F4
+    dc = Development Case#F1
+    ucm = Use-Case Model#F1
+    plan = Iteration Plan#F6
+  }
+}
+
+CLOSED --> OPEN1 : closure precedes recording
+OPEN1 --> OPEN2 : a Minor holds no milestone, a Major does
+
+note bottom of OPEN1
+  A Major finding of a milestone review is not sanctioned while it
+  stands. The three Major findings of this lens hold the LCA.
+  No Critical finding was recorded, so nothing escalates.
+end note
+
+note bottom of OPEN2
+  Three of the twelve Minors (SAD#F4, Test Case#F1, Test Evaluation
+  Summary#F4) were recorded in the moderation round: each repeats a count
+  of High risks from the Risk List as one where the Risk List carries two
+  - R008 (16) and R003 (15).
+end note
+@enduml
+```
+
 ### Management Reviewer lens
 <!-- review: Elaboration I1 -->
 

@@ -2479,7 +2479,6 @@ Each criterion is measurable and is checked against the screen named. Where the 
 No task-completion time, error-rate ceiling, learning-curve maximum or usability-test population is declared in the declared scope, and none is invented here. No accessibility standard beyond the design input's own AA / visible-focus / 40 px / keyboard-only statement is declared.
 
 ## Traceability
-
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | CLS-001 | UC-001, FR-007 | Realizes | — |
@@ -2523,6 +2522,10 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | SEQ-002 | UC-003 | Realizes | — |
 | SEQ-003 | UC-010 | Realizes | — |
 | SEQ-004 | UC-004 | Realizes | — |
+| SEQ-005 | UC-006, UC-007, UC-008, UC-009 | Realizes | — |
+| SEQ-006 | UC-011 | Realizes | — |
+| SEQ-007 | UC-005 | Realizes | — |
+| SEQ-008 | UC-002 | Realizes | — |
 | CLS-019 | UC-001, UC-004 | Realizes | — |
 | CLS-020 | UC-001, UC-002, UC-004 | Realizes | — |
 | CLS-021 | UC-001, UC-004 | Realizes | — |
@@ -2544,3 +2547,32 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | CLS-037 | UC-006, UC-007, UC-008, UC-009 | Realizes | — |
 | CLS-038 | UC-005, UC-006, UC-007, UC-008, UC-009 | Realizes | — |
 | CLS-039 | NFR-004 | Derives | — |
+| INT-001 | UC-001, UC-002, UC-004 | Derives | — |
+| INT-002 | UC-003 | Derives | — |
+| INT-003 | UC-005, UC-009 | Derives | — |
+| INT-004 | UC-006, UC-007, UC-008, UC-009 | Derives | — |
+| INT-005 | UC-010, UC-003 | Derives | — |
+| INT-006 | UC-011, UC-010, UC-003 | Derives | — |
+| INT-007 | NFR-001, CON-010 | Derives | — |
+| INT-008 | CON-003, CON-011 | Derives | — |
+| INT-009 | NFR-004, CON-006, CON-013 | Derives | — |
+| INT-010 | CON-004 | Derives | — |
+| CLS-019 | — | DependsOn | INT-005 |
+| CLS-019 | — | DependsOn | INT-007 |
+| CLS-019 | — | DependsOn | INT-009 |
+| CLS-019 | — | DependsOn | INT-010 |
+| CLS-023 | — | DependsOn | INT-005 |
+| CLS-023 | — | DependsOn | INT-006 |
+| CLS-023 | — | DependsOn | INT-009 |
+| CLS-023 | — | DependsOn | INT-010 |
+| CLS-026 | — | DependsOn | INT-006 |
+| CLS-028 | — | DependsOn | INT-007 |
+| CLS-028 | — | DependsOn | INT-009 |
+| CLS-028 | — | DependsOn | INT-010 |
+| CLS-037 | — | DependsOn | INT-007 |
+| CLS-037 | — | DependsOn | INT-009 |
+| CLS-037 | — | DependsOn | INT-010 |
+| CLS-035 | — | DependsOn | INT-009 |
+| CLS-036 | — | DependsOn | INT-009 |
+| CLS-036 | — | DependsOn | INT-010 |
+

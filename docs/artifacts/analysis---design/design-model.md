@@ -400,7 +400,7 @@ Each capability an analysis class needs, carried through the three-level chain: 
 | ACL-019 | Audited write | Single append path — a gateway, not a decorator; the audit row is inserted in the caller's open unit of work so a failure rolls both back; no interceptor, no asynchronous path | the PostgreSQL transaction of the audited write | NFR-001, CON-010 |
 | ACL-015, ACL-018 | Identity and session | Claims-carrying session established by an OIDC authorization-code sign-in; the HR level is one claim resolved at sign-in; no identity accepted from a request parameter | Keycloak as the existing provider (CON-003); `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.16 | CON-003, CON-011 |
 | ACL-016 | Live read of a read-only external directory | Port and adapter: the port projects exactly the attributes the screens show, filters server-side and pages; the adapter is stateless and offers no write; no cache sits in front of it | `System.DirectoryServices.Protocols` 11.0.1 over LDAPS against Active Directory | CON-002, CON-016, NFR-002 |
-| ACL-013 | The one local link about a person | Two-column repository keyed by the AD user id; absent is a valid state; the write path co-writes its audit row through ACL-019 | one table in PostgreSQL 18 | CON-016, CON-009, CON-001 |
+| ACL-013 | The one local link about a person | Two-column repository keyed by the AD user id; absent is a valid state; the write path co-writes its audit row through ACL-019 | one table in PostgreSQL 18 | CON-016, CON-016, CON-001 |
 | ACL-014 | A closed value set | Enumeration type mirrored by a store-level constraint — not a lookup table, not configuration | the `net10.0` type and the store constraint | CON-001 |
 | ACL-017 | Corporate time | Clock abstraction: one owner of UTC-now and of the Madrid month boundary, injected into every class that needs a date | `net10.0` time-zone data for Europe/Madrid; no library added | CON-004 |
 | ACL-007 | The export contract | Assembler that builds each row from the recorded times and formats the eight columns; the formatting lives in the row type, so the contract changes in one class | `net10.0` culture-invariant formatting | FR-005, R004 |
@@ -1871,6 +1871,551 @@ end note
 | INT-009 `IPortalStore` | CLS-028, CLS-035, CLS-037, CLS-039's own stores | the web surface — no controller opens a transaction |
 | INT-010 `ICorporateClock` | CLS-019, CLS-023, CLS-028, CLS-037 | any class that calls `DateTime.Now` or a timezone conversion directly |
 
+## Persistent Data Classes
+
+The persistence of the Cuba Corp Portal: four stored records in PostgreSQL 18 (NFR-004), reached through `IPortalStore` with explicit parameterised SQL — no object-relational mapper sits over them (ADR: persistence is PostgreSQL 18 read through Npgsql with explicit SQL). The Data Model artifact is not produced: the Development Case §5.2 trigger (data-centric system OR >10 entities OR data-migration in scope) is recorded NOT FIRED, and this section carries the whole persistence design.
+
+Four tables, `TBL-001`–`TBL-004`. No table exists for an employee: the six directory fields have no local home (CON-002) and the portal stores AD user id → worker category and nothing else about a person (CON-016). No migration from a prior schema exists — this is the first schema the portal has.
+
+### Persistent data classes and the mechanism chain
+
+| Analysis mechanism | Design mechanism — pattern and the properties the store must hold | Implementation mechanism |
+|---|---|---|
+| Objects must survive between sessions | Repository per stored record behind `IPortalStore` (`INT-009`); a normalised relational schema at 3NF; every declared invariant expressed as an index or a constraint of the store, not as a check in the caller; one transaction per audited write | PostgreSQL 18 (NFR-004), Npgsql 11.0.0, explicit parameterised SQL |
+| A person's identity lives outside the portal | No table maps an employee. `TBL-004` holds two columns keyed by the AD user id; the other six fields are read live over LDAP per request and never written to the store | Active Directory over LDAPS, read-only (CON-002) |
+| The audit trail must exist for compliance | Append-only `TBL-002`, written only through `IAuditedWrite` inside the caller's open transaction; no update and no delete path exists on it, and no in-portal read of it is designed | the PostgreSQL transaction of the audited write |
+
+Normalisation. The schema is at 3NF with one documented exception: `TBL-001` keeps a store-only `append_seq` identity column that is not a domain attribute. It exists to make "the effective record of a day is the last appended one" (CON-010) deterministic — without it two appended rows recorded in the same instant have no defined order. It is never exposed on `CLS-021 ClockingRecord`. No other denormalisation is made: nothing is pre-computed for the export, because the FR-005 `HoursWorked` value is computed from the recorded instants at read time and never stored (FR-005 requires it from the recorded times, not from the minute-rounded display values).
+
+### Physical schema — the four tables
+
+```plantuml
+@startuml
+title Physical schema - the four stored records of the Cuba Corp Portal (PostgreSQL 18, NFR-004)
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "COMP-008 Portal Data Store - TBL-001 to TBL-004" {
+
+  class "TBL-001 clocking_record" as T1 <<table>> {
+    + clocking_id : uuid <<PK>>
+    + append_seq : bigint <<identity, the append order of the store>>
+    + ad_user_id : text <<NN, sAMAccountName, CON-008>>
+    + work_date : date <<NN, Europe/Madrid calendar date, CON-006>>
+    + press_id : uuid <<null on an HR row, the press key, R003>>
+    + clock_in_utc : timestamptz <<NN, UTC, CON-004>>
+    + clock_out_utc : timestamptz <<null means the clock-out is missing>>
+    + source : text <<NN, Employee, HrCorrection, HrInsertion>>
+    + recorded_by : text <<NN, the ad_user_id of the actor>>
+    + recorded_at_utc : timestamptz <<NN>>
+    + previous_value : text <<null, a correction only, NFR-001>>
+    + reason : text <<null, an HR row only, free text>>
+  }
+
+  class "TBL-002 audit_record" as T2 <<table>> {
+    + audit_id : uuid <<PK>>
+    + audited_type : text <<NN, News, Clocking, Category>>
+    + audited_id : text <<NN, a clocking id, a news id, or an AD user id>>
+    + action : text <<NN, one of eight, matched to the type>>
+    + actor_ad_user_id : text <<NN, who, NFR-001>>
+    + occurred_at_utc : timestamptz <<NN, when, NFR-001>>
+    + previous_value : text <<null, a clocking correction only>>
+    + reason : text <<null, a clocking row only, free text>>
+  }
+
+  class "TBL-003 news_item" as T3 <<table>> {
+    + news_item_id : uuid <<PK>>
+    + title : text <<NN, non-blank>>
+    + body : text <<NN, non-blank>>
+    + published_on : date <<NN, the news date, FR-011>>
+    + category : text <<NN, General, HR, IT, Events>>
+    + state : text <<NN, Published, Unpublished, CON-012>>
+    + is_featured : boolean <<NN, default false, CON-013>>
+    + author_ad_user_id : text <<NN>>
+    + published_at_utc : timestamptz <<NN, written once at publish>>
+  }
+
+  class "TBL-004 worker_category_link" as T4 <<table>> {
+    + ad_user_id : text <<PK, the AD user id>>
+    + category : text <<NN, Full-time, Part-time, Contractor, Intern>>
+  }
+}
+
+T1 ..> T2 : an appended HR row is co-written with its audit row
+T3 ..> T2 : publish, edit, unpublish, feature - no FK
+T4 ..> T2 : assign or clear - no FK
+
+note right of T1
+  APPEND ONLY (CON-010): no UPDATE and no DELETE exists.
+  The effective row of a day is the greatest append_seq for
+  (ad_user_id, work_date); every earlier row stands.
+  CON-006 is held by two partial unique indexes - at most
+  one open and one completed employee row per day.
+  R003 is held by ux_clocking_record_press.
+  No FK joins these four tables.
+end note
+
+note right of T4
+  Two columns and nothing else (CON-016). No name, no email,
+  no department: the portal resolves those from Active
+  Directory at the moment it shows them (CON-002).
+  A worker with no row has no category - no default (CON-009).
+end note
+
+note bottom of T2
+  Exactly five audited writes exist; only a clocking correction
+  carries previous_value and reason (NFR-001). The row is written
+  in the same transaction as its subject, so referential integrity
+  here is transactional, not declarative - the subject is
+  polymorphic and a category link is deleted on clear (CON-009).
+  Read ad hoc from the database - no in-portal audit screen exists.
+end note
+
+note bottom of T3
+  CON-012: no DELETE exists - unpublish sets state.
+  CON-013: ux_news_item_featured is a partial unique index over
+  is_featured, so at most one row can hold it at any instant.
+end note
+@enduml
+```
+
+**TBL-001 clocking_record** — one appended clocking record. `CLS-021`. Never updated in place, never deleted (CON-010): an HR correction or insertion appends a row and the earlier rows stand. `work_date` is the Europe/Madrid calendar date the pair belongs to, written once at insert (CON-006, CON-004); the instants are UTC. `clock_out_utc` NULL is the missing clock-out — not a zero, which is why FR-005 exports `ClockOut` and `HoursWorked` empty.
+
+| Constraint | Rule | Source |
+|---|---|---|
+| `pk_clocking_record` | `clocking_id` primary key | — |
+| `ck_clocking_source` | `source` IN `Employee`, `HrCorrection`, `HrInsertion` | `ClockingSource` |
+| `ck_clocking_press_key` | `source = 'Employee'` ⇒ `press_id IS NOT NULL` | R003 |
+| `ck_clocking_hr_reason` | `source <> 'Employee'` ⇒ `reason` present and not blank | UC-004 A1, FR-009 |
+| `ck_clocking_reason_not_blank` | `reason` IS NULL OR `btrim(reason) <> ''` | UC-004 A1 |
+| `ck_clocking_pair_order` | `clock_out_utc` IS NULL OR `clock_out_utc > clock_in_utc` | CON-006 |
+| `ck_clocking_previous_value` | `previous_value` IS NULL OR `source <> 'Employee'` | NFR-001 |
+
+The midnight rule of CON-006 is not a CHECK: PostgreSQL requires an immutable expression there and the Europe/Madrid conversion is not immutable. A pair that would cross the date boundary is refused at the write, where `ICorporateClock.toUtc(local, date)` computes both instants against the same `work_date`; the store holds the ordering half (`clock_out_utc > clock_in_utc`).
+
+**TBL-002 audit_record** — the append-only audit row of NFR-001. `CLS-034`. `audited_id` is `text` because the subject is polymorphic: a news item id, a clocking id, or — for a category change — the AD user id itself, which is not a uuid. No foreign key is declared for that reason, and because a cleared category link leaves no row to point at (CON-009); the reference is held by the shared transaction instead.
+
+| Constraint | Rule | Source |
+|---|---|---|
+| `ck_audit_type` | `audited_type` IN `News`, `Clocking`, `Category` | NFR-001 |
+| `ck_audit_action` | the action must belong to the type: News → Publish, Edit, Unpublish, Feature; Clocking → Correct, Insert; Category → CategorySet, CategoryCleared | NFR-001, FR-001, FR-003, FR-010, FR-011 |
+| `ck_audit_previous_value` | `previous_value` IS NULL unless `audited_type = 'Clocking'` | NFR-001 — only a clocking correction keeps a previous value |
+| `ck_audit_reason` | `reason` IS NULL unless `audited_type = 'Clocking'` | NFR-001 |
+| `ck_audit_clocking_reason` | `audited_type = 'Clocking'` ⇒ `reason` present and not blank | NFR-001, FR-009 |
+
+`previous_value` is NULL on an `Insert` action: an inserted clocking replaced no earlier value on that day. It is populated on `Correct`.
+
+**TBL-003 news_item** — the news record. `CLS-038`. Edited in place by FR-003 and unpublished by state change; no delete path exists (CON-012).
+
+| Constraint | Rule | Source |
+|---|---|---|
+| `ck_news_category` | `category` IN `General`, `HR`, `IT`, `Events` | FR-011, FR-008 |
+| `ck_news_state` | `state` IN `Published`, `Unpublished`; default `Published` | CON-012 |
+| `ck_news_title`, `ck_news_body` | not blank | UC-006 A1, UC-007 A1 |
+| `ck_news_featured_published` | `is_featured = true` ⇒ `state = 'Published'` | CON-013 — unpublishing the featured item un-features it |
+
+**TBL-004 worker_category_link** — two columns and nothing else (CON-016).
+
+| Constraint | Rule | Source |
+|---|---|---|
+| `pk_worker_category_link` | `ad_user_id` primary key — at most one category per worker | CON-009 |
+| `ck_worker_category` | `category` IN `Full-time`, `Part-time`, `Contractor`, `Intern` | CON-001 |
+
+The four values live in the `net10.0` enumeration `CLS-029 WorkerCategory` and in this CHECK constraint — not in a lookup table and not in configuration (CON-001). Absent is a valid state: there is no default row and clearing deletes the row (CON-009). The column decides no access (CON-014) — no constraint and no index of the schema is read on an authorization path.
+
+### Index and constraint strategy
+
+```plantuml
+@startuml
+title Index and constraint strategy - every index named, and the query or invariant it serves
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "TBL-001 clocking_record" {
+  class "clocking_record" as T1 <<table>>
+  class "ux_clocking_press\n(ad_user_id, work_date, press_id)\nWHERE press_id IS NOT NULL" as X1 <<unique index>> {
+    serves = R003, UC-001 A1
+    behaviour = the store refuses a duplicate press key;\n                the caller reads the stored row back
+  }
+  class "ux_clocking_day_open\n(ad_user_id, work_date)\nWHERE source = Employee\nAND clock_out_utc IS NULL" as X2 <<partial unique index>> {
+    serves = CON-006
+    behaviour = at most one open employee row per day
+  }
+  class "ux_clocking_day_complete\n(ad_user_id, work_date)\nWHERE source = Employee\nAND clock_out_utc IS NOT NULL" as X3 <<partial unique index>> {
+    serves = CON-006, R003
+    behaviour = at most one completed employee pair per day;\n                a press on a complete day is refused by the store
+  }
+  class "ix_clocking_day\n(ad_user_id, work_date,\nappend_seq DESC)" as X5 <<index>> {
+    serves = UC-001, UC-002, UC-004
+    query = the day of one employee, effective row first;\n            the employee own month of UC-002
+  }
+  class "ix_clocking_month\n(work_date, ad_user_id,\nappend_seq DESC)\nINCLUDE (clock_in_utc,\nclock_out_utc, source)" as X4 <<covering index>> {
+    serves = UC-003, NFR-002, CON-006
+    query = one range scan over work_date returns every row of\n            the month; the reader folds per (ad_user_id, work_date)\n            keeping the greatest append_seq - one query, no per-day\n            lookup and no heap fetch
+  }
+}
+
+package "TBL-002 audit_record" {
+  class "audit_record" as T2 <<table>>
+  class "ix_audit_subject\n(audited_type, audited_id,\noccurred_at_utc)" as X6 <<index>> {
+    serves = NFR-001, read ad hoc
+    query = the trail of one news item, one clocking day,\n            or one worker
+  }
+  class "ix_audit_occurred\n(occurred_at_utc)" as X7 <<index>> {
+    serves = NFR-001, read ad hoc
+    query = the trail of a period
+  }
+}
+
+package "TBL-003 news_item" {
+  class "news_item" as T3 <<table>>
+  class "ux_news_featured\n(is_featured)\nWHERE is_featured = true" as X8 <<partial unique index>> {
+    serves = CON-013
+    behaviour = at most one featured row at any instant,\n                whichever transaction sets the flag
+  }
+  class "ix_news_feed\n(published_on DESC,\npublished_at_utc DESC)\nWHERE state = Published" as X9 <<partial index>> {
+    serves = UC-005, FR-008, NFR-002
+    query = published only, newest first - the news page
+  }
+  class "ix_news_category_feed\n(category, published_on DESC)\nWHERE state = Published" as X10 <<partial index>> {
+    serves = UC-005 filter chips, FR-008
+    query = the category filter over published items only
+  }
+}
+
+package "TBL-004 worker_category_link" {
+  class "worker_category_link" as T4 <<table>>
+  class "pk_worker_category_link\n(ad_user_id)" as X11 <<primary key>> {
+    serves = UC-010, UC-011, UC-003, CON-009
+    query = the category of an id set in one read;\n            at most one category per worker
+  }
+}
+
+package "Not created, and why" {
+  class "a foreign key\nbetween the four tables" as N1 <<absent>>
+  class "an index on\nad_user_id alone" as N2 <<absent>>
+  class "a partition, a replica,\na second node" as N3 <<absent>>
+  class "a cache in front\nof any read" as N4 <<absent>>
+}
+
+X1 ..> T1
+X2 ..> T1
+X3 ..> T1
+X4 ..> T1
+X5 ..> T1
+X6 ..> T2
+X7 ..> T2
+X8 ..> T3
+X9 ..> T3
+X10 ..> T3
+X11 ..> T4
+
+note bottom of N1
+  No FK: audited_id is polymorphic (a news id, a clocking id,
+  an AD user id) and a cleared category link leaves no row
+  (CON-009). Integrity is the shared transaction (NFR-001),
+  not a declarative reference. No join over these tables exists
+  - the employee fields have no table (CON-002).
+end note
+
+note bottom of N2
+  ad_user_id is the leading column of a composite index above,
+  so a single-column index would duplicate it.
+end note
+
+note bottom of N3
+  No partitioning and no replica: the declared population is
+  200 employees in 3 offices, no volume, throughput or
+  retention figure is declared, and NFR-003 puts no 24/7
+  requirement. One database node on the estate Infrastructure
+  runs (NFR-004).
+end note
+
+note bottom of N4
+  No cache of anything: CON-002 forbids a copy of the directory,
+  and no other read has a stated latency that would justify one.
+end note
+@enduml
+```
+
+| Index | Table | Serves | Type |
+|---|---|---|---|
+| `ux_clocking_press` | `TBL-001` | R003 — a replayed press records one row (UC-001 A1) | unique, partial |
+| `ux_clocking_day_open` | `TBL-001` | CON-006 — at most one open employee row per day | unique, partial |
+| `ux_clocking_day_complete` | `TBL-001` | CON-006 — at most one completed employee pair per day | unique, partial |
+| `ix_clocking_day` | `TBL-001` | UC-001 status, UC-002 own month, UC-004 day view | B-tree |
+| `ix_clocking_month` | `TBL-001` | UC-003 the month in one read; NFR-002 | covering, B-tree |
+| `ix_audit_subject` | `TBL-002` | NFR-001 ad-hoc read of one subject's trail | B-tree |
+| `ix_audit_occurred` | `TBL-002` | NFR-001 ad-hoc read of a period | B-tree |
+| `ux_news_featured` | `TBL-003` | CON-013 — at most one featured row at every instant | unique, partial |
+| `ix_news_feed` | `TBL-003` | UC-005 newest-first published list; NFR-002 | partial, B-tree |
+| `ix_news_category_feed` | `TBL-003` | UC-005 category filter; FR-008 | partial, B-tree |
+| `pk_worker_category_link` | `TBL-004` | UC-010, UC-011, UC-003 category lookup; CON-009 | primary key |
+
+**The day-pair key is scoped to `source = 'Employee'`.** The Software Architecture Document's Data View names "a unique key on (adUserId, workDate) for the day's pair". A plain unique key on those two columns would make an HR correction impossible, because CON-010 requires a correction to append a second row for the same day. The constraint is therefore expressed as two partial unique indexes over the employee-recorded rows only: at most one open and at most one completed employee row per employee per calendar date. HR-appended rows are unbounded by design — every correction appends, and the effective row stays the greatest `append_seq`. A press on a day whose effective row is already complete is refused by `CLS-019` reading the day state, not by the store; the store refuses a second open and a second completed employee row.
+
+### Persistence mapping — design class to table
+
+No object-relational mapper sits in this path (the architecture's ADR): the mapping below is what the explicit SQL of `CLS-039 PortalDataStore` and its repositories implements.
+
+```plantuml
+@startuml
+title Persistence mapping - which design class persists where, its identity, and its loading policy
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Design classes - COMP-002, COMP-003, COMP-004, COMP-005, COMP-006" {
+  class "CLS-021 ClockingRecord\n<<data class>>" as C21
+  class "CLS-020 ClockingDay\n<<entity>>" as C20
+  class "CLS-022 PressKey\n<<value>>" as C22
+  class "CLS-024 MonthReport, CLS-025 ReportRow\n<<transient>>" as C24
+  class "CLS-038 NewsItem\n<<entity>>" as C38
+  class "CLS-034 AuditEntry\n<<value>>" as C34
+  class "CLS-028 CategoryLinkStore\n<<service>>" as C28
+  class "CLS-027 DirectoryEntry\n<<value>>" as C27
+}
+
+package "Tables - COMP-008 Portal Data Store, PostgreSQL 18" {
+  class "TBL-001 clocking_record" as T1 <<table>>
+  class "TBL-002 audit_record" as T2 <<table>>
+  class "TBL-003 news_item" as T3 <<table>>
+  class "TBL-004 worker_category_link" as T4 <<table>>
+}
+
+C21 --> T1 : row for row, append only\nidentity = clocking_id (uuid)\nloaded per day by (ad_user_id, work_date)
+C20 ..> T1 : no table of its own, derived\nfrom the rows of one day
+C22 ..> T1 : no table, the unique index\nis the value
+C24 ..> T1 : no table, assembled\nper request
+C38 --> T3 : row for row\nidentity = news_item_id (uuid)\nloaded Published only, newest first
+C34 --> T2 : row for row, identity = audit_id\ninsert only, never read by the portal
+C28 --> T4 : one row per worker, two columns\nidentity = ad_user_id (the AD user id)\nabsent row = no category (CON-009)
+C27 ..> T4 : six fields from LDAP, one category\njoined from the link - nothing else\nis stored (CON-002)
+
+note bottom of C24
+  Not persistent: MonthReport and ReportRow exist only for the
+  length of one request, assembled from TBL-001 with the names
+  read live over LDAP (CON-002).
+end note
+
+note bottom of C22
+  PressKey is the store unique key expressed as a value
+  object - it adds no column and no table.
+end note
+
+note bottom of C28
+  CON-016: the link is the ONLY thing the portal stores about
+  a person. Clearing the category DELETES the row; no soft
+  delete, no default value (CON-009).
+end note
+@enduml
+```
+
+| Design class | Table | Identity | Loading policy |
+|---|---|---|---|
+| `CLS-021 ClockingRecord` | `TBL-001` | `clocking_id` (uuid, assigned by the caller; `append_seq` is store-generated and not exposed) | Loaded per `(ad_user_id, work_date)`; a month loaded in one range read. Insert only — no update statement and no delete statement exists in the store |
+| `CLS-020 ClockingDay` | derived from `TBL-001` | `(ad_user_id, work_date)` | Composed per request from the rows of one date; the effective row is the greatest `append_seq`. Not materialised |
+| `CLS-022 PressKey` | `ux_clocking_press` | `(ad_user_id, work_date, press_id)` | Not stored as a value — it is the store key. A duplicate insert returns the stored row |
+| `CLS-024 MonthReport`, `CLS-025 ReportRow` | derived from `TBL-001` + `TBL-004` + LDAP | — | Assembled per request; nothing is persisted |
+| `CLS-038 NewsItem` | `TBL-003` | `news_item_id` (uuid) | Loaded Published only, newest first, or by id. Update in place; no delete statement exists |
+| `CLS-034 AuditEntry` | `TBL-002` | `audit_id` (uuid) | Insert only. The portal holds no read class and no screen for it (NFR-001) |
+| `CLS-028 CategoryLinkStore` | `TBL-004` | `ad_user_id` (the AD user id, not a surrogate) | Read by id set in one query; upsert on assign, delete on clear (CON-009) |
+| `CLS-027 DirectoryEntry` | derived — no table | `ad_user_id` | Six fields from LDAP per request; the category joined from `TBL-004`. Never stored (CON-002) |
+
+Column-to-attribute mapping, for the tables whose class carries real columns:
+
+| `CLS-021` attribute | `TBL-001` column | Type | Null | Notes |
+|---|---|---|---|---|
+| ClockingId | `clocking_id` | uuid | no | assigned by the caller |
+| — | `append_seq` | bigint identity | no | store-only, the append order |
+| AdUserId | `ad_user_id` | text | no | `sAMAccountName` (CON-008) |
+| WorkDate | `work_date` | date | no | Europe/Madrid calendar date (CON-006) |
+| PressId | `press_id` | uuid | yes | null on an HR-appended row |
+| ClockInUtc | `clock_in_utc` | timestamptz | no | UTC (CON-004) |
+| ClockOutUtc | `clock_out_utc` | timestamptz | yes | null = the clock-out is missing |
+| Source | `source` | text | no | `Employee`, `HrCorrection`, `HrInsertion` |
+| RecordedBy | `recorded_by` | text | no | the actor's `ad_user_id` |
+| RecordedAtUtc | `recorded_at_utc` | timestamptz | no | UTC |
+| PreviousValue | `previous_value` | text | yes | correction only (NFR-001) |
+| Reason | `reason` | text | yes | HR-appended row only, free text |
+
+| `CLS-034` attribute | `TBL-002` column | Type | Null | Notes |
+|---|---|---|---|---|
+| AuditId | `audit_id` | uuid | no | |
+| AuditedType | `audited_type` | text | no | `News`, `Clocking`, `Category` |
+| AuditedId | `audited_id` | text | no | a uuid rendered as text, or an AD user id |
+| Action | `action` | text | no | constrained per type |
+| ActorAdUserId | `actor_ad_user_id` | text | no | who (NFR-001) |
+| OccurredAtUtc | `occurred_at_utc` | timestamptz | no | when (NFR-001) |
+| PreviousValue | `previous_value` | text | yes | clocking correction only |
+| Reason | `reason` | text | yes | clocking row only |
+
+`CLS-038 NewsItem` maps one-to-one on its nine attributes: `news_item_id`, `title`, `body`, `published_on`, `category`, `state`, `is_featured`, `author_ad_user_id`, `published_at_utc`. `CLS-028`'s link maps to the two columns of `TBL-004` — `ad_user_id`, `category` — and to nothing else (CON-016).
+
+### Baseline migration
+
+The schema is created once; no prior version exists to migrate from. One forward script and one rollback script, applied by Infrastructure (STK-004) on the PostgreSQL 18 estate (NFR-004, CON-005).
+
+| Item | Value |
+|---|---|
+| Version sequence | `V001__baseline.sql` — the whole schema. A later change is `V002__<slug>.sql`, forward only, applied in filename order, each with its paired `V002__<slug>.rollback.sql` |
+| Applied state | Recorded in the deployment runbook, not in a ledger table: the estate carries one database, one operator and one application, and a fifth table would sit outside the declared four stored records. If Construction needs a ledger it is a Change Request |
+| Idempotency | Every statement is guarded (`CREATE TABLE IF NOT EXISTS`, `CREATE … IF NOT EXISTS`), so a re-run of `V001` leaves the schema unchanged and raises nothing |
+| Transaction | The whole of `V001` runs in one transaction — all four tables or none. PostgreSQL DDL is transactional, so a failure leaves no half-built schema |
+| Rollback | `V001__baseline.rollback.sql` drops the four tables. Destructive and for a development or pre-production database only: it deletes clockings and the audit trail NFR-001 requires be kept |
+| Forward-only after production | No rollback drops a table that holds a clocking or an audit row. A later change is additive: a new table, a nullable column, a new index |
+
+```sql
+-- V001__baseline.sql — PostgreSQL 18 (NFR-004). One transaction. Re-runnable.
+BEGIN;
+
+CREATE TABLE IF NOT EXISTS clocking_record (
+  clocking_id      uuid        NOT NULL,
+  append_seq       bigint      GENERATED ALWAYS AS IDENTITY,
+  ad_user_id       text        NOT NULL,
+  work_date        date        NOT NULL,
+  press_id         uuid        NULL,
+  clock_in_utc     timestamptz NOT NULL,
+  clock_out_utc    timestamptz NULL,
+  source           text        NOT NULL,
+  recorded_by      text        NOT NULL,
+  recorded_at_utc  timestamptz NOT NULL,
+  previous_value   text        NULL,
+  reason           text        NULL,
+  CONSTRAINT pk_clocking_record PRIMARY KEY (clocking_id),
+  CONSTRAINT ck_clocking_source CHECK (source IN ('Employee','HrCorrection','HrInsertion')),
+  CONSTRAINT ck_clocking_press_key CHECK (source <> 'Employee' OR press_id IS NOT NULL),
+  CONSTRAINT ck_clocking_hr_reason CHECK (source = 'Employee' OR (reason IS NOT NULL AND btrim(reason) <> '')),
+  CONSTRAINT ck_clocking_reason_not_blank CHECK (reason IS NULL OR btrim(reason) <> ''),
+  CONSTRAINT ck_clocking_pair_order CHECK (clock_out_utc IS NULL OR clock_out_utc > clock_in_utc),
+  CONSTRAINT ck_clocking_previous_value CHECK (previous_value IS NULL OR source <> 'Employee')
+) WITH (fillfactor = 100);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_clocking_press
+  ON clocking_record (ad_user_id, work_date, press_id) WHERE press_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS ux_clocking_day_open
+  ON clocking_record (ad_user_id, work_date)
+  WHERE source = 'Employee' AND clock_out_utc IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS ux_clocking_day_complete
+  ON clocking_record (ad_user_id, work_date)
+  WHERE source = 'Employee' AND clock_out_utc IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ix_clocking_day
+  ON clocking_record (ad_user_id, work_date, append_seq DESC);
+CREATE INDEX IF NOT EXISTS ix_clocking_month
+  ON clocking_record (work_date, ad_user_id, append_seq DESC)
+  INCLUDE (clock_in_utc, clock_out_utc, source);
+
+CREATE TABLE IF NOT EXISTS audit_record (
+  audit_id          uuid        NOT NULL,
+  audited_type      text        NOT NULL,
+  audited_id        text        NOT NULL,
+  action            text        NOT NULL,
+  actor_ad_user_id  text        NOT NULL,
+  occurred_at_utc   timestamptz NOT NULL,
+  previous_value    text        NULL,
+  reason            text        NULL,
+  CONSTRAINT pk_audit_record PRIMARY KEY (audit_id),
+  CONSTRAINT ck_audit_type CHECK (audited_type IN ('News','Clocking','Category')),
+  CONSTRAINT ck_audit_action CHECK (
+    (audited_type = 'News'     AND action IN ('Publish','Edit','Unpublish','Feature')) OR
+    (audited_type = 'Clocking' AND action IN ('Correct','Insert')) OR
+    (audited_type = 'Category' AND action IN ('CategorySet','CategoryCleared'))),
+  CONSTRAINT ck_audit_previous_value CHECK (previous_value IS NULL OR audited_type = 'Clocking'),
+  CONSTRAINT ck_audit_reason CHECK (reason IS NULL OR audited_type = 'Clocking'),
+  CONSTRAINT ck_audit_reason_not_blank CHECK (reason IS NULL OR btrim(reason) <> ''),
+  CONSTRAINT ck_audit_clocking_reason CHECK (audited_type <> 'Clocking' OR (reason IS NOT NULL AND btrim(reason) <> ''))
+) WITH (fillfactor = 100);
+
+CREATE INDEX IF NOT EXISTS ix_audit_subject
+  ON audit_record (audited_type, audited_id, occurred_at_utc);
+CREATE INDEX IF NOT EXISTS ix_audit_occurred
+  ON audit_record (occurred_at_utc);
+
+CREATE TABLE IF NOT EXISTS news_item (
+  news_item_id      uuid        NOT NULL,
+  title             text        NOT NULL,
+  body              text        NOT NULL,
+  published_on      date        NOT NULL,
+  category          text        NOT NULL,
+  state             text        NOT NULL DEFAULT 'Published',
+  is_featured       boolean     NOT NULL DEFAULT false,
+  author_ad_user_id text        NOT NULL,
+  published_at_utc  timestamptz NOT NULL,
+  CONSTRAINT pk_news_item PRIMARY KEY (news_item_id),
+  CONSTRAINT ck_news_category CHECK (category IN ('General','HR','IT','Events')),
+  CONSTRAINT ck_news_state CHECK (state IN ('Published','Unpublished')),
+  CONSTRAINT ck_news_title CHECK (btrim(title) <> ''),
+  CONSTRAINT ck_news_body CHECK (btrim(body) <> ''),
+  CONSTRAINT ck_news_featured_published CHECK (is_featured = false OR state = 'Published')
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_news_featured
+  ON news_item (is_featured) WHERE is_featured = true;
+CREATE INDEX IF NOT EXISTS ix_news_feed
+  ON news_item (published_on DESC, published_at_utc DESC) WHERE state = 'Published';
+CREATE INDEX IF NOT EXISTS ix_news_category_feed
+  ON news_item (category, published_on DESC) WHERE state = 'Published';
+
+CREATE TABLE IF NOT EXISTS worker_category_link (
+  ad_user_id text NOT NULL,
+  category   text NOT NULL,
+  CONSTRAINT pk_worker_category_link PRIMARY KEY (ad_user_id),
+  CONSTRAINT ck_worker_category CHECK (category IN ('Full-time','Part-time','Contractor','Intern'))
+);
+
+COMMIT;
+
+-- V001__baseline.rollback.sql — development and pre-production only.
+BEGIN;
+DROP TABLE IF EXISTS audit_record;
+DROP TABLE IF EXISTS clocking_record;
+DROP TABLE IF EXISTS news_item;
+DROP TABLE IF EXISTS worker_category_link;
+COMMIT;
+```
+
+### Performance baseline
+
+Each access path the schema serves, what the planner uses, and the declared threshold it answers. Figures are derived from declared facts only: the population is 200 employees (STK-002) and at most one clocking pair per employee per calendar date (CON-006), so `TBL-001` holds at most 200 rows per calendar date that has a clocking — at most 200 × 31 = 6,200 rows in one month. `TBL-004` holds at most one row per employee. No volume, throughput or concurrency figure is declared and none is stated.
+
+| Access path | Query shape | Plan | Threshold |
+|---|---|---|---|
+| UC-001 clocking status | `WHERE ad_user_id = $1 AND work_date = $2 ORDER BY append_seq DESC LIMIT 1` | Index Scan on `ix_clocking_day`, a handful of rows for the day | the first half of the under-1 s press (NFR-002) |
+| UC-001 press | one `INSERT` into `TBL-001`, validated against `ux_clocking_press` and the day-pair partial indexes | Index insertion, one row | the second half of the under-1 s press (NFR-002) |
+| UC-003 month read | `WHERE work_date >= $1 AND work_date <= $2`, folded per `(ad_user_id, work_date)` keeping the greatest `append_seq` | Index Only Scan on `ix_clocking_month` — one range scan, no per-day lookup and no heap fetch | UC-003 must not add a round trip per row: one query for the month, one for the categories |
+| UC-003 categories | `SELECT ad_user_id, category FROM worker_category_link WHERE ad_user_id = ANY($1)` | Index Scan on `pk_worker_category_link`, at most 200 rows | as above |
+| UC-002 own month | `WHERE ad_user_id = $1 AND work_date >= $2 AND work_date <= $3` | Index Scan on `ix_clocking_day` | page load under 3 s (NFR-002) |
+| UC-005 news feed | `WHERE state = 'Published' ORDER BY published_on DESC, published_at_utc DESC` | Index Scan on `ix_news_feed`; the category filter takes `ix_news_category_feed` | page load under 3 s (NFR-002) |
+| UC-005 featured banner | `WHERE is_featured` — the partial index holds at most one entry | Index Scan on `ux_news_featured`, 0 or 1 row | page load under 3 s (NFR-002) |
+| UC-010 category join | as the UC-003 category read, for the matched id set | Index Scan on `pk_worker_category_link` | page load under 3 s (NFR-002); the LDAP query is the dominant cost, not this read |
+| NFR-001 ad-hoc audit read | by subject, or by period | `ix_audit_subject` / `ix_audit_occurred` | no threshold declared — read directly from the database by HR or Infrastructure, with no portal screen (NFR-001) |
+
+No statement timeout, no connection-pool size and no per-role resource limit is set: no such figure is declared. `fillfactor = 100` is set on `TBL-001` and `TBL-002` and nowhere else, because those two are append-only — no update ever revisits a page — while `TBL-003` is updated in place by FR-003 and keeps the default.
+
+### Storage, connection and concurrency policy
+
+- **One database, one node.** PostgreSQL 18 on the estate Infrastructure runs (NFR-004, CON-005). No replica, no cluster, no failover role, no partitioning — none is declared and NFR-003 asks for Monday–Friday 07:00–19:00, not 24/7.
+- **One writer path.** Every statement is issued through `CLS-039 PortalDataStore`; no subsystem opens its own connection, and no cache of any table sits in front of it (CON-002 forbids a copy of the directory; no other read has a stated latency that would justify one).
+- **Isolation.** Read Committed, the PostgreSQL default. The declared invariants are enforced by unique indexes, so a race produces a refused request rather than a corrupted record; no application lock and no singleton is used (the architecture's ADR on invariants in the store).
+- **Transactions.** One transaction per audited write, holding the subject row and its `TBL-002` row — both commit or neither does (NFR-001, R005). The clocking press is one read and one insert in one transaction.
+- **Growth.** `TBL-001` and `TBL-002` grow without bound by design: a clocking row is never deleted (CON-010) and no audit retention period is declared (NFR-001). No purge, archive or partition job is designed — none is declared in scope.
+
+### Stored records — traceability
+
+The edges below are registered in the trace graph; the tables are declared in this section of the Design Model because the Data Model artifact is not produced.
+
+| Table | Traces From | Link Type | Traces To |
+|---|---|---|---|
+| TBL-001 | CLS-021, CLS-020, CLS-022, CLS-024 | Specifies | — |
+| TBL-002 | CLS-034 | Specifies | — |
+| TBL-003 | CLS-038 | Specifies | — |
+| TBL-004 | CLS-028, CLS-027 | Specifies | — |
+
 ## Boundary Classes and Navigation Map
 
 The user-interface realization of the Use-Case Model: the screens of the portal, the boundary and controller classes that own them, the navigation topology that connects them, the wireframes the Implementer builds from, and the UI patterns every screen follows. The visual layer is governed by the mandatory design input `docs/inputs/employee-portal-design.html` — layout, components, states, palette, typography, the three views and the HR Administrator actions. A departure from it is a Change Request with `impact:architectural`.
@@ -2575,4 +3120,7 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | INT-008 | CON-003, CON-011 | Derives | — |
 | INT-009 | NFR-004, CON-006, CON-013 | Derives | — |
 | INT-010 | CON-004 | Derives | — |
-
+| TBL-001 | CLS-021, CLS-020, CLS-022, CLS-024 | Specifies | — |
+| TBL-002 | CLS-034 | Specifies | — |
+| TBL-003 | CLS-038 | Specifies | — |
+| TBL-004 | CLS-028, CLS-027 | Specifies | — |

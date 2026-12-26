@@ -148,19 +148,6 @@ end note
 | 6 | Declare how the portal reaches the estate Infrastructure operates | Met | The Deployment Manager's strategy document is registered in the Development Case's tool reference table (`docs/DEPLOYMENT_STRATEGY.md`, owner Deployment Manager) and the SAD's Deployment View fixes the topology |
 | 7 | Declare the branching and baseline scheme | Met | The Configuration Manager's branching strategy document is registered in the same table (`docs/BRANCHING_STRATEGY.md`, owner Configuration Manager) |
 
-### The six objectives the Iteration Plan stated
-
-| # | Objective the plan stated | Verdict | Evidence |
-|---|---|---|---|
-| 1 | Remove the cause of R008 and make the six-project layout the architecture fixes build | Not met | The Integrator's stage landed: the solution sync is idempotent on `main` at `744b1e1` (Test Evaluation Summary). The Implementer's did not: `PR #1` stands CHANGES_REQUESTED (review 6514958609) with `Implementation Model#F8` (the press key minted per request, carried by no screen) and `#F2` (the untested repositories, Pages layer and export contract) against it; the six-project layout is deferred under `Issue #2` (`Implementation Model#F1`); `Issue #6` is open and names the blocker. |
-| 2 | Measure the five architecture risks against a running product | Not met | Test Evaluation Summary — all five measures bound with their acceptance thresholds and all five recorded not taken; no product path on the integration line reaches any of the five mechanisms. |
-| 3 | Re-score the Risk List on the recorded measure and on nothing else | Met | Risk List — Risk score movement: R008 re-scored from P4 × I4 = 16 to P5 × I4 = 20 because its trigger fired a second time; R009 raised at P3 × I3 = 9; R003, R005, R004, R006, R001, R007 and R002 hold the score they held; no risk retired. |
-| 4 | Certify the architecture baseline and prove the architecture | Not met | No Architecture Baseline Gate verdict on an iteration-close PR; `iteration/E1` carries no CI run; no baseline tag. The architecture stands proven on the documents and not by a recorded measure. |
-| 5 | Correct what the Elaboration 1 review recorded against the design, the architecture and the test artifacts | Not met | The corrections are in the artifacts — the `Realizes` edges of `CLS-001` and `CLS-012` are in the trace tree, the plan's next-iteration boundary and its blocking row are restated, the stale High-risk counts are cited from the Risk List — and the closure is not recorded: the finding records stand at this assessment and are listed under Rework Required. |
-| 6 | Keep this plan and the risk record current against what the iteration proves | Met | Iteration Plan — the boundary for Elaboration 3 restated against the Risk List as it stands; Risk List — re-scored at this close with R009 raised and R008 moved upward. |
-
-No use case is delivered to an employee in this iteration: Elaboration produces the architecture baseline, the design and the proven architecture, not a released slice of the portal.
-
 ### Elaboration iteration 2 — the closed record of the previous iteration
 
 Four of the seven objectives are met (1, 3, 6, 7) and three are not met (2, 4, 5).

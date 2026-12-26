@@ -41,20 +41,20 @@
 - Stakeholder sanction: not asked at this review — no Critical finding is open
 
 ### Review Coordinator lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-- Phase: Inception
+- Phase: Elaboration
 - Status: Draft
-- Milestone Target: LCO (end of Inception) — not yet achieved
+- Milestone Target: LCA (end of Elaboration) — not yet achieved
 
-- Moderation round: 1 of at most 3
+- Moderation round: 1 of at most 3 — open; two concerns await the Reviewer lens's answer
 - Lens participation in this review: Reviewer EXECUTED; Business Reviewer EXECUTED — nothing to inspect; Management Reviewer EXECUTED
-- Inspection coverage in this review: Reviewer 8 of 8 assigned artifacts; Management Reviewer 3 of 3 assigned artifacts; Business Reviewer 0 of 0 assigned artifacts
-- Concerns raised in this round: 0
-- Open findings at this milestone: 14 — 0 Critical, 2 Major, 12 Minor
-- Milestone verdict: not achieved — two open Major findings hold the sanction
+- Inspection coverage in this review: Reviewer 11 of 11 assigned artifacts; Business Reviewer 0 of 0 — nothing to inspect; Management Reviewer 3 of 3 assigned artifacts
+- Concerns raised in this round: 2 — Reviewer lens, kind CopiesMatchTheirOwner
+- Open findings at this milestone: 22 — 0 Critical, 8 Major, 14 Minor
+- Milestone verdict: not achieved — eight open Major findings hold the sanction; no Critical finding is open, so nothing escalates to the stakeholder
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->

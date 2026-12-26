@@ -1527,20 +1527,104 @@ The mechanism discipline the PR already satisfies is not re-litigated at the nex
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-**Approved with Changes.** No Critical finding; two Major findings open (Software Architecture Document#F1, Test Evaluation Summary#F1) and seven Minor.
+<!-- review: Elaboration I1 -->
 
-| Question the LCO asks of the technical lens | Verdict |
+**Approved with Changes — the LCA milestone is NOT achieved.** No Critical finding; three Major findings open (Implementation Model#F1, Design Model#F1, Iteration Plan#F5) and nine Minor findings; nine prior findings of this lens closed as Resolved.
+
+| Question the LCA asks of the technical lens | Verdict |
 |---|---|
-| Is the scope agreed and bounded on the model? | Yes — eleven declared requirements realised 1:1 by eleven use cases, no element outside the declared scope, every declared exclusion carried into the Vision; the Development Case tailors without redefining the baseline. |
-| Is the project viable on this candidate architecture? | Yes in substance — the six ADRs answer CON-002, CON-003, CON-005, CON-016, NFR-002 and NFR-004, put every race-sensitive invariant in the store, and bind R003 first. Not yet evidenced as required: the subsystem partition rests on a volatility the Use-Case Model does not carry (SAD#F1). |
-| Are the initial risks identified and classified? | Yes — seven risks scored on the IARI scale, each with a strategy, a mitigation and a contingency, the one High risk avoided and confronted first; only the scale citation is wrong (Risk List#F1). |
-| Is the process that governs the work recorded? | Yes — the Development Case is a thin plug-in over the baseline; the repository documents it references exist and its CI claims match the pipeline. |
-| Is the test mission viable? | Yes — every declared requirement carries a testability verdict and every confrontable risk a named test; the test-effort figure is unsourced and must go (TES#F1). |
-| Is the LCO milestone achieved? | Not by this lens — two Major findings are open and hold the sanction. |
+| Is the architecture baseline sound and consistent with the Use-Case Model? | Yes — nine elements, ten interface contracts, six ADRs, every boundary an interface; the three High use cases (UC-001, UC-003, UC-010) now agree between the Use-Case Model and the SAD (SAD#F1 closed) |
+| Does every subsystem map to a «Volatility: High» use case? | Yes — COMP-002 on UC-001, COMP-003 on UC-003, COMP-005 on UC-010; the remaining elements name the declared constraint that fixes them (SAD-PARTITION Pass) |
+| Does the design realize all eleven declared use cases? | Yes — 19 analysis classes, 39 design classes, ten interface contracts with preconditions and postconditions, four stored records; the Realizes edges for the boundary/controller layer are declared but not in the tree (Design Model#F1) |
+| Are the architecture measures taken? | No — 0 of 5. `iteration/E1` is identical to `main`; PR #1 is CHANGES_REQUESTED; Issue #6 is a `severity:blocker` defect; 55 of 55 test cases Blocked |
+| Is the iteration delivered? | No — no iteration-close PR was opened for `iteration/E1` (Implementation Model#F1, Issue #5); no baseline tagged |
+| Are the significant risks retired? | No — R003, R005, R004, R006, R001 stay open at the score they held; R008 (16, High) raised at this close; the Elaboration 2 boundary omits R008 (Iteration Plan#F5) |
+| Is the trace chain intact? | Yes on the Use-Case Model, the SAD, the Risk List, the Test Case; one gap on the Design Model (Design Model#F1) |
+| Does every artifact due at this milestone exist and carry its inspection? | Yes — 11 of 11 inspected; no artifact due and not registered |
+| Is the LCA milestone achieved? | Not by this lens — three Major findings are open and hold the sanction |
 
-Findings closed by this lens at this milestone: 0. Findings recorded: 9. Inspections recorded: 8 of 8 artifacts.
+```plantuml
+@startuml
+title LCA technical lens disposition - the milestone gate and what stands in front of it
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "LCA technical lens verdict" {
+  class "Approved with Changes" as V <<verdict>> {
+    critical = 0
+    major = 3 open
+    minor = 9 open
+    prior = 9 closed as Resolved
+    milestone = NOT achieved
+  }
+}
+
+package "What holds the LCA sanction - 3 Major findings" {
+  class "Implementation Model#F1\ncriterion exit-criterion-unmet" as M1 <<Major>> {
+    defect = no iteration-close PR for iteration/E1
+    effect = the iteration is not delivered;
+             no baseline tagged; 0 of 5 measures taken
+    owner = Implementer with the Integrator
+  }
+  class "Design Model#F1\ncriterion trace-gap" as M2 <<Major>> {
+    defect = Realizes rows for CLS-001..CLS-017 absent from the tree
+    effect = the web-surface layer hangs under no use case
+    owner = Designer
+  }
+  class "Iteration Plan#F5\ncriterion consumed-defect" as M3 <<Major>> {
+    defect = Elaboration 2 boundary omits R008 (16, High)
+    effect = the next plan starts without the top risk
+    owner = Project Manager
+  }
+}
+
+package "What does not hold the milestone" {
+  class "9 Minor findings" as MINOR <<Minor>> {
+    design = Design Model#F2, #F3, #F4
+    sad = Software Architecture Document#F3
+    test = Test Evaluation Summary#F2, #F3
+    tailoring = Development Case#F1
+    useCase = Use-Case Model#F1
+    plan = Iteration Plan#F6
+    effect = owner's next turn, after Critical and Major
+  }
+  class "Clean artifacts" as CLEAN <<clean>> {
+    = Supplementary Specification, Vision, Risk List,
+      Test Case, Change Request — no finding
+    = PR #1 in-flight, in scope, not flagged
+    = PR #3 repository maintenance, left open to Elaboration 2
+    = no scm-phase-discipline violation
+  }
+}
+
+M1 --> V : holds
+M2 --> V : holds
+M3 --> V : holds
+MINOR --> V : does not hold
+CLEAN --> V : no finding
+
+note bottom of V
+  This lens gives no verdict to a pull request: the iteration-close PR
+  is the Software Architect's to gate, the Integrator delivers it, and
+  the sanction to proceed is the Management Reviewer's with the
+  stakeholder. The milestone is not marked achieved here.
+end note
+@endtuml
+@enduml
+```
+
+| Finding | Severity | Closed by this lens at this milestone |
+|---|---|---|
+| Vision#F1, Risk List#F1, Iteration Plan#F1–#F4, Software Architecture Document#F1–#F2, Test Evaluation Summary#F1 | Major 2, Minor 7 | Resolved 9 |
+| Implementation Model#F1, Design Model#F1, Iteration Plan#F5 | Major 3 | open |
+| Design Model#F2–#F4, SAD#F3, Test Evaluation Summary#F2–#F3, Development Case#F1, Use-Case Model#F1, Iteration Plan#F6 | Minor 9 | open |
+
+Findings closed by this lens at this milestone: 9. Findings recorded: 12. Inspections recorded: 11 of 11 artifacts.
+
+**The one thing that decides the LCA.** The architecture baseline and the design hold — the partition agrees with the Use-Case Model, every boundary is an interface, and the four stored records carry every invariant a race could break. What does not hold is that the architecture is *proven*: no architecture measure has run, because no product entry point serves a declared function and the iteration-close PR was never opened. `Implementation Model#F1` is the defect that records it, and the rework of PR #1 (Issue #6) with the idempotent solution sync (Issue #2) is what re-opens the five measures — before Elaboration 2 can be planned without its top risk, which `Iteration Plan#F5` records.
 
 ### Business Reviewer lens
 <!-- review: Inception I1 -->

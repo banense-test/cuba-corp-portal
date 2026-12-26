@@ -1,33 +1,35 @@
 ## Document Control
 
-- Phase: Inception
+- Phase: Elaboration
 - Status: Draft
-- Milestone Target: LCO (end of Inception) — not yet achieved
+- Milestone Target: LCA (end of Elaboration) — not yet achieved
 
 ## Iteration Objectives
-This is Inception iteration 1 — the project's first iteration and the only one Inception plans. It establishes the baseline the LCO milestone review inspects.
+
+Elaboration iteration 1 — the first of the two iterations the phase plans. It confronts the architectural risks the Inception baseline named and produces the architecture baseline and the design the Construction iterations build against.
 
 | Objective | Basis | Evidence that closes it |
 |---|---|---|
-| Establish the process that governs the work | Development Case tailors the IARI baseline: Business Modeling inactive, no OPTIONAL artifact fired, version policy recorded | Development Case, `docs/CONTRIBUTING.md` |
-| Fix the scope in a model the rest of the project traces to | 11 declared FRs (FR-001 – FR-011) realised by 11 use cases; 16 constraints; 4 NFR thresholds; 3 business goals | Use-Case Model, Supplementary Specification, Vision |
-| Put the project under active risk management | R001 – R007 scored on the IARI scale, each with a strategy, a mitigation and a contingency | Risk List |
-| Fix a candidate architecture good enough to start Elaboration | The 3 architecturally significant UCs (UC-001, UC-003, UC-010) analysed against CON-002/CON-016, NFR-002 and NFR-004 | Software Architecture Document |
-| Leave a working build environment behind | One repository, CI and a build the next iteration pushes code into | Implementation Model in the SCM |
-| Declare how the portal reaches the estate Infrastructure operates | CON-005, CON-007 | `docs/DEPLOYMENT_STRATEGY.md` |
-| Declare the branching and baseline scheme | Iteration-close PR, baseline tags | `docs/BRANCHING_STRATEGY.md` |
+| Confront the one High risk at design level | R003 (P3 × I5 = 15, High) — a retried press recording a second row leaves CON-006 and CON-010 impossible to meet as declared | Design Model — the press key, the store unique index, `INT-001 press`; the Test Case for UC-001 A1 |
+| Confront the four Significant technical risks by a design decision and a measure | R005 (10), R001 (9), R004 (9), R006 (9) | Design Model — D3, D4, D5; Test Case; Test Evaluation Summary |
+| Detail all eleven declared use cases to the depth a Construction team builds from | 11 declared FRs realised 1:1 by UC-001 – UC-011 | Use-Case Model — the use-case specifications; Supplementary Specification — the NFR thresholds |
+| Baseline the architecture | The candidate architecture the Inception baseline named | Software Architecture Document — the views, the architecture decisions, the mechanisms; the Architecture Baseline Gate on the iteration-close PR |
+| Put the executable architecture in the SCM | Implementation at Medium intensity in Elaboration | Implementation Model in the SCM — the executable architecture and the architecture build |
+| Close what the LCO milestone left | `Software Architecture Document#F1`, `Test Evaluation Summary#F1`, and the Minor findings recorded at that milestone by the Reviewer and the Management Reviewer lenses | Review Record — Findings; the lens that raised a finding closes it |
+| Keep this plan and the risk record current against what the iteration proves | Development Case, Guidelines and Procedures — Measurement policy | Risk List — Risk score movement; Iteration Plan — Evaluation Criteria |
 
-No use case is implemented in Inception: this iteration delivers the baseline the milestone is judged on, not a working slice of the portal.
+No use case is delivered to an employee in this iteration: Elaboration produces the architecture baseline, the design and the executable architecture, not a released slice of the portal.
 
 ## Plan and Milestones
+
 ### Coarse roadmap — milestone sequence and iteration boundaries
 
-Six iterations across the four phases. The count comes from the 6 ± 3 rule applied to this project's risk profile: one Inception iteration, two Elaboration, two Construction, one Transition.
+Six iterations across the four phases. The count comes from the 6 ± 3 rule applied to this project's risk profile: one Inception iteration, two Elaboration, two Construction, one Transition. Inception is closed; this section now carries the Construction schedule as the baseline the Construction iterations build against.
 
 | Milestone | Phase | Iterations | What the milestone certifies |
 |---|---|---|---|
 | LCO | Inception | Inception 1 | Stakeholders agree the scope, the project is viable, initial risks are identified and classified. |
-| LCA | Elaboration | Elaboration 1 – 2 | The architecture baseline holds; the significant risks are confronted; the executable architecture exists. |
+| LCA | Elaboration | Elaboration 1 – 2 | The architecture baseline holds; the significant risks are confronted and measured; the executable architecture exists. |
 | IOC | Construction | Construction 1 – 2 | The product is complete enough for internal release: all 11 use cases implemented and tested. |
 | PR | Transition | Transition 1 | The release reaches the estate Infrastructure operates; the portal is in use. |
 
@@ -36,46 +38,48 @@ Six iterations across the four phases. The count comes from the 6 ± 3 rule appl
 title Cuba Corp Portal - iteration sequence and human gates - UNANCHORED
 
 -- Inception --
-[Inception 1] lasts 1 day
+[Inception 1] happens at [Inception 1]'s start
 [LCO milestone review] happens at [Inception 1]'s end
 -- Elaboration --
-[Elaboration 1] lasts 1 day
-[Elaboration 2] lasts 1 day
+[Elaboration 1] happens at [LCO milestone review]'s end
+[Elaboration 2] happens at [Elaboration 1]'s end
 [LCA milestone review] happens at [Elaboration 2]'s end
 -- Construction --
-[Construction 1] lasts 1 day
-[Construction 2] lasts 1 day
+[Construction 1] happens at [LCA milestone review]'s end
+[Construction 2] happens at [Construction 1]'s end
 [IOC milestone review] happens at [Construction 2]'s end
 -- Transition --
-[Transition 1] lasts 1 day
+[Transition 1] happens at [IOC milestone review]'s end
 [PR milestone review] happens at [Transition 1]'s end
 
 note bottom
 UNANCHORED: no project start date, no calendar date projected.
-Bar width is one PlantUML tick - an ordinal placeholder for the
-iteration sequence. No duration in days, weeks or person-anything is
-claimed: an iteration ends when its exit criteria pass.
-A human gate is a risk, not an estimate - ceiling 14 days of queue time,
-then the process suspends (R007). Human queue time is reported apart
+Each marker is one ordinal tick of the iteration sequence - no
+duration in days, weeks or person-anything is claimed, because an
+iteration ends when its exit criteria pass.
+Measured actual of the one closed phase - Inception: 1.1 h agent time,
+10.0 h stakeholder queue time, 23546362 tokens, 18 agent runs,
+10 artifacts. No per-iteration velocity is derived from it.
+A human gate is a risk, not an estimate - ceiling 14 days of queue
+time, then the process suspends (R007). Queue time is reported apart
 from agent time and is never added to it.
 end note
 @endgantt
 ```
 
-**Why the iteration count is distributed this way.** Elaboration carries two iterations because every risk the team can retire by a design or architecture decision is retired there and nowhere else: R003 (idempotent retry, the one High risk), R004 (export contract), R005 (audited-write mechanism) and R006 (LDAP read against NFR-002) are avoided by an Elaboration stage, and R001 (attribute completeness) is confronted by a test there. The rubber profile's 20 % share is stretched against an architectural risk profile this project genuinely has. Construction takes two iterations and not three: the declared scope is 11 use cases on one .NET application with the visual layer already fixed by the mandatory design input, so its artifact surface is small and the cost of re-reading it each iteration stays bounded. Transition takes one iteration: an internal deployment to an estate Infrastructure already operates, no user training deliverable, no migration. Total 6 iterations sits inside the 6 ± 3 rule; fewer than three would leave the architectural risks unexposed, more than nine would be process overhead.
+**Why the iteration count is distributed this way.** Elaboration carries two iterations because every risk the team can retire by a design decision is retired there and nowhere else: R003 (idempotent retry, the one High risk), R005 (audited-write mechanism), R004 (export contract) and R006 (LDAP read against NFR-002) are avoided by an Elaboration stage, and R001 (attribute completeness) is confronted by a measure there. Two Elaboration iterations are needed and not one because the Design Model that fixes those decisions and the measure that confirms them do not fall in one pass of the phase's discipline order. Construction takes two iterations and not three: the declared scope is 11 use cases on one .NET application with the visual layer already fixed by the mandatory design input, so its artifact surface stays bounded. Transition takes one iteration: an internal deployment to an estate Infrastructure already operates, no user training deliverable, no migration. Total 6 iterations sits inside the 6 ± 3 rule; fewer than three would leave the architectural risks unexposed, more than nine would be process overhead.
 
-**Agent role profile per phase** (the roles the IARI process runs in that phase, per the Development Case):
+**Agent role profile per phase** — the roles the IARI process runs in each phase, per the Development Case's tailoring:
 
 | Role | Inception | Elaboration | Construction | Transition |
 |---|---|---|---|---|
-| ProcessEngineer | at work | at work | at work | at work |
 | SystemAnalyst | at work | at work | at work | at work |
 | RequirementsSpecifier | — | at work | at work | — |
 | UserInterfaceDesigner | — | at work | at work | — |
+| ProcessEngineer | at work | at work | at work | at work |
 | SoftwareArchitect | at work | at work | at work | at work |
 | Designer | — | at work | at work | at work |
 | DatabaseDesigner | — | at work | at work | at work |
-| CapsuleDesigner | takes no stage (real-time-system = false) | | | |
 | Implementer | — | at work | at work | at work |
 | CodeReviewer | — | at work | at work | at work |
 | Integrator | at work | at work | at work | at work |
@@ -88,70 +92,120 @@ end note
 | DeploymentManager | at work | at work | — | at work |
 | ConfigurationManager | at work | at work | at work | at work |
 | ChangeControlManager | at work (once a CR exists) | at work | at work | at work |
-| BusinessProcessAnalyst | takes no stage (business-process-led = false) | | | |
-| SoftwareArchaeologist | takes no stage (Discovery inactive) | | | |
-| Reviewer, BusinessReviewer, ManagementReviewer, ReviewCoordinator | LCO review lenses | LCA review lenses | IOC review lenses | PR review lenses |
+| CapsuleDesigner | takes no stage — real-time-system = false | | | |
+| BusinessProcessAnalyst | takes no stage — business-process-led = false | | | |
+| SoftwareArchaeologist | takes no stage — Discovery inactive | | | |
+| Reviewer, BusinessReviewer, ManagementReviewer, ReviewCoordinator | LCO lenses | LCA lenses | IOC lenses | PR lenses |
 
-**Boundaries that constrain the sequence.** A subsystem cannot be planned before its architectural dependency is resolved. The three Elaboration decisions that gate implementation are R003 (the idempotent clocking press — the one High risk, so it is confronted first, before any clocking code exists), the LDAP read path (CON-002, R001, R006) and the audited-write mechanism (NFR-001, R005). No Construction iteration implements a clocking write, UC-010, UC-004 or any audited write ahead of them. Implementation order in Construction therefore follows: clocking core (UC-001, UC-002) → news (UC-005 – UC-009) → directory and category (UC-010, UC-011) → HR correction and export (UC-003, UC-004).
+Working roles per phase: Inception 9, Elaboration 18, Construction 17, Transition 16. The role count is a measure of coordination surface, not of speed — adding a role that the process does not run in a phase buys nothing and costs tokens.
 
-**Spend and forecast.** No phase has closed, so there is no measured actual and no forecast is invented. No token budget is declared for this project — no box exists, so nothing is cut or deferred to fit one. Agent stretches are quoted in tokens consumed and elapsed agent time once a phase closes; human gates are quoted separately in days of queue time. The two are never summed.
+**Boundaries that constrain the sequence.** A subsystem cannot be planned before its architectural dependency is resolved. The Design Model places each cause inside a named element and fixes the decision the architecture left to design level — the appended clocking record (CON-010), the press key that makes a replay record one row (R003), the single audited-write mechanism (NFR-001, R005), the eight-column export contract (FR-005, R004), the live read-only directory read (CON-002, R001, R006), the two-column link (CON-016), the two authorization levels (CON-011), and the invariants the store holds (CON-006, CON-013). No Construction iteration implements a clocking write, the directory read, the export or any audited write ahead of the measure that confirms its decision. Implementation order in Construction therefore follows: clocking core (UC-001, UC-002) → news (UC-005 – UC-009) → directory and category (UC-010, UC-011) → HR correction and export (UC-003, UC-004).
+
+The mandatory design input `docs/inputs/employee-portal-design.html` is authoritative for the UI visual layer and the target stack: the storyboards and the boundary classes follow it, and a departure from it is a Change Request with `impact:architectural`.
+
+**Spend and forecast.** Two currencies, reported side by side and never added: agent work in tokens and in the elapsed agent time the system measures; a human gate in days of queue time — waiting, never working.
+
+| Measure | Inception — measured actual of a closed phase | Elaboration — forecast |
+|---|---|---|
+| Tokens | 23,546,362 | `[ASSUMPTION — requires validation]` — not below the Inception actual. Basis: Elaboration puts 18 working roles at work against Inception's 9 and re-reads an artifact surface that adds the Design Model, the Software Architecture Document and eleven detailed use-case specifications to the 10 artifacts Inception closed with. No Elaboration iteration has been measured, so no finer figure is invented. |
+| Agent elapsed time | 1.1 h | `[ASSUMPTION — requires validation]` — same basis: not below the Inception actual of 1.1 h. A per-iteration velocity is not derived from a phase figure. |
+| Agent runs | 18 | — |
+| Artifacts | 10 | — |
+| Human gate — LCA review | 10.0 h of stakeholder queue recorded for the closed Inception phase | Not forecast. Bounded in the Risk List as R007 at the 14-day ceiling; the queue time is measured when the gate is reached and reported apart from agent time. |
+| Token budget | None declared | None declared — no box exists, so nothing is cut or deferred to fit one. |
+
+**The Construction schedule this section baselines.** Construction 1 and Construction 2 each run the phase's discipline order as the Development Case tailors it, and carry all eleven use cases between them. Construction 1 implements the clocking core and the news flows behind the decisions Elaboration measured; Construction 2 implements the directory, the category link, the HR correction and the export, and closes the iteration at IOC. No Construction iteration is planned in finer detail here: beyond the next iteration boundary, that is speculation on a velocity this project does not quote.
 
 ### Current iteration plan
 
-The critical chain: the sequential agent stretches from iteration start to the LCO gate.
+The critical chain: the sequential agent stretches from the iteration start to the LCA gate, as the discipline order of the phase runs them.
 
 ```plantuml
 @startuml
-title Iteration Plan - Inception iteration 1 critical chain: sequential agent stretches to the LCO gate
+title Iteration Plan - Elaboration iteration 1 critical chain: the sequential agent stretches to the LCA gate
 
 start
-partition "Stretch 1 - Environment (High)" {
-  :Process Engineer
+partition "Stretch 1 - Requirements (High)" {
+  :System Analyst - Use-Case Specification
+  Use-Case Model, Supplementary Specification, Vision;
+  :Requirements Specifier - Use-Case Detail and NFR Thresholds
+  Supplementary Specification, Use-Case Model;
+  :User Interface Designer - Use-Case Storyboard
+  Supplementary Specification, Use-Case Model;
+  note right
+    Glossary and User-Interface Prototype: trigger NOT FIRED.
+    Business Process Analyst takes no stage
+    (business-process-led = false).
+  end note
+}
+partition "Stretch 2 - Environment (Medium)" {
+  :Process Engineer - Development Case
   Development Case, docs/CONTRIBUTING.md;
 }
-partition "Stretch 2 - Requirements (Critical)" {
-  :System Analyst
-  Vision, Use-Case Model, Supplementary Specification;
+partition "Stretch 3 - Analysis & Design (Critical)" {
+  :Software Architect - Architecture Baseline
+  Software Architecture Document;
+  :Designer - Analysis Classes, Design Model;
+  :Database Designer - Design Model, Persistent Data Classes;
+  :User Interface Designer - Design Model, Boundary Classes and Navigation Map;
+  note right
+    Architectural Proof-of-Concept, Data Model and Deployment Model:
+    trigger NOT FIRED. Capsule Designer takes no stage
+    (real-time-system = false).
+  end note
 }
-partition "Stretch 3 - Project Management (High)" {
-  :Project Manager
+partition "Stretch 4 - Implementation (Medium)" {
+  :Implementer - Executable Architecture
+  Implementation Model in the SCM;
+  :Code Reviewer - Code Review
+  Review Record;
+  :Software Architect - Architecture Baseline Gate;
+  :Integrator - Architecture Build
+  Implementation Model in the SCM;
+}
+partition "Stretch 5 - Project Management (Medium)" {
+  :Project Manager - Elaboration Planning
   Iteration Plan, Risk List;
 }
-partition "Stretch 4 - Analysis & Design (Medium)" {
-  :Software Architect
-  Software Architecture Document - candidate architecture;
+partition "Stretch 6 - Test (Medium)" {
+  :Test Designer - Test Cases;
+  :Tester - Architecture Test Execution;
+  :Test Analyst - Test Ideas and Coverage Analysis;
+  :Test Manager - Test Evaluation Summary
+  the Evaluation Mission and the testability verdicts;
+  note right
+    Test Plan: trigger NOT FIRED - the Iteration Plan sets
+    the per-iteration test scope.
+  end note
 }
-partition "Stretch 5 - Implementation (Medium)" {
-  :Integrator
-  Implementation Model in the SCM - build environment setup;
+partition "Stretch 7 - Deployment (Low)" {
+  :Deployment Manager - Deployment Topology
+  the Deployment View of the Software Architecture Document;
+  note right
+    Deployment Model: trigger NOT FIRED.
+  end note
 }
-partition "Stretch 6 - Test (Low) / Deployment (Low)" {
-  :Test Manager
-  Test Evaluation Summary - only once there is something to record;
-  :Deployment Manager
-  docs/DEPLOYMENT_STRATEGY.md;
-}
-partition "Stretch 7 - Configuration & Change Management (Medium)" {
-  :Configuration Manager
+partition "Stretch 8 - Configuration & Change Management (Medium)" {
+  :Configuration Manager - Baseline Identification Scheme
   docs/BRANCHING_STRATEGY.md;
-  :Change Control Manager
-  Change Request - only once a change request exists;
+  :Change Control Manager - Change Control
+  Change Request, once a change request exists;
 }
-partition "Stretch 8 - Iteration close (Project Manager)" {
-  :Integrator merges the iteration-close PR, tags the baseline;
+partition "Stretch 9 - Iteration close" {
+  :Integrator merges the iteration-close PR and tags its baseline;
   :Project Manager writes the Iteration Assessment;
   note right
     Written at the iteration's end and BEFORE the milestone
     review that reads it. It does not gate the phase.
   end note
 }
-partition "LCO milestone review - human gate" {
+partition "LCA milestone review - human gate" {
   :Reviewer;
   :Business Reviewer;
   :Management Reviewer;
   :Review Coordinator;
-  :Management Reviewer asks the stakeholder once,
-  whether the milestone is confirmed and the phase sanctioned;
+  :Management Reviewer asks the stakeholder once - whether the
+  milestone is confirmed and the phase sanctioned;
   note right
     Human gate: queue time in days, never added to agent time.
     Ceiling 14 days, then the process suspends (R007).
@@ -160,116 +214,148 @@ partition "LCO milestone review - human gate" {
 stop
 
 legend right
-No stretch carries a spend figure: no phase has closed,
-so no measured actual exists and no forecast is invented.
-No token budget is declared for this project - no box, no cut,
-no deferred scope.
-Concurrency: Stretch 6 and Stretch 7 are the only pairs the
-process leaves unordered; the rest run in the discipline order above.
+Forecast spend of Elaboration 1 - ASSUMPTION, requires validation:
+no Elaboration iteration has been measured. The basis is the one
+closed phase, Inception - 23546362 tokens, 1.1 h agent time,
+18 agent runs, 10 artifacts. Elaboration 1 puts 18 working roles at
+work against Inception's 9 and re-reads a larger artifact surface,
+so the forecast is not below that actual. No token budget is
+declared for this project - no box, no cut, no deferred scope.
+Per-stretch figures are not split: the one measured actual is a
+phase figure and no per-iteration velocity is derived from it.
 endlegend
 @enduml
 ```
 
-**Work items, owners and exit criteria.** No work item is sized: no measured actual exists for any phase, and no human-team unit is used in its place.
+**Work items, owners and exit criteria.** No work item is sized in hours, days, weeks or person-anything: this system measures tokens and elapsed time, and one phase actual exists. Each work item is a stage the IARI process runs in Elaboration, owned by the role that runs it.
 
 | # | Work item | Owner | Produces | Exit criterion |
 |---|---|---|---|---|
-| 1 | Development Case and contribution guide | Process Engineer | Development Case; `docs/CONTRIBUTING.md` | The Development Case carries the project's tailoring: Business Modeling inactive, `real-time-system = false`, six OPTIONAL triggers recorded not fired, version policy recorded. |
-| 2 | Vision, use-case model, supplementary specification | System Analyst | Vision, Use-Case Model, Supplementary Specification | 11 use cases trace 1:1 to FR-001 – FR-011; the 3 architecturally significant UCs are specified with their flows; the four NFR thresholds carry numbers. |
-| 3 | Project initiation — iteration plan and risk list | Project Manager | Iteration Plan, Risk List | R001 – R007 scored on the IARI scale with magnitude = their exposure's band, a strategy each, mitigation and contingency each, and every edge registered. |
-| 4 | Candidate architecture | Software Architect | Software Architecture Document | A candidate architecture that decides the LDAP read path (CON-002), the audited-write mechanism (NFR-001), the idempotent retry (UC-001 A1) and anchors `net10.0` with PostgreSQL 18 (NFR-004). |
-| 5 | Build environment setup | Integrator | Implementation Model in the SCM | One repository with CI and a build the first Elaboration iteration pushes code into. |
-| 6 | Test evaluation summary | Test Manager | Test Evaluation Summary — only once there is something to record | Nothing to record in Inception: no test has run. Not written this iteration, and no exit criterion names it. |
-| 7 | Deployment strategy | Deployment Manager | `docs/DEPLOYMENT_STRATEGY.md` | States how a build reaches the Windows Server estate Infrastructure operates (CON-005) and the corporate-network-only access (CON-007). |
-| 8 | Branching strategy | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | Branch naming, integration line, baseline tag scheme. |
-| 9 | Change request management | Change Control Manager | Change Request — only once a change request exists | Nothing to record: no change request has been raised. Not written this iteration. |
-| 10 | Iteration assessment | Project Manager | Iteration Assessment | Written at the iteration's end, before the milestone review that reads it. |
-| 11 | LCO milestone review | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Inspection verdicts | Every lens inspects its artifacts; the Review Coordinator verifies; the Management Reviewer asks the stakeholder once. |
+| 1 | Use-case specification | System Analyst | Use-Case Model, Supplementary Specification, Vision | All eleven declared use cases carry trigger, preconditions, main flow, alternative flows and postconditions, each tracing to its FR |
+| 2 | Use-case detail and NFR thresholds | Requirements Specifier | Supplementary Specification, Use-Case Model | Every NFR threshold carries its unit of measure and the behaviour it rules out |
+| 3 | Use-case storyboard | User Interface Designer | Supplementary Specification, Use-Case Model | The interaction flow of each architecturally significant use case is stated against the mandatory design input |
+| 4 | Development Case re-confirmation | Process Engineer | Development Case; `docs/CONTRIBUTING.md` | The six OPTIONAL triggers are recorded against this phase's facts; the measurement policy holds a closed-phase actual to forecast from; the version policy anchors `net10.0` and PostgreSQL 18 |
+| 5 | Architecture baseline | Software Architect | Software Architecture Document | Nine components behind ten named interfaces, the architecture decisions, the views, and the invariants the store holds |
+| 6 | Analysis classes and design model | Designer | Design Model | The decisions the architecture left to design level are fixed in a class and an interface contract, with a use-case realization per declared use case |
+| 7 | Persistent data classes | Database Designer | Design Model — Persistent Data Classes | Four stored records with their constraints and indexes, and no table for an employee (CON-002, CON-016) |
+| 8 | Boundary classes and navigation map | User Interface Designer | Design Model — Boundary Classes and Navigation Map | The six screens, the navigation topology, the UI patterns and the usability criteria, following `docs/inputs/employee-portal-design.html` |
+| 9 | Executable architecture | Implementer | Implementation Model in the SCM | The structure the Design Model fixes is in the SCM and builds through the declared pipeline |
+| 10 | Code review of the architectural mechanism | Code Reviewer | Review Record | The executable architecture carries no mechanism the architecture forbids and no path the architecture does not name |
+| 11 | Architecture baseline gate | Software Architect | a gate verdict on the iteration-close PR | The architecture baseline holds against the executable architecture |
+| 12 | Architecture build | Integrator | Implementation Model in the SCM | The build is green on the integration line and the baseline is tagged |
+| 13 | Elaboration planning | Project Manager | Iteration Plan, Risk List | Every risk scored with its magnitude, a strategy, a mitigation and a contingency; this iteration's plan and the next; the Construction schedule baselined |
+| 14 | Test cases | Test Designer | Test Case | A test case per measure the phase's risks need: the replayed press (R003), the audited write (R005), the export contract and the month boundary (R004), the directory page load (R006) and the live LDAP read (R001) |
+| 15 | Architecture test execution | Tester | Test Case | Each of those measures is executed against the executable architecture and its result recorded |
+| 16 | Test ideas and coverage analysis | Test Analyst | Test Case | The coverage of the declared requirements by the tests is stated, with the risk each test leaves unaddressed |
+| 17 | Test evaluation summary | Test Manager | Test Evaluation Summary | The Evaluation Mission and a testability verdict per declared requirement, with the result of the architecture test execution recorded |
+| 18 | Deployment topology | Deployment Manager | Software Architecture Document — Deployment View | The topology places the application and the database inside the corporate network (CON-005, CON-007, NFR-004) and deploys no Keycloak |
+| 19 | Baseline identification scheme | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | Branch naming, the integration line and the baseline tag scheme carry the iteration close |
+| 20 | Change control | Change Control Manager | Change Request, once a change request exists | A change request raised in this iteration is classified, priority-assigned and decided; none raised is no entry, not a missing artifact |
+| 21 | Iteration close | Integrator; Project Manager | Iteration Assessment | The iteration-close PR is merged and its baseline tagged, then the Iteration Assessment is written before the milestone review reads it |
+| 22 | LCA milestone review | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | inspection verdicts, Review Record | Every LCA lens inspects its artifacts against its checklist; the Review Coordinator verifies; the Management Reviewer asks the stakeholder once |
 
-Not run this iteration, and named by no exit criterion above: any Business Modeling stage (business-process-led = false), any Capsule Designer stage (real-time-system = false), any Software Archaeologist stage (Discovery inactive), and any OPTIONAL artifact — none of the six triggers fired.
+**Risk confrontation order and the rule it follows.** The order is the architectural stage sequence the Software Architecture Document's Use-Case View states — the risk carried by the use case the architecture realizes first is confronted first: **R003** (UC-001, COMP-002 Clocking Record) → **R006, R001** (UC-010, COMP-005 Directory and Person Identity) → **R004** (UC-003, COMP-003 Clocking Report) → **R005** (UC-004, COMP-006 Audit Trail). It is not exposure order: R005 (exposure 10) is confronted in the Designer's audited-write stage, after R004 and after the directory read path. The Risk List's Scoring record is ordered by exposure and is the scoring list; its Risk Mitigation and Contingency gives the same confrontation order as this plan.
+
+**Not run in this iteration, and named by no exit criterion above:** any Business Modeling stage (business-process-led = false), any Capsule Designer stage (real-time-system = false), any Software Archaeologist stage (Discovery inactive), and any OPTIONAL artifact — none of the six triggers fired at this iteration's open.
 
 ### Next iteration plan
 
-The next iteration is Elaboration 1. Its fine plan is built at its open, from the LCO review's findings and the spend this closed iteration actually delivered. Nothing beyond the boundary below is planned.
+The next iteration is Elaboration 2, the iteration that reaches the LCA. Its fine plan is built at its open, from what Elaboration 1's Iteration Assessment and the Review Record actually leave open. Nothing beyond the boundary below is planned.
 
 | Entry | Boundary fixed now |
 |---|---|
-| Phase open | The Requirements stages of Elaboration 1: Use-Case Specification (System Analyst), Use-Case Detail & NFR Thresholds (Requirements Specifier), Use-Case Storyboard (User Interface Designer) — the remaining 8 use cases detailed against the mandatory design input `docs/inputs/employee-portal-design.html`. |
-| Risk confronted first | R003 (P3 × I5 = 15, High) — the idempotent clocking press decided in the Design Model before any clocking code exists. Then R006 on the directory read path (SAD, against NFR-002's 3 s), R004 and R005 in the Design Model, and R001 in the Tester's Architecture Test Execution. |
-| Process Engineer re-evaluates | The six OPTIONAL triggers at the open of the iteration — the Architectural Proof-of-Concept condition (`Elaboration phase + at least one technical risk requiring empirical validation`) is the one that can newly hold, with R001 as the candidate. |
-| Fine plan | Not written here: it is built at the open of Elaboration 1 from the LCO review findings and the spend this closed iteration actually delivered. |
+| Phase open | The same discipline order the phase runs, at the same intensities: Requirements (High), Environment (Medium), Analysis & Design (Critical), Implementation (Medium), Project Management (Medium), Test (Medium), Deployment (Low), Configuration & Change Management (Medium), then the LCA milestone review. |
+| Risk confronted first | The risks whose measure Elaboration 1 leaves open, in the confrontation order this plan sets: R003 → R006, R001 → R004 → R005, then R007 and R002. A risk whose measure passed is re-scored and not re-opened. |
+| What it inherits | The architecture baseline and the design decisions the Design Model fixes, the executable architecture in the SCM, the Test Cases the Test Designer's stage writes, and the Review Record's findings. |
+| What it must add | The measures Elaboration 1 did not take; the Architecture Baseline Gate on its own iteration-close PR; the Test Evaluation Summary for the phase; the Iteration Assessment written before the LCA review reads it. |
+| Process Engineer re-evaluates | The six OPTIONAL triggers at the open of the iteration, against the phase's facts as the iteration finds them. |
+| Fine plan | Not written here: it is built at the open of Elaboration 2 from Elaboration 1's Iteration Assessment and the Review Record's findings. |
 
 ## Resources
 
-The roles at work in this iteration, per the Development Case's tailoring of the IARI process. All 26 roles are active in the project; the table records only what each does here.
+The roles at work in Elaboration 1, per the Development Case's tailoring of the IARI process. All 26 roles are active in the project; the table records only what each does in this iteration.
 
-| Role | Discipline | At work in Inception 1 | What it produces |
+| Role | Discipline | At work in Elaboration 1 | What it produces |
 |---|---|---|---|
-| Process Engineer | Environment (High) | yes | Development Case, `docs/CONTRIBUTING.md` |
-| System Analyst | Requirements (Critical) | yes | Vision, Use-Case Model, Supplementary Specification |
-| Project Manager | Project Management (High) | yes | Iteration Plan, Risk List, Iteration Assessment |
-| Software Architect | Analysis & Design (Medium) | yes | Software Architecture Document — candidate architecture |
-| Integrator | Implementation (Medium) | yes | Implementation Model in the SCM — build environment setup |
-| Test Manager | Test (Low) | yes | Test Evaluation Summary — nothing to record yet, so not written |
-| Deployment Manager | Deployment (Low) | yes | `docs/DEPLOYMENT_STRATEGY.md` |
+| System Analyst | Requirements (High) | yes | Use-Case Model, Supplementary Specification, Vision |
+| Requirements Specifier | Requirements (High) | yes | Supplementary Specification, Use-Case Model |
+| User Interface Designer | Requirements (High); Analysis & Design (Critical) | yes | Supplementary Specification, Use-Case Model; Design Model — Boundary Classes and Navigation Map |
+| Process Engineer | Environment (Medium) | yes | Development Case; `docs/CONTRIBUTING.md` |
+| Software Architect | Analysis & Design (Critical); Implementation (Medium) | yes | Software Architecture Document — architecture baseline; the Architecture Baseline Gate verdict |
+| Designer | Analysis & Design (Critical) | yes | Design Model — Domain Model, Use-Case Realizations, Design Packages and Classes, Interface Contracts, Traceability |
+| Database Designer | Analysis & Design (Critical) | yes | Design Model — Persistent Data Classes |
+| Implementer | Implementation (Medium) | yes | Implementation Model in the SCM — the executable architecture |
+| Code Reviewer | Implementation (Medium) | yes | Review Record — the code review of the architectural mechanism |
+| Integrator | Implementation (Medium) | yes | Implementation Model in the SCM — the architecture build |
+| Project Manager | Project Management (Medium) | yes | Iteration Plan, Risk List, Iteration Assessment |
+| Test Manager | Test (Medium) | yes | Test Evaluation Summary — the Evaluation Mission and the testability verdicts |
+| Test Designer | Test (Medium) | yes | Test Case |
+| Tester | Test (Medium) | yes | Test Case — the architecture test execution |
+| Test Analyst | Test (Medium) | yes | Test Case — test ideas and coverage analysis |
+| Deployment Manager | Deployment (Low) | yes | Software Architecture Document — Deployment View |
 | Configuration Manager | Configuration & Change Management (Medium) | yes | `docs/BRANCHING_STRATEGY.md` |
 | Change Control Manager | Configuration & Change Management (Medium) | yes | Change Request — once a change request exists |
-| Reviewer, Business Reviewer, Management Reviewer, Review Coordinator | LCO milestone review lenses | yes | inspection verdicts, the Review Record |
+| Reviewer, Business Reviewer, Management Reviewer, Review Coordinator | LCA milestone review lenses | yes | inspection verdicts, the Review Record |
 | Business Process Analyst | Business Modeling | no — business-process-led = false | — |
 | Capsule Designer | Analysis & Design | no — real-time-system = false | — |
 | Software Archaeologist | Discovery (inactive) | no | — |
-| Requirements Specifier, User Interface Designer, Designer, Database Designer | Analysis & Design / Requirements | no — first stage is in Elaboration | — |
-| Implementer, Code Reviewer | Implementation | no — first stage is in Elaboration | — |
-| Test Designer, Tester, Test Analyst | Test | no — first stage is in Elaboration | — |
 | Technical Writer | Deployment | no — first stage is in Construction | — |
 
-Concurrency is low by design: the discipline order in the critical chain is sequential, and the only pair the process leaves unordered is the Test Manager / Deployment Manager stretch against the Configuration & Change Management stretch. Adding parallelism here would buy clock and cost tokens without changing the gate.
+Concurrency is low by design: the discipline order in the critical chain is sequential. The only pairs the process leaves unordered are the Deployment stretch against the Configuration & Change Management stretch, and the Architecture Baseline gate against the Integrator's build. Adding agent roles in parallel would buy clock and cost tokens without changing the gate.
 
-Effort and spend are not quoted in any unit other than the two this project measures: tokens consumed and elapsed agent time once a phase closes, and days of human queue time at the gate — reported apart, never summed.
+Effort and spend are not quoted in any unit other than the two this project measures: tokens consumed and elapsed agent time, and days of human queue time at the gate — reported apart, never summed.
 
 ## Use Cases and Scenarios Addressed
 
-No use case is implemented in Inception. This iteration addresses the model and the architectural exposure of all 11.
+Elaboration 1 specifies all eleven declared use cases and realizes the three the architecture is decomposed on. Volatility is the Use-Case Model's, carried unchanged.
 
-| UC | Name | Area | How Inception 1 addresses it | Detailed in Inception |
-|---|---|---|---|---|
-| UC-001 | Clock in / Clock out | UC01 | Surveyed; specified with its alternative flows A1 (offline retry), A2 (pair complete), A3 (open at midnight); architectural exposure — R003 | yes |
-| UC-002 | View own clocking history (current month) | UC01 | Surveyed; specified | — |
-| UC-003 | Export monthly clocking report (CSV) | UC01 | Surveyed; specified with the eight-column contract; architectural exposure — R004 | yes |
-| UC-004 | Correct or insert a clocking | UC01 | Surveyed; specified; architectural exposure — the audited write of NFR-001, R005 | — |
-| UC-005 | Read and filter news | UC02 | Surveyed; specified | — |
-| UC-006 | Publish news | UC02 | Surveyed; specified | — |
-| UC-007 | Edit published news | UC02 | Surveyed; specified | — |
-| UC-008 | Unpublish news | UC02 | Surveyed; specified | — |
-| UC-009 | Feature or unfeature news | UC02 | Surveyed; specified | — |
-| UC-010 | Search employee directory | UC03 | Surveyed; specified; architectural exposure — CON-002/CON-016 read path, R001, R006 | yes |
-| UC-011 | Assign or clear worker category | UC03 | Surveyed; specified; architectural exposure — the only write about a person, NFR-001 | — |
+| UC | Area | Name | Volatility | Risk carried | What Elaboration 1 does with it |
+|---|---|---|---|---|---|
+| UC-001 | UC01 | Clock in / Clock out | High | R003, R002 | Specified with A1 (offline retry), A2 (pair complete), A3 (open at midnight); realized as SEQ-001 on COMP-002; the press key and the store unique index fix the replay |
+| UC-003 | UC01 | Export monthly clocking report (CSV) | High | R004 | Specified with the eight-column contract, the Europe/Madrid month boundary and the empty-not-zero rule; realized as SEQ-002 on COMP-003 |
+| UC-010 | UC03 | Search employee directory | High | R001, R006 | Specified with the category filter of CON-014; realized as SEQ-003 on COMP-005 — one live, projected, paged LDAP query per search |
+| UC-004 | UC01 | Correct or insert a clocking | Low | R005 | Realized as SEQ-004: an appended record and its audit row in one transaction (CON-010, NFR-001) |
+| UC-011 | UC03 | Assign or clear worker category | Low | — | Realized as SEQ-006: the one write the portal makes about a person, audited, two columns (CON-016) |
+| UC-005 | UC02 | Read and filter news | Low | — | Realized as SEQ-007: published only, newest first, zero or one featured item |
+| UC-006 | UC02 | Publish news | Low | — | Realized as SEQ-005: publish, with its audit row in the same transaction |
+| UC-007 | UC02 | Edit published news | Low | — | Realized as SEQ-005: in-place edit, state stays Published, one audit row per edit (FR-003) |
+| UC-008 | UC02 | Unpublish news | Low | — | Realized as SEQ-005: state change, the record stays, the featured flag cleared (CON-012, CON-013) |
+| UC-009 | UC02 | Feature or unfeature news | Low | — | Realized as SEQ-005: the manual flag, at most one featured row held by the store (CON-013) |
+| UC-002 | UC01 | View own clocking history (current month) | Low | — | Realized as SEQ-008: the employee's own month, read from the session identity only |
 
-Declared scope coverage: FR-001 – FR-011 all realised by a use case, 1:1, with no use case outside the declared scope and no cross-cutting mechanism (authentication, the offline retry, auditing) turned into a use case.
+Declared scope coverage: FR-001 – FR-011 all realized by a use case, 1:1, with no use case outside the declared scope and no cross-cutting mechanism (authentication, the offline retry, auditing) turned into a use case.
 
 ## Evaluation Criteria
-No `AC-NNN` acceptance criterion is declared in this work order, so the declared-criterion layer of this section is empty: no criterion is invented here.
 
-### This iteration's exit criteria — LCO
+### Declared acceptance criteria — the AC-NNN layer
 
-| # | Exit criterion | Where it is evidenced | Status at this point in the iteration |
+No `AC-NNN` acceptance criterion is declared in this work order, so this layer is empty: no criterion is invented here.
+
+### This iteration's exit criteria — Elaboration 1
+
+Each criterion names where it is evidenced and the check that decides it. No column states the status of another role's artifact: that is the registry's to hold and the milestone review's to inspect.
+
+| # | Exit criterion | Where it is evidenced | How it is judged |
 |---|---|---|---|
-| E1 | Stakeholders agree the scope: every declared FR realised by a use case, nothing in the model outside the declared scope | Use-Case Model survey and traceability — UC-001 – UC-011; Vision scope and exclusions | Evidenced — the Use-Case Model and Vision are written |
-| E2 | The project is viable: a candidate architecture exists that satisfies CON-002, CON-003, CON-005, CON-016, NFR-002 and NFR-004 | Software Architecture Document | Pending — the Software Architect's stage is still to run |
-| E3 | Initial risks are identified and classified: every registered risk scored on the IARI scale, its magnitude is its exposure's band, and its strategy, mitigation and contingency are recorded | Risk List — R001 – R007 | Evidenced |
-| E4 | Every accepted Significant risk carries the stakeholder's grant | Risk List — R001 accepted under the Riskpolicy grant recorded for STK-003 | Evidenced |
-| E5 | Every declared constraint and NFR threshold is captured with its identifier | Supplementary Specification; Vision constraints table — CON-001 – CON-016, NFR-001 – NFR-004 | Evidenced |
-| E6 | The process that governs the work is recorded, and the tool references are named with their owners | Development Case; `docs/CONTRIBUTING.md`, `docs/BRANCHING_STRATEGY.md`, `docs/DEPLOYMENT_STRATEGY.md` | Partly evidenced — the Development Case is written; the three repository documents are the stages of the Deployment Manager and the Configuration Manager, still to run |
-| E7 | The iteration closed with its own record, written before the milestone review reads it | Iteration Assessment | Pending — written at the iteration's close, after the Integrator tags the baseline |
-| E8 | Every plan item with no work to record (Test Evaluation Summary, Change Request) is absent because its condition is unmet, not missing | This plan, work items 6 and 9 | Evidenced |
+| E1 | All eleven declared use cases are specified to the depth a Construction team builds from: trigger, preconditions, main flow, alternative flows and postconditions, each tracing to its FR | Use-Case Model — the use-case specifications; Supplementary Specification | Every UC-001 – UC-011 carries its flows; no use case and no requirement sits outside the declared scope |
+| E2 | Every NFR threshold is stated with its unit of measure and the behaviour it rules out | Supplementary Specification — the NFR thresholds of NFR-001 – NFR-004 | The two NFR-002 thresholds are stated end to end as the employee experiences them, not as a server figure |
+| E3 | The architecture baseline holds: nine components behind ten named interfaces, the architecture decisions, the views, and the invariants the store holds | Software Architecture Document — Logical, Process, Deployment, Implementation and Data Views; Design Mechanisms | The Architecture Baseline Gate verdict on the iteration-close PR; every element derives from a declared requirement or constraint |
+| E4 | The design fixes the decisions the architecture left to design level: the appended clocking record (CON-010), the replayed press recording one row (R003), the single audited-write mechanism (NFR-001, R005), the export contract (FR-005, R004), the live read-only directory read (CON-002, R006), the two-column link (CON-016), the two authorization levels (CON-011) and the store-held invariants (CON-006, CON-013) | Design Model — Design Overview, Interface Contracts, Design Packages and Classes | Each decision names the class, the interface contract and the risk or constraint it answers; no class crosses a subsystem boundary except through an interface |
+| E5 | The persistence design carries the four stored records, their constraints and indexes, and no table for an employee | Design Model — Persistent Data Classes | CON-006, CON-010, CON-013 and R003 are held by an index or a constraint of the store, not by a check in a caller |
+| E6 | The user interface is realized against the mandatory design input: six screens, the navigation topology, the boundary classes, the UI patterns and the usability criteria | Design Model — Boundary Classes and Navigation Map | Every screen is reachable from Home; no control the declared constraints forbid appears; the visual layer follows `docs/inputs/employee-portal-design.html` |
+| E7 | The executable architecture is in the SCM and builds through the declared pipeline | Implementation Model in the SCM; the architecture build; the code review of the architectural mechanism | The build is green on the integration line and no mechanism the architecture forbids is used |
+| E8 | Each risk this iteration confronts is measured, or its measure is named and the risk stays open in the Risk List with the stage that takes it; no risk is retired without the measure that retired it | Risk List — Risk score movement; Test Case; Test Evaluation Summary | R003, R005, R004, R006 and R001 each carry a test case that measures it and a recorded result |
+| E9 | Every finding recorded at the LCO milestone is closed by the lens that raised it, or re-recorded under its finding key with the defect that still stands | Review Record — Findings, Resolutions and Actions | `Software Architecture Document#F1` and `Test Evaluation Summary#F1` are closed by the Reviewer lens; a Minor finding stays with its owner |
+| E10 | No optional artifact is produced whose trigger is recorded NOT FIRED, and the Development Case's exit checkpoint holds | Development Case — Optional Artifact Triggers, Guidelines and Procedures | None of the six OPTIONAL artifacts was produced; each discipline of the phase ran its stages at the canonical intensity |
+| E11 | The iteration closes with its own record, written before the milestone review reads it | Iteration Assessment | Written after the Integrator merges the iteration-close PR and tags its baseline |
 
-### LCO readiness assessment — Project Manager
+### LCA readiness assessment — Project Manager
 
 | Question the milestone asks | Answer | Basis |
 |---|---|---|
-| Is the scope agreed and bounded? | Yes, on the model | 11 declared FRs realised 1:1 by UC-001 – UC-011; the declared exclusions are carried into the Vision; no use case and no requirement sits outside the declared scope. |
-| Is the project viable? | Assessment withheld until the Software Architect's stage completes | Viability turns on the candidate architecture satisfying CON-002/CON-016 (live LDAP read, no local copy) against NFR-002's 3 seconds and NFR-004's PostgreSQL 18 — E2. The evidence does not exist yet. |
-| Are the initial risks identified and classified? | Yes | R001 – R007 scored on the IARI scale, each with a strategy and a treatment; R001 accepted under the stakeholder's Riskpolicy grant; R003 – R006 avoided by an Elaboration stage named against each. |
-| Is anything blocking the move to Elaboration? | No known blocker | No Critical finding is open against this plan or the Risk List; no `[SCOPE_QUESTION]` is open; no consequential assumption is left to the stakeholder. |
-| Is the milestone achieved? | Not yet | E2, E6 and E7 are pending. The LCO milestone is not achieved at this point in the iteration and is not marked as such here; the milestone review decides it. |
-
+| Is the architecture baselined? | Yes, on the documents | The Software Architecture Document carries nine components, the architecture decisions and the views; the Design Model carries nineteen analysis classes and thirty-nine design classes the nine become, ten interface contracts and four stored records. |
+| Is the architecture proven? | No | No measure has been taken. The risks this phase avoids are retired by a measure, not by a decision that names the mechanism: the press replayed with the same pressId recording one row (UC-001 A1), each of the five audited writes of NFR-001 yielding its audit row, the Europe/Madrid month boundary and the empty-not-zero rule, the directory page load measured end to end against NFR-002's 3 s, and the live LDAP read across the three offices. The stage that takes them is the Tester's Architecture Test Execution, at Test (Medium) in this iteration's order. |
+| Are the significant risks confronted and retired? | Confronted at design level; none retired | The Design Model fixes a decision and a store constraint against each cause. A mechanism named is not a risk retired: the Risk List records every risk still open with the stage that takes its measure. |
+| Is Construction viable? | Not yet answerable | Construction is viable when the LCA certifies the architecture proven. The architecture baseline and the design are in place; the executable architecture and its measures decide the rest. |
+| Is anything blocking? | No known blocker | No Critical finding is open; no `[SCOPE_QUESTION]` is outstanding; the OIDC client credentials are with the development team and the AD read is read-only, so neither dependency opens a gate (CON-003, CON-002). |
+| Is the milestone achieved? | Not yet | LCA is the milestone of Elaboration 2, the second iteration the phase plans. This iteration is the first of the two; the milestone is not achieved and is not marked as such here. |

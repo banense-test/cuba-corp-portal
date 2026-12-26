@@ -350,7 +350,7 @@ An analysis class is a responsibility, not an artifact: each one is realized by 
 | ACL-003 ClockingDay | entity | The entries of one employee on one Madrid date; the derived day state; the HR-corrected flag | CLS-020 ClockingDay | COMP-002 | UC-001, UC-004 |
 | ACL-004 ClockingEntry | entity | One appended record; never rewritten, never deleted | CLS-021 ClockingRecord | COMP-008 | UC-001, UC-004 |
 | ACL-005 ClockingPress | entity | The press key that makes a replay resolve to one entry | CLS-022 PressKey | COMP-002 | UC-001 |
-| ACL-006 ClockingReportPage | boundary | Month selector, month table, export control, the refused export | CLS-006 ClockingReportPage + CLS-017 ClockingReportController | COMP-001 | UC-003 |
+| ACL-006 ClockingReportPage | boundary | Month selector, month table, export control, the refused export | CLS-006 ClockingReportPage + CLS-017 ClockingReportController; the second entry point of the export (UC-003 A4) is the `[Export CSV (HR)]` control of CLS-002 ClockingHistoryPage + CLS-013 ClockingHistoryController | COMP-001 | UC-003 |
 | ACL-007 MonthlyReportCoordinator | control | Month bound, grouping per employee per day, the eight-column order | CLS-023 MonthReportService (`IMonthReport`) | COMP-003 | UC-003 |
 | ACL-008 MonthlyReport | entity | One calendar month in Madrid and its ordered rows | CLS-024 MonthReport | COMP-003 | UC-003 |
 | ACL-009 ReportRow | entity | The eight cells of FR-005; empty where the value is unknown | CLS-025 ReportRow | COMP-003 | UC-003 |
@@ -365,7 +365,7 @@ An analysis class is a responsibility, not an artifact: each one is realized by 
 | ACL-018 SessionActor | entity | adUserId, sAMAccountName, isHr | CLS-033 SessionIdentity | COMP-007 | all |
 | ACL-019 AuditEntry | entity | The audit row, and the co-written append that writes it | CLS-034 AuditEntry + CLS-035 AuditedWriteService (`IAuditedWrite`) | COMP-006 | UC-004, UC-006 – UC-009, UC-011 |
 
-The remaining eight use cases (UC-002, UC-004 – UC-009, UC-011) run on these same analysis classes and add none: each is a Low-volatility flow the architecture fixed by a declared constraint. Where one of them carries a responsibility that is its own it is named in the table above rather than given a new class — the HR correction appends through ACL-002 and ACL-004 and co-writes ACL-019; the news flows write through ACL-019 and read through ACL-017.
+The remaining eight use cases (UC-002, UC-004 – UC-009, UC-011) run on these same analysis classes and add none: each is a Low-volatility flow the architecture fixed by a declared constraint. Where one of them carries a responsibility that is its own it is named in the table above rather than given a new class — the HR correction appends through ACL-002 and ACL-004 and co-writes ACL-019; the news flows write through ACL-019 and read through ACL-017. The one control that serves both High-volatility clocking use cases is ACL-002 for the read and ACL-007 for the export: UC-002's own-month card reuses ACL-002's read and its header control enters ACL-007's export, so no second coordinator is introduced for UC-003's A4 entry point.
 
 ### Non-functional constraints resolved at the class
 

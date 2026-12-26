@@ -346,8 +346,8 @@ An analysis class is a responsibility, not an artifact: each one is realized by 
 | Analysis class | Stereotype | Responsibility it carries | Design class it becomes | Subsystem | UC |
 |---|---|---|---|---|---|
 | ACL-001 ClockingCardPage | boundary | Today's status, the state-dependent button, the browser-held press | CLS-001 HomePage + CLS-012 ClockingController | COMP-001 | UC-001 |
-| ACL-002 ClockingCoordinator | control | One press turns into the new day state; a press on a completed day is refused | CLS-019 ClockingService (`IClockDay`) | COMP-002 | UC-001 |
-| ACL-003 ClockingDay | entity | The entries of one employee on one Madrid date; the derived day state; the HR-corrected flag | CLS-020 ClockingDay | COMP-002 | UC-001, UC-004 |
+| ACL-002 ClockingCoordinator | control | One press turns into the new day state; a press on a completed day is refused | CLS-019 ClockingService (`IClockDay`) | COMP-002 | UC-001, UC-004 |
+| ACL-003 ClockingDay | entity | The entries of one employee on one Madrid date; the derived day state; the HR-corrected flag | CLS-020 ClockingDay | COMP-002 | UC-001, UC-002, UC-004 |
 | ACL-004 ClockingEntry | entity | One appended record; never rewritten, never deleted | CLS-021 ClockingRecord | COMP-008 | UC-001, UC-004 |
 | ACL-005 ClockingPress | entity | The press key that makes a replay resolve to one entry | CLS-022 PressKey | COMP-002 | UC-001 |
 | ACL-006 ClockingReportPage | boundary | Month selector, month table, export control, the refused export | CLS-006 ClockingReportPage + CLS-017 ClockingReportController; the second entry point of the export (UC-003 A4) is the `[Export CSV (HR)]` control of CLS-002 ClockingHistoryPage + CLS-013 ClockingHistoryController | COMP-001 | UC-003 |

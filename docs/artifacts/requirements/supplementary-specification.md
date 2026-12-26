@@ -319,94 +319,6 @@ stop
 
 No throughput, concurrency or resource-usage figure is declared. The declared population is 200 employees in 3 offices; no scaling requirement beyond that is stated, and none is invented.
 
-### Verification criteria per declared NFR
-
-Each threshold below is copied from the declared scope and paired with the criterion that verifies it. No figure is added: where the scope gives no number, the entry states so.
-
-```plantuml
-@startuml
-title Supplementary Specification - the four declared NFR thresholds, their unit, and the criterion that verifies each
-
-hide empty members
-skinparam classAttributeIconSize 0
-
-package "Declared NFR - no threshold invented, no figure added" {
-
-  class "NFR-001\nAudit trail" as N1 <<NFR>> {
-    threshold = 100 % of the five audited operations
-    unit = audited write, per operation
-    content = author/who + timestamp;
-              previous value + free-text reason
-              for a clocking correction only
-    verification = operation performed, DB read
-                   confirms exactly one audit row
-    figure absent = retention period; compliance regime
-  }
-
-  class "NFR-002\nPerformance" as N2 <<NFR>> {
-    threshold = page load under 3 s;
-                clock in/out under 1 s
-    unit = second, end to end
-    verification = browser request to page
-                   displayed and usable, on the corporate
-                   network, including the clocking script
-    figure absent = concurrency; throughput; percentile
-  }
-
-  class "NFR-003\nAvailability" as N3 <<NFR>> {
-    threshold = Monday-Friday 07:00-19:00
-                Europe/Madrid
-    unit = hours of the declared window
-    verification = the portal serves its declared
-                   functions at 07:00 and up to 19:00
-                   on a working day
-    figure absent = uptime %; recovery-time objective
-  }
-
-  class "NFR-004\nPostgreSQL 18" as N4 <<NFR>> {
-    threshold = major version 18
-    unit = major version, patch floats
-    verification = the running server reports
-                   major version 18
-    figure absent = patch level
-  }
-}
-
-class "Verification criterion" as V <<criterion>>
-class "Declared figure copied, not created" as D <<rule>>
-
-N1 --> V
-N2 --> V
-N3 --> V
-N4 --> V
-V --> D
-
-note bottom of V
-  Each criterion is stated so a Tester can run it and a
-  Reviewer can read a pass or a fail from the result.
-  Where the declared scope gives no figure, the entry says
-  so and no threshold is invented - gold-plating is as much
-  a defect as a missing threshold.
-end note
-
-note bottom of D
-  Every number on this diagram is copied from the declared
-  scope: FR-005, NFR-001 - NFR-004, CON-001 - CON-016.
-  No percentile, no uptime percentage, no concurrency count
-  and no retention period is declared, so none appears.
-end note
-@enduml
-```
-
-| ID | Threshold (copied from the declared scope) | Unit | Verification criterion | Figure the scope does not give |
-|---|---|---|---|---|
-| NFR-002 | Page loads in under 3 seconds | second, end to end | Measured on the corporate network from the browser's request to the page displayed and usable, including the clocking page's script. One measurement per page the portal serves — the main screen, the clocking view, the news view and the directory. | No concurrency, no throughput and no percentile is declared. The population is 200 employees in 3 offices (STK-002); no scaling figure beyond that is stated and none is invented. |
-| NFR-002 | Clock in / out responds in under 1 second | second, end to end | Measured from the press of the Clock In / Clock Out button to the confirmation shown. Server response time is the engineering target that makes this achievable, not a substitute for the check. | As above. A retried press (UC-001 A1) is not measured against the 1 second: the retry is the offline behaviour, not the normal path. |
-| NFR-001 | Every one of the five audited operations writes its audit row | audited write, per operation | The five operations are: news publication (UC-006, author + timestamp), news edit (UC-007, who + when), news unpublish (UC-008, author + timestamp), worker-category change (UC-011, who + when), clocking correction or insertion (UC-004, who + when + the previous value + a free-text reason). Read the database after each operation: exactly one audit row exists, and the clocking correction is the only one carrying a previous value and a reason. | No retention period and no external compliance regime is mandated. The trail is read ad hoc from the database; no in-portal audit view screen exists and none is built. |
-| NFR-001 | A write that fails to audit does not land | boolean, per operation | Break the audit write for each of the five operations: the operation is refused and the audited entity is unchanged (UC-004 EX2, UC-006 EX2, UC-007 EX2, UC-008 EX3, UC-009 EX3, UC-011 EX3). | — |
-| NFR-003 | Available Monday–Friday 07:00–19:00, with fault tolerance within the corporate network | hours of the declared window | The portal serves its declared functions at the start of the window (07:00) and up to its end (19:00) on a working day, from the corporate network. | No uptime percentage and no recovery-time objective is declared; 24/7 is explicitly not required. No figure is invented for the time inside the window. |
-| NFR-004 | PostgreSQL 18, major version pinned, patch level floats | major version | The running server reports major version 18. A patch-level upgrade is not a deviation. | The patch level. |
-
 ### Figures the declared scope does not give
 
 Stated so that no later role reads an absence as an oversight and invents a number to fill it.
@@ -479,15 +391,6 @@ end note
 | Clock in / out under 1 second | second, end to end | Measured from the press of the Clock In / Clock Out button to the confirmation shown. | A press held and retried by the browser (UC-001 A1, up to 5 minutes) is the offline behaviour, not the normal path, and is not measured against the 1 second. |
 
 No percentile, no concurrency and no throughput figure is declared, so none is stated.
-
-### Figures the declared scope does not give — performance
-
-| Quantity | Not declared | What the scope says instead |
-|---|---|---|
-| Response percentile (p95, p99) | — | Two thresholds, end to end, as the employee experiences them (NFR-002). A percentile distribution is not stated and none is invented |
-| Concurrent-user count | — | The declared population is 200 employees in 3 offices (STK-002). No concurrency figure is stated |
-| Throughput (requests per second) | — | None stated |
-| Resource usage (CPU, memory) | — | None stated |
 
 ## Supportability
 

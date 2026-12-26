@@ -228,7 +228,7 @@ end note
 | A Chrome or Edge browser on the corporate network | NFR-002 is measured end to end as the employee experiences it, including the clocking page's script | CON-015, CON-007; no separate test environment is declared — the measurement is taken on the estate the portal runs on (CON-005) | Deployment Manager, Test Analyst |
 | An injected time source | The Europe/Madrid month boundary of FR-005 and the midnight rule of CON-006 cannot be asserted with the wall clock | CON-004, one timezone | Designer (`CLS-032 CorporateClock`, `INT-010`) |
 
-### Measures taken in Elaboration 1 — the state of each
+### Measures taken against the mission
 
 | Measure | Risk | State | What blocks it | Stage that takes it |
 |---|---|---|---|---|
@@ -238,78 +238,7 @@ end note
 | Directory page load end to end against NFR-002 | R006 | Not taken | The page has no entry point (`Implementation Model#F3`) and the measurement needs a corporate browser on the estate Infrastructure operates (CON-005, CON-015) | Elaboration 2, Tester |
 | Live LDAP read across the three offices | R001 | Not taken | The directory read has no entry point (`Implementation Model#F3`); the read is read-only and reachable (CON-002, CON-003) | Elaboration 2, Tester |
 
-No measure is recorded as passed and none as failed. The executable architecture did not reach the integration line this iteration: the mechanism PR #1 is under change request, `iteration/E1` carries no commit ahead of `main`, and the CI build of this project is green on `main` (run 51934064508) against a host that serves no use case. A green build on a host that serves no declared function is not a quality signal for the mission.
-
-```plantuml
-@startuml
-title Architecture measures - the risk, the test that measures it, the element under test, and the state of the measure
-
-hide empty members
-skinparam packageStyle rectangle
-
-package "Risk confronted by a measure" {
-  class "R003 High P3 x I5 = 15\nretried press records a second row" as R003 <<risk>>
-  class "R005 Significant P2 x I5 = 10\naudit row absent on an audited write" as R005 <<risk>>
-  class "R004 Significant P3 x I3 = 9\nCSV export contract defect" as R004 <<risk>>
-  class "R006 Significant P3 x I3 = 9\nlive LDAP read over the 3 s page load" as R006 <<risk>>
-  class "R001 Significant P3 x I3 = 9\nAD attributes not filled consistently" as R001 <<risk>>
-}
-
-package "The measure - test type and acceptance threshold" {
-  class "replayed press\nintegration against PostgreSQL 18\none row, not two (UC-001 A1)" as T003 <<measure>>
-  class "audited write and its rollback\nintegration against PostgreSQL 18\nfive writes, five audit rows" as T005 <<measure>>
-  class "export contract\ncontract test on the CSV text\neight columns, Madrid boundary, empty not zero" as T004 <<measure>>
-  class "directory page load\nend-to-end measurement in Chrome or Edge\nunder 3 s including the clocking page script" as T006 <<measure>>
-  class "live directory read\nlive LDAP read across the three offices\nattributes AD actually holds" as T001 <<measure>>
-}
-
-package "Element under test - SAD Logical View, Design Model" {
-  class "COMP-002 Clocking Record\nCOMP-008 Portal Data Store\nCLS-019, CLS-022, CLS-039" as C2 <<component>>
-  class "COMP-006 Audit Trail\nCLS-035 AuditedWriteService\nCLS-034 AuditEntry" as C6 <<component>>
-  class "COMP-003 Clocking Report\nCOMP-009 Corporate Clock\nCLS-023, CLS-025, CLS-032" as C3 <<component>>
-  class "COMP-001 Portal Web Surface\nCOMP-005 Directory and Person Identity\nCLS-026, CLS-031, CLS-015" as C1 <<component>>
-  class "COMP-005 Directory and Person Identity\nCLS-031 LdapPersonDirectory" as C5 <<component>>
-}
-
-package "State of the measure in Elaboration 1" {
-  class "NOT TAKEN\nno product entry point reaches the mechanism\nImplementation Model#F3, #F4" as NT <<state>>
-}
-
-R003 --> T003
-R005 --> T005
-R004 --> T004
-R006 --> T006
-R001 --> T001
-T003 --> C2
-T005 --> C6
-T004 --> C3
-T006 --> C1
-T001 --> C5
-
-T003 ..> NT
-T005 ..> NT
-T004 ..> NT
-T006 ..> NT
-T001 ..> NT
-
-note right of NT
-  A measure not taken is not a measure passed.
-  Implementation Model#F2 records that the store is not
-  reached by any test and that the endpoints are unexercised;
-  Implementation Model#F3 records that no route reaches the
-  correction, own-month or editorial operations; Implementation
-  Model#F4 records that no OIDC handler is registered.
-  No risk of this set is retired in Elaboration 1.
-end note
-
-note bottom of T006
-  This measurement needs a corporate browser and the estate
-  Infrastructure operates (CON-005, CON-015). It is taken end
-  to end, as the employee experiences it - server response time
-  is the engineering target, not the check.
-end note
-@enduml
-```
+No measure is recorded as passed and none as failed. The executable architecture did not reach the integration line: the mechanism PR #1 is under change request, `iteration/E1` carries no commit ahead of `main`, and the CI build of this project is green on `main` (run 51934064508) against a host that serves no use case. A green build on a host that serves no declared function is not a quality signal for the mission.
 
 ## Defects and Incidents
 The defect data of this section is the issue tracker and the CI signal, read this iteration. No test has executed, so no defect has been raised by a failing measure; the records below are what the tracker and the code review hold. The tracker is the authority for the state of each issue.

@@ -1,13 +1,17 @@
 ## Document Control
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-- Phase: Inception
+<!-- review: Elaboration I1 -->
+
+- Phase: Elaboration
 - Status: Draft
-- Milestone Target: LCO (end of Inception) — not yet achieved
+- Milestone Target: LCA (end of Elaboration) — not yet achieved
 
-- Lens: Reviewer — technical lens, LCO milestone review
-- Artifacts inspected at this milestone: Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary (8 of 8)
+- Lens: Reviewer — technical lens, LCA milestone review, Elaboration iteration 1
+- Artifacts inspected at this milestone: Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Design Model, Test Case, Change Request (11 of 11)
+- Findings recorded by this lens at this milestone: 12 — 0 Critical, 3 Major, 9 Minor
+- Prior findings of this lens reconciled at this milestone: 9 — closed as Resolved 9, Deferred 0, Rejected 0, re-recorded 0
 
 ### Business Reviewer lens
 <!-- review: Inception I1 -->

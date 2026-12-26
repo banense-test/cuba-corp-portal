@@ -1,19 +1,65 @@
 @page
 @model CubaCorpPortal.Pages.IndexModel
 @{
-    ViewData["Title"] = "Cuba Corp Portal";
+    ViewData["Title"] = "Home";
 }
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"]</title>
-</head>
-<body>
-    <main>
-        <h1>Cuba Corp Portal</h1>
-        <p>Bootstrap skeleton. The views follow docs/inputs/employee-portal-design.html.</p>
-    </main>
-</body>
-</html>
+<h1 class="page">Good day, @Model.ActorName</h1>
+<p class="sub">@Model.TodayLine</p>
+
+@if (Model.Message is not null)
+{
+    <p class="refusal">@Model.Message</p>
+}
+
+<div class="grid-2 section">
+    <section class="card">
+        <div class="hd">
+            <h2>Today's clocking</h2>
+            @if (Model.Status is not null && Model.Status.State != DayState.None)
+            {
+                <span class="status present"><span class="dot"></span>@Model.StateText</span>
+            }
+        </div>
+        <div class="bd">
+            <form method="post" asp-page-handler="Press" id="clocking-press-form">
+                <input type="hidden" name="pressId" id="clocking-press-id" value="" />
+                @if (Model.Status?.State == DayState.None)
+                {
+                    <button type="submit" class="btn btn-in">Clock In</button>
+                }
+                else if (Model.Status?.State == DayState.Open)
+                {
+                    <button type="submit" class="btn btn-out">Clock Out</button>
+                }
+                else
+                {
+                    <p class="muted">The pair for today is complete. No further press is offered (CON-006).</p>
+                }
+            </form>
+            <p class="muted" id="clocking-press-state" aria-live="polite"></p>
+            @if (!string.IsNullOrEmpty(Model.ClockInText))
+            {
+                <p class="muted">Clock-in recorded today at <strong>@Model.ClockInText</strong>. The record is immediate and is audited with your username and the exact time.</p>
+            }
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="hd"><h2>Featured</h2></div>
+        <div class="bd">
+            @if (Model.Featured is not null)
+            {
+                <div class="banner">
+                    <span class="star">&#9733;</span>
+                    <div>
+                        <div class="cat">@Model.Featured.Category</div>
+                        <strong>@Model.Featured.Title</strong>
+                        <p class="muted">@Model.Featured.Body</p>
+                    </div>
+                </div>
+            }
+            <a asp-page="/News">View all news &rarr;</a>
+        </div>
+    </section>
+</div>
+<script src="~/clocking-press.js"></script>

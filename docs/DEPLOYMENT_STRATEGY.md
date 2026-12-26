@@ -35,7 +35,7 @@ No per-office environment exists: the three offices are network locations on the
 
 | Environment | What it is | Operated by | Role in the deployment |
 |---|---|---|---|
-| Build environment | The Integrator's CI, `.github/workflows/ci.yml`, on Windows runners — the build job and the test job | Integrator | Produces the build of a tagged baseline; nothing is deployed here. CI state is read from the tools, never from this document. |
+| Build environment | The Integrator's CI, `.github/workflows/ci.yml` — the `build` job on `windows-latest`, the `test` job on `ubuntu-latest` with a `postgres:18` service container (Issue #19, Issue #10) | Integrator | Produces the build of a tagged baseline; nothing is deployed here. The CI runner is build infrastructure, not a deployment node: CON-005 fixes where the portal runs, not the runner's operating system. CI state is read from the tools, never from this document. |
 | Development site | A portal instance (application + database) on the estate | Infrastructure (STK-004) | Where the install and the acceptance checks are proven first — **Gate 1**. |
 | Install site | The portal instance the employees use, on the same estate | Infrastructure (STK-004) | Where the acceptance checks are re-run as formalities — **Gate 2**; the user community is switched on here. |
 
@@ -136,6 +136,8 @@ end note
 
 The three endpoints are configuration values and nothing else: one connection string, one LDAP endpoint, one OIDC client credential. No port, host name or service account is fixed in this document — that assignment is Infrastructure's, confirmed at the Gate 1 install, and it changes no part of this topology.
 
+The configuration keys the application reads, so Infrastructure supplies them under the names the code binds (Implementation Model#F12): `ConnectionStrings:Portal` (the PostgreSQL connection string), `Authentication:Oidc:Authority` and `Authentication:Oidc:ClientId` (the Keycloak authority and the already-registered client id, CON-003), `Authentication:Oidc:ClientSecret` (optional in the code — supplied with the same registered client), and the LDAP endpoint the directory reads. `ConnectionStrings:Portal`, `Authentication:Oidc:Authority` and `Authentication:Oidc:ClientId` are fail-fast at start-up: the process refuses to start while any of them is blank, so a missing value surfaces at the Gate 1 start-up step and not on the first request. No file in the repository supplies any of them.
+
 The three offices are network locations on the corporate network, not deployment nodes: no per-office instance and no replication between offices (CON-004 — one timezone, no normalization to design).
 
 ### The deployment unit and what each node receives
@@ -193,9 +195,12 @@ note bottom of A1
 end note
 
 note bottom of A3
-  Three values and no more. No worker-category configuration
-  (CON-001), no permission configuration (CON-011), no feature
-  flag (CON-013): none exists.
+  Three values and no more, under the keys the code binds:
+  ConnectionStrings:Portal,
+  Authentication:Oidc:Authority and :ClientId, and the
+  LDAP endpoint. No worker-category configuration (CON-001),
+  no permission configuration (CON-011), no feature flag
+  (CON-013): none exists.
 end note
 
 note bottom of A6
@@ -210,7 +215,7 @@ end note
 |---|---|---|---|
 | Application build | The `net10.0` Release build of the solution under `src/` — every project under `src/` compiled into one process; the layout is the Software Architecture Document §Implementation View's | Integrator's CI (`.github/workflows/ci.yml`, build job) | Application host |
 | Portal schema | `V001__baseline.sql` — `TBL-001`–`TBL-004`, one transaction, guarded statements, re-runnable | Database Designer (Design Model, Persistent Data Classes) | Database node |
-| Portal configuration | Three values: PostgreSQL connection string, LDAP endpoint, OIDC client credential | Infrastructure supplies; the OIDC credential is with the development team (CON-003) | Application host |
+| Portal configuration | Three values under the keys the code binds: `ConnectionStrings:Portal`, `Authentication:Oidc:Authority` with `Authentication:Oidc:ClientId`, and the LDAP endpoint | Infrastructure supplies; the OIDC credential is with the development team (CON-003) | Application host |
 | Installation checklist | The Gate 1 and Gate 2 checks below | Deployment Manager (this document) | Application host |
 | Operations Guide | How the running portal is operated | Technical Writer, at Construction | Application host |
 | Release Notes | Features delivered, known issues, migration notes, acceptance verdict | Deployment Manager, at Transition | Read by the user community |
@@ -279,6 +284,7 @@ stop
 | Check | What is verified | Contract it reads |
 |---|---|---|
 | Build of the baseline | CI build and test jobs green on the tagged baseline | `.github/workflows/ci.yml` |
+| Configuration and start-up | `ConnectionStrings:Portal`, `Authentication:Oidc:Authority` and `Authentication:Oidc:ClientId` supplied — the process refuses to start while any of them is blank — and the single process then answers `/healthz`, with every other route requiring an authenticated session | Implementation Model#F12, CON-003, CON-011 |
 | Schema applied | `V001__baseline.sql` applied in one transaction; the four tables present, or none | Design Model, Persistent Data Classes |
 | Invariants present | `ux_clocking_press`, `ux_clocking_day_open`, `ux_clocking_day_complete`, `ux_news_featured` present in the database | R003, CON-006, CON-013 |
 | Sign-in | OIDC sign-in through the existing Keycloak returns an AD-authenticated session carrying the HR group level | CON-003, CON-011 |
@@ -288,7 +294,7 @@ stop
 | Audited correction | An HR correction appends to `TBL-001` and writes its `TBL-002` row in the same transaction | NFR-001, CON-010 |
 | Performance | Page load under 3 s and clocking under 1 s, measured end to end on the corporate network | NFR-002 |
 
-**What the CI green of the first check does not prove.** The test job of `.github/workflows/ci.yml` provisions no PostgreSQL service and sets no test database variable, so the store-level suites do not execute a statement against PostgreSQL 18 in CI. The schema check and the invariant checks at Gate 1 are therefore the first execution of the portal schema and of the store contracts against PostgreSQL 18 — they are not a formality, and Gate 1 is not passed on a green CI run alone.
+**What a green CI run does not prove.** The `test` job of `.github/workflows/ci.yml` now provisions a `postgres:18` service container and exports `CUBA_PORTAL_TEST_POSTGRES` (Issue #10, Issue #19), so the store-level suites execute against PostgreSQL 18 in CI instead of reporting Skipped. That container is not the database node: it is a throw-away service on the runner, with the job's own user, password and database name, created and torn down per run. The schema, invariant and store checks at Gate 1 remain the first execution of the portal schema and of the store contracts on the database node Infrastructure installs (NFR-004) — they are not a formality, and Gate 1 is not passed on a green CI run alone.
 
 The two gates are distinct: Gate 1 proves the install and the behaviour on a site where a failure costs nothing; Gate 2 is the formal confirmation on the live site. The install on the estate is Infrastructure's operation (CON-005); the Deployment Manager supplies the checklist above and records the verdict in the Release Notes.
 
@@ -342,7 +348,7 @@ No feedback screen exists in the declared scope and none is invented: the beta p
 | Phase | Deployment Manager at work | What happens |
 |---|---|---|
 | Inception | Yes | Mode, environments, topology sketch, constraints, risks, gates. |
-| Elaboration | Yes | The topology is refined against the Software Architecture Document's Deployment View; the deployment unit and both gate checklists carry the contract the Design Model fixes (the four tables, the press key of R003, the FR-005 columns). No deployment is executed. |
+| Elaboration | Yes | The topology is refined against the Software Architecture Document's Deployment View; the deployment unit, the configuration keys the application binds and both gate checklists carry the contract the Design Model and the Implementation Model fix (the four tables, the press key of R003, the FR-005 columns, the fail-fast configuration keys). No deployment is executed. |
 | Construction | No — not at work this phase per the Iteration Plan | No deployment activity; the release baseline is built and tested by the Integrator's CI. |
 | Transition | Yes | Packaging, the two gates, the beta programme, the Release Notes and their acceptance verdict. |
 

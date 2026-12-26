@@ -15,4 +15,29 @@
     <PackageReference Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="11.0.0" />
+    <PackageReference Include="System.DirectoryServices.Protocols" Version="11.0.1" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- [DEFERRED — requires Integrator: the CI solution sync in .github/workflows/ci.yml
+         cannot add the six-project ProjectReference layout]. Issue #2 made the sync step
+         idempotent, but `dotnet sln add` on the regenerated .slnx still refuses a project
+         whose ProjectReference chain names a project the solution already holds - CI run
+         51996279817 - and writes nothing before failing. Same deferral as
+         src/CubaCorpPortal/CubaCorpPortal.csproj records; the six ProjectReference projects
+         end it. -->
+    <!-- The subsystem sources, the controllers and the Razor Pages of COMP-001 are compiled
+         into the test assembly so the tests reach the code as sources until the layout
+         builds: the test project now covers the Pages layer as well as the controllers. -->
+    <Compile Include="..\..\src\CubaCorpPortal.Platform\**\*.cs"
+             Exclude="..\..\src\CubaCorpPortal.Platform\obj\**;..\..\src\CubaCorpPortal.Platform\bin\**" />
+    <Compile Include="..\..\src\CubaCorpPortal\Controllers\**\*.cs" />
+    <Compile Include="..\..\src\CubaCorpPortal\Pages\**\*.cs" />
+    <EmbeddedResource Include="..\..\src\CubaCorpPortal.Platform\Migrations\V001__baseline.sql"
+                      LogicalName="CubaCorpPortal.Migrations.V001__baseline.sql" />
+  </ItemGroup>
+
 </Project>

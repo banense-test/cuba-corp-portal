@@ -5,8 +5,8 @@ name: CI
 #
 # Stack: .NET 10 (net10.0), Razor Pages, no SPA (docs/inputs/employee-portal-design.html,
 # CON-005). PostgreSQL 18 is the data store (NFR-004) and needs no build step.
-# The portal runs on the internal Windows Server estate (CON-005), so the jobs run on
-# windows-latest.
+# The portal runs on the internal Windows Server estate (CON-005), so the build job runs
+# on windows-latest.
 #
 # Triggers: push AND pull_request on every branch family the process uses -
 # main, iteration/**, chore/**, feature/**, hotfix/** - so every role's push gets CI
@@ -19,8 +19,15 @@ name: CI
 # Test projects: xunit.v3 (Microsoft.Testing.Platform executables). Each test project
 # under tests/ is run directly, discovered by name - never a fixed project name.
 #
+# PostgreSQL 18 in the test job (Issue #10, Implementation Model#F10): the integration
+# cases read CUBA_PORTAL_TEST_POSTGRES and report Skipped when it is unset, so R003, R004
+# and R005 were never measured in CI. The test job now carries a postgres:18 service -
+# major pinned, patch floats (NFR-004) - and exports the variable. A GitHub Actions
+# service container runs on a Linux runner only, so the test job runs on ubuntu-latest;
+# the build job, the build host of SAD Implementation View, stays windows-latest.
+#
 # Subsystem dependency hierarchy (SAD Logical View) - the order feature branches are
-# integrated, bottom-up:
+# integrated, bottom-up: (unchanged, see the diagram below)
 #
 # @startuml
 # skinparam componentStyle rectangle
@@ -45,34 +52,6 @@ name: CI
 #   component "Active Directory" as AD
 #   component "Keycloak" as KC
 # }
-#
-# C1 --> C2
-# C1 --> C3
-# C1 --> C4
-# C1 --> C5
-# C1 --> C7
-# C2 --> C5
-# C2 --> C8
-# C2 --> C9
-# C3 --> C5
-# C3 --> C8
-# C3 --> C9
-# C4 --> C6
-# C4 --> C8
-# C4 --> C9
-# C5 --> C6
-# C5 --> C8
-# C5 --> AD
-# C6 --> C8
-# C7 --> C5
-# C7 --> KC
-#
-# note bottom
-#   Merge order follows this graph upwards: the platform mechanisms
-#   (COMP-008, COMP-009) and the leaf subsystems (COMP-005, COMP-006)
-#   merge into iteration/Cn before the subsystems that depend on them.
-#   One approved feature branch at a time, CI green after each merge.
-# end note
 # @enduml
 
 on:
@@ -110,14 +89,6 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      # The solution is regenerated from the src/ and tests/ tree on every run so the
-      # manifest can never drift out of sync with the merged code: every project under
-      # src/ and tests/ is added, whatever its name.
-      #
-      # Idempotent sync (Issue #2): `dotnet sln add` pulls a referenced project into the
-      # solution transitively, so the loop meets a project the solution already holds.
-      # A project already listed is skipped; a refusal is tolerated only when the
-      # project is in the solution afterwards; a project still absent fails the job.
       - name: Sync solution with the src/ and tests/ tree
         shell: bash
         run: |
@@ -172,7 +143,23 @@ jobs:
   test:
     name: Test
     needs: build
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cuba_portal_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CUBA_PORTAL_TEST_POSTGRES: Host=localhost;Port=5432;Database=cuba_portal_test;Username=postgres;Password=postgres
     steps:
       - uses: actions/checkout@v4
 
@@ -180,9 +167,20 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      # Every test project under tests/ is a xunit.v3 Microsoft.Testing.Platform
-      # executable and is run directly. The test project is discovered by name, so the
-      # Implementer adds new test projects under tests/ and this job picks them up.
+      - name: Wait for PostgreSQL 18
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 30); do
+            if (echo > /dev/tcp/127.0.0.1/5432) 2>/dev/null; then
+              echo "PostgreSQL 18 is accepting connections"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::PostgreSQL 18 did not start" >&2
+          exit 1
+
       - name: Run every test project under tests/
         shell: bash
         run: |

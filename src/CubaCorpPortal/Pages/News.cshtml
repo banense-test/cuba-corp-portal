@@ -1,0 +1,71 @@
+@page
+@model CubaCorpPortal.Pages.NewsModel
+@{
+    ViewData["Title"] = "News";
+}
+@if (Model.Message is not null)
+{
+    <p class="refusal">@Model.Message</p>
+}
+@if (Model.Featured is not null)
+{
+    <div class="banner">
+        <span class="star">&#9733;</span>
+        <div>
+            <div class="cat">@Model.Featured.Category</div>
+            <strong>@Model.Featured.Title</strong>
+            <p class="muted">@Model.Featured.Body</p>
+        </div>
+    </div>
+}
+<h3>News and announcements</h3>
+<div class="chips">
+    <a class="chip @Model.ChipClass(null)" asp-page="/News">All</a>
+    @foreach (var category in Enum.GetValues<NewsCategory>())
+    {
+        <a class="chip @Model.ChipClass(category)" asp-page="/News" asp-route-category="@category">@category</a>
+    }
+</div>
+@if (Model.Unreadable)
+{
+    <p class="refusal">The news cannot be read now (UC-005 EX2).</p>
+}
+else if (Model.Items.Count == 0)
+{
+    <p class="muted">No news matches the filter (UC-005 A2).</p>
+}
+else
+{
+    <div class="card"><div class="bd">
+        @foreach (var item in Model.Items)
+        {
+            <article class="news-item">
+                <div class="news-meta">
+                    <span class="cat">@item.Category</span>
+                    <span>@item.PublishedOn.ToString("MMM d, yyyy")</span>
+                    <span>by @Model.AuthorName(item.AuthorAdUserId)</span>
+                    @if (item.IsFeatured)
+                    {
+                        <span class="cat">Featured</span>
+                    }
+                </div>
+                <h4>@item.Title</h4>
+                <p class="muted">@item.Body</p>
+                @if (Model.IsHr)
+                {
+                    <div class="chips">
+                        <a class="chip" asp-page="/PublishNews" asp-route-id="@item.NewsItemId">Edit</a>
+                        <form method="post" asp-page-handler="Unpublish" asp-route-id="@item.NewsItemId">
+                            <button type="submit" class="chip">Unpublish</button>
+                        </form>
+                        <form method="post" asp-page-handler="Feature" asp-route-id="@item.NewsItemId">
+                            <input type="hidden" name="flag" value="@(item.IsFeatured ? "false" : "true")" />
+                            <button type="submit" class="chip">@(item.IsFeatured ? "Unfeature" : "Feature")</button>
+                        </form>
+                    </div>
+                }
+            </article>
+        }
+    </div></div>
+}
+<p class="muted">Read-only for employees - no comments or reactions - sorted by date descending. There is no archive screen.</p>

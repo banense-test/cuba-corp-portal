@@ -1393,40 +1393,63 @@ end note
 **Scope.** No declared scope is cut or deferred. Eleven declared FRs realised 1:1 by UC-001 – UC-011; sixteen constraints, four NFR thresholds and three business goals carried; every element traces to the declared scope and no marker is open.
 
 ### Business Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-#### Disposition — Elaboration iteration 2, business modeling lens
+#### Disposition — Elaboration iteration 3, business modeling lens
 
 **Verdict: [BR-OK-INACTIVE] — Discipline NOT APPLICABLE per DC §4.**
 
-DC §4 classification recorded by the Process Engineer at the LCA: `isBusinessProcessLed = false` — the declared scope carries eleven functional requirements realising three discrete employee self-service areas (clocking with HR correction and CSV export, HR news publication read-only, employee directory read from AD); no end-to-end business process is modelled, automated or optimised. The Development Case sustains it: Business Modeling INACTIVE, the Business Process Analyst takes no stage in any phase, the Business Reviewer lens keeps its place in the milestone review sequence and inspects what the milestone puts before it.
+DC §4 records `isBusinessProcessLed = false`, classified by the Process Engineer: the declared scope carries eleven functional requirements realising three discrete employee self-service areas (clocking with HR correction and monthly CSV export, HR news consumed read-only, employee directory read from Active Directory); no end-to-end business process is modelled, automated or optimised. The Development Case sustains it — Business Modeling INACTIVE, the Business Process Analyst takes no stage in any phase, the Business Reviewer lens keeps its place in the milestone review sequence and inspects what the milestone puts before it.
 
-This milestone puts **0 artifacts and 0 findings** before this lens. The Inception and Elaboration 1 INACTIVE verdicts are sustained.
+This milestone puts **0 artifacts and 0 findings** before this lens. No business modeling artifact is registered; no finding of the BusinessReviewer lens stands open on any artifact.
 
 ```plantuml
 @startuml
-title Business Modeling lens at LCA - Elaboration iteration 2: recorded tailoring, and what the milestone puts before this lens
+title Business modeling lens at the LCA milestone - Elaboration iteration 3: recorded tailoring and business-model coverage map
 
 hide empty members
 skinparam classAttributeIconSize 0
 
-package "Recorded tailoring - unchanged through Elaboration" {
-  class "DC section 4: business-process-led = false" as CLS <<recorded>> {
-    classifiedAt = 2026-12-25, ProcessEngineer
+package "Recorded tailoring - DC section 4, sustained at this iteration" {
+  class "business-process-led = false" as CLS <<recorded>> {
+    classifiedBy = ProcessEngineer
     rationale = three discrete self-service areas
-    effect = discipline INACTIVE in every phase
+    effect = Business Modeling INACTIVE in every phase
   }
   class "Development Case - Disciplines and Intensity" as DC <<recorded>> {
     Business Modeling = INACTIVE
-    BusinessProcessAnalyst = no stage
-    BusinessReviewer = keeps its place in the review sequence
+    BusinessProcessAnalyst = takes no stage
+    BusinessReviewer = keeps its milestone place
   }
 }
 
-package "Assigned to this lens at this milestone (Work Order)" {
-  class "Artifacts to inspect" as A <<count>> {
+package "Business model coverage expected at LCA - 0 owed, 0 present" {
+  class "Business actors, workers, entities" as C1 <<NotApplicable>> {
+    expected = 0
+    present = 0
+  }
+  class "BUC model and its use-case diagram" as C2 <<NotApplicable>> {
+    expected = 0
+    present = 0
+  }
+  class "BUC realizations - sequence, activity" as C3 <<NotApplicable>> {
+    expected = 0
+    coverage = 0 of 0 significant BUCs
+  }
+  class "Business rules with ID, source, attachment" as C4 <<NotApplicable>> {
+    expected = 0
+    home = CON-001 to CON-016, Supplementary Specification
+  }
+  class "Derivation bridge - worker to system actor" as C5 <<NotApplicable>> {
+    expected = 0
+    derivation = FR-001 to FR-011 through UC-001 to UC-011
+  }
+}
+
+package "What this milestone puts before this lens" {
+  class "Artifacts assigned for inspection" as A <<count>> {
     assigned = 0
     stillWithoutInspection = 0
     alreadyInspected = 0
@@ -1436,59 +1459,40 @@ package "Assigned to this lens at this milestone (Work Order)" {
     toClose = 0
     toReRecord = 0
   }
-}
-
-package "Business modeling elements the discipline would owe if ACTIVE" {
-  class "Business actors / workers / entities" as EL <<absent>>
-  class "BUC model + use-case diagram" as BUC <<absent>>
-  class "BUC realizations + activity diagrams" as REA <<absent>>
-  class "Business rules with ID, source, attachment" as BR <<absent>>
-  class "Derivation bridge - worker to system actor" as DBR <<absent>>
-}
-
-package "What the Use-Case Model actually carries" {
   class "Use-Case Model - Elaboration" as UCM <<present>> {
     businessSections = 0
-    useCases = UC-001 .. UC-011 at system level
-    actors = system actors and external systems
-  }
-  class "Declared constraints CON-001 .. CON-016" as CON <<present>> {
-    home = Supplementary Specification
-    owner = Requirements discipline
+    useCases = UC-001 to UC-011, system level
   }
 }
 
 CLS --> DC : sustained, not silently changed
 DC --> A : assigns nothing to this lens
-A --> EL : nothing to inspect, nothing due
-F --> A : no finding to close or re-record
-UCM --> EL : verified - zero business sections
-UCM --> BUC : verified - no business use case stereotype
-CON --> BR : business rules held outside BM
+A --> C1 : nothing owed, nothing inspected
+F --> A : nothing to close, nothing to re-record
+C1 ..> C5 : all NotApplicable
+UCM --> C2 : verified - no business use case stereotype
 
 note bottom of A
-  Business Modeling is INACTIVE: the absence of a business model is the
-  recorded classification, not a defect. No finding is recorded, no
-  question is put to the stakeholder.
-end note
-
-note bottom of UCM
-  Nothing here marks the LCA milestone, this iteration or the phase
-  as achieved.
+  Verdict: BR-OK-INACTIVE - discipline NOT APPLICABLE per DC section 4.
+  No finding recorded. Nothing escalates to the stakeholder.
+  Nothing in this block marks a milestone, iteration or phase as achieved.
 end note
 @enduml
 ```
 
-| Question the business modeling lens asks at this LCA | Answer |
-|---|---|
-| Does the recorded classification still hold at Elaboration? | Yes — `isBusinessProcessLed = false`, sustained by the Development Case; the tailoring was not silently changed and no business section appeared in the Use-Case Model |
-| Is a business model due at this milestone? | No — Business Modeling is INACTIVE at every intensity of the canonical matrix; no business modeling artifact is registered |
-| Is there a BUC to test for the three-part completeness rule, a realization to count for coverage, or a derivation bridge to assess? | No — no BUC, no worker, no entity. The derivation bridge is FR-001 – FR-011 → UC-001 – UC-011, and the milestone facts report no declared requirement left untraced |
-| Is there a business rules document to audit for ID, source, attachment and testable condition? | No — the declared business constraints CON-001 – CON-016 sit in the Supplementary Specification under the Requirements discipline |
-| Is a Glossary owed? | No — its §5.2 trigger is NOT FIRED; no specialist, regulated or legal vocabulary requiring stakeholder-validated definitions |
-| Is the Business-to-System Derivation Readiness Gate this lens's to issue? | No — with no business model the gate is vacuous; derivation runs from the declared requirements through UC-001 – UC-011 and is the Requirements lens's to gate |
+| Question the business modeling lens asks at this LCA | Answer | Where checked |
+|---|---|---|
+| Does the recorded classification still hold at Elaboration iteration 3? | Yes — `isBusinessProcessLed = false`, `classifiedAtUtc` 2026-12-25; the tailoring was not silently changed and no business section appeared in the Use-Case Model | `get_dc_classification`; Development Case §Disciplines and Intensity |
+| Is a business model due at this milestone? | No — Business Modeling is INACTIVE at every intensity of the canonical matrix; no business modeling artifact is registered against this project | `list_artifacts` — 13 artifacts, none business modeling |
+| Is there a BUC to test for the three-part completeness rule, a realization to count for coverage, or a derivation bridge to assess? | No — the Use-Case Model carries UC-001 – UC-011 as system use cases with system actors (Employee, HR staff, Active Directory, Keycloak); no business actor, worker, entity or BUC exists. The derivation bridge runs FR-001 – FR-011 → UC-001 – UC-011 and the milestone facts report no declared requirement left untraced | Use-Case Model §Use-Case Diagram, §Actors, §Use-Case Survey, §Traceability; Work Order Milestone Facts |
+| Is a business rules document to audit for ID, source, attachment and testable condition? | No — the declared business constraints CON-001 – CON-016 sit in the Supplementary Specification under the Requirements discipline; a business model that would carry its own rule set does not exist because the discipline is inactive | Use-Case Model; declared scope |
+| Is a Glossary owed? | No — its §5.2 trigger is NOT FIRED; no specialist, regulated or legal vocabulary requiring stakeholder-validated definitions | Development Case §Optional Artifact Triggers |
+| Is the Business-to-System Derivation Readiness Gate this lens's to issue? | No — with no business model the gate is vacuous; derivation runs from the declared requirements through UC-001 – UC-011 and is the Requirements lens's to gate | Use-Case Model §Traceability |
+| Are any findings of this lens open to close or re-record? | No — the finding ledger holds 17 open records, none emitted by the BusinessReviewer lens | `read_artifact_findings` |
 
-**Conclusion.** Business Modeling is correctly INACTIVE for this engagement. No findings, no recommendations, no action carried into Construction. Business Modeling is out of scope for the LCA milestone and the Construction discipline may treat this lens as satisfied at zero surface.
+**Conclusion.** Business Modeling is correctly INACTIVE for this engagement: the absence of a business model is the recorded classification, not a defect. No findings, no recommendations, no action carried into Construction. Business Modeling is out of scope for the LCA milestone and the Construction discipline may treat this lens as satisfied at zero surface.
+
+The two Major findings that hold this milestone — Use-Case Model#F4 and Implementation Model#F1 — belong to the Reviewer lens and are no business modeling defect: neither concerns a business use case, a business rule attachment, or the derivation bridge from a business model.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->

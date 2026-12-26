@@ -4,7 +4,7 @@
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
 
 ## Test Scope
-The test cases of this artifact verify the eleven declared use cases (UC-001 – UC-011) and the four declared non-functional requirements (NFR-001 – NFR-004) against the design baseline: the nine elements of the Software Architecture Document, the ten interface contracts INT-001 – INT-010, the design classes and controllers of the Design Model, and its four stored records TBL-001 – TBL-004. This pass reads the increment the integration line carries — PR #14 on `iteration/E3` (review 6516640719 APPROVED): `Implementation Model#F8` closed (the clocking card generates the press key once per press, holds it in the browser and posts it unchanged on a retry), `Implementation Model#F9` closed (the `[Correct day]` control opens the panel prefilled from the selected row), `Implementation Model#F2` closed (the store adapters, the Pages layer and the FR-005 export contract carry tests against PostgreSQL), the CI test job provisioning PostgreSQL 18 with 0 skipped (`Issue #10`, `Issue #19`), and the integration fixture failing before its assertion (`Issue #16`). The three test ideas the reworked entry points make runnable are turned into TC-058, TC-059 and TC-060.
+The test cases of this artifact verify the eleven declared use cases (UC-001 – UC-011) and the four declared non-functional requirements (NFR-001 – NFR-004) against the design baseline: the nine elements of the Software Architecture Document, the ten interface contracts INT-001 – INT-010, the design classes and controllers of the Design Model, and its four stored records TBL-001 – TBL-004. This pass reads the increment the integration line carries — PR #14 on `iteration/E3` (review 6516640719 APPROVED) and the CI run of that line at `30386a52`, run 52007323998: `Implementation Model#F8` closed (the clocking card generates the press key once per press, holds it in the browser and posts it unchanged on a retry), `Implementation Model#F9` closed (the `[Correct day]` control opens the panel prefilled from the selected row), `Implementation Model#F2` closed (the store adapters, the Pages layer and the FR-005 export contract carry tests against PostgreSQL), the CI test job provisioning PostgreSQL 18 with 0 skipped (`Issue #10`, `Issue #19`), and a red run — 135 executed, 10 failed, 0 skipped — whose named failure is the harness cutting its own data (`Issue #21`, `Issue #16`). The three test ideas the reworked entry points make runnable are carried as TC-058, TC-059 and TC-060.
 
 The Test Plan artifact is not produced: its Development Case §5.2 trigger (formal delivery / regulatory audit / contractual test reporting) is recorded NOT FIRED. Per-iteration test scope is the Iteration Plan's — work item 17 for this stage — and the Evaluation Mission is the Test Evaluation Summary's.
 
@@ -99,7 +99,10 @@ note right of PGFIX
   No in-memory stand-in for the store: CON-006, CON-010,
   CON-013 and the press key of R003 are store constraints
   and hold nowhere else.
-  The fixture is where the cases currently stop (Issue #16).
+  Every integration class calls PrepareAsync(), which TRUNCATEs
+  the one shared database; the classes run in parallel with no
+  collection fixture, so one case truncates another's rows
+  (Issue #21).
 end note
 
 note bottom of LDAPSTUB
@@ -124,7 +127,7 @@ end note
 | `RecordingAuditedWrite` — `IAuditedWrite` with a Fail switch | Nothing — it decorates the real mechanism | TC-010, TC-030, TC-036 | The switch forces the audit insert to fail, which is the only way to observe the rollback R005 promises | the pass path of every audited case runs the real mechanism |
 | `BrowserMeasurementRig` — Chrome and Edge on the corporate network | Nothing — it is the measurement | TC-026, TC-051, TC-055, TC-058, TC-059 | NFR-002 is measured end to end as the employee experiences it; the press key of R003 lives in the browser the employee presses (UC-001 A1) | — |
 
-Test runner and CI: xunit.v3 Microsoft.Testing.Platform executables run with `dotnet run --project <tests project>`; the VSTest path is rejected on the .NET 10 SDK and is not used. The CI job Test discovers every `tests/**/*.csproj` by name, so a new test project needs no manifest edit; it carries a `postgres:18` service container and exports `CUBA_PORTAL_TEST_POSTGRES` (`Issue #10`, `Issue #19`). Every case below is written to be re-run unchanged as a regression case from the iteration that first scripts it.
+Test runner and CI: xunit.v3 Microsoft.Testing.Platform executables run with `dotnet run --project <tests project>`; the VSTest path is rejected on the .NET 10 SDK and is not used. The CI job Test discovers every `tests/**/*.csproj` by name, so a new test project needs no manifest edit; it carries a `postgres:18` service container and exports `CUBA_PORTAL_TEST_POSTGRES` (`Issue #10`, `Issue #19`). The integration classes share that one database and run in parallel, each calling `PrepareAsync()` which truncates all four tables — the harness defect `Issue #21` records. Every case below is written to be re-run unchanged as a regression case from the iteration that first scripts it.
 
 ### Test workflow — from a declared requirement to a recorded result
 
@@ -206,7 +209,7 @@ end note
 @enduml
 ```
 
-**State of every case.** No case carries a recorded Pass or Fail: the architectural stage has not reached its assertion. The entry points are on `iteration/E3` through PR #14, the CI test job provisions PostgreSQL 18 and 0 cases skip, and the twelve integration cases stop at the fixture before their assertion (`Issue #16`). Each case names its blocker; the verdict per case and the tally are in Test Case Catalog — Execution findings. A case that stops in its own fixture is not a verdict on the invariant it carries.
+**State of every case.** One case carries a recorded Fail and none carries a Pass: TC-038 fails inside `NewsStore.UpdateAsync` because another integration class truncated the shared database (`Issue #21`) — a failure of the harness, which neither confirms nor refutes the invariant the case asserts. The entry points are on `iteration/E3` through PR #14, the CI test job provisions PostgreSQL 18 and 0 cases skip, and the run at `30386a52` is red with 10 of 135 failing (`Issue #16`). Each case names its blocker; the verdict per case and the tally are in Test Case Catalog — Execution findings.
 
 ### The order the measures are run
 

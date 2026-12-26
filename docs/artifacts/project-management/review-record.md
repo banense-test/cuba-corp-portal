@@ -1324,7 +1324,7 @@ RES --> T1
 note bottom
   Total disposed: 9 of 9 — Resolved 9, Deferred 0, Rejected 0, re-recorded 0
   Of these, 2 were Major (SAD#F1, Test Evaluation Summary#F1) — the two Major
-  findings the stakeolder directed be fixed and closed in Elaboration.
+  findings the stakeholder directed be fixed and closed in Elaboration.
   No prior finding of this lens remains open.
 end note
 @enduml

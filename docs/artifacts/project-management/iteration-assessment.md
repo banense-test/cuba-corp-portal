@@ -296,11 +296,115 @@ No pass rate, no defect count and no coverage percentage is stated for this iter
 | Risk record | One risk raised — R008 (P4 × I4 = 16, High) — and no risk retired. All seven prior risks stay at the score they held | Elaboration 2 opens with the rework, then the five measures in the confrontation order, R003 first |
 
 ## Rework Required
-
-Findings open against the artifacts of this iteration at this assessment: **none**. The milestone review that follows re-inspects every artifact; a finding it records belongs to that lens and its closure to the same lens.
+Findings open at this assessment: twenty-one, on six artifacts. The milestone review that follows re-inspects every one. Each line names the owner role; closure belongs to the lens that recorded the finding.
 
 | Finding | Artifact | Owner | Level |
 |---|---|---|---|
-| — | — | — | No finding is open at this assessment |
+| Implementation Model#F1 | Implementation Model | Implementer, with the Integrator on the CI path | Major |
+| Implementation Model#F2 | Implementation Model | Implementer | Major |
+| Implementation Model#F3 | Implementation Model | Implementer, with the Designer on the Design Model | Major |
+| Implementation Model#F4 | Implementation Model | Implementer | Major |
+| Implementation Model#F5 | Implementation Model | Implementer | Minor |
+| Implementation Model#F6 | Implementation Model | Implementer | Minor |
+| Implementation Model#F7 | Implementation Model | Implementer, with the Designer on the Design Model | Minor |
+| Software Architecture Document#F1 | Software Architecture Document | Software Architect, with the System Analyst on the volatility rating | Major |
+| Software Architecture Document#F2 | Software Architecture Document | Software Architect | Minor |
+| Test Evaluation Summary#F1 | Test Evaluation Summary | Test Manager | Major |
+| Iteration Plan#F1 | Iteration Plan | Project Manager | Minor |
+| Iteration Plan#F2 | Iteration Plan | Project Manager | Minor |
+| Iteration Plan#F3 | Iteration Plan | Project Manager | Minor |
+| Iteration Plan#F4 | Iteration Plan | Project Manager | Minor |
+| Vision#F1 | Vision | System Analyst | Minor |
+| Risk List#F1 | Risk List | Project Manager | Minor |
 
-Not a finding, carried into Elaboration 1 as the adjustments above: V1 and E8 — the Test Evaluation Summary was delivered where the plan said it would be absent (correction A1, owner Project Manager); and R003, the one High risk, stays open and is the first thing Elaboration 1 confronts (A2, owner Designer).
+No Critical finding is open: nothing this iteration leaves requires the stakeholder to unblock it.
+
+The four Major findings of the Code Reviewer lens against the Implementation Model are the rework that carries the priority order: `#F4` first (no OIDC handler means the product serves no request), then `#F1` (the project layout is the container the remaining rework lands in), then `#F3` (the entry points the Design Model names), then `#F2` (the tests the fixed layout and surface make placeable). The two Major findings the LCO milestone left — `Software Architecture Document#F1` and `Test Evaluation Summary#F1` — are corrected in the artifacts' content and remain open for the Reviewer lens to close.
+
+The Minor findings on the Iteration Plan and the Risk List that I own are corrected in this turn; the findings remain open for the lens that recorded them.
+
+```plantuml
+@startuml
+title Iteration Assessment - Elaboration iteration 1: the chain as it ran, and where it broke
+
+start
+partition "Stretches 1 - 3: Requirements (High), Environment (Medium), Analysis & Design (Critical)" {
+  :Use-Case Model, Supplementary Specification, Vision;
+  :Development Case, docs/CONTRIBUTING.md;
+  :Software Architecture Document - nine elements, ten interfaces;
+  :Design Model - CLS, INT-001 to INT-010, TBL-001 to TBL-004,
+  eighteen boundary and controller classes;
+  note right
+    Delivered. E1, E2, E4, E5, E6 and E10 rest on these outputs.
+  end note
+}
+partition "Stretch 4: Implementation (Medium) - where the chain broke" {
+  :Implementer - PR #1, two projects under src/;
+  :Code Reviewer - FOUR Major findings:
+  Implementation Model#F1 (layout, not the six projects),
+  #F2 (store and entry points untested),
+  #F3 (no entry point reaches correction, own-month,
+  export or the editorial operations),
+  #F4 (no OIDC handler - no request is served);
+  :Software Architect - the Architecture Baseline Gate
+  has no iteration-close PR to sit on;
+  :Integrator - iteration/E1 carries no commit ahead of main;
+  note right
+    PR #1 is under change request, Issue #6.
+    The CI solution sync refuses the six-project layout:
+    Issue #2. The iteration-close PR was refused: Issue #5.
+  end note
+}
+partition "Stretch 6: Test (Medium) - the consequence" {
+  :Test Designer - one Test Case bound to each measure,
+  R003, R005, R004, R006, R001;
+  :Tester - NO measure taken: no product path reaches
+  the mechanism under test;
+  :Test Analyst - coverage stated with the gap named;
+  :Test Manager - Test Evaluation Summary: five measures bound,
+  none taken, the finding that blocks each named;
+  note right
+    A measure not taken is not a measure passed.
+  end note
+}
+partition "Stretches 5, 7, 8: Project Management, Deployment, Configuration & Change Management" {
+  :Iteration Plan, Risk List delivered;
+  :Deployment View in the Software Architecture Document;
+  :docs/BRANCHING_STRATEGY.md, Change Request ledger;
+  :Change Request ledger holds Issue #2, Issue #4, Issue #6;
+}
+partition "Iteration close - Project Manager" {
+  :judge each exit criterion E1 - E11 of the Iteration Plan:
+  seven met, four not met;
+  :re-score R001 - R007 with no measure taken: no score moved;
+  :raise R008 - the LCA needs an iteration the phase did not plan;
+  :write this Iteration Assessment;
+  note right
+    The milestone is not declared here. This record does not gate
+    the phase: the LCA milestone review that follows reads it.
+  end note
+}
+partition "LCA milestone review - not yet run" {
+  :Reviewer, Business Reviewer, Management Reviewer, Review Coordinator;
+  :Management Reviewer asks the stakeholder once;
+  note right
+    Human gate: queue time in days, apart from agent time,
+    ceiling 14 days, then the process suspends (R007).
+  end note
+}
+stop
+@enduml
+```
+
+### Adjustments for Elaboration 2
+
+| # | Adjustment | Owner |
+|---|---|---|
+| A1 | Elaboration 2 opens with the rework, not with the measures: the Implementer wires the OIDC client CON-003 already provides and exposes the entry points the Design Model names (Issue #6), and the Integrator makes the solution sync idempotent (Issue #2). The Architecture Baseline Gate runs on Elaboration 2's iteration-close PR | Implementer, Integrator, then Software Architect |
+| A2 | The five measures then run in the confrontation order this plan sets — R003 → R006, R001 → R004 → R005 — against the Test Cases already bound to them. No clocking write, directory read, export or audited write is implemented ahead of the measure that confirms its decision | Tester |
+| A3 | R008 is carried into Elaboration 2 at P4 × I4 = 16, High, avoided by the rework. Its contingency is a further Elaboration iteration if Elaboration 2 closes with the measures still not taken. Adding agent roles in parallel is not the remedy: the discipline order is sequential and an iteration ends when its exit criteria pass | Project Manager |
+| A4 | The LCA milestone slips: the phase now needs an iteration its roadmap did not plan. The coarse roadmap in the Iteration Plan is restated to three Elaboration iterations and the Construction schedule it baselines moves by one. Declared scope is neither cut nor deferred | Project Manager |
+| A5 | The Iteration Plan's Elaboration forecast is replaced by the measured actual — 64,100,372 tokens, 3:22:40.6582481 of agent time, 13 artifacts and 707,677 characters. The Construction forecast is built on it; no per-iteration velocity is derived from a phase figure; no token budget is declared | Project Manager |
+| A6 | Both Major findings the LCO milestone left — `Software Architecture Document#F1` and `Test Evaluation Summary#F1` — go to the Reviewer lens for closure in Elaboration 2's review round; a Major finding holds the milestone while it stands | Reviewer, then the owning roles |
+| A7 | The artifact surface is reported at every iteration close: 707,677 characters across 13 artifacts, the Design Model the largest at 160,809. No threshold is set from one iteration; the Process Engineer reviews the tailoring against the trend | Project Manager, Process Engineer |
+

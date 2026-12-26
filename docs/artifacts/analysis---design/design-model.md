@@ -1128,7 +1128,7 @@ end note
 
 ### Use-case realization — UC-002 View own clocking history (SEQ-008)
 
-The employee's own month, read from the session identity only. `CLS-013` is the controller; the design class is `CLS-019` on `INT-001`'s `ownMonth`. Five declared paths of the Use-Case Model are carried here as branches: EX1 (the store cannot be read), EX3 (a day holding more than one pair is shown as recorded), A4 (an HR actor's card header additionally renders the `[Export CSV (HR)]` control — a second entry point into UC-003's export, realized at SEQ-002 entry point B), and the display conversion `toLocal` of INT-010 that turns the stored UTC instant into the Europe/Madrid wall-clock time the row renders.
+The employee's own month, read from the session identity only. `CLS-013` is the controller; the design class is `CLS-019` on `INT-001`'s `ownMonth`. Four declared paths of the Use-Case Model are carried here as branches: EX1 (the store cannot be read), EX3 (a day holding more than one pair is shown as recorded), A4 (an HR actor's card header additionally renders the `[Export CSV (HR)]` control — a second entry point into UC-003's export, realized at SEQ-002 entry point B), plus the display conversion `toLocal` of INT-010 that turns the stored UTC instant into the Europe/Madrid wall-clock time the row renders.
 
 ```plantuml
 @startuml

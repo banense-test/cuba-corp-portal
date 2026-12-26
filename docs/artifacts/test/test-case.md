@@ -561,7 +561,6 @@ if (does the built product serve a declared entry point?) then (yes)
     through NewsStore.UpdateAsync (NewsStore.cs:89) and
     PortalDataStore.InTransactionAsync;
     :TC-038 recorded Fail on that case;
-    :STOP detailed execution - a red build is not a green signal;
     :the other 59 cases recorded Blocked, blocker named per case;
   else (yes)
     :run the five measures - R003, R005, R004, R006, R001;
@@ -569,7 +568,7 @@ if (does the built product serve a declared entry point?) then (yes)
 else (no)
   :main at b36ad169 still maps /healthz only (Issue #6);
 endif
-:re-score no risk - no measure of the mission was taken;
+:no measure of the mission is taken - re-score no risk;
 stop
 
 note right
@@ -581,7 +580,7 @@ end note
 @enduml
 ```
 
-**Smoke gate: the entry points are on the integration line; the build is red, so detailed execution does not start.** PR #14 carries the OIDC client (CON-003), the entry points the Design Model names, the clocking card that generates the press key once per press and posts it unchanged on a retry (`Implementation Model#F8` closed), the `[Correct day]` panel prefilled from the selected row (`#F9` closed), and the store, Pages-layer and export-contract tests against PostgreSQL (`#F2` closed). The CI test job provisions a `postgres:18` service container and exports `CUBA_PORTAL_TEST_POSTGRES` (`Issue #10`, `Issue #19`), so the suite executes with 0 Skipped. Ten of the 135 cases fail; the log names one of them, whose failure is the harness and not the product (`Issue #21`), and names no other. A red build is not a green signal: detailed execution stops here and no measure of the mission is read from this run.
+**Smoke gate: the entry points are on the integration line; the build is red, so no measure of the mission is taken from this run.** PR #14 carries the OIDC client (CON-003), the entry points the Design Model names, the clocking card that generates the press key once per press and posts it unchanged on a retry (`Implementation Model#F8` closed), the `[Correct day]` panel prefilled from the selected row (`#F9` closed), and the store, Pages-layer and export-contract tests against PostgreSQL (`#F2` closed). The CI test job provisions a `postgres:18` service container and exports `CUBA_PORTAL_TEST_POSTGRES` (`Issue #10`, `Issue #19`), so the suite executes with 0 Skipped. Ten of the 135 cases fail; the log names one of them, whose failure is the harness and not the product (`Issue #21`), and names no other. That case is recorded Fail on the outcome it observed; the other 59 are Blocked. No measure of the five the Evaluation Mission binds is read from a red run.
 
 | What the gate rests on | Observed on `iteration/E3` (`30386a52`, CI run 52007323998) |
 |---|---|

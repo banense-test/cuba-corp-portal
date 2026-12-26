@@ -1059,16 +1059,16 @@ No test data holds private personal information: the seeded directory carries th
 | Data set | Composition | Used by |
 |---|---|---|
 | D1 — employee with a complete day | Session for one employee; one employee-recorded pair today with `clock_out_utc` set | TC-001 – TC-004, TC-045 |
-| D2 — employee with an open day | Session for one employee; a clock-in today with `clock_out_utc` NULL | TC-005, TC-007, TC-015, TC-046 |
+| D2 — employee with an open day | Session for one employee; a clock-in today with `clock_out_utc` NULL | TC-005, TC-007, TC-015, TC-046, TC-060 |
 | D3 — employee with no category | No `TBL-004` row for the worker | TC-018, TC-023, TC-027, TC-028, TC-050 |
 | D4 — employee with an empty AD attribute | One of the six attributes empty in its office | TC-022 |
-| D5 — employee with no clockings | No `TBL-001` rows | TC-042 |
-| D6 — HR group member session | Session carrying HR AD group membership | TC-007 – TC-011, TC-013 – TC-020, TC-027 – TC-030, TC-032 – TC-041, TC-056, TC-057 |
-| D7 — non-HR employee session | Session with no HR group membership | TC-001 – TC-006, TC-012, TC-020, TC-024 – TC-026, TC-031, TC-044 – TC-045, TC-048 – TC-051, TC-057 |
+| D5 — employee with no clockings | No `TBL-001` rows | TC-042, TC-058, TC-059 |
+| D6 — HR group member session | Session carrying HR AD group membership | TC-007 – TC-011, TC-013 – TC-020, TC-027 – TC-030, TC-032 – TC-041, TC-056, TC-057, TC-060 |
+| D7 — non-HR employee session | Session with no HR group membership | TC-001 – TC-006, TC-012, TC-020, TC-024 – TC-026, TC-031, TC-044 – TC-045, TC-048 – TC-051, TC-057, TC-058, TC-059 |
 | M-JUN — month fixture | A calendar month entirely inside one Europe/Madrid offset, seeded with complete days, an open day, a corrected day, a weekend with no clocking, and the date `2026-06-22` | TC-013, TC-015 – TC-018, TC-056 |
 | M-DST — offset-change month | A calendar month containing the Europe/Madrid offset change, seeded at both month edges | TC-014 |
 | A-FAIL — failing audit write | The audit insert forced to fail through `RecordingAuditedWrite.Fail` | TC-010, TC-030, TC-036 |
-| X-5MIN — the retry window | The browser-held press at the 5-minute boundary | TC-006 |
+| X-5MIN — the retry window | The browser-held press at the 5-minute boundary | TC-006, TC-059 |
 | M-TWO — two employees in one month | Two employees with clockings in the same current month, both visible to the HR session, only one of them the session employee in the non-HR case | TC-056, TC-057 |
 
 ### Input values and the expectation each one fixes
@@ -1090,6 +1090,9 @@ No test data holds private personal information: the seeded directory carries th
 | `Finance` as a news category | Refused — the news list is the four in use | TC-033 | FR-011 |
 | Press at 23:58 Madrid with the clock advanced past midnight | Day incomplete; `clock_out_utc` NULL; empty cells on export | TC-005 | CON-006 |
 | A press replayed with the same `pressId` | One row; `clock_in_utc` unchanged | TC-001, TC-002, TC-004 | R003, UC-001 A1 |
+| The clocking card pressed once, its response lost, then submitted again inside 5 minutes | The same `pressId` on both submissions; one row for `(ad_user_id, work_date, press_id)`; one confirmation | TC-058 | FR-007, R003, CON-006, CON-010 |
+| A press with the request path failing, restored inside 5 minutes; and the same held past 5 minutes | Inside: the held press is re-presented with the same key and one row lands. Past: the key is abandoned, nothing recorded, nothing claimed | TC-059 | FR-007, UC-001 A1, R003 |
+| HR selects a day row on SCR-06 and presses `[Correct day]` | The panel opens on that day prefilled with the recorded values, no free-typed AD user id; after submit the audit row's `previous_value` equals the value the panel showed | TC-060 | FR-009, CON-010, NFR-001 |
 | A correction with reason `""` or `"   "` | Refused; nothing written | TC-008 | FR-009 |
 | A clock-out falling on the following calendar date | Refused; CON-006 bounds a pair to one date | TC-009 | CON-006 |
 | `EmployeeId` for a session whose `sAMAccountName` is known | Written exactly as the session claim, no mapping | TC-018 | CON-008 |
@@ -1104,7 +1107,7 @@ No test data holds private personal information: the seeded directory carries th
 | The store, with the declared indexes | A real PostgreSQL 18 with `V001__baseline.sql` applied | every integration case | CON-006, CON-010, CON-013 and the press key are held by indexes; an in-memory store cannot be violated at the same place a race violates it |
 | The six directory fields and their real gaps | The live read-only LDAP path to the three offices | TC-021, TC-022, TC-025 | R001 is a question about what Active Directory holds, not about the portal; a fixture would answer the wrong question |
 | The authenticated session | The registered Keycloak OIDC client, credentials with the development team | TC-048, TC-049, TC-057 | The two authorization levels are read from AD group membership at sign-in (CON-011); a stubbed session proves nothing about that read, and the control's visibility to HR is one of its consequences |
-| The end-to-end timings | Chrome and Edge on the corporate network | TC-026, TC-051, TC-055 | NFR-002 is measured as the employee experiences it, including the clocking page's script; a server-side stopwatch is the engineering target, not the check |
+| The end-to-end timings and the browser-held press key | Chrome and Edge on the corporate network | TC-026, TC-051, TC-055, TC-058, TC-059 | NFR-002 is measured as the employee experiences it, including the clocking page's script; the press key of R003 lives in the browser the employee presses (UC-001 A1) |
 
 ## Traceability
 

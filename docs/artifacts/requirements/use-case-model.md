@@ -116,16 +116,6 @@ The three High use cases are the areas of change the candidate architecture is d
 | UC-010 | High. The six fields are fixed (CON-002) and the read is live with no cache (R006), but which LDAP attributes are populated differs per office right now — R001 is a volatility the data carries, not the requirement. The Directory and Person Identity subsystem encapsulates the AD boundary and the one local link (CON-016). |
 | All others | Low — the declared constraint fixes them: the four categories (CON-001), the immutable clocking record (CON-010), the two-level authorization (CON-011), the no-delete news rule (CON-012), the single-featured invariant (CON-013), the descriptive-only category (CON-014). |
 
-### Architecturally significant use cases — detailed in Inception
-
-Inception details 10–20 % of the model. These three force architectural decisions:
-
-| UC | What it forces |
-|---|---|
-| UC-001 | The offline retry, the status-dependent button and the under-1-second response (NFR-002) — plus the session/attribute contract with Keycloak and AD. |
-| UC-003 | The exact CSV contract, the Europe/Madrid boundary and the empty-not-zero rule — a data-read contract whose wrong implementation silently corrupts HR's report. |
-| UC-010 | A live, read-only LDAP read on every search over 3 offices, with the AD user id → category link (CON-016) joined in, and R001 hanging over attribute completeness. |
-
 ### Declared area tags
 
 The declared scope groups its requirements into three areas it labels `UC01` (clocking), `UC02` (news) and `UC03` (directory). Those are grouping tags of the declared input, not use-case identifiers. The use cases of this model are numbered `UC-001`..`UC-011`; the declared area is carried in the Survey's `Area` column and nowhere else. A reference of the form `UC01` is an area; `UC-001` is a use case.

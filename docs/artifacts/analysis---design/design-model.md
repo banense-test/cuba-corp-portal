@@ -285,7 +285,6 @@ Every responsibility above lands inside one of the nine baselined elements. No a
 Two boundaries are deliberately not crossed: ACL-012 has no operation that changes a person's AD-sourced field (CON-002), and ACL-013 has no operation that changes anything about a person other than the category (CON-016).
 
 ## Use-Case Realizations
-
 ### Use-case realization — UC-001 Clock in / Clock out (SEQ-001)
 
 The design-class collaboration that realizes the High-volatility UC-001, including alternative flow A1 — the browser-held press. `CLS-019`, `CLS-020`, `CLS-021` and `CLS-032` are the design classes `ACL-002`, `ACL-003`, `ACL-004` and `ACL-017` become.
@@ -653,6 +652,389 @@ note bottom of Corrected
 end note
 @enduml
 ```
+
+### Use-case realization — UC-006 Publish, UC-007 Edit, UC-008 Unpublish, UC-009 Feature or unfeature news (SEQ-005)
+
+The four HR editorial flows plus the employee read, all on `CLS-036`, `CLS-037`, `CLS-038`, `CLS-035` and `CLS-032` — the design classes `ACL-019`'s append path and the COMP-004 news classes. Each write co-writes its audit row in the caller's transaction (NFR-001), no operation deletes a news item (CON-012), and at most one row holds the featured flag at every instant (CON-013).
+
+```plantuml
+@startuml
+title SEQ-005 - UC-006 publish, UC-007 edit, UC-008 unpublish, UC-009 feature: one transaction, one audit row, at most one featured item
+
+actor "HR staff" as HR
+participant "CLS-005\nPublishNewsPage" as PUB
+participant "CLS-010\nEditNewsForm" as EDIT
+participant "CLS-009\nUnpublishDialog" as UNPUB
+participant "CLS-003\nNewsPage" as PAGE
+participant "CLS-016\nPublishNewsController" as CTRL
+participant "CLS-030\nSessionIdentityProvider\nISessionIdentity" as SES
+participant "CLS-037\nNewsEditorialService\nINewsEditorial" as SVC
+participant "CLS-035\nAuditedWriteService\nIAuditedWrite" as AUD
+participant "CLS-032\nCorporateClock\nICorporateClock" as CLK
+database "IPortalStore\nPostgreSQL 18" as DB
+
+HR -> PUB : opens Publish news
+HR -> PUB : enters Title, Body, Date, Category; ticks or leaves [Featured]
+HR -> PUB : presses [Publish]
+PUB -> CTRL : publish(draft, featured)
+CTRL -> SES : current() : SessionIdentity
+SES --> CTRL : actor
+CTRL -> CTRL : require(actor.isHr) - CON-011
+
+alt a required field is empty - UC-006 A1
+  CTRL --> PUB : ValidationFailed
+  PUB --> HR : refusal in place, nothing written
+else accepted
+  CTRL -> SVC : publish(draft, featured, actor.adUserId)
+  SVC -> DB : begin transaction
+  SVC -> DB : clearFeatured() when featured = true - the previous item is unset (CON-013)
+  SVC -> CLK : utcNow() : DateTimeOffset
+  CLK --> SVC : publishedAtUtc
+  SVC -> DB : insert NewsItem(State = Published, AuthorAdUserId = actor, PublishedAtUtc = now)
+  SVC -> AUD : append(AuditedType = News, AuditedId = newsItemId,\nAction = Publish, ActorAdUserId = actor, OccurredAtUtc = now)
+  AUD -> DB : insert the audit row in the SAME open transaction (NFR-001)
+  alt both rows written
+    DB --> SVC : committed
+    SVC --> CTRL : NewsItem
+    CTRL --> PAGE : the published item, newest first
+    PAGE --> HR : the news list with the new item
+  else the audit row could not be written - UC-006 EX1
+    DB --> AUD : failure
+    AUD --> SVC : failure
+    SVC -> DB : rollback
+    SVC --> CTRL : AuditWriteFailed
+    CTRL --> PUB : refusal
+    PUB --> HR : nothing is published (R005)
+  end
+end
+
+== UC-007 edit - a typo must not force a republish (FR-003) ==
+HR -> PAGE : [Edit] on a published item
+PAGE -> CTRL : editForm(newsItemId)
+CTRL --> EDIT : prefilled Title, Body, Date, Category, featured flag
+HR -> EDIT : changes a field, presses [Save changes]
+EDIT -> CTRL : edit(newsItemId, draft, featured)
+CTRL -> SES : current()
+SES --> CTRL : actor
+CTRL -> CTRL : require(actor.isHr)
+CTRL -> SVC : edit(newsItemId, draft, featured, actor.adUserId)
+SVC -> DB : begin transaction
+SVC -> DB : clearFeatured() when another item holds the flag (CON-013)
+SVC -> DB : update Title, Body, PublishedOn, Category, IsFeatured - State stays Published
+SVC -> AUD : append(Action = Edit, ActorAdUserId = actor, OccurredAtUtc = now)
+AUD -> DB : insert the audit row in the same transaction
+SVC -> DB : commit
+SVC --> CTRL : NewsItem
+CTRL --> PAGE : the edited item
+PAGE --> HR : the item as edited - the trail holds both versions (FR-003)
+
+== UC-008 unpublish - hide, never delete (CON-012, FR-001) ==
+HR -> PAGE : [Unpublish] on a published item
+PAGE -> UNPUB : confirm
+HR -> UNPUB : [Unpublish]
+UNPUB -> CTRL : unpublish(newsItemId)
+CTRL -> SES : current()
+SES --> CTRL : actor
+CTRL -> CTRL : require(actor.isHr)
+CTRL -> SVC : unpublish(newsItemId, actor.adUserId)
+SVC -> DB : begin transaction
+SVC -> DB : State = Unpublished; IsFeatured cleared when it was set (CON-013)
+SVC -> AUD : append(Action = Unpublish, ActorAdUserId = actor, OccurredAtUtc = now)
+AUD -> DB : insert the audit row in the same transaction
+SVC -> DB : commit
+SVC --> CTRL : NewsItem (Unpublished)
+CTRL --> PAGE : the list no longer carries the item
+PAGE --> HR : hidden; the record stays for the audit trail
+
+== UC-009 feature or unfeature - the flag is HR's, never a rule (FR-010) ==
+HR -> PAGE : ticks or unticks [Featured]
+PAGE -> CTRL : setFeatured(newsItemId, true)
+CTRL -> SES : current()
+SES --> CTRL : actor
+CTRL -> CTRL : require(actor.isHr)
+CTRL -> SVC : setFeatured(newsItemId, true, actor.adUserId)
+SVC -> DB : begin transaction
+SVC -> DB : clearFeatured() - the previously featured row is unset
+SVC -> DB : set IsFeatured on this item - at most one row holds it (CON-013)
+SVC -> AUD : append(Action = Feature, ActorAdUserId = actor, OccurredAtUtc = now)
+AUD -> DB : insert the audit row in the same transaction
+SVC -> DB : commit
+SVC --> CTRL : NewsItem
+CTRL --> PAGE : the banner renders this item, or no banner when none is featured
+PAGE --> HR : one banner on Home and News
+
+note over DB
+  CON-012: no delete path exists in any operation above.
+  CON-013: at most one row holds IsFeatured - the partial unique
+  index refuses a second one whichever transaction sets it.
+  NFR-001: every audited write and its audit row commit or neither does.
+  No draft state exists (FR-003) and no automatic feature rule.
+end note
+@enduml
+```
+
+### Use-case realization — UC-005 Read and filter news (SEQ-007)
+
+The one news read path. Every employee reaches it; it returns published items only and zero or one featured item, and it writes nothing.
+
+```plantuml
+@startuml
+title SEQ-007 - UC-005 Read and filter news: published only, newest first, zero or one featured item
+
+actor "Employee" as EMP
+participant "CLS-003\nNewsPage" as PAGE
+participant "CLS-014\nNewsController" as CTRL
+participant "CLS-036\nNewsFeedService\nINewsFeed" as FEED
+database "IPortalStore\nPostgreSQL 18" as DB
+
+EMP -> PAGE : opens News
+PAGE -> CTRL : list(category = All)
+CTRL -> FEED : featured() : NewsItem
+FEED -> DB : select the row where IsFeatured is true
+DB --> FEED : zero or one item (CON-013)
+FEED --> CTRL : NewsItem or nothing
+CTRL -> FEED : list(category = All) : NewsItem list
+FEED -> DB : select where State = Published, newest PublishedOn first
+DB --> FEED : the published items, or none
+FEED --> CTRL : the items
+CTRL --> PAGE : the featured item (or none) + the list
+PAGE --> EMP : banner at the top when one item is featured; the list below
+
+alt no published news exists - UC-005 A2
+  PAGE --> EMP : "no news matches the filter" - the banner area is not rendered
+else published items exist
+  PAGE --> EMP : one entry per item: category, date, author, title, body excerpt
+end
+
+== filter by category ==
+EMP -> PAGE : presses a chip - General | HR | IT | Events
+PAGE -> CTRL : list(category = HR)
+CTRL -> FEED : list(category = HR)
+FEED -> DB : select where State = Published and Category = HR, newest first
+DB --> FEED : the matching items
+FEED --> CTRL : NewsItem list
+CTRL --> PAGE : the filtered list - the featured banner does not change
+PAGE --> EMP : the list narrowed to the chosen category
+
+== reading one item ==
+EMP -> PAGE : opens an item
+PAGE -> CTRL : read(newsItemId)
+CTRL -> FEED : read(newsItemId)
+FEED -> DB : select the item by id where State = Published
+DB --> FEED : the item, or nothing
+FEED --> CTRL : NewsItem
+CTRL --> PAGE : the full body
+PAGE --> EMP : the item, read-only - no comment, no reaction, no edit control
+
+== the store cannot be read - UC-005 EX2 ==
+EMP -> PAGE : opens News
+PAGE -> CTRL : list(category = All)
+CTRL -> FEED : list(category = All)
+FEED -> DB : select where State = Published
+DB --> FEED : StoreUnavailable
+FEED --> CTRL : StoreUnavailable
+CTRL --> PAGE : "the news cannot be read now"
+PAGE --> EMP : the message and no rows - a partial list is never shown
+
+note over DB
+  CON-012: an Unpublished item is never returned by this read - the
+  record stays in the store for the audit trail, and no delete path
+  exists. Read only: this realization writes nothing.
+end note
+
+note over CTRL
+  FR-008: read-only for the employee. The [Edit], [Unpublish] and
+  featured controls on this screen render for a member of the HR AD
+  group only, and the controller checks again (CON-011).
+  FR-010: the flag is never set by a rule - no date, no read count.
+end note
+@enduml
+```
+
+### Use-case realization — UC-011 Assign or clear worker category (SEQ-006)
+
+The only write the portal makes about a person, and the only audited write whose subject is not a clocking or a news item. `CLS-028` is `ICategoryLink`; `CLS-027` is the read-only entry the card renders.
+
+```plantuml
+@startuml
+title SEQ-006 - UC-011 Assign or clear worker category: the one local write about a person, audited
+
+actor "HR staff" as HR
+participant "CLS-004\nDirectoryPage" as PAGE
+participant "CLS-015\nDirectoryController" as CTRL
+participant "CLS-030\nSessionIdentityProvider\nISessionIdentity" as SES
+participant "CLS-028\nCategoryLinkStore\nICategoryLink" as CAT
+participant "CLS-026\nDirectoryQueryService\nIPersonLookup" as DIR
+participant "CLS-031\nLdapPersonDirectory" as LDAP
+participant "CLS-035\nAuditedWriteService\nIAuditedWrite" as AUD
+participant "CLS-032\nCorporateClock\nICorporateClock" as CLK
+database "IPortalStore\nPostgreSQL 18" as DB
+participant "Active Directory\nLDAP, read-only" as AD
+
+HR -> PAGE : searches for the worker
+PAGE -> CTRL : search(criteria)
+CTRL -> DIR : search(term, department, office, category)
+DIR -> LDAP : one LDAP query, projected to the six attributes (CON-002)
+LDAP -> AD : read the matching entries
+AD --> LDAP : entries, attributes possibly empty (R001)
+LDAP --> DIR : the six fields per matched user
+DIR -> CAT : forUserIds(matchedAdUserIds)
+CAT -> DB : select the category links for that id set
+DB --> CAT : id to category, or nothing
+CAT --> DIR : category per id, blank when absent (CON-009)
+DIR --> CTRL : DirectoryEntry list
+CTRL --> PAGE : the person cards, with the [Worker category] control
+PAGE --> HR : the card, category rendered blank when none is set
+
+== assign or clear ==
+HR -> PAGE : opens [Worker category] on a card and picks a value, or picks none
+PAGE -> CTRL : assign(adUserId, category) / clear(adUserId)
+CTRL -> SES : current() : SessionIdentity
+SES --> CTRL : actor
+CTRL -> CTRL : require(actor.isHr) - CON-011
+
+alt the actor is not in the HR AD group - UC-011 A3
+  CTRL --> PAGE : Refused
+  PAGE --> HR : refusal, nothing written
+else the value is not one of the four - UC-011 A2, CON-001
+  CTRL --> PAGE : CategoryNotInClosedList
+  PAGE --> HR : refusal, nothing written
+else accepted
+  CTRL -> CAT : assign(adUserId, category, actor.adUserId)\nor clear(adUserId, actor.adUserId)
+  CAT -> DB : begin transaction
+  CAT -> CLK : utcNow() : DateTimeOffset
+  CLK --> CAT : occurredAtUtc
+  alt assign
+    CAT -> DB : upsert (adUserId, category) - two columns and nothing else (CON-016)
+  else clear
+    CAT -> DB : delete the link row - absent is a valid state (CON-009)
+  end
+  CAT -> AUD : append(AuditedType = Category, AuditedId = adUserId,\nAction = CategorySet | CategoryCleared,\nActorAdUserId = actor, OccurredAtUtc = now)
+  note right of AUD
+    NFR-001: a worker-category change records who and when -
+    no previous value and no reason. Only a clocking correction
+    carries those two fields.
+  end note
+  AUD -> DB : insert the audit row in the SAME open transaction
+  alt both rows written
+    DB --> CAT : committed
+    CAT --> CTRL : CategoryLinkChanged
+    CTRL -> DIR : detail(adUserId)
+    DIR -> LDAP : read the six AD fields for this one user
+    LDAP --> DIR : the six fields
+    DIR -> CAT : forUserIds([adUserId])
+    CAT -> DB : select the link just written
+    DB --> CAT : the category
+    CAT --> DIR : the category
+    DIR --> CTRL : DirectoryEntry
+    CTRL --> PAGE : the card with the new category
+    PAGE --> HR : the card shows the assigned category, or blank after a clear
+  else the audit row could not be written - UC-011 EX2
+    DB --> AUD : failure
+    AUD --> CAT : failure
+    CAT -> DB : rollback
+    CAT --> CTRL : AuditWriteFailed
+    CTRL --> PAGE : refusal
+    PAGE --> HR : the category is unchanged (R005)
+  end
+end
+
+note over AD
+  CON-002: the portal never writes to Active Directory. The six
+  identity fields are read here and nowhere edited; the only thing
+  this use case writes is the two-column link.
+end note
+
+note over DB
+  CON-014: the category is written for the directory column and the
+  CSV column and nothing else - it decides no access.
+  CON-009: clearing leaves no row; no default value is invented.
+end note
+@enduml
+```
+
+### Use-case realization — UC-002 View own clocking history (SEQ-008)
+
+The employee's own month, read from the session identity only. `CLS-013` is the controller; the design class is `CLS-019` on `INT-001`'s `ownMonth`.
+
+```plantuml
+@startuml
+title SEQ-008 - UC-002 View own clocking history: the employee's own month, read from the session identity only
+
+actor "Employee" as EMP
+participant "CLS-002\nClockingHistoryPage" as PAGE
+participant "CLS-013\nClockingHistoryController" as CTRL
+participant "CLS-030\nSessionIdentityProvider\nISessionIdentity" as SES
+participant "CLS-019\nClockingService\nIClockDay" as SVC
+participant "CLS-020\nClockingDay" as DAY
+participant "CLS-032\nCorporateClock\nICorporateClock" as CLK
+database "IPortalStore\nPostgreSQL 18" as DB
+
+EMP -> PAGE : opens Clock In/Out history
+PAGE -> CTRL : ownMonth()
+CTRL -> SES : current() : SessionIdentity
+SES --> CTRL : actor (adUserId, sAMAccountName, isHr)
+note right of SES
+  CON-008: the employee whose history is read comes from the
+  authenticated session only. No screen and no controller accepts
+  an employee identifier from a request parameter - an employee
+  cannot read another employee's month through this path.
+end note
+CTRL -> SVC : ownMonth(actor.adUserId, currentMonth)
+SVC -> CLK : todayInMadrid() : DateOnly
+CLK --> SVC : today (Europe/Madrid, CON-004)
+SVC -> CLK : monthBoundary(currentMonth) : DateRange
+CLK --> SVC : 00:00 first day to 23:59:59 last day, converted to UTC
+SVC -> DB : select the clocking records of this employee in [fromUtc, toUtc]
+DB --> SVC : the records, or none
+SVC -> DAY : group per workDate - the effective record per day
+DAY --> SVC : ClockingDay list (None | Open | Complete | Corrected)
+SVC --> CTRL : ClockingDay list
+CTRL --> PAGE : one line per calendar day of the month
+
+alt the month has no clocking - UC-002 A1
+  PAGE --> EMP : "the month has no clockings" - no rows, no zero row invented
+else clockings exist
+  PAGE --> EMP : Date, Clock In, Clock Out (a dash when missing), Hours, Status
+end
+
+note over PAGE
+  FR-004: read only. No correction control renders here - the
+  employee is told to ask HR (FR-009). No self-service correction
+  route exists from this screen.
+end note
+
+note over DAY
+  FR-005's empty-not-zero rule applies to the display: a missing
+  clock-out renders as a dash, never 0 and never 00:00. A day the
+  portal holds no clocking for produces no line - the portal
+  records clockings, not absences.
+end note
+
+note over DB
+  Read only: no write path exists in this use case. CON-006: at most
+  one pair per employee per calendar date, so one line per date.
+end note
+@enduml
+```
+
+### Coverage of the declared use cases
+
+Every one of the eleven declared use cases now has a sequence diagram. The four architecturally forcing ones carry the detailed collaborations (SEQ-001, SEQ-002, SEQ-003, SEQ-004); the seven remaining carry SEQ-005 to SEQ-008.
+
+| Use case | Volatility | Realization | Participants |
+|---|---|---|---|
+| UC-001 Clock in / Clock out | High | SEQ-001 | CLS-001, CLS-012, CLS-019, CLS-020, CLS-021, CLS-030, CLS-032 |
+| UC-002 View own clocking history | Low | SEQ-008 | CLS-002, CLS-013, CLS-019, CLS-020, CLS-030, CLS-032 |
+| UC-003 Export monthly clocking report | High | SEQ-002 | CLS-006, CLS-017, CLS-023, CLS-024, CLS-025, CLS-026, CLS-028, CLS-031, CLS-032 |
+| UC-004 Correct or insert a clocking | Low | SEQ-004 | CLS-008, CLS-017, CLS-019, CLS-020, CLS-021, CLS-030, CLS-032, CLS-035 |
+| UC-005 Read and filter news | Low | SEQ-007 | CLS-003, CLS-014, CLS-036, CLS-038 |
+| UC-006 Publish news | Low | SEQ-005 | CLS-005, CLS-016, CLS-037, CLS-035, CLS-032, CLS-030 |
+| UC-007 Edit published news | Low | SEQ-005 | CLS-010, CLS-003, CLS-016, CLS-037, CLS-035, CLS-030 |
+| UC-008 Unpublish news | Low | SEQ-005 | CLS-009, CLS-003, CLS-016, CLS-037, CLS-035, CLS-030 |
+| UC-009 Feature or unfeature news | Low | SEQ-005 | CLS-003, CLS-016, CLS-036, CLS-037, CLS-035, CLS-030 |
+| UC-010 Search employee directory | High | SEQ-003 | CLS-004, CLS-015, CLS-026, CLS-028, CLS-031, CLS-027, CLS-029 |
+| UC-011 Assign or clear worker category | Low | SEQ-006 | CLS-004, CLS-015, CLS-028, CLS-026, CLS-031, CLS-035, CLS-030, CLS-032 |
 
 ## Design Packages and Classes
 

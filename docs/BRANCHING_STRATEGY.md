@@ -61,6 +61,15 @@ note bottom of TAG
   letter E or C or T before n, n integer within the phase,
   x integer starting at 1.
 end note
+
+note bottom of CIF
+  An inert path is not a configuration item: the file whose
+  directory name begins with a space - .github/workflows/ci.yml
+  with a leading space in its directory name. No workflow reads
+  it, no role edits it, it is outside the build tree and no
+  branch names it. It is a recorded fact of the repository
+  (Issue #12), never a naming violation.
+end note
 @enduml
 ```
 
@@ -74,6 +83,7 @@ end note
 | `docs/DEPLOYMENT_STRATEGY.md` | File path on `main` | Deployment Manager |
 | `docs/inputs/employee-portal-design.html` | File path — stakeholder input, authoritative for the UI visual layer and never edited by a project role | Stakeholder |
 | RUP artifacts (Vision, Use-Case Model, Supplementary Specification, SAD, Design Model, Test Case, Risk List, Iteration Plan, Development Case, Test Evaluation Summary, Review Record, Iteration Assessment) | Canonical artifact name, written with `upsert_artifact` — never a file path, never committed with `scm_commit_files` | The owning role of each artifact |
+| An inert path — a path outside the build tree that no workflow reads and no branch name names, such as the file whose directory name begins with a space (`.github/workflows/ci.yml` with a leading space in its directory name) | **Not a configuration item**: no identity is assigned to it, no workflow reads it, no role edits it | Nobody — recorded here as a fact of the repository (Issue #12), never a naming violation |
 | A baseline | Tag name `baseline-<phase>-<L><n>-v{x}` on one merge commit of `main` | Integrator |
 | A change | Issue `#N` carrying `change-request` | Any submitter; state machine owned by the Change Control Manager |
 | A deployment unit of a Transition iteration | Release created on the release baseline tag | Configuration Manager |
@@ -259,6 +269,11 @@ else (no)
   :the branch is NOT renamed and NOT deleted by the Configuration Manager;
   :the Change Control Manager triages it like any other change request;
 endif
+if (the sweep finds an inert path - a path outside the build tree that no workflow reads?) then (yes)
+  :no issue is filed - an inert path is a recorded fact of the repository, never a naming violation;
+  :no role edits or deletes it;
+else (no)
+endif
 if (an iteration-close PR is still open during the iteration?) then (yes)
   :no issue is filed - an open close PR is the normal state;
   :the Integrator merges it at the iteration end;
@@ -285,6 +300,7 @@ Cross-phase invariants, which hold in every phase of this project:
 | Docs are commits, code is PRs | Repository documentation — this file, `docs/CONTRIBUTING.md`, `docs/DEPLOYMENT_STRATEGY.md` — and CI configuration are committed direct to `main` by their owning role: no PR, no review label. Source code and tests reach `main` only through the branch and review chain above. |
 | No mid-iteration baseline | Baselines are created at iteration ends only. A partially integrated workspace is never tagged. |
 | Naming violations are escalated, never auto-renamed | A branch or tag outside the scheme of §3 is raised as an issue carrying `severity:minor` + `nature:defect` + `naming-violation`. The branch is not renamed or deleted by the Configuration Manager. |
+| An inert path is a recorded fact, never a naming violation | A path outside the build tree that no workflow reads and no branch name names — recorded in §1 — raises no `naming-violation` issue and no issue of any other kind. No role edits or deletes it. |
 | Change control is the Change Control Manager's | The state machine of a change request (`cr:new` → `cr:approved` → `cr:complete`) and the approval decisions are the Change Control Manager's; the Configuration Manager consumes their outcome via the branches and PRs they authorise. |
 | Status is read, never written down | Progress, aging, distribution and trends are queried by dashboards directly from the branch, PR, tag and issue graph. No status report is upserted as an artifact, and no configuration status (CI state, build result, sha) is written into this file. |
 | Audit lives in the tools | The configuration audit is the CI status of a branch, the branch protection on `main` and `iteration/*`, and the Integrator's tag message. No audit findings document is produced. |

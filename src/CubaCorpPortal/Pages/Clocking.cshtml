@@ -1,0 +1,45 @@
+@page
+@model CubaCorpPortal.Pages.ClockingModel
+@{
+    ViewData["Title"] = "Clocking history";
+}
+<section class="card">
+    <div class="hd">
+        <h2>My clocking history - @Model.MonthLabel</h2>
+        @if (Model.IsHr)
+        {
+            <a class="btn btn-ghost" asp-page="/Clocking" asp-page-handler="Export">Export CSV (HR)</a>
+        }
+    </div>
+    <div class="bd" style="padding:0">
+        @if (Model.Unreadable)
+        {
+            <p class="refusal" style="padding:18px">The history cannot be read now. No lines are shown (UC-002 EX1).</p>
+        }
+        else if (Model.Rows.Count == 0)
+        {
+            <p class="muted" style="padding:18px">The month has no clockings yet (UC-002 A1).</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Hours</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>@row.Date</td>
+                            <td>@row.ClockIn</td>
+                            <td>@row.ClockOut</td>
+                            <td>@row.Hours</td>
+                            <td><span class="tag ok">@row.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</section>
+<p class="muted">No correction action exists here. To fix a day, ask HR. The current month only: no other employee appears in this table.</p>

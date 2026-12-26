@@ -120,7 +120,7 @@ Test runner and CI: xunit.v3 Microsoft.Testing.Platform executables run with `do
 
 ```plantuml
 @startuml
-title Test workflow - from a declared requirement to a measure recorded, for Elaboration iteration 1
+title Test workflow - from a declared requirement to a measure recorded
 
 start
 :Read the declared scope, the Use-Case Model, the Supplementary Specification\nthe Software Architecture Document and the Design Model;
@@ -134,7 +134,7 @@ partition "Test case design - TC-NNN" {
   :Declare the substitute the case needs, or the real system it requires;
 }
 if (a product entry point reaches the element under test?) then (no)
-  :the test case is DESIGNED and recorded\nwith the blocker named (Implementation Model#F3, #F4);
+  :the test case is DESIGNED and recorded\nwith the blocker named (Issue #6, Issue #10);
   :the measure is NOT TAKEN - never recorded as passed;
   stop
 else (yes)
@@ -168,7 +168,7 @@ hide empty methods
 [*] --> Designed : Test Designer writes the case against the design baseline
 state "Designed\npreconditions, data, expected outcome, threshold, interface point" as Designed
 Designed --> Blocked : no product entry point reaches the element under test
-state "Blocked\nImplementation Model#F3, #F4 - not a failed measure" as Blocked
+state "Blocked\nIssue #6 - not a failed measure" as Blocked
 Blocked --> Designed : the entry point is integrated, the case is re-handled
 Designed --> Scripted : the test project carries the case, CI job Test discovers it
 state "Scripted\nxunit.v3 MTP, run via dotnet run" as Scripted
@@ -196,7 +196,7 @@ end note
 @enduml
 ```
 
-**State of every case.** Every case is Blocked at the smoke gate of Elaboration iteration 1, each with its blocker named; the verdict per case and the tally are in Test Case Catalog — Execution findings. A blocked case is not a failed measure.
+**State of every case.** Every case is Blocked at the smoke gate of this iteration, each with its blocker named; the verdict per case and the tally are in Test Case Catalog — Execution findings. A blocked case is not a failed measure.
 
 ### The order the measures are run
 

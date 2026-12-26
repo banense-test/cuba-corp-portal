@@ -1761,7 +1761,7 @@ Both concerns of round 1 were resolved by the Reviewer lens upholding them: 2 up
 
 #### Concerns still unanswered after the second call
 
-None yet. The lens has been called once on these two. A concern still without an answer after its second call leaves the review unsatisfactory, and the phase iterates without asking the stakeholder.
+None. Concern 3 has been raised once; a concern still without an answer after its second call leaves the review unsatisfactory, and the phase iterates without asking the stakeholder.
 
 #### What holds without a concern
 
@@ -1790,7 +1790,7 @@ None. No finding open at this milestone carries a resolution object; closure is 
 
 #### What the process does next
 
-1. The Reviewer lens answers both concerns — upheld with a finding, or dismissed with its reason.
+1. The Reviewer lens answers concern 3 — upheld with a finding, or dismissed with its reason.
 2. The round closes when it has; the review is then moderated satisfactory if no concern is left unanswered.
 3. The Management Reviewer puts the sanction question to the stakeholder, once, only when no Major finding remains open. Eight Major findings are open at this milestone, so that question is not put now.
 4. The Major findings are the owners' rework in their next turn, and each is closed by the lens that recorded it, in a later moderation round.

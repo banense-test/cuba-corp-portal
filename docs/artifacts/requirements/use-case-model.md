@@ -366,7 +366,7 @@ stop
 | A1 | The month holds no clocking for this employee | The system states that the month has no clockings. No line is invented — the portal records clockings, not absences |
 | A2 | The employee wants a day corrected | No self-service correction screen exists (FR-009). The employee asks HR outside the portal; HR runs UC-004 |
 | A3 | HR reads their own clocking | The same view, own clockings only. The cross-employee read is the monthly export (UC-003) |
-| A4 | The actor is HR and presses the `[Export CSV (HR)]` control in the header of this screen's card | The FR-005 export runs over the month this card names — one calendar month, all employees, the same eight columns (UC-003 A4). The control renders for a member of the HR AD group only (CON-011), and the HR AD group check is made again on the press — hiding the control is not the check. The view below it stays own-clockings-only either way |
+| A4 | The actor is HR and presses the `[Export CSV (HR)]` control in the header of this screen's card | The FR-005 export runs over the month this card names — one calendar month, all employees, the same eight columns (UC-003 A4). It is UC-003 main flow steps 2 to 8 verbatim — month bound, FullName resolved from Active Directory, the worker category, the eight columns in order, the Europe/Madrid month boundary. Step 1 is the one step not repeated: the cross-employee month table is SCR-06's, and this card stays the employee's own clockings for the current month before and after the press. The control renders for a member of the HR AD group only (CON-011), and the HR AD group check is made again on the press — hiding the control is not the check |
 | EX1 | The store cannot be read | The system states that the history cannot be read now and shows no lines. A partial month is never presented as the month |
 | EX2 | The session is absent or expired | The system rejects the request and returns to the Keycloak sign-in (CON-003). Nothing is read |
 | EX3 | A calendar day holds more than one pair | A state CON-006 forbids. The day is shown as recorded, never silently dropped — dropping it would hide a data defect from the employee it concerns |
@@ -376,6 +376,7 @@ stop
 - The current month is the whole scope (FR-004): no previous month is offered.
 - Only the authenticated employee's own clockings appear; the read is keyed by the session identity (CON-008). The cross-employee read is UC-003.
 - A missing clock-out shows empty, never zero.
+- The A4 control is a second entry point into UC-003's export and changes nothing about this view: what the card renders below the header is the own month, for an HR member as for anybody else.
 
 **Acceptance criteria**
 
@@ -384,6 +385,7 @@ stop
 - Given clockings recorded in the previous month, when the employee opens their view, then no line of the previous month is shown.
 - Given another employee's clockings in the store, when the employee opens their view, then none of them is shown.
 - Given an employee who is not in the HR AD group, when they open the view, then the `[Export CSV (HR)]` control is not rendered. Given an HR member, when they press it, then the CSV covers the month the card names for all employees (UC-003 A4), and a press from an actor outside the HR AD group is refused even if the control were reached (CON-011).
+- Given an HR member presses the control, when the export is produced, then the card's own table is unchanged — the employee's own clockings, current month only.
 
 ```plantuml
 @startuml
@@ -434,6 +436,36 @@ end note
 
 |Employee|
 :read the month;
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title FCU-002-A4 - the second export entry point the clocking-history card header carries (UC-002 A4, UC-003 A4)
+
+|Employee|
+start
+:open SCR-02 Clocking history (UC-002);
+
+|Portal|
+:render the current month's own clockings -\nDate, Clock In, Clock Out, Hours, Status (FR-004);
+if (the actor belongs to the HR AD group? CON-011) then (yes)
+  :render the [Export CSV (HR)] control\nin the clocking-history card header;
+  |HR staff|
+  :press [Export CSV (HR)] -\nthe month the card names is exported;
+  |Portal|
+  :the HR AD group is checked again on the press -\nhiding the control is not the check (CON-011);
+  if (the actor is in the HR AD group?) then (no)
+    :EX1 - the export is refused; nothing is produced;
+    stop
+  else (yes)
+    :run the FR-005 export (UC-003 A4, main flow\nsteps 2 to 8) - one calendar month, all employees,\nthe eight columns, Europe/Madrid;
+    :the card's own table is unchanged -\nown clockings, current month only;
+  endif
+else (no)
+  :no export control renders;
+endif
 stop
 @enduml
 ```

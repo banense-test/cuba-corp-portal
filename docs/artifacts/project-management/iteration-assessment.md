@@ -310,6 +310,40 @@ No use case is delivered to an employee in Elaboration 2, as the Iteration Plan 
 | UC-002 | View own clocking history (current month) | Specified with EX3 (a day holding more than one pair shown as recorded); realized as SEQ-008 — the employee's own month, read from the session identity only (CON-008). No measure taken |
 
 Eleven declared requirements, eleven use cases, eleven detailed specifications and eleven realizations. None implemented to a reachable state, none dropped. The UI layer is complete in design: six screens, three dialogs, eighteen boundary and controller classes, the navigation topology, six wireframes and twenty UI patterns.
+
+### Elaboration iteration 1 — the closed record of the previous iteration
+
+No use case is delivered to an employee in Elaboration 1, as the Iteration Plan states. All eleven are specified and all eleven are realized in the design; none is reachable in a running product: no OIDC handler is registered (`Implementation Model#F4`) and no route reaches the correction, own-month, export or editorial operations (`Implementation Model#F3`).
+
+| UC | Name | State at this close |
+|---|---|---|
+| UC-001 | Clock in / Clock out | Specified with A1 (offline retry), A2 (pair complete), A3 (open at midnight); realized as SEQ-001 on COMP-002 with the press key `CLS-022` and `ux_clocking_press` fixing the replay (R003); a boundary class and a controller declared (CLS-001, CLS-012); a Test Case bound to the replayed press. No measure taken; no entry point serves the press in the running product |
+| UC-003 | Export monthly clocking report (CSV) | Specified with the eight-column contract, the Europe/Madrid month boundary and the empty-not-zero rule; realized as SEQ-002 on COMP-003 with `CLS-025 ReportRow` and `INT-010`; CLS-006/CLS-017 declared; a Test Case bound. No measure taken; no entry point serves the export |
+| UC-010 | Search employee directory | Specified with the category filter of CON-014; realized as SEQ-003 on COMP-005 with one live, projected, paged LDAP query per search and no cache (CON-002); CLS-004/CLS-015 declared; a Test Case bound. No measure taken; no entry point serves the directory |
+| UC-004 | Correct or insert a clocking | Specified with the reason-required and day-shape refusals and the rollback path (EX2); realized as SEQ-004 — an appended record and its audit row in one transaction (CON-010, NFR-001); CLS-008/CLS-017 declared; a Test Case bound to the audited write and its rollback. No measure taken |
+| UC-011 | Assign or clear worker category | Specified; realized as SEQ-006 — the one write the portal makes about a person, audited, two columns (CON-016); CLS-004/CLS-015 declared. No measure taken |
+| UC-005 | Read and filter news | Specified; realized as SEQ-007 — published only, newest first, zero or one featured item (CON-013); CLS-003/CLS-014 declared. No measure taken |
+| UC-006 | Publish news | Specified; realized as SEQ-005 — publish with its audit row in the same transaction. No measure taken |
+| UC-007 | Edit published news | Specified with the unpublished-item path (A3); realized as SEQ-005 — in-place edit, state stays Published, one audit row per edit (FR-003). `Implementation Model#F5` records that the built edit path does not enforce the published precondition. No measure taken |
+| UC-008 | Unpublish news | Specified; realized as SEQ-005 — state change, the record stays, the featured flag cleared (CON-012, CON-013); CLS-009 declared. No measure taken |
+| UC-009 | Feature or unfeature news | Specified; realized as SEQ-005 — the manual flag, at most one featured row held by the store (`ux_news_featured`, CON-013). No measure taken |
+| UC-002 | View own clocking history (current month) | Specified with EX3 (a day holding more than one pair shown as recorded); realized as SEQ-008 — the employee's own month, read from the session identity only (CON-008); CLS-002/CLS-013 declared. No measure taken |
+
+Eleven declared requirements, eleven use cases, eleven detailed specifications and eleven realizations. None implemented to a reachable state, none dropped. The UI layer is complete in design: six screens, three dialogs, eighteen boundary and controller classes, the navigation topology with every screen reachable from Home, six wireframes, and twenty UI patterns.
+
+### Inception iteration 1 — the closed record of the previous iteration
+
+No use case was implemented in Inception, as the Iteration Plan stated: that iteration delivered the baseline the milestone is judged on, not a working slice of the portal. No use case had executable code or a passing test.
+
+| UC | Name | State at the Inception close |
+|---|---|---|
+| UC-001 | Clock in / Clock out | Detailed with flows A1 (offline retry), A2 (pair complete), A3 (open at midnight); realized on the candidate architecture in the SAD's Use-Case View — the retried press records one row |
+| UC-003 | Export monthly clocking report (CSV) | Detailed; the eight-column contract, the Europe/Madrid boundary and the empty-not-zero rule carried in the specification |
+| UC-010 | Search employee directory | Detailed; realized on the candidate architecture — the live LDAP read inside the page-load budget |
+| UC-002, UC-004 – UC-009, UC-011 | remaining eight | Surveyed in the Use-Case Model (actor, priority, volatility, source FR); detailed in Elaboration |
+
+Eleven declared requirements, eleven use cases, none implemented, none dropped.
+
 ## Results Relative to Evaluation Criteria
 One line per exit criterion the Iteration Plan carried. Four are met and six are not.
 

@@ -83,7 +83,7 @@ end note
 | `docs/DEPLOYMENT_STRATEGY.md` | File path on `main` | Deployment Manager |
 | `docs/inputs/employee-portal-design.html` | File path — stakeholder input, authoritative for the UI visual layer and never edited by a project role | Stakeholder |
 | RUP artifacts (Vision, Use-Case Model, Supplementary Specification, SAD, Design Model, Test Case, Risk List, Iteration Plan, Development Case, Test Evaluation Summary, Review Record, Iteration Assessment) | Canonical artifact name, written with `upsert_artifact` — never a file path, never committed with `scm_commit_files` | The owning role of each artifact |
-| An inert path — a path outside the build tree that no workflow reads and no branch name names, such as the file whose directory name begins with a space (`.github/workflows/ci.yml` with a leading space in its directory name) | **Not a configuration item**: no identity is assigned to it, no workflow reads it, no role edits it | Nobody — recorded here as a fact of the repository (Issue #12), never a naming violation |
+| An inert path — no workflow reads it and no branch name names it (definition in §5) | Not a configuration item: no identity is assigned to it | Nobody — a fact of the repository, never a naming violation |
 | A baseline | Tag name `baseline-<phase>-<L><n>-v{x}` on one merge commit of `main` | Integrator |
 | A change | Issue `#N` carrying `change-request` | Any submitter; state machine owned by the Change Control Manager |
 | A deployment unit of a Transition iteration | Release created on the release baseline tag | Configuration Manager |
@@ -274,6 +274,11 @@ if (the sweep finds an inert path - a path outside the build tree that no workfl
   :no role edits or deletes it;
 else (no)
 endif
+note right
+  An inert path - recorded in section 1 - is the file whose directory name
+  begins with a space. It is outside the build tree, no workflow reads it,
+  no branch name names it, and no role edits or deletes it.
+end note
 if (an iteration-close PR is still open during the iteration?) then (yes)
   :no issue is filed - an open close PR is the normal state;
   :the Integrator merges it at the iteration end;

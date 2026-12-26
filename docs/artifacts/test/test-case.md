@@ -1238,6 +1238,23 @@ No test data holds private personal information: the seeded directory carries th
 | The authenticated session | The registered Keycloak OIDC client, credentials with the development team | TC-048, TC-049, TC-057 | The two authorization levels are read from AD group membership at sign-in (CON-011); a stubbed session proves nothing about that read, and the control's visibility to HR is one of its consequences |
 | The end-to-end timings | Chrome and Edge on the corporate network | TC-026, TC-051, TC-055 | NFR-002 is measured as the employee experiences it, including the clocking page's script; a server-side stopwatch is the engineering target, not the check |
 
+### Data sets
+
+| Data set | Composition | Used by |
+|---|---|---|
+| D1 — employee with a complete day | Session for one employee; one employee-recorded pair today with `clock_out_utc` set | TC-001 – TC-004, TC-045 |
+| D2 — employee with an open day | Session for one employee; a clock-in today with `clock_out_utc` NULL | TC-005, TC-007, TC-015, TC-046 |
+| D3 — employee with no category | No `TBL-004` row for the worker | TC-018, TC-023, TC-027, TC-028, TC-050 |
+| D4 — employee with an empty AD attribute | One of the six attributes empty in its office | TC-022 |
+| D5 — employee with no clockings | No `TBL-001` rows | TC-042 |
+| D6 — HR group member session | Session carrying HR AD group membership | TC-007 – TC-011, TC-013 – TC-020, TC-027 – TC-030, TC-032 – TC-041, TC-056, TC-057 |
+| D7 — non-HR employee session | Session with no HR group membership | TC-001 – TC-006, TC-012, TC-020, TC-024 – TC-026, TC-031, TC-044 – TC-045, TC-048 – TC-051, TC-057 |
+| M-JUN — month fixture | A calendar month entirely inside one Europe/Madrid offset, seeded with complete days, an open day, a corrected day, a weekend with no clocking, and the date `2026-06-22` | TC-013, TC-015 – TC-018, TC-056 |
+| M-DST — offset-change month | A calendar month containing the Europe/Madrid offset change, seeded at both month edges | TC-014 |
+| A-FAIL — failing audit write | The audit insert forced to fail through `RecordingAuditedWrite.Fail` | TC-010, TC-030, TC-036 |
+| X-5MIN — the retry window | The browser-held press at the 5-minute boundary | TC-006 |
+| M-TWO — two employees in one month | Two employees with clockings in the same current month, both visible to the HR session, only one of them the session employee in the non-HR case | TC-056, TC-057 |
+
 ## Traceability
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|

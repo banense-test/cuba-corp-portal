@@ -80,6 +80,8 @@
 ### Reviewer lens
 <!-- review: Elaboration I2 -->
 
+<!-- review: Elaboration I2 -->
+
 #### Review Scope and Criteria — Elaboration iteration 2, technical lens
 
 Eleven artifacts of the work order inspected, each against the inspection list the process returns for it; every point answered with a verdict. Prior findings of this lens reconciled first, in a state of their own, before any new defect was recorded.
@@ -93,7 +95,6 @@ skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
 package "Clean - every point Pass" {
-  class "Development Case\n13 points - 13 Pass" as A1 <<Pass>>
   class "Vision\n12 points - 12 Pass" as A2 <<Pass>>
   class "Supplementary Specification\n10 points - 10 Pass" as A4 <<Pass>>
   class "Risk List\n11 points - 11 Pass" as A5 <<Pass>>
@@ -101,41 +102,45 @@ package "Clean - every point Pass" {
 }
 
 package "One failing point" {
-  class "Use-Case Model\n29 points - 19 Pass, 9 NotApplicable (BIZ-*)\nFAIL IARI-TRACE -> F2 Major" as A3 <<Fail>>
+  class "Development Case\n13 points - 12 Pass\nFAIL IARI-DOC -> F2 Minor" as A1 <<Fail>>
   class "Iteration Plan\n13 points - 12 Pass\nFAIL IARI-COPY -> F7 Minor" as A6 <<Fail>>
   class "Software Architecture Document\n16 points - 15 Pass\nFAIL IARI-COPY -> F5 Minor" as A7 <<Fail>>
   class "Test Case\n14 points - 13 Pass\nFAIL IARI-COPY -> F2 Minor" as A10 <<Fail>>
 }
 
 package "Several failing points" {
-  class "Test Evaluation Summary\n9 points - 6 Pass\nFAIL IARI-COPY -> F5, IARI-SCM -> F3, TES-DEFECTS -> F6" as A8 <<Fail>>
+  class "Use-Case Model\n29 points - 18 Pass, 9 NotApplicable (BIZ-*)\nFAIL IARI-TRACE -> F2 Major, IARI-DOC -> F3 Minor" as A3 <<Fail>>
+  class "Test Evaluation Summary\n9 points - 5 Pass\nFAIL IARI-COPY -> F5, IARI-SCM -> F3,\nTES-DEFECTS -> F6, IARI-DOC -> F7" as A8 <<Fail>>
   class "Change Request\n12 points - 9 Pass, 1 NotApplicable (CRQ-RELEASE)\nFAIL IARI-SCM and CRQ-OPEN -> F1 Major" as A11 <<Fail>>
 }
 
 note bottom
   11 of 11 artifacts of the Work Order inspected at this milestone.
-  160 points answered in total: 139 Pass, 12 NotApplicable, 9 Fail.
+  160 points answered in total: 136 Pass, 12 NotApplicable, 12 Fail.
   Each Fail names the finding recorded for it.
-  A point that fails nowhere records a finding: what shows an artifact was
-  reviewed is its recorded inspection.
+  IARI-DOC was re-recorded Fail on Test Evaluation Summary, Use-Case Model
+  and Development Case after moderation round 1 showed the artifact's own
+  text defeated the Pass.
 end note
 @enduml
 ```
 
 | Artifact inspected | Points | Pass | NotApplicable | Fail |
 |---|---|---|---|---|
-| Development Case | 13 | 13 | 0 | 0 |
+| Development Case | 13 | 12 | 0 | 1 — IARI-DOC (Development Case#F2) |
 | Vision | 12 | 12 | 0 | 0 |
-| Use-Case Model | 29 | 19 | 9 (BIZ-*, Business Modeling INACTIVE) | 1 — IARI-TRACE (Use-Case Model#F2) |
+| Use-Case Model | 29 | 18 | 9 (BIZ-*, Business Modeling INACTIVE) | 2 — IARI-TRACE (Use-Case Model#F2), IARI-DOC (Use-Case Model#F3) |
 | Supplementary Specification | 10 | 10 | 0 | 0 |
 | Risk List | 11 | 11 | 0 | 0 |
 | Iteration Plan | 13 | 12 | 0 | 1 — IARI-COPY (Iteration Plan#F7) |
 | Software Architecture Document | 16 | 15 | 0 | 1 — IARI-COPY (Software Architecture Document#F5) |
-| Test Evaluation Summary | 9 | 6 | 0 | 3 — IARI-COPY (F5), IARI-SCM (F3), TES-DEFECTS (F6) |
+| Test Evaluation Summary | 9 | 5 | 0 | 4 — IARI-COPY (F5), IARI-SCM (F3), TES-DEFECTS (F6), IARI-DOC (F7) |
 | Design Model | 21 | 19 | 2 (DSM-CAPSULES, DSM-CAPSULE-BEHAVIOUR) | 0 |
 | Test Case | 14 | 13 | 0 | 1 — IARI-COPY (Test Case#F2) |
 | Change Request | 12 | 9 | 1 (CRQ-RELEASE — Elaboration, no release gate) | 2 — IARI-SCM, CRQ-OPEN (Change Request#F1) |
-| **Total** | **160** | **139** | **12** | **9** |
+| **Total** | **160** | **136** | **12** | **12** |
+
+**Moderation round 1 — three IARI-DOC verdicts re-recorded Fail.** The Review Coordinator questioned the `IARI-DOC` Pass of this lens on Test Evaluation Summary, Use-Case Model and Development Case. Each concern was verified against the artifact's own text and upheld: the Test Evaluation Summary body opens "No architecture measure has been taken in Elaboration 1" and heads its coverage column "Coverage in Elaboration 1"; the Use-Case Diagram is titled "Cuba Corp Portal - Use-Case Diagram (Elaboration, iteration 1)"; the organization-baseline diagram is titled "Organization baseline - roles at work in Elaboration 1, disciplines active, tool references". Each artifact carries one finding for it (Test Evaluation Summary#F7, Use-Case Model#F3, Development Case#F2, all Minor, `contained-defect`), the point fails naming that finding, and the concern is upheld with its key.
 
 **Upstream artifacts read before the verdicts:** the Use-Case Model, the Supplementary Specification, the Software Architecture Document, the Design Model, the Risk List, the Test Case, the Test Evaluation Summary, the Change Request ledger — and the SCM state: four pull requests (`PR #9` open, `iteration/E2` → `main`, CHANGES_REQUESTED; `PR #1` open, `feature/E1-R003-clocking-press` → `iteration/E1`, CHANGES_REQUESTED; `PR #8` and `PR #3` closed), nine issues, `main` at run 51961594495, commit `b36ad169`, success. The trace tree was read at root level Business: no declared requirement and no use case is «NO TRACE»; two links stand «SUSPECT» (SEQ-002 → UC-003, SEQ-008 → UC-002), recorded as Use-Case Model#F2.
 
@@ -150,6 +155,7 @@ end note
 | Do the facts an artifact states about the repository match the tools | `scm_list_pull_requests`, `scm_list_issues`, `scm_get_build_status`, `scm_get_pull_request_review_state(9)` |
 | Was the use-case model derived from the declared scope only | Use-Case Survey Source column, Traceability table against FR-001 – FR-011 |
 | Is the iteration delivered | the SCM state: the iteration-close PR of `iteration/E2` and whether a baseline is tagged |
+| Does no line but Document Control date itself to another iteration | the diagram captions and section bodies of Development Case, Use-Case Model and Test Evaluation Summary, read against Document Control |
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->

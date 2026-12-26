@@ -80,6 +80,8 @@ Four of the seven objectives are met (1, 3, 6, 7) and three are not met (2, 4, 5
 | 6 | Close what the LCO milestone left | Met | The ledger holds both findings the LCO milestone left as Resolved, each closed by the Reviewer lens in Elaboration iteration 1 — `Software Architecture Document#F1` (2026-12-26T12:03:20Z) and `Test Evaluation Summary#F1` (2026-12-26T12:03:21Z). The Minor findings the LCO milestone left are closed, and no finding the LCO milestone left stands open |
 | 7 | Keep this plan and the risk record current against what the iteration proves | Met | Risk List — Risk score movement and the R008 entry; Iteration Plan — Evaluation Criteria and the confrontation order restated by the rule it follows |
 
+No use case is delivered to an employee in this iteration: Elaboration produces the architecture baseline, the design and the executable architecture, not a released slice of the portal.
+
 ### Inception iteration 1 — the closed record of the previous iteration
 
 Inception iteration 1 is the project's first iteration and the only one Inception plans. The four objectives the phase planned and the evidence that closes each:

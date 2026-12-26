@@ -314,4 +314,6 @@ R001, R002 and R007 are accepted under the Riskpolicy recorded for STK-003, whic
 | R006 | — | DependsOn | COMP-001 |
 | R007 | — | DependsOn | BG-001 |
 | R008 | — | DependsOn | BG-001 |
-
+| R009 | — | DependsOn | NFR-004 |
+| R009 | — | DependsOn | CON-006 |
+| R009 | — | DependsOn | COMP-008 |

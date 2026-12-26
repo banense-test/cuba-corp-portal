@@ -166,7 +166,6 @@ Computed from the issue tracker by label filter on 2026-12-26.
 Two change requests, `Issue #6` and `Issue #4`, crossed the Elaboration 1 close and are carried into this iteration; the other three were raised in this iteration. No aging figure in days is recorded: the unit this project measures is tokens and elapsed time, and neither is attributable per change request before its implementing turn runs.
 
 ## Impact Analysis
-
 Every approved change request carries its impact analysis in its own issue body, appended by the CCB at the disposition. This section states the procedure and the axes the analysis covers.
 
 ```plantuml
@@ -225,12 +224,23 @@ stop
 | Issue | Affected use cases | Affected requirements | Affected architecture | Architectural gate | Schedule |
 |---|---|---|---|---|---|
 | `Issue #6` | UC-001 – UC-011 | FR-001 – FR-011; NFR-001, NFR-002, NFR-003, NFR-004 | COMP-001, COMP-007 — remedy restores conformance with the baseline, no architectural change | not opened | `priority:critical` — work starts at the next implementing turn |
-| `Issue #2` | none directly — unblocks the six-project layout | none directly | none — the Software Architecture Document §Implementation View already fixes the layout | not opened | `priority:high` — Elaboration 2, Integrator's Architecture Build |
-| `Issue #4` | none | none | none | not opened | `priority:low` — Elaboration 2, repository maintenance |
+| `Issue #10` | none directly — makes the R003, R005, R004 measures execute | none directly | none — `.github/workflows/ci.yml` `test` job only | not opened | `priority:high` — next Elaboration iteration, Integrator's Architecture Build |
+| `Issue #11` | none | none | none — the process invariant governing a merge | not opened | `priority:high` — binds the next merge the Integrator performs, including the iteration-close pull request |
+| `Issue #12` | none | none | none | not opened | `priority:low` — approved now; the recording is the condition `Issue #4` closes on |
+| `Issue #4` | none | none | none | not opened | `priority:low` — repository maintenance; closed by the inert-path recording of `Issue #12` |
+| `Issue #2` | none directly — unblocks the six-project `ProjectReference` layout of the Implementation View | none directly | none — the Software Architecture Document §Implementation View already fixes the layout | not opened | closed `cr:complete` — solution sync idempotent on `main` |
+| `Issue #7` | none | none | none | not opened | closed `cr:complete` — no work outstanding |
 
-Cost is recorded in the currency this project measures: `[ASSUMPTION — requires validation]` for all three, because no Elaboration iteration has closed and the spend of the implementing turn cannot be measured before it runs. The one closed phase measured is Inception, and no per-iteration velocity is derived from it.
+Cost is recorded in the currency this project measures: `[ASSUMPTION — requires validation]` for every open change request, because no Elaboration iteration has closed and the spend of an implementing turn cannot be measured before it runs. The one closed phase measured is Inception, and no per-iteration velocity is derived from it.
 
-No approved CR changes the architecture baseline: `Issue #6` and `Issue #2` remove obstacles to conforming with the Software Architecture Document as it stands, and `Issue #4` touches the repository tree only. `impact:architectural` is therefore stamped on none, and no CR waits on the Software Architect.
+No approved CR changes the architecture baseline: `Issue #6`, `Issue #10` and `Issue #4` remove obstacles to conforming with the Software Architecture Document as it stands, `Issue #12` records a repository fact, and `Issue #11` restores a process invariant. `impact:architectural` is therefore stamped on none, and no CR waits on the Software Architect.
+
+### Verification basis of the closed change requests
+
+| Issue | Closed on | Evidence |
+|---|---|---|
+| `Issue #2` | 2026-12-26 | `PR #8` (`chore/ci-solution-sync-idempotent → main`) closed and its change on `main` — the approval's scope, the solution-sync step's idempotence, is met |
+| `Issue #7` | 2026-12-26 | A terminal review decision now exists for `PR #3`: APPROVED (review 6514958701), Review Record, Code Reviewer lens |
 
 ## Decisions and Status
 

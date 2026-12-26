@@ -230,7 +230,7 @@ An analysis class is a responsibility, not an artifact: each one is realized by 
 | ACL-018 SessionActor | entity | adUserId, sAMAccountName, isHr | CLS-033 SessionIdentity | COMP-007 | all |
 | ACL-019 AuditEntry | entity | The audit row, and the co-written append that writes it | CLS-034 AuditEntry + CLS-035 AuditedWriteService (`IAuditedWrite`) | COMP-006 | UC-004, UC-006 – UC-009, UC-011 |
 
-The remaining eight use cases (UC-002, UC-004 – UC-009, UC-011) run on these same analysis classes and add none: each is a Low-volatility flow the architecture fixed by a declared constraint. Where one of them carries a responsibility that is its own it is named in the table above rather than given a new class — the HR correction appends through ACL-002 and ACL-004 and co-writes ACL-019; the news flows write through ACL-019 and read through ACL-017. Their realizations belong to the Use-Case Realizations section.
+The remaining eight use cases (UC-002, UC-004 – UC-009, UC-011) run on these same analysis classes and add none: each is a Low-volatility flow the architecture fixed by a declared constraint. Where one of them carries a responsibility that is its own it is named in the table above rather than given a new class — the HR correction appends through ACL-002 and ACL-004 and co-writes ACL-019; the news flows write through ACL-019 and read through ACL-017.
 
 ### Non-functional constraints resolved at the class
 
@@ -277,6 +277,378 @@ No implementation mechanism is named where the declared scope names none: a prod
 Every responsibility above lands inside one of the nine baselined elements. No analysis class crosses a subsystem boundary through a concrete class: ACL-007 reaches the category and the name through ACL-013 and ACL-016, ACL-002 reaches the audit row through ACL-019, and every date comes from ACL-017. No class of the web surface (ACL-001, ACL-006, ACL-010) holds a rule — each delegates to a coordinator, the class the architecture's subsystem owns.
 
 Two boundaries are deliberately not crossed: ACL-012 has no operation that changes a person's AD-sourced field (CON-002), and ACL-013 has no operation that changes anything about a person other than the category (CON-016).
+
+## Use-Case Realizations
+
+### Use-case realization — UC-001 Clock in / Clock out (SEQ-001)
+
+The design-class collaboration that realizes the High-volatility UC-001, including alternative flow A1 — the browser-held press. `CLS-019`, `CLS-020`, `CLS-021` and `CLS-032` are the design classes `ACL-002`, `ACL-003`, `ACL-004` and `ACL-017` become.
+
+```plantuml
+@startuml
+title SEQ-001 - UC-001 Clock in / Clock out: one press, one appended record, a replay records none (R003)
+
+actor "Employee" as EMP
+participant "CLS-001\nHomePage" as PAGE
+participant "CLS-012\nClockingController" as CTRL
+participant "CLS-019\nClockingService\nIClockDay" as SVC
+participant "CLS-030\nSessionIdentityProvider\nISessionIdentity" as SES
+participant "CLS-020\nClockingDay" as DAY
+participant "CLS-021\nClockingRecord" as REC
+participant "CLS-032\nCorporateClock\nICorporateClock" as CLK
+database "IPortalStore\nPostgreSQL 18" as DB
+
+EMP -> PAGE : opens Home
+PAGE -> CTRL : status()
+CTRL -> SES : current() : SessionIdentity
+SES --> CTRL : actor (adUserId, sAMAccountName, isHr)
+note right of SES
+  CON-003, CON-008, CON-011: identity comes from the
+  authenticated session, never from a request parameter.
+end note
+CTRL -> SVC : status(actor.adUserId)
+SVC -> CLK : todayInMadrid() : LocalDate
+CLK --> SVC : workDate (Europe/Madrid, CON-004)
+SVC -> DAY : load(adUserId, workDate)
+DAY -> DB : select the day's records
+DB --> DAY : none, or the appended records
+DAY --> SVC : state = None | Open | Complete (CON-006)
+SVC --> CTRL : ClockingDayStatus
+CTRL --> PAGE : state + button label
+PAGE --> EMP : [Clock In] or [Clock Out]; no button when Complete
+
+== the press ==
+EMP -> PAGE : presses the button
+PAGE -> PAGE : pressId := newGuid() - one per press
+PAGE -> CTRL : press(actor.adUserId, pressId)
+
+alt the request reaches the portal
+  CTRL -> SVC : press(adUserId, pressId)
+  SVC -> CLK : utcNow() : Instant
+  CLK --> SVC : instant - the server's time, never the browser's
+  SVC -> DAY : appendEntry(adUserId, workDate, instant, pressId)
+  DAY -> REC : create(clockInUtc = instant, source = Employee,\nrecordedBy = adUserId, recordedAtUtc = instant)
+  DAY -> DB : insert keyed by (adUserId, workDate, pressId) - CON-006
+  alt key not present
+    DB --> DAY : inserted
+    DAY --> SVC : ClockingDay state = Open
+  else key already present - a replayed press (R003)
+    DB --> DAY : the stored record, no second row
+    DAY --> SVC : ClockingDay unchanged
+  end
+  SVC --> CTRL : ClockingDayStatus
+  CTRL --> PAGE : confirmation + new state
+  PAGE --> EMP : confirmation, the new status chip and button label (FR-007)
+else the network is unreachable - UC-001 A1
+  PAGE -> PAGE : hold the press in the retry buffer, one pressId
+  PAGE --> EMP : the press is held, not yet recorded
+  loop until delivered or 5 minutes elapsed
+    PAGE -> CTRL : press(adUserId, same pressId)
+  end
+  alt delivered inside the window
+    CTRL -> SVC : press(adUserId, same pressId)
+    SVC -> DAY : appendEntry - key already present when the first request arrived
+    DAY --> SVC : the stored record, no second row
+    SVC --> CTRL : ClockingDayStatus
+    CTRL --> PAGE : confirmation for the original press
+  else past 5 minutes
+    PAGE -> PAGE : discard the held press
+    PAGE --> EMP : not recorded - HR corrects the day (UC-004)
+  end
+end
+
+note over DB
+  CON-010: no update and no delete path exists on a ClockingRecord.
+  NFR-002: one status read and one insert, in one transaction - no hop
+  to Active Directory on the press path.
+end note
+@enduml
+```
+
+### Use-case realization — UC-003 Export monthly clocking report (SEQ-002)
+
+`CLS-023`, `CLS-024`, `CLS-025`, `CLS-026`, `CLS-028`, `CLS-031` and `CLS-032` are the design classes `ACL-007`, `ACL-008`, `ACL-009`, `ACL-011`, `ACL-013`, `ACL-016` and `ACL-017` become.
+
+```plantuml
+@startuml
+title SEQ-002 - UC-003 Export monthly clocking report: the eight-column contract, the Madrid month boundary, empty-not-zero (R004)
+
+actor "HR staff" as HR
+participant "CLS-006\nClockingReportPage" as PAGE
+participant "CLS-017\nClockingReportController" as CTRL
+participant "CLS-023\nMonthReportService\nIMonthReport" as SVC
+participant "CLS-032\nCorporateClock\nICorporateClock" as CLK
+participant "CLS-026\nDirectoryQueryService\nIPersonLookup" as DIR
+participant "CLS-031\nLdapPersonDirectory" as LDAP
+participant "CLS-028\nCategoryLinkStore\nICategoryLink" as CAT
+participant "CLS-024\nMonthReport\n+ CLS-025 ReportRow" as RPT
+database "IPortalStore\nPostgreSQL 18" as DB
+participant "Active Directory\nLDAP, read-only" as AD
+
+HR -> PAGE : opens the clocking report
+PAGE -> CTRL : month(yearMonth)
+CTRL -> SVC : month(yearMonth)
+SVC -> CLK : monthBoundary(yearMonth) : [fromUtc, toUtc]
+CLK --> SVC : 00:00 first day to 23:59:59 last day, Europe/Madrid (CON-004)
+SVC -> DB : select clockings in [fromUtc, toUtc]
+DB --> SVC : one line per employee per day that has at least one clocking
+SVC -> CAT : forUserIds(employeeIds) : Map of adUserId to WorkerCategory
+CAT -> DB : select the category links for that id set
+DB --> CAT : id to category, or nothing
+CAT --> SVC : category per id, null when absent (CON-009)
+SVC --> CTRL : MonthReport
+CTRL --> PAGE : the month table
+PAGE --> HR : one line per employee per day with a clocking
+
+== the export ==
+HR -> PAGE : presses [Export CSV]
+PAGE -> CTRL : exportCsv(yearMonth)
+CTRL -> SVC : exportCsv(yearMonth)
+SVC -> DIR : resolveNames(employeeIds) : Map of adUserId to FullName
+DIR -> LDAP : resolveNames(ids)
+LDAP -> AD : one LDAP query, projected to the name attribute (CON-002)
+
+alt Active Directory does not answer - UC-003 A3
+  LDAP --> DIR : DirectoryUnavailable
+  DIR --> SVC : DirectoryUnavailable
+  SVC --> CTRL : DirectoryUnavailable
+  CTRL --> PAGE : "the export could not be produced"
+  PAGE --> HR : refusal - no local copy exists to fall back on (CON-002)
+else Active Directory answers
+  AD --> LDAP : name per user id
+  LDAP --> DIR : names
+  DIR --> SVC : FullName per employee
+  SVC -> DB : select the month's clockings with the Corrected flag per day
+  DB --> SVC : rows
+  loop one ReportRow per employee per day that has a clocking
+    alt the clock-out is recorded
+      SVC -> RPT : Row(EmployeeId, FullName, WorkerCategory, Date, ClockIn,\nClockOut, HoursWorked, Corrected)
+      RPT --> SVC : ClockOut HH:mm, HoursWorked decimal two places\nfrom the recorded times, not the minute-rounded display
+    else the clock-out is missing - CON-006, UC-001 A3
+      SVC -> RPT : Row with ClockOut and HoursWorked empty
+      RPT --> SVC : the row is still produced - empty, never zero
+    end
+    SVC -> RPT : Corrected = Y where HR corrected or inserted a clocking of the day, else N
+  end
+  RPT --> SVC : the ordered rows
+  SVC --> CTRL : the CSV text - the eight columns in the FR-005 order
+  CTRL --> PAGE : the file
+  PAGE --> HR : the CSV
+end
+
+note over DB
+  Read only: the export changes no clocking and no
+  employee data. A day with no clocking produces no row -
+  the portal records clockings, not absences.
+end note
+note over LDAP
+  Read-only, one query per export - not one per row.
+  No local copy of the employee exists to fall back on.
+end note
+@enduml
+```
+
+### Use-case realization — UC-010 Search employee directory (SEQ-003)
+
+```plantuml
+@startuml
+title SEQ-003 - UC-010 Search employee directory: one live LDAP read inside the page-load budget (R001, R006)
+
+actor "Employee" as EMP
+participant "CLS-004\nDirectoryPage" as PAGE
+participant "CLS-015\nDirectoryController" as CTRL
+participant "CLS-026\nDirectoryQueryService\nIPersonLookup" as SVC
+participant "CLS-031\nLdapPersonDirectory" as LDAP
+participant "CLS-028\nCategoryLinkStore\nICategoryLink" as CAT
+participant "CLS-027\nDirectoryEntry\n+ CLS-029 WorkerCategory" as ENT
+database "IPortalStore\nPostgreSQL 18" as DB
+participant "Active Directory\nLDAP, read-only" as AD
+
+EMP -> PAGE : enters a term, department, office or category
+EMP -> PAGE : presses [Search]
+PAGE -> CTRL : search(criteria)
+CTRL -> SVC : search(term, department, office, category)
+SVC -> LDAP : search(term, department, office)
+LDAP -> AD : one LDAP query - server-side filter,\nprojected to the six attributes, paged (CON-002)
+
+alt Active Directory does not answer - UC-010 A2
+  LDAP --> SVC : DirectoryUnavailable
+  SVC --> CTRL : DirectoryUnavailable
+  CTRL --> PAGE : "the directory cannot be read now"
+  PAGE --> EMP : refusal, no rows - no local copy exists (CON-002)
+else Active Directory answers
+  AD --> LDAP : matching entries (may hold empty attributes - R001)
+  LDAP --> SVC : the six fields per matched user
+  SVC -> CAT : forUserIds(matchedAdUserIds)
+  CAT -> DB : select the category links for that id set
+  DB --> CAT : id to category, or nothing
+  CAT --> SVC : category per id, null when absent (CON-009)
+  SVC -> ENT : DirectoryEntry(name, jobTitle, department, office,\nemail, extension, category?)
+  ENT --> SVC : the entries - an empty attribute stays empty, never filled (CON-002)
+  SVC -> SVC : apply the category filter on the joined value (CON-014)\n- it narrows the result, it decides no access
+  alt no entry matches - UC-010 A1
+    SVC --> CTRL : empty result
+    CTRL --> PAGE : "no employee matches"
+    PAGE --> EMP : the message, nothing written
+  else entries match
+    SVC --> CTRL : the list of DirectoryEntry
+    CTRL --> PAGE : the cards
+    PAGE --> EMP : one card per person - six AD fields read-only + category
+  end
+end
+
+note over AD
+  Read-only. No write-back, no local copy, no cache of the
+  result (CON-002). The projection asks for exactly the six
+  fields the screen shows, which is what keeps the query
+  inside the 3-second page load (NFR-002, R006).
+end note
+
+note over CAT
+  Two columns and nothing else (CON-016). The category is
+  shown and filtered on and decides no access (CON-014).
+end note
+
+note over ENT
+  CON-002: the six AD-sourced fields have no local home and
+  no operation of DirectoryEntry changes one of them.
+  R001: an attribute AD holds empty is shown empty - the
+  portal neither fills it nor hides the entry.
+end note
+@enduml
+```
+
+### Use-case realization — UC-004 Correct or insert a clocking (SEQ-004)
+
+The one audited write that carries a previous value and a free-text reason. `CLS-035` is `ACL-019`'s append path and `CLS-034` the audit record it writes.
+
+```plantuml
+@startuml
+title SEQ-004 - UC-004 Correct or insert a clocking: an appended record and its audit row in one transaction (R005)
+
+actor "HR staff" as HR
+participant "CLS-008\nDayCorrectionPanel" as PANEL
+participant "CLS-017\nClockingReportController" as CTRL
+participant "CLS-030\nSessionIdentityProvider\nISessionIdentity" as SES
+participant "CLS-019\nClockingService\nIClockDay" as SVC
+participant "CLS-020\nClockingDay" as DAY
+participant "CLS-021\nClockingRecord" as REC
+participant "CLS-035\nAuditedWriteService\nIAuditedWrite" as AUD
+participant "CLS-032\nCorporateClock\nICorporateClock" as CLK
+database "IPortalStore\nPostgreSQL 18" as DB
+
+HR -> PANEL : opens a day of the month table
+PANEL -> CTRL : dayView(adUserId, workDate)
+CTRL -> SVC : status(adUserId, workDate)
+SVC -> DAY : load(adUserId, workDate)
+DAY -> DB : select the day's records
+DB --> DAY : the pair as it stands, or none
+DAY --> SVC : ClockingDay (recorded values)
+SVC --> CTRL : ClockingDayStatus
+CTRL --> PANEL : the recorded values
+PANEL --> HR : the day as it stands, or empty when HR is about to insert
+
+HR -> PANEL : enters the corrected times and a free-text reason
+HR -> PANEL : presses [Save correction]
+PANEL -> CTRL : correct(adUserId, workDate, times, reason)
+CTRL -> SES : current() : SessionIdentity
+SES --> CTRL : actor
+CTRL -> CTRL : require(actor.isHr) - CON-011, the check is here, not in the hidden sidebar entry
+
+alt the reason is blank - UC-004 A1
+  CTRL --> PANEL : ReasonRequired
+  PANEL --> HR : refusal, field in place; nothing written
+else the values break the shape of a day - UC-004 A2, CON-006
+  CTRL --> PANEL : DayShapeInvalid
+  PANEL --> HR : refusal, nothing written
+else accepted
+  CTRL -> SVC : correct(adUserId, workDate, times, reason, actor.adUserId)
+  SVC -> CLK : utcNow() / toUtc(times, workDate)
+  CLK --> SVC : the corrected instants in UTC (CON-004)
+  SVC -> DB : begin transaction
+  SVC -> DAY : appendCorrection(workDate, correctedTimes, reason)
+  DAY -> REC : create(clockInUtc, clockOutUtc, source = HrCorrection,\nrecordedBy = actor.adUserId, recordedAtUtc = now, reason)
+  DAY -> DB : insert the NEW record - the earlier record is untouched (CON-010)
+  SVC -> AUD : append(auditedType = Clocking, auditedId, action = Correct,\nactorAdUserId = actor.adUserId, occurredAtUtc = now,\npreviousValue, reason)
+  AUD -> DB : insert the audit row in the SAME open transaction (NFR-001)
+  alt both rows written
+    DB --> SVC : committed
+    SVC --> CTRL : ClockingDay state = Complete, corrected = true
+    CTRL --> PANEL : the corrected day
+    PANEL --> HR : the row shows the corrected day with Corrected = Y
+  else the audit row could not be written - UC-004 EX2
+    DB --> AUD : failure
+    AUD --> SVC : failure
+    SVC -> DB : rollback
+    SVC --> CTRL : AuditWriteFailed
+    CTRL --> PANEL : refusal - nothing written
+    PANEL --> HR : the day is unchanged (R005)
+  end
+end
+
+note over DB
+  CON-010: the original record stands. Two records exist for
+  the day; the last appended one is the effective one, and
+  the trail holds both with their reasons (UC-004 A4).
+end note
+@enduml
+```
+
+### State machine — CLS-020 ClockingDay
+
+The lifecycle of a clocking day, the only design class of the three High use cases with more than two states. Every transition is one the realizations above perform.
+
+```plantuml
+@startuml
+title State machine - CLS-020 ClockingDay, the state a clocking day can hold (CON-006, CON-010)
+
+hide empty description
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1E7FB5
+}
+
+[*] --> None : no ClockingRecord exists for (adUserId, workDate)
+
+state "None\nno clocking today" as None
+state "Open\na clock-in recorded, no clock-out" as Open
+state "Complete\na pair recorded" as Complete
+state "Corrected\nHR appended a record for the day" as Corrected
+
+None : button = [Clock In]
+None --> Open : press(adUserId, pressId)\n/ append a ClockingRecord, clockInUtc = server UTC\n[no record holds this press key]
+
+Open : button = [Clock Out]
+Open : ClockOut and HoursWorked export EMPTY (FR-005)
+Open --> Complete : press(adUserId, pressId)\n/ append the clock-out record\n[same calendar date - a pair never crosses midnight]
+
+Open --> Open : press(adUserId, replayed pressId)\n/ no second record - the stored one is returned (R003)
+
+Complete : no clocking button (CON-006)
+Complete --> Complete : press(adUserId, pressId)\n/ refused - at most one pair per employee per date
+
+None --> Corrected : correct(..., reason, actor)\n[actor.isHr, reason given, day shape valid]\n/ append a ClockingRecord, source = HrCorrection\n/ append its AuditRecord in the same transaction
+Open --> Corrected : correct(..., reason, actor)\n[actor.isHr, reason given, day shape valid]\n/ append the closing record + its AuditRecord
+Corrected --> Corrected : correct(..., reason, actor)\n[actor.isHr, reason given, day shape valid]\n/ append - the earlier record is never overwritten (CON-010)
+Corrected : Corrected = Y in the monthly export (FR-005)
+Corrected : button = [Clock In] / [Clock Out] per the effective record
+
+note right of Open
+  OPEN AT MIDNIGHT: the pair never crosses the date
+  boundary (CON-006). The day stays Open and follows
+  the missing-clock-out rule on the next calendar date.
+  No transition crosses midnight.
+end note
+
+note bottom of Corrected
+  There is no transition back from a corrected day: a
+  correction appends, it never removes. No delete and no
+  undo transition exists (CON-010).
+end note
+@enduml
+```
+
+The remaining seven use cases (UC-002, UC-005 – UC-009, UC-011) are realized by the same design classes and add no collaboration of their own: each reads or writes through CLS-020/CLS-021, CLS-028, CLS-035 and CLS-032 exactly as the sequences above do.
 
 ## Boundary Classes and Navigation Map
 The user-interface realization of the Use-Case Model: the screens of the portal, the boundary and controller classes that own them, the navigation topology that connects them, the wireframes the Implementer builds from, and the UI patterns every screen follows. The visual layer is governed by the mandatory design input `docs/inputs/employee-portal-design.html` — layout, components, states, palette, typography, the three views and the HR Administrator actions. A departure from it is a Change Request with `impact:architectural`.
@@ -925,3 +1297,7 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | ACL-017 | CON-004 | Derives | — |
 | ACL-018 | CON-003, CON-008, CON-011 | Derives | — |
 | ACL-019 | NFR-001, CON-010 | Derives | — |
+| SEQ-001 | UC-001 | Realizes | — |
+| SEQ-002 | UC-003 | Realizes | — |
+| SEQ-003 | UC-010 | Realizes | — |
+| SEQ-004 | UC-004 | Realizes | — |

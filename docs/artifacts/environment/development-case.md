@@ -555,9 +555,13 @@ Guideline content is not duplicated here. Each source is referenced by path or b
 | `docs/BRANCHING_STRATEGY.md` | Configuration Manager | Branch naming, the integration line, baselines and tags; its content is the Configuration Manager's. |
 | `docs/DEPLOYMENT_STRATEGY.md` | Deployment Manager | How a build reaches the estate Infrastructure operates; its content is the Deployment Manager's. |
 | `docs/inputs/employee-portal-design.html` | Stakeholder — mandatory design input | The UI visual layer — layout, components, states, palette, typography, the three views — and the target stack (.NET 10, Razor Pages, Chrome and Edge). |
+| Software Architecture Document §Use-Case View | Software Architect | The architectural scenario per use case and the risk each confronts. |
+| Software Architecture Document §Logical View | Software Architect | The nine elements behind their interfaces, and the rule that a caller reaches an element through the interface it offers. |
 | Software Architecture Document §Implementation View | Software Architect | The subsystem-to-project layout under `src/` and `tests/` and the version stack the project builds against. |
 | Software Architecture Document §Design Mechanisms | Software Architect | The mechanism each subsystem must use: the audited write, the store-enforced invariants, the idempotent press key, the live LDAP read, the session contract, the corporate clock. |
 | Software Architecture Document §Data View | Software Architect | The four stored records and the invariants each must hold. |
+| Software Architecture Document §Quality | Software Architect | The risk-to-measure binding and the quality requirements each measure answers. |
+| Design Model §Design Overview | Designer | The dependency rule: what the Design Model names is injected, never constructed. |
 | Design Model §Persistent Data Classes | Database Designer | The four tables, their constraints and indexes — the schema the persistence code implements. |
 | Design Model §Design Packages and Classes | Designer | The design classes and the interfaces they offer. |
 | Design Model §Interface Contracts | Designer | The ten boundary interfaces, their operations, preconditions and postconditions. |

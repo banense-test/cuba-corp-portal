@@ -413,7 +413,7 @@ Every case names the failure it is designed to expose first, then the expectatio
 
 ```plantuml
 @startuml
-title Test coverage map - 55 test cases over the eleven declared use cases and the declared NFRs
+title Test coverage map - 57 test cases over the eleven declared use cases and the declared NFRs
 
 hide empty members
 skinparam packageStyle rectangle
@@ -433,7 +433,7 @@ package "UC-004 Correct or insert a clocking" {
 }
 
 package "UC-003 Export monthly clocking report - Volatility High" {
-  class "TC-013 .. TC-020" as T3 <<test case>>
+  class "TC-013 .. TC-020\nTC-056 second entry point" as T3 <<test case>>
   class "UC-003" as U3 <<use case>>
   class "R004 exposure 9" as R4 <<risk>>
   class "COMP-003, COMP-009\nINT-002 exportCsv, INT-010 monthBoundary" as E3 <<element>>
@@ -465,7 +465,7 @@ package "UC-009 Feature or unfeature news" {
 }
 
 package "UC-005 and UC-002 - the read-only views" {
-  class "TC-042 .. TC-044 news feed\nTC-045 .. TC-047 own month" as T52 <<test case>>
+  class "TC-042 .. TC-044 news feed\nTC-045 .. TC-047 own month\nTC-057 own table for an HR member" as T52 <<test case>>
   class "UC-005, UC-002" as U52 <<use case>>
 }
 
@@ -501,7 +501,8 @@ end note
 
 note bottom of R3
   R003, R005, R004, R006 and R001 are the five measures
-  the Evaluation Mission of Elaboration 1 binds.
+  the Evaluation Mission binds.
+  R008 (P4 x I4 = 16, High) as the Risk List scores it,
   R002 and R007 are confronted by no test.
 end note
 @enduml
@@ -844,7 +845,7 @@ stop
 
 | TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
 |---|---|---|---|---|---|
-| TC-048 | An unauthenticated or expired request is served | System, real Keycloak client | No session; then an expired session; against every route | The request is rejected and the caller is returned to the Keycloak sign-in; nothing is read. Fail if any route answers with data. Blocked by Implementation Model#F4 | Request without a session against each route; CON-003 |
+| TC-048 | An unauthenticated or expired request is served | System, real Keycloak client | No session; then an expired session; against every route | The request is rejected and the caller is returned to the Keycloak sign-in; nothing is read. Fail if any route answers with data | Request without a session against each route; CON-003 |
 | TC-049 | An employee reaches an HR action | System | Session D7 against session D6, across all six HR actions and the sidebar | Every HR action is offered only to the HR group and refused at the entry point otherwise; no permission screen exists. Fail if any HR action succeeds from D7 | Enumerate the reachable surface per session; direct calls; CON-011 |
 | TC-050 | The worker category is read as an access decision | System | Two employee sessions — one with category `Contractor`, one with none — compare reachable screens and allowed actions | Identical reachable surface and identical allowed actions. Fail if the category changes anything | Diff the reachable surface; CON-014 |
 | TC-051 | The clocking press is slow | Acceptance, browser | Session D7 on the corporate network; press in both states, repeated, in Chrome and in Edge | Press to confirmation under 1 second, end to end. Fail at or above 1 s. A retried press is not measured against the 1 s | `BrowserMeasurementRig`; NFR-002 |
@@ -869,7 +870,7 @@ if (does the built product serve a declared entry point?) then (no)
   :Smoke gate Fail - the build is green and the product\nserves no declared function;
   :STOP detailed execution - heuristics #1;
   :File one defect, severity:blocker, against this build\n(cause cited: Implementation Model#F3, Implementation Model#F4);
-  :Record all 55 test cases Blocked, blocker named per case;
+  :Record all 57 test cases Blocked, blocker named per case;
   :Re-score no risk - a measure not taken is not a measure passed;
 else (yes)
   :Run the five measures of the Evaluation Mission -\nR003, R005, R004, R006, R001;
@@ -960,12 +961,14 @@ Elaboration iteration 1, build `db667416`, CI run 51941776330. Every case is Blo
 | TC-053 | NFR-004 | Blocked | the product references no store and the integration line reaches no PostgreSQL 18 instance to query |
 | TC-054 | NFR-003 | Blocked | no use case is served by the product, so no probe of the window can be answered |
 | TC-055 | CON-015 | Blocked | the six screens do not exist; `Index.cshtml` is a bootstrap heading |
+| TC-056 | UC-003 | Blocked | no clocking-history card exists on the integration line, so the `[Export CSV (HR)]` control renders nowhere; `IMonthReport` reached by no route (`Implementation Model#F3`); no OIDC handler (`Implementation Model#F4`) |
+| TC-057 | UC-002 | Blocked | no clocking-history card exists on the integration line; no OIDC handler to establish either authorization level |
 
-**Verdict tally, Elaboration iteration 1:** Pass 0 — Fail 0 — Scripted 0 — Blocked 55. Every case keeps its threshold and the element it measures; Issue #6 and `Implementation Model#F3`, `Implementation Model#F4` name what re-opens them. The cases are re-run unchanged as regression cases from the iteration that first scripts them.
+**Verdict tally, Elaboration iteration 1:** Pass 0 — Fail 0 — Scripted 0 — Blocked 57. Every case keeps its threshold and the element it measures; Issue #6 and `Implementation Model#F3`, `Implementation Model#F4` name what re-opens them. The cases are re-run unchanged as regression cases from the iteration that first scripts them.
 
 ### Regression status
 
-No test has executed, so nothing was re-run and no regression is observable this iteration. The CI job Test runs every project under `tests/` on every push and pull request on all five branch families; the set it holds on the integration line is the placeholder fact of `SkeletonTests.cs`, which is not a test case of this artifact. Every one of the 55 cases is recorded to be re-run unchanged once a product path reaches the element it measures.
+No test has executed, so nothing was re-run and no regression is observable this iteration. The CI job Test runs every project under `tests/` on every push and pull request on all five branch families; the set it holds on the integration line is the placeholder fact of `SkeletonTests.cs`, which is not a test case of this artifact. Every one of the 57 cases is recorded to be re-run unchanged once a product path reaches the element it measures.
 
 ### Adversarial test ideas — risk-ranked enumeration
 
@@ -1029,56 +1032,57 @@ endlegend
 | 8 | The export month is bounded in UTC rather than Europe/Madrid, including across the offset change | UC-003, CON-004, R004 | Functionality | 9 | TC-014 |
 | 9 | A missing clock-out exports `0` or `0.00` instead of empty, or the row is dropped | UC-003, FR-005, CON-006 | Functionality | 9 | TC-015 |
 | 10 | HoursWorked is computed from the minute-rounded display values instead of the recorded instants | UC-003, FR-005 | Functionality | 9 | TC-016 |
-| 11 | The directory page load is at or above 3 seconds end to end on the corporate network | UC-010, NFR-002, R006 | Performance | 9 | TC-026 |
-| 12 | An attribute Active Directory holds empty is hidden, filled from a local copy, or renders the entry unusable | UC-010, R001, CON-002 | Functionality | 9 | TC-022 |
-| 13 | A search returns fewer than the six AD fields, or omits the worker category | UC-010, FR-006 | Functionality | 9 | TC-021 |
-| 14 | The portal offers a way to edit what Active Directory owns | UC-010, CON-002 | Usability | 9 | TC-024 |
-| 15 | A worker with no category is dropped from the directory list or given a default value | UC-010 A3, CON-009 | Functionality | 9 | TC-023 |
-| 16 | The export is produced with invented or partial names when Active Directory cannot be read | UC-003 A3, CON-002 | Reliability | 9 | TC-019 |
-| 17 | Featuring one item leaves two items featured, including two concurrent feature requests | UC-009, CON-013 | Reliability | 9 | TC-038, TC-040 |
-| 18 | Unpublishing the featured item leaves the banner rendering, or promotes another item into the banner | UC-008 A1, CON-013 | Functionality | 9 | Coverage Gaps, rank 18 |
-| 19 | An audit row is written for an employee field — the read-only side of the AD boundary | NFR-001, CON-002 | Functionality | 9 | Coverage Gaps, rank 19 |
-| 20 | A page other than the directory — home, clocking history, news — is at or above 3 seconds | NFR-002 | Performance | 9 | Coverage Gaps, rank 20 |
-| 21 | Two HR members publish with the featured flag at the same moment and both items end up featured | UC-006 EX4, CON-013 | Reliability | 9 | Coverage Gaps, rank 21 |
-| 22 | An item is unpublished while another HR member features it: the item ends unpublished and featured | UC-008 EX4, CON-013 | Reliability | 8 | Coverage Gaps, rank 22 |
-| 23 | A day holding more than one pair is silently dropped from the employee's own history instead of shown as recorded | UC-002 EX3 | Functionality | 7 | Coverage Gaps, rank 23 |
-| 24 | The store is unavailable during a correction: the attempt is silent, or the day changes | UC-004 EX3 | Reliability | 7 | Coverage Gaps, rank 24 |
-| 25 | The news cannot be read and a list is served from a client cache | UC-005 EX2 | Reliability | 7 | Coverage Gaps, rank 25 |
-| 26 | An employee reaches an HR action or exports the monthly report | CON-011, FR-005 | Functionality | 7 | TC-049, TC-012, TC-020, TC-031, TC-036 |
-| 27 | The item is unpublished between the open and the save and the save overwrites it | UC-007 EX3, CON-012 | Functionality | 6 | Coverage Gaps, rank 27 |
-| 28 | The AD user id could not be resolved for the entry and the category is still written | UC-011 EX2, CON-016 | Functionality | 6 | Coverage Gaps, rank 28 |
-| 29 | The main screen offers a clocking button when a pair is already complete for the day | UC-001 A2, CON-006 | Usability | 6 | Coverage Gaps, rank 29 |
-| 30 | The featured item is unpublished between the list and the banner and the banner still renders it | UC-005 EX3 | Functionality | 6 | Coverage Gaps, rank 30 |
-| 31 | An unauthenticated or expired request is served with data | CON-003 | Reliability | 6 | TC-048 |
-| 32 | A press that never reached the portal is shown as confirmed | UC-001 A1 | Reliability | 6 | TC-006 |
-| 33 | A press on a day whose pair is already complete is accepted | UC-001 A2, CON-006 | Functionality | 6 | TC-003 |
-| 34 | Two HR members set a category for the same worker at the same moment and the trail holds one change | UC-011 EX4, NFR-001 | Reliability | 5 | Coverage Gaps, rank 34 |
-| 35 | The worker category is read as an access decision | CON-014 | Functionality | 5 | TC-050 |
-| 36 | Clearing a category substitutes a default value | UC-011 A1, CON-009 | Functionality | 5 | TC-028 |
-| 37 | A fifth worker category is accepted | UC-011 A2, CON-001 | Functionality | 5 | TC-029 |
-| 38 | The category link stores more than the AD user id and the category | UC-011, CON-016 | Functionality | 5 | TC-027 |
-| 39 | The original clocking row is updated in place or deleted, or a delete path exists for a news item | CON-010, CON-012 | Reliability | 5 | TC-007, TC-011, TC-035 |
-| 40 | The product does not run as a .NET application on the internal Windows Server estate | CON-005 | Functionality | 4 | Coverage Gaps, rank 40 |
-| 41 | The portal answers a request from outside the internal corporate network | CON-007 | Reliability | 4 | Coverage Gaps, rank 41 |
-| 42 | The store is not PostgreSQL major 18 | NFR-004 | Functionality | 4 | TC-053 |
-| 43 | The portal is unavailable inside the declared Monday–Friday 07:00–19:00 window | NFR-003 | Reliability | 4 | TC-054 |
-| 44 | A correction with a blank reason is accepted | UC-004 A1, FR-009 | Functionality | 4 | TC-008 |
-| 45 | A clock-out falling on the following calendar date, or a second pair for one day, is accepted | UC-004 A2, CON-006 | Functionality | 4 | TC-009 |
-| 46 | A pair still open at midnight is exported as a closed day | UC-001 A3, CON-006 | Functionality | 4 | TC-005 |
-| 47 | A publication is unaudited, or an incomplete item or a category outside the four is published | UC-006, FR-011, NFR-001 | Functionality | 4 | TC-032, TC-033 |
-| 48 | An edit of an unpublished item is accepted, or an edit forces a republish | UC-007, FR-003 | Functionality | 4 | TC-034 |
-| 49 | Unpublishing deletes the record | UC-008, CON-012 | Reliability | 4 | TC-035 |
-| 50 | Clearing the feature flag leaves a stale banner, or an item becomes featured by itself | UC-009, CON-013, FR-010 | Functionality | 4 | TC-039, TC-041 |
-| 51 | An unpublished item appears in the feed, or the list is not newest first | UC-005, UC-005 A3, FR-008 | Functionality | 4 | TC-042 |
-| 52 | A bad category filter silently returns the whole feed | UC-005, FR-008 | Functionality | 4 | TC-043 |
-| 53 | A comment or reaction control exists, or a banner renders with nothing featured | UC-005, FR-008, CON-013 | Usability | 4 | TC-044 |
-| 54 | Another employee's clockings are shown, or a previous month appears in the history | UC-002, FR-004, CON-008 | Functionality | 4 | TC-045, TC-047 |
-| 55 | A missing clock-out in the employee's own view shows zero instead of empty | UC-002, FR-004, CON-006 | Functionality | 4 | TC-046 |
-| 56 | The audit trail is rewritable, or an in-portal audit view screen is built | NFR-001 | Functionality | 4 | TC-052 |
-| 57 | Days with no clocking produce rows, or the Corrected flag is inverted | UC-003 A1, FR-005 | Functionality | 4 | TC-017 |
-| 58 | A forbidden control exists, or the visual layer departs from the mandatory design input | CON-015, design input | Usability | 4 | TC-055 |
-| 59 | The press-to-confirmation response is at or above 1 second end to end | UC-001, NFR-002 | Performance | 4 | TC-051 |
-| 60 | WorkerCategory is blank but not for a reason, or EmployeeId is written from a mapping table instead of the session sAMAccountName | UC-003, CON-008 | Functionality | 4 | TC-018 |
+| 11 | The export entered from the SCR-02 clocking-history card header serves a different report than the SCR-06 export — the session employee's own rows, another month than the card names, or another column set | UC-003 A4, FR-005, R004 | Functionality | 9 | TC-056 |
+| 12 | The directory page load is at or above 3 seconds end to end on the corporate network | UC-010, NFR-002, R006 | Performance | 9 | TC-026 |
+| 13 | An attribute Active Directory holds empty is hidden, filled from a local copy, or renders the entry unusable | UC-010, R001, CON-002 | Functionality | 9 | TC-022 |
+| 14 | A search returns fewer than the six AD fields, or omits the worker category | UC-010, FR-006 | Functionality | 9 | TC-021 |
+| 15 | The portal offers a way to edit what Active Directory owns | UC-010, CON-002 | Usability | 9 | TC-024 |
+| 16 | A worker with no category is dropped from the directory list or given a default value | UC-010 A3, CON-009 | Functionality | 9 | TC-023 |
+| 17 | The export is produced with invented or partial names when Active Directory cannot be read | UC-003 A3, CON-002 | Reliability | 9 | TC-019 |
+| 18 | Featuring one item leaves two items featured, including two concurrent feature requests | UC-009, CON-013 | Reliability | 9 | TC-038, TC-040 |
+| 19 | Unpublishing the featured item leaves the banner rendering, or promotes another item into the banner | UC-008 A1, CON-013 | Functionality | 9 | Coverage Gaps, rank 19 |
+| 20 | An audit row is written for an employee field — the read-only side of the AD boundary | NFR-001, CON-002 | Functionality | 9 | Coverage Gaps, rank 20 |
+| 21 | A page other than the directory — home, clocking history, news — is at or above 3 seconds | NFR-002 | Performance | 9 | Coverage Gaps, rank 21 |
+| 22 | Two HR members publish with the featured flag at the same moment and both items end up featured | UC-006 EX4, CON-013 | Reliability | 9 | Coverage Gaps, rank 22 |
+| 23 | An item is unpublished while another HR member features it: the item ends unpublished and featured | UC-008 EX4, CON-013 | Reliability | 8 | Coverage Gaps, rank 23 |
+| 24 | A day holding more than one pair is silently dropped from the employee's own history instead of shown as recorded | UC-002 EX3 | Functionality | 7 | Coverage Gaps, rank 24 |
+| 25 | The store is unavailable during a correction: the attempt is silent, or the day changes | UC-004 EX3 | Reliability | 7 | Coverage Gaps, rank 25 |
+| 26 | The news cannot be read and a list is served from a client cache | UC-005 EX2 | Reliability | 7 | Coverage Gaps, rank 26 |
+| 27 | An employee reaches an HR action or exports the monthly report | CON-011, FR-005 | Functionality | 7 | TC-049, TC-012, TC-020, TC-031, TC-036, TC-057 |
+| 28 | The item is unpublished between the open and the save and the save overwrites it | UC-007 EX3, CON-012 | Functionality | 6 | Coverage Gaps, rank 28 |
+| 29 | The AD user id could not be resolved for the entry and the category is still written | UC-011 EX2, CON-016 | Functionality | 6 | Coverage Gaps, rank 29 |
+| 30 | The main screen offers a clocking button when a pair is already complete for the day | UC-001 A2, CON-006 | Usability | 6 | Coverage Gaps, rank 30 |
+| 31 | The featured item is unpublished between the list and the banner and the banner still renders it | UC-005 EX3 | Functionality | 6 | Coverage Gaps, rank 31 |
+| 32 | An unauthenticated or expired request is served with data | CON-003 | Reliability | 6 | TC-048 |
+| 33 | A press that never reached the portal is shown as confirmed | UC-001 A1 | Reliability | 6 | TC-006 |
+| 34 | A press on a day whose pair is already complete is accepted | UC-001 A2, CON-006 | Functionality | 6 | TC-003 |
+| 35 | Two HR members set a category for the same worker at the same moment and the trail holds one change | UC-011 EX4, NFR-001 | Reliability | 5 | Coverage Gaps, rank 35 |
+| 36 | The worker category is read as an access decision | CON-014 | Functionality | 5 | TC-050 |
+| 37 | Clearing a category substitutes a default value | UC-011 A1, CON-009 | Functionality | 5 | TC-028 |
+| 38 | A fifth worker category is accepted | UC-011 A2, CON-001 | Functionality | 5 | TC-029 |
+| 39 | The category link stores more than the AD user id and the category | UC-011, CON-016 | Functionality | 5 | TC-027 |
+| 40 | The original clocking row is updated in place or deleted, or a delete path exists for a news item | CON-010, CON-012 | Reliability | 5 | TC-007, TC-011, TC-035 |
+| 41 | The product does not run as a .NET application on the internal Windows Server estate | CON-005 | Functionality | 4 | Coverage Gaps, rank 41 |
+| 42 | The portal answers a request from outside the internal corporate network | CON-007 | Reliability | 4 | Coverage Gaps, rank 42 |
+| 43 | The store is not PostgreSQL major 18 | NFR-004 | Functionality | 4 | TC-053 |
+| 44 | The portal is unavailable inside the declared Monday–Friday 07:00–19:00 window | NFR-003 | Reliability | 4 | TC-054 |
+| 45 | A correction with a blank reason is accepted | UC-004 A1, FR-009 | Functionality | 4 | TC-008 |
+| 46 | A clock-out falling on the following calendar date, or a second pair for one day, is accepted | UC-004 A2, CON-006 | Functionality | 4 | TC-009 |
+| 47 | A pair still open at midnight is exported as a closed day | UC-001 A3, CON-006 | Functionality | 4 | TC-005 |
+| 48 | A publication is unaudited, or an incomplete item or a category outside the four is published | UC-006, FR-011, NFR-001 | Functionality | 4 | TC-032, TC-033 |
+| 49 | An edit of an unpublished item is accepted, or an edit forces a republish | UC-007, FR-003 | Functionality | 4 | TC-034 |
+| 50 | Unpublishing deletes the record | UC-008, CON-012 | Reliability | 4 | TC-035 |
+| 51 | Clearing the feature flag leaves a stale banner, or an item becomes featured by itself | UC-009, CON-013, FR-010 | Functionality | 4 | TC-039, TC-041 |
+| 52 | An unpublished item appears in the feed, or the list is not newest first | UC-005, UC-005 A3, FR-008 | Functionality | 4 | TC-042 |
+| 53 | A bad category filter silently returns the whole feed | UC-005, FR-008 | Functionality | 4 | TC-043 |
+| 54 | A comment or reaction control exists, or a banner renders with nothing featured | UC-005, FR-008, CON-013 | Usability | 4 | TC-044 |
+| 55 | Another employee's clockings are shown, or a previous month appears in the history | UC-002, FR-004, CON-008 | Functionality | 4 | TC-045, TC-047, TC-057 |
+| 56 | A missing clock-out in the employee's own view shows zero instead of empty | UC-002, FR-004, CON-006 | Functionality | 4 | TC-046 |
+| 57 | The audit trail is rewritable, or an in-portal audit view screen is built | NFR-001 | Functionality | 4 | TC-052 |
+| 58 | Days with no clocking produce rows, or the Corrected flag is inverted | UC-003 A1, FR-005 | Functionality | 4 | TC-017 |
+| 59 | A forbidden control exists, or the visual layer departs from the mandatory design input | CON-015, design input | Usability | 4 | TC-055 |
+| 60 | The press-to-confirmation response is at or above 1 second end to end | UC-001, NFR-002 | Performance | 4 | TC-051 |
+| 61 | WorkerCategory is blank but not for a reason, or EmployeeId is written from a mapping table instead of the session sAMAccountName | UC-003, CON-008 | Functionality | 4 | TC-018 |
 
 ```plantuml
 @startuml
@@ -1146,8 +1150,65 @@ end note
 | Featured invariant (CON-013) | exactly one featured row | two featured rows under concurrency is a failure | TC-038, TC-040 |
 | Page load (NFR-002) | under 3 s, under 1 s for the press | at or above the threshold is a failure | TC-026, TC-051 |
 | PostgreSQL version (NFR-004) | major 18, any patch | any other major is a failure | TC-053 |
+| Export entry point (UC-003 A4) | the SCR-02 card header control serves the month the card names, all employees | the session employee's own rows, another month, or the control shown to a non-HR session is a failure | TC-056, TC-057 |
 
 No idea is enumerated for BG-001, BG-002 or BG-003: adoption and HR time are outcomes of use after first release, and the declared scope gives no figure a test could hold.
+
+### UC-003 A4 and UC-002 A4 — the second entry point on the SCR-02 clocking-history card (TC-056, TC-057)
+
+The `[Export CSV (HR)]` control in the header of the SCR-02 clocking-history card is a second way into the same FR-005 export: one calendar month, all employees, the same eight columns, over the month the card names. The card's own table is unchanged — own clockings, current month only (FR-004). Both directions fail differently and both are tested: the control can serve the wrong report, and the control can appear where it must not.
+
+```plantuml
+@startuml
+title Adversarial test workflow - the SCR-02 clocking-history card header control, the second entry point to the export (TC-056, TC-057)
+
+|Test harness|
+start
+:seed clockings for two employees inside M-JUN with an injected clock;
+:open a session as an HR group member (data set D6);
+
+|Clocking history card|
+:TC-057 - open SCR-02 as the HR member, then as a non-HR employee (D7);
+if (the [Export CSV (HR)] control renders for D6 only, and the\ncard's table stays the session employee's own rows of the\ncurrent month?) then (yes)
+  :PASS - CON-011 at the screen; FR-004 unchanged;
+else (no)
+  :FAIL - an employee holds an HR control, or the table widened;
+  stop
+endif
+:TC-056 - press [Export CSV (HR)] in the card header;
+if (the CSV carries the eight FR-005 columns in order, over the month\nthe card names, for ALL employees?) then (yes)
+  :PASS - the same contract as the SCR-06 export;
+else (no)
+  :FAIL - own rows only, another month, or another column set;
+  stop
+endif
+:TC-056 - compare with the CSV the SCR-06 export produces for the same month;
+if (the two files carry the same rows and the same cells?) then (yes)
+  :PASS - one export, two entry points, one contract;
+else (no)
+  :FAIL - the two entry points serve different reports;
+  stop
+endif
+stop
+@enduml
+```
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-056 | The export entered from the clocking-history card serves a different report than the SCR-06 export — the session employee's own rows, another month than the card names, or another column set | Contract, injected clock | Session D6 (HR) on SCR-02 over M-JUN; two employees hold clockings in that month; press `[Export CSV (HR)]` in the card header; then produce the same month's export from SCR-06 | The file carries the eight FR-005 columns in the declared order, covers the whole month the card names, and carries a row for every employee who clocked in it — byte for byte the same rows and cells the SCR-06 export produces for that month. Fail if it carries only the session employee's rows, another month, or another column set | Both entry points called in the same fixture; compare the two CSV bodies; INT-002 `exportCsv`; UC-003 A4; FR-005 |
+| TC-057 | The `[Export CSV (HR)]` control renders for an employee outside the HR AD group, or the card's own table widens to other employees' rows on the HR path | System | Session D6 (HR) and session D7 (not HR) on SCR-02; two employees hold clockings in the current month | For D7 the control is not rendered and no export is reachable from that screen; for D6 the control renders and the table beneath it still shows the session employee's own rows of the current month only. Fail if the control renders for D7, or the table shows another employee's row | Rendered-control absence check per session; INT-001 `ownMonth`; UC-002 A4; CON-011, FR-004 |
+
+### UC-005 and UC-002 — the read-only views (TC-042 – TC-047, TC-057)
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-042 | An unpublished item appears, or the list order is wrong | System | Session D5; feed seeded with published items of mixed dates and one unpublished item | Only published items are listed, newest first by news date, with title, date, category and body. Fail if the unpublished item appears or the order is not newest first | INT-003 `list`; rendered list on SCR-03; FR-008 |
+| TC-043 | A bad filter silently returns everything, or the filter is wrong | System | Apply each of `General`, `HR`, `IT`, `Events`; then apply an unparseable value; then a category with no published item | Each filter narrows to that category, still newest first; an unparseable value is refused consistently with the directory filter; an empty result states that no news matches. Fail if a bad value returns the whole feed | Entry-point response for the filter; Implementation Model#F6; FR-008, UC-005 A2 |
+| TC-044 | Employees can comment, or a banner renders with nothing featured | System | Session D7 on SCR-03 and on an item; no item featured | No comment box, no reaction control and no archive screen; with no featured item no banner renders. Fail on any of them | Rendered-control absence check; FR-008, CON-013 |
+| TC-045 | Another employee's clockings are shown | System | Session D7; D2 has clockings in the same month | Only the session employee's rows appear; the read is keyed by the session identity and passing another id in the request changes nothing. Fail if any other employee's row appears | INT-001 `ownMonth`; request with a manipulated parameter; FR-004, CON-008 |
+| TC-046 | A missing clock-out is shown as zero | System | D2 has an open day in the current month | That day shows ClockOut and HoursWorked empty (a dash in the table), not zero. Fail if `0` renders | Rendered row on SCR-02; FR-004; CON-006 |
+| TC-047 | A previous month appears, or a partial month is presented as the month | System | Clockings in the previous month; then the store made unreadable | No previous-month line appears; when the store cannot be read the view states that history cannot be read now and shows no lines. Fail if a previous month renders or a partial month is shown as the month | INT-001 `ownMonth`; rendered view under both conditions; UC-002 A1, EX1 |
+| TC-057 | The HR-only export control on the SCR-02 card header renders for a non-HR employee, or the card's table widens to other employees on the HR path | System | Session D7 and session D6 on SCR-02; two employees hold clockings in the current month | The control renders for D6 only; for D7 no export is reachable from the screen; the table beneath stays the session employee's own rows of the current month for both. Fail if the control renders for D7 or another employee's row appears | Rendered-control absence check per session; INT-001 `ownMonth`; UC-002 A4; CON-011, FR-004 |
 
 ## Test Data
 

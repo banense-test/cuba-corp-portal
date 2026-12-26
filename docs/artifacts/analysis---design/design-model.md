@@ -4,7 +4,7 @@
 - Milestone Target: end of Elaboration — not yet achieved
 
 ## Design Overview
-The design model of the Cuba Corp Portal at Elaboration 1. It refines the nine elements the Software Architecture Document baselined into 19 analysis classes and 39 design classes, states ten subsystem-boundary interface contracts with their preconditions and postconditions, and realizes all eleven declared use cases as object collaborations. Where this model and the Software Architecture Document disagree, the architecture holds and this model is defective.
+This design model refines the nine elements the Software Architecture Document baselined into 19 analysis classes and 39 design classes, states ten subsystem-boundary interface contracts with their preconditions and postconditions, and realizes all eleven declared use cases as object collaborations. Where this model and the Software Architecture Document disagree, the architecture holds and this model is defective.
 
 The Design Model is co-authored: the Domain Model, the Use-Case Realizations, the Design Packages and Classes, the Interface Contracts and the Traceability table are the Designer's. The Boundary Classes and Navigation Map is the User Interface Designer's and is referenced here, not restated. The Persistent Data Classes section is the Database Designer's and the Capsules section the Capsule Designer's; neither is written here.
 
@@ -20,7 +20,7 @@ hide empty members
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
-package "Decisions the design fixes at Elaboration 1" {
+package "Decisions the design fixes" {
 
   class "D1 - a clocking row is appended, never rewritten\nCON-010, CON-006" as D1 <<decision>> {
     held by = CLS-019 ClockingService, CLS-020 ClockingDay, CLS-021 ClockingRecord
@@ -32,6 +32,7 @@ package "Decisions the design fixes at Elaboration 1" {
     held by = CLS-022 PressKey, CLS-021 ClockingRecord
     contract = INT-001, INT-009 IPortalStore
     unique key (AdUserId, WorkDate, PressId); a repeat returns the stored row
+    THE KEY IS MINTED BY CLS-001 IN THE BROWSER and posted with the form
   }
 
   class "D3 - the audited write and its audit row commit together\nNFR-001, R005" as D3 <<decision>> {
@@ -79,6 +80,14 @@ D5 --> D6 : one subsystem owns the boundary around a person
 D7 --> D1 : the actor of every audited write
 D6 --> D3 : every write co-writes its audit row
 D8 --> D3 : the transaction that holds both rows
+
+note bottom of D2
+  D2 holds only if the key reaches the server unchanged. CLS-001 mints
+  pressId once per press and posts it as a field of the clocking form;
+  CLS-012 passes it to IClockDay.press as it received it. A key minted
+  server-side - per request, per retry - is a different key on every
+  attempt, so the keyed insert would protect nothing (INT-001 precondition).
+end note
 
 note bottom of D5
   D5 and D6 are one subsystem (COMP-005) by decision of the architecture:

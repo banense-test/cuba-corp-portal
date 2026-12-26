@@ -10,8 +10,9 @@
 
 - Lens: Reviewer — technical lens, LCA milestone review, Elaboration iteration 1
 - Artifacts inspected at this milestone: Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Design Model, Test Case, Change Request (11 of 11)
-- Findings recorded by this lens at this milestone: 12 — 0 Critical, 3 Major, 9 Minor
+- Findings recorded by this lens at this milestone: 15 — 0 Critical, 3 Major, 12 Minor
 - Prior findings of this lens reconciled at this milestone: 9 — closed as Resolved 9, Deferred 0, Rejected 0, re-recorded 0
+- Moderation round 2: concern 3 (Test Evaluation Summary, `IARI-COPY`) upheld with `Test Evaluation Summary#F4`; that artifact's inspection recorded again
 
 ### Business Reviewer lens
 <!-- review: Elaboration I1 -->

@@ -241,6 +241,88 @@ UC-002, UC-005 – UC-008 and UC-011 are Volatility Low and force no architectur
 **Confrontation order for the measures, as the Risk List states it:** R003 first (UC-001), then R006 and R001 on the directory read path (UC-010), then R004 (UC-003) and R005 (UC-004). The Risk List owns that order and the score of every risk; it carries two High risks at this milestone — R008 (P4 × I4 = 16) and R003 (P3 × I5 = 15). R008 is a schedule exposure no use case carries and no element of this document answers: it precedes this order and opens Elaboration 2, with the rework of PR #1 (Issue #6) and the idempotent solution sync (Issue #2) as its avoidance. The five measures below run once the rework is merged.
 
 **Two entry points into one export.** UC-003 is entered from the clocking report screen and — for a member of the HR AD group — from the `[Export CSV (HR)]` control in the header of the clocking-history card of the main clocking screen (UC-003 A4; UC-002 A4, mandated by `docs/inputs/employee-portal-design.html`). Both call `IMonthReport.exportCsv(month)` on COMP-003 for the month the control names — one implementation, one contract, no boundary change. The card's own table stays the employee's own current month through `IClockDay.ownMonth` on COMP-002 and is untouched by the control.
+
+### UC-003 realization — the export contract and the month boundary
+
+```plantuml
+@startuml
+title UC-003 - Export the monthly clocking report: the eight-column contract, the Europe/Madrid boundary, empty-not-zero (R004)
+
+actor "HR staff" as HR
+participant "Portal Web Surface\nCOMP-001\nCLS-006 ClockingReportPage" as UI
+participant "Clocking Report\nCOMP-003\nIMonthReport" as REP
+participant "Directory and Person Identity\nCOMP-005\nIPersonLookup + ICategoryLink" as DIR
+participant "Corporate Clock\nCOMP-009\nICorporateClock" as CLK
+database "Portal Data Store\nCOMP-008\nIPortalStore" as DB
+participant "Active Directory\nLDAP, read-only" as AD
+
+HR -> UI : opens the clocking report for a month
+UI -> REP : IMonthReport.month(month)
+REP -> CLK : monthBoundary(month)\n00:00 first day to 23:59:59 last day, Europe/Madrid
+CLK --> REP : [from, to] in UTC
+REP -> DB : select the clockings of that month\none line per employee per day that has at least one
+DB --> REP : rows, or none
+REP -> DIR : ICategoryLink.forUserIds(employee ids)
+DIR -> DB : select the category links for that id set
+DB --> DIR : id -> category, or nothing (CON-009)
+DIR --> REP : category per id, blank when absent
+REP --> UI : the month table
+UI --> HR : one line per employee per day with a clocking
+
+HR -> UI : presses [Export CSV]
+UI -> REP : IMonthReport.exportCsv(month)
+REP -> DIR : IPersonLookup.resolveNames(employee ids)
+DIR -> AD : one LDAP query, projected to the name attribute
+
+alt Active Directory does not answer
+  DIR --> REP : directory unavailable
+  REP --> UI : the export is not produced
+  UI --> HR : "the export could not be produced"\nno local copy exists to fall back on (CON-002)
+else Active Directory answers
+  AD --> DIR : name per user id
+  DIR --> REP : FullName per employee
+  REP -> DB : select the clockings of the month again\nwith the Corrected flag per day
+  DB --> REP : rows
+  loop one row per employee per day that has a clocking
+    alt the clock-out is recorded
+      REP -> REP : ClockOut = HH:mm (24h, no seconds, Europe/Madrid)\nHoursWorked = decimal hours, two decimals,\nfrom the recorded times - not the minute-rounded display values
+    else the clock-out is missing (CON-006, UC-001 A3)
+      REP -> REP : ClockOut and HoursWorked EMPTY - never a zero
+    end
+    REP -> REP : Corrected = Y when HR corrected or inserted\na clocking of that day, N otherwise
+  end
+  REP --> UI : the CSV with the columns in the FR-005 order
+  UI --> HR : the CSV file
+end
+
+note right of REP
+  The eight columns, in this order and not re-orderable:
+  EmployeeId, FullName, WorkerCategory, Date,
+  ClockIn, ClockOut, HoursWorked, Corrected.
+  EmployeeId = sAMAccountName from the session, as-is (CON-008).
+  Date ISO 8601; ClockIn/ClockOut 24-hour HH:mm; HoursWorked two decimals.
+  A day with no clocking produces NO row - the portal records
+  clockings, not absences.
+end note
+
+note right of DB
+  Read only: no clocking and no employee data is changed by
+  the export (UC-003 postcondition). The employee's category is
+  descriptive here - it never decides what may be exported (CON-014).
+end note
+
+note over UI
+  Two entry points into the same export: this screen, and - for a
+  member of the HR AD group - the [Export CSV (HR)] control in the
+  header of the SCR-02 clocking-history card (UC-003 A4, UC-002 A4).
+  Both call IMonthReport.exportCsv(month) on COMP-003 for the month
+  the control names: one implementation, one contract, no boundary
+  change. The card's own table stays the employee's own current
+  month through IClockDay.ownMonth and is not part of this export.
+end note
+@enduml
+```
+
 ## Logical View
 Nine elements — five domain subsystems, two platform mechanisms, one delivery surface (with the browser-held retry buffer) — plus the two external systems the portal reads and never deploys. Each subsystem encapsulates one decision likely to change and every boundary between them is an interface: a caller depends on the interface and never on the implementation.
 

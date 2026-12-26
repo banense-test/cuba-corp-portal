@@ -1039,9 +1039,9 @@ TC-057 — the SCR-02 card's HR-only export control and the own-clockings table 
 
 ### Adversarial test ideas — risk-ranked enumeration
 
-Every idea below is stated as the failure it exposes. Order is the risk rank: exposure on the Risk List scale (probability × impact, 1–5 each), highest first; at equal exposure the tie-break is the architectural stage sequence of the Iteration Plan and the Software Architecture Document Use-Case View (R003 → R006, R001 → R004 → R005), then the use-case number. The ideas of a registered risk carry that risk's exposure unchanged (R003 15, R005 10, R004 9, R006 9, R001 9). R008 (P4 × I4 = 16, High) carries no enumerated idea: it is a schedule risk no test confronts, as Test Scope records.
+Every idea below is stated as the failure it exposes. Order is the risk rank: exposure on the Risk List scale (probability × impact, 1–5 each), highest first; at equal exposure the tie-break is the architectural stage sequence of the Iteration Plan and the Software Architecture Document Use-Case View (R003 → R006, R001 → R004 → R005), then the use-case number. The ideas of a registered risk carry that risk's exposure unchanged (R003 15, R005 10, R004 9, R006 9, R001 9). R008 (P4 × I4 = 16, High), as the Risk List scores it, carries no enumerated idea: it is a schedule risk no test confronts, as Test Scope records under "What no test confronts".
 
-An idea a registered `TC-NNN` already carries is mapped to that case and nothing is minted. An idea no registered case carries stands as a coverage gap and is listed in Coverage Gaps. This enumeration grows each iteration against the increment that iteration produces.
+An idea a registered `TC-NNN` already carries is mapped to that case and nothing is minted. An idea no registered case carries stands as a coverage gap and is listed in Coverage Gaps under the same rank. The enumeration holds 65 ideas against the Elaboration 2 increment: 61 carried from the Elaboration 1 baseline and four raised by the evidence the rework produced (`Implementation Model#F8`, `#F9`, `#F10`) — ranks 1, 4, 5 and 10.
 
 ```plantuml
 @startuml
@@ -1089,71 +1089,75 @@ endlegend
 
 | Rank | Idea — the failure it exposes | Targets | Quality dimension | Exposure | Covered by |
 |---|---|---|---|---|---|
-| 1 | A press replayed with the same pressId records a second row, and the replay's arrival time is stored in place of the first accepted time | UC-001 A1, CON-006, CON-010, CON-004, R003 | Reliability | 15 | TC-001, TC-004 |
-| 2 | Two requests carrying the same pressId are in flight and both insert a row | UC-001 A1, R003 | Reliability | 15 | TC-002 |
-| 3 | A clocking correction lands without its audit row | UC-004 EX2, NFR-001, R005 | Reliability | 10 | TC-010 |
-| 4 | A correction overwrites the original clocking row instead of appending | UC-004, CON-010 | Reliability | 10 | TC-007 |
-| 5 | Two HR members correct the same day at the same moment and one appended record, or its audit row, is lost | UC-004 A4, CON-010, NFR-001 | Reliability | 10 | Coverage Gaps, rank 5 |
-| 6 | A clocking correction's audit row lacks who, when, the previous value or the free-text reason | UC-004, NFR-001 | Functionality | 10 | TC-011 |
-| 7 | The CSV column contract is reordered, renamed or extended | UC-003, FR-005, R004 | Functionality | 9 | TC-013 |
-| 8 | The export month is bounded in UTC rather than Europe/Madrid, including across the offset change | UC-003, CON-004, R004 | Functionality | 9 | TC-014 |
-| 9 | A missing clock-out exports `0` or `0.00` instead of empty, or the row is dropped | UC-003, FR-005, CON-006 | Functionality | 9 | TC-015 |
-| 10 | HoursWorked is computed from the minute-rounded display values instead of the recorded instants | UC-003, FR-005 | Functionality | 9 | TC-016 |
-| 11 | The export entered from the SCR-02 clocking-history card header serves a different report than the SCR-06 export — the session employee's own rows, another month than the card names, or another column set | UC-003 A4, FR-005, R004 | Functionality | 9 | TC-056 |
-| 12 | The directory page load is at or above 3 seconds end to end on the corporate network | UC-010, NFR-002, R006 | Performance | 9 | TC-026 |
-| 13 | An attribute Active Directory holds empty is hidden, filled from a local copy, or renders the entry unusable | UC-010, R001, CON-002 | Functionality | 9 | TC-022 |
-| 14 | A search returns fewer than the six AD fields, or omits the worker category | UC-010, FR-006 | Functionality | 9 | TC-021 |
-| 15 | The portal offers a way to edit what Active Directory owns | UC-010, CON-002 | Usability | 9 | TC-024 |
-| 16 | A worker with no category is dropped from the directory list or given a default value | UC-010 A3, CON-009 | Functionality | 9 | TC-023 |
-| 17 | The export is produced with invented or partial names when Active Directory cannot be read | UC-003 A3, CON-002 | Reliability | 9 | TC-019 |
-| 18 | Featuring one item leaves two items featured, including two concurrent feature requests | UC-009, CON-013 | Reliability | 9 | TC-038, TC-040 |
-| 19 | Unpublishing the featured item leaves the banner rendering, or promotes another item into the banner | UC-008 A1, CON-013 | Functionality | 9 | Coverage Gaps, rank 19 |
-| 20 | An audit row is written for an employee field — the read-only side of the AD boundary | NFR-001, CON-002 | Functionality | 9 | Coverage Gaps, rank 20 |
-| 21 | A page other than the directory — home, clocking history, news — is at or above 3 seconds | NFR-002 | Performance | 9 | Coverage Gaps, rank 21 |
-| 22 | Two HR members publish with the featured flag at the same moment and both items end up featured | UC-006 EX4, CON-013 | Reliability | 9 | Coverage Gaps, rank 22 |
-| 23 | An item is unpublished while another HR member features it: the item ends unpublished and featured | UC-008 EX4, CON-013 | Reliability | 8 | Coverage Gaps, rank 23 |
-| 24 | A day holding more than one pair is silently dropped from the employee's own history instead of shown as recorded | UC-002 EX3 | Functionality | 7 | Coverage Gaps, rank 24 |
-| 25 | The store is unavailable during a correction: the attempt is silent, or the day changes | UC-004 EX3 | Reliability | 7 | Coverage Gaps, rank 25 |
-| 26 | The news cannot be read and a list is served from a client cache | UC-005 EX2 | Reliability | 7 | Coverage Gaps, rank 26 |
-| 27 | An employee reaches an HR action or exports the monthly report | CON-011, FR-005 | Functionality | 7 | TC-049, TC-012, TC-020, TC-031, TC-036, TC-057 |
-| 28 | The item is unpublished between the open and the save and the save overwrites it | UC-007 EX3, CON-012 | Functionality | 6 | Coverage Gaps, rank 28 |
-| 29 | The AD user id could not be resolved for the entry and the category is still written | UC-011 EX2, CON-016 | Functionality | 6 | Coverage Gaps, rank 29 |
-| 30 | The main screen offers a clocking button when a pair is already complete for the day | UC-001 A2, CON-006 | Usability | 6 | Coverage Gaps, rank 30 |
-| 31 | The featured item is unpublished between the list and the banner and the banner still renders it | UC-005 EX3 | Functionality | 6 | Coverage Gaps, rank 31 |
-| 32 | An unauthenticated or expired request is served with data | CON-003 | Reliability | 6 | TC-048 |
-| 33 | A press that never reached the portal is shown as confirmed | UC-001 A1 | Reliability | 6 | TC-006 |
-| 34 | A press on a day whose pair is already complete is accepted | UC-001 A2, CON-006 | Functionality | 6 | TC-003 |
-| 35 | Two HR members set a category for the same worker at the same moment and the trail holds one change | UC-011 EX4, NFR-001 | Reliability | 5 | Coverage Gaps, rank 35 |
-| 36 | The worker category is read as an access decision | CON-014 | Functionality | 5 | TC-050 |
-| 37 | Clearing a category substitutes a default value | UC-011 A1, CON-009 | Functionality | 5 | TC-028 |
-| 38 | A fifth worker category is accepted | UC-011 A2, CON-001 | Functionality | 5 | TC-029 |
-| 39 | The category link stores more than the AD user id and the category | UC-011, CON-016 | Functionality | 5 | TC-027 |
-| 40 | The original clocking row is updated in place or deleted, or a delete path exists for a news item | CON-010, CON-012 | Reliability | 5 | TC-007, TC-011, TC-035 |
-| 41 | The product does not run as a .NET application on the internal Windows Server estate | CON-005 | Functionality | 4 | Coverage Gaps, rank 41 |
-| 42 | The portal answers a request from outside the internal corporate network | CON-007 | Reliability | 4 | Coverage Gaps, rank 42 |
-| 43 | The store is not PostgreSQL major 18 | NFR-004 | Functionality | 4 | TC-053 |
-| 44 | The portal is unavailable inside the declared Monday–Friday 07:00–19:00 window | NFR-003 | Reliability | 4 | TC-054 |
-| 45 | A correction with a blank reason is accepted | UC-004 A1, FR-009 | Functionality | 4 | TC-008 |
-| 46 | A clock-out falling on the following calendar date, or a second pair for one day, is accepted | UC-004 A2, CON-006 | Functionality | 4 | TC-009 |
-| 47 | A pair still open at midnight is exported as a closed day | UC-001 A3, CON-006 | Functionality | 4 | TC-005 |
-| 48 | A publication is unaudited, or an incomplete item or a category outside the four is published | UC-006, FR-011, NFR-001 | Functionality | 4 | TC-032, TC-033 |
-| 49 | An edit of an unpublished item is accepted, or an edit forces a republish | UC-007, FR-003 | Functionality | 4 | TC-034 |
-| 50 | Unpublishing deletes the record | UC-008, CON-012 | Reliability | 4 | TC-035 |
-| 51 | Clearing the feature flag leaves a stale banner, or an item becomes featured by itself | UC-009, CON-013, FR-010 | Functionality | 4 | TC-039, TC-041 |
-| 52 | An unpublished item appears in the feed, or the list is not newest first | UC-005, UC-005 A3, FR-008 | Functionality | 4 | TC-042 |
-| 53 | A bad category filter silently returns the whole feed | UC-005, FR-008 | Functionality | 4 | TC-043 |
-| 54 | A comment or reaction control exists, or a banner renders with nothing featured | UC-005, FR-008, CON-013 | Usability | 4 | TC-044 |
-| 55 | Another employee's clockings are shown, or a previous month appears in the history | UC-002, FR-004, CON-008 | Functionality | 4 | TC-045, TC-047, TC-057 |
-| 56 | A missing clock-out in the employee's own view shows zero instead of empty | UC-002, FR-004, CON-006 | Functionality | 4 | TC-046 |
-| 57 | The audit trail is rewritable, or an in-portal audit view screen is built | NFR-001 | Functionality | 4 | TC-052 |
-| 58 | Days with no clocking produce rows, or the Corrected flag is inverted | UC-003 A1, FR-005 | Functionality | 4 | TC-017 |
-| 59 | A forbidden control exists, or the visual layer departs from the mandatory design input | CON-015, design input | Usability | 4 | TC-055 |
-| 60 | The press-to-confirmation response is at or above 1 second end to end | UC-001, NFR-002 | Performance | 4 | TC-051 |
-| 61 | WorkerCategory is blank but not for a reason, or EmployeeId is written from a mapping table instead of the session sAMAccountName | UC-003, CON-008 | Functionality | 4 | TC-018 |
+| 1 | The clocking card mints a fresh press key on every request, so a retried press is recorded as a second row — the key exists in the store and in the API and never reaches the employee's screen | UC-001 A1, R003, CON-006, CON-010 | Reliability | 15 | Coverage Gaps, rank 1 |
+| 2 | A press replayed with the same pressId records a second row, and the replay's arrival time is stored in place of the first accepted time | UC-001 A1, CON-006, CON-010, CON-004, R003 | Reliability | 15 | TC-001, TC-004 |
+| 3 | Two requests carrying the same pressId are in flight and both insert a row | UC-001 A1, R003 | Reliability | 15 | TC-002 |
+| 4 | The browser-held retry the declared scope includes is not built: a press whose response is lost is never re-presented and the day is left with no clocking | UC-001 A1, FR-007, R003 | Reliability | 12 | Coverage Gaps, rank 4 |
+| 5 | The HR correction panel is keyed by a free-typed AD user id and shows no recorded-as-it-stands values, so HR corrects the wrong employee's day or audits a previous value that never was | UC-004, FR-009, CON-010, NFR-001 | Functionality | 12 | Coverage Gaps, rank 5 |
+| 6 | A clocking correction lands without its audit row | UC-004 EX2, NFR-001, R005 | Reliability | 10 | TC-010 |
+| 7 | A correction overwrites the original clocking row instead of appending | UC-004, CON-010 | Reliability | 10 | TC-007 |
+| 8 | Two HR members correct the same day at the same moment and one appended record, or its audit row, is lost | UC-004 A4, CON-010, NFR-001 | Reliability | 10 | Coverage Gaps, rank 8 |
+| 9 | A clocking correction's audit row lacks who, when, the previous value or the free-text reason | UC-004, NFR-001 | Functionality | 10 | TC-011 |
+| 10 | A store-backed measure reports Skipped and the CI run is recorded green, so a regression in the press key, the audit rollback or the export contract passes the gate unnoticed | NFR-004, R003, R005, R004 | Reliability | 9 | Coverage Gaps, rank 10 |
+| 11 | The CSV column contract is reordered, renamed or extended | UC-003, FR-005, R004 | Functionality | 9 | TC-013 |
+| 12 | The export month is bounded in UTC rather than Europe/Madrid, including across the offset change | UC-003, CON-004, R004 | Functionality | 9 | TC-014 |
+| 13 | A missing clock-out exports `0` or `0.00` instead of empty, or the row is dropped | UC-003, FR-005, CON-006 | Functionality | 9 | TC-015 |
+| 14 | HoursWorked is computed from the minute-rounded display values instead of the recorded instants | UC-003, FR-005 | Functionality | 9 | TC-016 |
+| 15 | The export entered from the SCR-02 clocking-history card header serves a different report than the SCR-06 export — the session employee's own rows, another month than the card names, or another column set | UC-003 A4, FR-005, R004 | Functionality | 9 | TC-056 |
+| 16 | The directory page load is at or above 3 seconds end to end on the corporate network | UC-010, NFR-002, R006 | Performance | 9 | TC-026 |
+| 17 | An attribute Active Directory holds empty is hidden, filled from a local copy, or renders the entry unusable | UC-010, R001, CON-002 | Functionality | 9 | TC-022 |
+| 18 | A search returns fewer than the six AD fields, or omits the worker category | UC-010, FR-006 | Functionality | 9 | TC-021 |
+| 19 | The portal offers a way to edit what Active Directory owns | UC-010, CON-002 | Usability | 9 | TC-024 |
+| 20 | A worker with no category is dropped from the directory list or given a default value | UC-010 A3, CON-009 | Functionality | 9 | TC-023 |
+| 21 | The export is produced with invented or partial names when Active Directory cannot be read | UC-003 A3, CON-002 | Reliability | 9 | TC-019 |
+| 22 | Featuring one item leaves two items featured, including two concurrent feature requests | UC-009, CON-013 | Reliability | 9 | TC-038, TC-040 |
+| 23 | Unpublishing the featured item leaves the banner rendering, or promotes another item into the banner | UC-008 A1, CON-013 | Functionality | 9 | Coverage Gaps, rank 23 |
+| 24 | An audit row is written for an employee field — the read-only side of the AD boundary | NFR-001, CON-002 | Functionality | 9 | Coverage Gaps, rank 24 |
+| 25 | A page other than the directory — home, clocking history, news — is at or above 3 seconds | NFR-002 | Performance | 9 | Coverage Gaps, rank 25 |
+| 26 | Two HR members publish with the featured flag at the same moment and both items end up featured | UC-006 EX4, CON-013 | Reliability | 9 | Coverage Gaps, rank 26 |
+| 27 | An item is unpublished while another HR member features it: the item ends unpublished and featured | UC-008 EX4, CON-013 | Reliability | 8 | Coverage Gaps, rank 27 |
+| 28 | A day holding more than one pair is silently dropped from the employee's own history instead of shown as recorded | UC-002 EX3 | Functionality | 7 | Coverage Gaps, rank 28 |
+| 29 | The store is unavailable during a correction: the attempt is silent, or the day changes | UC-004 EX3 | Reliability | 7 | Coverage Gaps, rank 29 |
+| 30 | The news cannot be read and a list is served from a client cache | UC-005 EX2 | Reliability | 7 | Coverage Gaps, rank 30 |
+| 31 | An employee reaches an HR action or exports the monthly report | CON-011, FR-005 | Functionality | 7 | TC-049, TC-012, TC-020, TC-031, TC-036, TC-057 |
+| 32 | The item is unpublished between the open and the save and the save overwrites it | UC-007 EX3, CON-012 | Functionality | 6 | Coverage Gaps, rank 32 |
+| 33 | The AD user id could not be resolved for the entry and the category is still written | UC-011 EX2, CON-016 | Functionality | 6 | Coverage Gaps, rank 33 |
+| 34 | The main screen offers a clocking button when a pair is already complete for the day | UC-001 A2, CON-006 | Usability | 6 | Coverage Gaps, rank 34 |
+| 35 | The featured item is unpublished between the list and the banner and the banner still renders it | UC-005 EX3 | Functionality | 6 | Coverage Gaps, rank 35 |
+| 36 | An unauthenticated or expired request is served with data | CON-003 | Reliability | 6 | TC-048 |
+| 37 | A press that never reached the portal is shown as confirmed | UC-001 A1 | Reliability | 6 | TC-006 |
+| 38 | A press on a day whose pair is already complete is accepted | UC-001 A2, CON-006 | Functionality | 6 | TC-003 |
+| 39 | Two HR members set a category for the same worker at the same moment and the trail holds one change | UC-011 EX4, NFR-001 | Reliability | 5 | Coverage Gaps, rank 39 |
+| 40 | The worker category is read as an access decision | CON-014 | Functionality | 5 | TC-050 |
+| 41 | Clearing a category substitutes a default value | UC-011 A1, CON-009 | Functionality | 5 | TC-028 |
+| 42 | A fifth worker category is accepted | UC-011 A2, CON-001 | Functionality | 5 | TC-029 |
+| 43 | The category link stores more than the AD user id and the category | UC-011, CON-016 | Functionality | 5 | TC-027 |
+| 44 | The original clocking row is updated in place or deleted, or a delete path exists for a news item | CON-010, CON-012 | Reliability | 5 | TC-007, TC-011, TC-035 |
+| 45 | The product does not run as a .NET application on the internal Windows Server estate | CON-005 | Functionality | 4 | Coverage Gaps, rank 45 |
+| 46 | The portal answers a request from outside the internal corporate network | CON-007 | Reliability | 4 | Coverage Gaps, rank 46 |
+| 47 | The store is not PostgreSQL major 18 | NFR-004 | Functionality | 4 | TC-053 |
+| 48 | The portal is unavailable inside the declared Monday–Friday 07:00–19:00 window | NFR-003 | Reliability | 4 | TC-054 |
+| 49 | A correction with a blank reason is accepted | UC-004 A1, FR-009 | Functionality | 4 | TC-008 |
+| 50 | A clock-out falling on the following calendar date, or a second pair for one day, is accepted | UC-004 A2, CON-006 | Functionality | 4 | TC-009 |
+| 51 | A pair still open at midnight is exported as a closed day | UC-001 A3, CON-006 | Functionality | 4 | TC-005 |
+| 52 | A publication is unaudited, or an incomplete item or a category outside the four is published | UC-006, FR-011, NFR-001 | Functionality | 4 | TC-032, TC-033 |
+| 53 | An edit of an unpublished item is accepted, or an edit forces a republish | UC-007, FR-003 | Functionality | 4 | TC-034 |
+| 54 | Unpublishing deletes the record | UC-008, CON-012 | Reliability | 4 | TC-035 |
+| 55 | Clearing the feature flag leaves a stale banner, or an item becomes featured by itself | UC-009, CON-013, FR-010 | Functionality | 4 | TC-039, TC-041 |
+| 56 | An unpublished item appears in the feed, or the list is not newest first | UC-005, UC-005 A3, FR-008 | Functionality | 4 | TC-042 |
+| 57 | A bad category filter silently returns the whole feed | UC-005, FR-008 | Functionality | 4 | TC-043 |
+| 58 | A comment or reaction control exists, or a banner renders with nothing featured | UC-005, FR-008, CON-013 | Usability | 4 | TC-044 |
+| 59 | Another employee's clockings are shown, or a previous month appears in the history | UC-002, FR-004, CON-008 | Functionality | 4 | TC-045, TC-047, TC-057 |
+| 60 | A missing clock-out in the employee's own view shows zero instead of empty | UC-002, FR-004, CON-006 | Functionality | 4 | TC-046 |
+| 61 | The audit trail is rewritable, or an in-portal audit view screen is built | NFR-001 | Functionality | 4 | TC-052 |
+| 62 | Days with no clocking produce rows, or the Corrected flag is inverted | UC-003 A1, FR-005 | Functionality | 4 | TC-017 |
+| 63 | A forbidden control exists, or the visual layer departs from the mandatory design input | CON-015, design input | Usability | 4 | TC-055 |
+| 64 | The press-to-confirmation response is at or above 1 second end to end | UC-001, NFR-002 | Performance | 4 | TC-051 |
+| 65 | WorkerCategory is blank but not for a reason, or EmployeeId is written from a mapping table instead of the session sAMAccountName | UC-003, CON-008 | Functionality | 4 | TC-018 |
 
 ```plantuml
 @startuml
-title Test scenario sequence - TC-001 and TC-002: a press replayed with the same pressId (rank 1-2, R003, exposure 15)
+title Test scenario sequence - TC-001 and TC-002: a press replayed with the same pressId (rank 2-3, R003, exposure 15)
 
 participant "Test harness\nCubaCorpPortal.Tests" as H
 participant "TestSessionDriver\nISessionIdentity" as S
@@ -1200,10 +1204,53 @@ end note
 @enduml
 ```
 
+```plantuml
+@startuml
+title Test scenario sequence - coverage gap rank 1: the press key the clocking card must carry into a retry (R003, exposure 15)
+
+participant "Test harness\nBrowserMeasurementRig" as H
+participant "Clocking card\nCLS-001 HomePage" as B
+participant "Page handler\nIndexModel.OnPostPressAsync" as P
+participant "ClockingService\nCLS-021" as C
+database "PostgreSQL 18\nTBL-001, ux_clocking_press" as DB
+
+H -> B : open the clocking card as employee data set D7
+B -> B : generate pressId = P once for this press,\nhold it until confirmed or 5 min elapse
+H -> P : submit the press form, pressId = P - the response is lost
+P -> C : press(ad_user_id, P)
+C -> DB : INSERT clocking_record (ad_user_id, work_date, press_id = P)
+DB --> C : one row inserted
+C --> P : recorded clocking
+
+H -> B : retry the same press
+B -> P : resubmit the SAME pressId = P, not a fresh key
+P -> C : press(ad_user_id, P)
+C -> DB : INSERT ... ON CONFLICT (ad_user_id, work_date, press_id) DO NOTHING
+DB --> C : zero rows inserted
+C -> DB : SELECT by (ad_user_id, work_date, press_id)
+DB --> C : the clocking stored on the first request
+C --> P : the stored clocking, not a new one
+P --> H : one confirmation
+
+H -> DB : SELECT count(*) WHERE press_id = P
+DB --> H : 1
+
+note over B, DB
+  Fail if the card mints a fresh key per request: the retry then inserts a second
+  row and CON-006 and CON-010 become unattainable (Implementation Model#F8).
+  Fail if the key is held past 5 minutes: nothing is recorded and nothing is claimed.
+  No registered TC-NNN carries this: TC-001, TC-002 and TC-004 replay a key the
+  harness supplies, and TC-006 asserts only that a press held past the window
+  claims nothing.
+end note
+@enduml
+```
+
 **Boundary values the enumeration fixes, at the limit and beyond it.** These are the ideas that only a value at the edge exposes; each is carried by the case named.
 
 | Boundary | At the limit | Beyond the limit | Case |
 |---|---|---|---|
+| Press key on the product path (R003) | the clocking card generates one pressId per press and posts it unchanged on a retry | a fresh key minted per request is a failure — the retry records a second row | Coverage Gaps, rank 1 |
 | Clocking retry window | a press replayed at T0 + 4 min is recorded once, at T0 | a press held past 5 minutes records nothing and claims nothing | TC-004, TC-006 |
 | Midnight (CON-006) | a press at 23:58 Madrid makes an incomplete day | an advance of the clock past midnight never closes the open pair | TC-005 |
 | Export month boundary (Europe/Madrid) | 00:00:30 on the first day is IN; 23:59:59 on the last day is IN | 23:59:59 the day before is OUT; 00:00:00 the first day of the next month is OUT | TC-014 |

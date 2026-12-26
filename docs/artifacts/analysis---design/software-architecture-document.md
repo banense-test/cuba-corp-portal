@@ -968,7 +968,6 @@ The six LAM criteria from the architectural side. The milestone is not achieved 
 **What the next iteration inherits.** The three High use cases realized below, the ten interface contracts, the store-enforced invariants and the design mechanisms are the baseline the Designer refines into design classes. The Designer's Design Model must fix the press key (R003), the audited-write mechanism (R005) and the export contract (R004) before any code exists; the Tester measures R006 and exercises R001 against the three offices.
 
 ## Traceability
-
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | COMP-001 | NFR-002 | Derives | — |
@@ -985,6 +984,7 @@ The six LAM criteria from the architectural side. The milestone is not achieved 
 | COMP-002 | CON-006 | Derives | — |
 | COMP-002 | CON-010 | Derives | — |
 | COMP-002 | — | DependsOn | COMP-005 |
+| COMP-002 | — | DependsOn | COMP-006 |
 | COMP-002 | — | DependsOn | COMP-008 |
 | COMP-002 | — | DependsOn | COMP-009 |
 | COMP-003 | UC-003 | Realizes | — |
@@ -993,6 +993,7 @@ The six LAM criteria from the architectural side. The milestone is not achieved 
 | COMP-003 | CON-008 | Derives | — |
 | COMP-003 | — | DependsOn | COMP-005 |
 | COMP-003 | — | DependsOn | COMP-008 |
+| COMP-003 | — | DependsOn | COMP-009 |
 | COMP-004 | UC-005 | Realizes | — |
 | COMP-004 | UC-006 | Realizes | — |
 | COMP-004 | UC-007 | Realizes | — |
@@ -1002,6 +1003,7 @@ The six LAM criteria from the architectural side. The milestone is not achieved 
 | COMP-004 | CON-013 | Derives | — |
 | COMP-004 | — | DependsOn | COMP-006 |
 | COMP-004 | — | DependsOn | COMP-008 |
+| COMP-004 | — | DependsOn | COMP-009 |
 | COMP-005 | UC-010 | Realizes | — |
 | COMP-005 | UC-011 | Realizes | — |
 | COMP-005 | NFR-002 | Derives | — |
@@ -1020,3 +1022,4 @@ The six LAM criteria from the architectural side. The milestone is not achieved 
 | COMP-007 | — | DependsOn | COMP-005 |
 | COMP-008 | NFR-004 | Derives | — |
 | COMP-009 | CON-004 | Derives | — |
+

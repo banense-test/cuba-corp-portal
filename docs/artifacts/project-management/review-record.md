@@ -160,8 +160,6 @@ end note
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I2 -->
-
 - Phase: Elaboration
 - Status: Draft
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
@@ -176,9 +174,11 @@ end note
 |---|---|---|---|---|
 | Risk List | 11 | 10 | 1 (IARI-COPY — Risk List#F2) | 0 |
 | Iteration Plan | 13 | 12 | 1 (IARI-COPY — Iteration Plan#F6) | 1 (ITP-ACCEPTANCE — no AC-NNN declared) |
-| Iteration Assessment | 8 | 7 | 1 (IARI-COPY — Iteration Assessment#F2) | 0 |
+| Iteration Assessment | 8 | 6 | 2 (ITA-OBJECTIVES and IARI-COPY — Iteration Assessment#F3) | 0 |
 
-**Upstream artifacts read to judge them:** the Risk List, the Iteration Plan and the Iteration Assessment in full — the three artifacts this lens owns the inspection of at this milestone — with the Iteration Assessment's exit-criteria record, the Risk List's Scoring record and the Iteration Plan's readiness assessment read against one another, and the trace graph read with `model_query_traces` for R001 – R009.
+**Moderation round 1 — concern 1 on `ITA-OBJECTIVES`, upheld.** The Review Coordinator questioned the Verdict recorded on the Iteration Assessment's `ITA-OBJECTIVES` point, quoting the evidence of row 6 of "The seven objectives the Iteration Plan stated". The finding ledger was read for both findings that row names: `Software Architecture Document#F1` and `Test Evaluation Summary#F1` each carry a resolution with status **Resolved**, recorded by the Reviewer in Elaboration iteration 1. The concern holds — row 6's "Not met" rests on a status no finding entry carries. The finding `Iteration Assessment#F3` (Major, `consumed-defect`) was recorded for it, the `ITA-OBJECTIVES` and `IARI-COPY` points re-recorded Fail naming it, and the concern answered with its key.
+
+**Upstream artifacts read to judge them:** the Risk List, the Iteration Plan and the Iteration Assessment in full — the three artifacts this lens owns the inspection of at this milestone — with the Iteration Assessment's exit-criteria record, the Risk List's Scoring record and the Iteration Plan's readiness assessment read against one another, and the trace graph read with `model_query_traces` for R001 – R009. The finding ledger was read for the Iteration Assessment, the Software Architecture Document, the Test Evaluation Summary and the project's open findings, to verify the statuses the Iteration Assessment states.
 
 **Criteria applied at this review:**
 

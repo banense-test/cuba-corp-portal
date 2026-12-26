@@ -22,12 +22,13 @@ package "Scale - the IARI risk scale, cited directly from the IARI baseline" {
 }
 
 package "Registered risks - ordered by exposure, highest first" {
-  class "R008\nLCA needs an iteration the phase did not plan\nP4 x I4 = 16" as R008 <<risk>>
+  class "R008\nLCA needs an iteration the phase did not plan\nP5 x I4 = 20" as R008 <<risk>>
   class "R003\nretried press recorded twice\nP3 x I5 = 15" as R003 <<risk>>
   class "R005\naudit row absent on a write\nP2 x I5 = 10" as R005 <<risk>>
   class "R001\nAD attribute completeness\nP3 x I3 = 9" as R001 <<risk>>
   class "R004\nCSV export contract defect\nP3 x I3 = 9" as R004 <<risk>>
   class "R006\nlive LDAP read over 3 s\nP3 x I3 = 9" as R006 <<risk>>
+  class "R009\nstore measures cannot execute in CI\nP3 x I3 = 9" as R009 <<risk>>
   class "R007\nhuman gate past 14-day ceiling\nP2 x I4 = 8" as R007 <<risk>>
   class "R002\nclocking adoption\nP3 x I2 = 6" as R002 <<risk>>
 }
@@ -38,19 +39,22 @@ R005 --> SIG : Significant
 R001 --> SIG : Significant
 R004 --> SIG : Significant
 R006 --> SIG : Significant
+R009 --> SIG : Significant
 R007 --> MOD : Moderate
 R002 --> MOD : Moderate
 
 note bottom of HIGH
-  R003 (P3 x I5 = 15): a second row for a retried press makes CON-006
-  (one pair per day) and CON-010 (immutable record) impossible to meet
-  as declared - Impact 5. AVOID by the press key (CLS-022) and the
-  store unique index; no grant asked. Confronted first by stage order.
-  R008 (P4 x I4 = 16) raised at the Elaboration 1 close: the five
-  architecture measures were not taken, so the LCA needs an iteration
-  the phase did not plan. AVOID by the rework of PR #1 (Issue #6,
-  Issue #2) and the measure that follows it. No grant asked: the cause
-  is the team's own change requests.
+  R008 (P5 x I4 = 20) re-scored at the Elaboration 2 close: its
+  trigger fired a second time - an Elaboration iteration closed with
+  the architecture measures still not taken. AVOID by the residual
+  rework of PR #1 (Issue #6) and the PostgreSQL 18 service in the CI
+  test job (Issue #10), then the five measures. No grant asked:
+  the cause is the team's own change requests.
+  R003 (P3 x I5 = 15): a second row for a retried press makes
+  CON-006 and CON-010 impossible to meet as declared - Impact 5.
+  AVOID by the press key (CLS-022) and the store unique index;
+  Implementation Model#F8 records the key is not carried by any
+  screen. No grant asked. Confronted first by stage order.
 end note
 
 note bottom of SIG
@@ -58,6 +62,10 @@ note bottom of SIG
   R001 - accept, granted in advance by STK-003 under the Riskpolicy.
   R004, R005, R006 - avoid: an Elaboration stage removes the cause,
   so no grant is asked for.
+  R009 (P3 x I3 = 9) raised at the Elaboration 2 close - avoid: the
+  Integrator's Architecture Build stage provisions the PostgreSQL 18
+  service and exports CUBA_PORTAL_TEST_POSTGRES (Issue #10), which
+  removes the cause. No grant asked.
 end note
 
 note bottom of MOD
@@ -115,20 +123,23 @@ Decision enabled by this record: what each risk's strategy is, and whether its t
 
 | Risk | Probability | Impact | Exposure | Magnitude | Strategy | Grant required | Grant held |
 |---|---|---|---|---|---|---|---|
-| R008 | 4 High | 4 High | 16 | High | Avoid | no | — |
+| R008 | 5 Very high | 4 High | 20 | High | Avoid | no | — |
 | R003 | 3 Medium | 5 Very high | 15 | High | Avoid | no | — |
 | R005 | 2 Low | 5 Very high | 10 | Significant | Avoid | no | — |
 | R001 | 3 Medium | 3 Medium | 9 | Significant | Accept | yes | Riskpolicy grant, STK-003 (cited in Risk Mitigation and Contingency) |
 | R004 | 3 Medium | 3 Medium | 9 | Significant | Avoid | no | — |
 | R006 | 3 Medium | 3 Medium | 9 | Significant | Avoid | no | — |
+| R009 | 3 Medium | 3 Medium | 9 | Significant | Avoid | no | — |
 | R007 | 2 Low | 4 High | 8 | Moderate | Accept | no | — |
 | R002 | 3 Medium | 2 Low | 6 | Moderate | Accept | no | Riskpolicy grant, STK-003 |
 
-**R008 is raised at this close and carries the highest exposure in the List.** Its impact is the one the impact scale defines for the outcome: the LCA milestone slips because the phase needs an iteration it did not plan. Every one of the five architecture measures is recorded not taken — no entry point serves a declared function (`Implementation Model#F3`, `#F4`) and the store and entry points carry no test (`Implementation Model#F2`) — so the rework that re-opens them (Issue #6, Issue #2) consumes Elaboration 2, the iteration the phase planned for the measures themselves; the probability that the phase now needs a third Elaboration iteration is above half. It is **avoided, not accepted**, so no grant is asked: the cause is the team's own two change requests and the remedy is the rework plus the measure.
+**R008 is re-scored upward at the Elaboration 2 close and remains the highest exposure in the List.** Its trigger — an Elaboration iteration closes with the architecture measures still not taken — fired a second time. Elaboration 2 carried the rework as its first work and the rework did not land: `PR #1` stands CHANGES_REQUESTED (review 6514958609) on `Implementation Model#F8` and `#F2`, `Issue #6` is open, the PostgreSQL integration cases report Skipped in CI (`Issue #10`, `Implementation Model#F10`), and every one of the five architecture measures is again recorded not taken. The phase therefore needs the third Elaboration iteration the roadmap holds and may need one it did not plan — Probability 5 (more than 70 %). Impact stays 4: the phase still requires an iteration. It is **avoided, not accepted**, so no grant is asked: the cause is the team's own change requests and the remedy is their residual rework plus the measure.
 
-**R003 is the project's one pre-existing High risk and stays first in the confrontation order.** A retried press that records a second row leaves CON-006 (at most one pair per employee per calendar day) and CON-010 (the record is never overwritten and never deleted) impossible to meet as declared — Impact 5. It is avoided, so no grant is asked for; it is confronted ahead of every other by the architectural stage sequence, not by exposure, because the write path it corrupts is the write path every other clocking use case runs through.
+**R003 is first in the confrontation order and keeps its score.** A retried press that records a second row leaves CON-006 (at most one pair per employee per calendar day) and CON-010 (the record is never overwritten and never deleted) impossible to meet as declared — Impact 5. The measure was not taken in Elaboration 2, and `Implementation Model#F8` records that the press key is minted per request and carried by no screen, so the mechanism is not yet on the product path. A risk is re-scored on its measure and on nothing else: the score it held stands until the measure runs. It is avoided by the design decision and the store constraint the Design Model fixes, so no grant is asked for.
 
-**No risk is re-classified downward and none is retired.** The iteration took no measure, and a risk is re-scored on its measure and on nothing else.
+**R009 is raised at this close.** The CI test job provisions no PostgreSQL 18 service and sets no `CUBA_PORTAL_TEST_POSTGRES`, so the seven integration cases report Skipped on every run (`Issue #10`, `Implementation Model#F10`). R003, R005 and R004 are measured by those cases: a case that reports Skipped is a measure not taken, and the phase could close with the three store-held invariants unconfirmed by CI. It is avoided by the Integrator's stage that provisions the service — the stage removes the cause — so no grant is asked.
+
+**No further score moves and no risk is retired.** Elaboration 2 recorded no measure, so R003, R005, R004, R006 and R001 stay at the score they held; R002 and R007 are measured elsewhere and neither moved.
 
 ### Dispositions not registered
 

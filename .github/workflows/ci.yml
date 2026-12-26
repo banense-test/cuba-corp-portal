@@ -113,6 +113,11 @@ jobs:
       # The solution is regenerated from the src/ and tests/ tree on every run so the
       # manifest can never drift out of sync with the merged code: every project under
       # src/ and tests/ is added, whatever its name.
+      #
+      # Idempotent sync (Issue #2): `dotnet sln add` pulls a referenced project into the
+      # solution transitively, so the loop meets a project the solution already holds.
+      # A project already listed is skipped; a refusal is tolerated only when the
+      # project is in the solution afterwards; a project still absent fails the job.
       - name: Sync solution with the src/ and tests/ tree
         shell: bash
         run: |
@@ -129,11 +134,27 @@ jobs:
           fi
           echo "solution file: $SLN"
           echo "SOLUTION=$SLN" >> "$GITHUB_ENV"
+          solution_contains() {
+            local project="$1" entry
+            entry=$(printf '%s' "$project" | tr '/' '\\')
+            grep -Fq "$entry" "$SLN" || grep -Fq "$project" "$SLN"
+          }
           found=0
           while IFS= read -r project; do
             found=1
+            if solution_contains "$project"; then
+              echo "already in the solution, skipped: $project"
+              continue
+            fi
             echo "adding project: $project"
-            dotnet sln "$SLN" add "$project"
+            if dotnet sln "$SLN" add "$project"; then
+              echo "added: $project"
+            elif solution_contains "$project"; then
+              echo "already in the solution (pulled in by a project reference), tolerated: $project"
+            else
+              echo "::error::project could not be added to $SLN: $project" >&2
+              exit 1
+            fi
           done < <(find src tests -name '*.csproj' -not -path '*/obj/*' -not -path '*/bin/*' | sort)
           if [ "$found" -eq 0 ]; then
             echo "no project file found under src/ or tests/" >&2

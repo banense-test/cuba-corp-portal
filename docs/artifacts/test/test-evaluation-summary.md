@@ -60,14 +60,14 @@ The two currencies the project measures are tokens and elapsed time, reported ap
 
 ```plantuml
 @startuml
-title Elaboration test workflow - the Evaluation Mission of Elaboration iteration 1 and the gate it sets
+title Elaboration test workflow - the Evaluation Mission and the gate it sets
 
 start
-partition "Elaboration 1 - Test stretch, after the Implementation stretch of the discipline order" {
+partition "The Test stretch of the iteration" {
   :Test Designer - one test case per measure of the architecture milestone:\nR003, R005, R004, R006, R001;
   :Tester - the architecture test execution against the built product;
   if (does a product path reach the mechanism under test?) then (no)
-    :the measure is NOT TAKEN - recorded with the element\nthe product does not reach (Implementation Model#F3, #F4);
+    :the measure is NOT TAKEN - recorded with the tracker record\nthat blocks it (Issue #6, Issue #10) and the review finding\nthat blocks it (Implementation Model#F2, #F8);
   else (yes)
     :run the measure against the store, the audit path,\nthe clock boundary, the live directory read\nand the corporate browser;
     :record pass or fail with the observed value;
@@ -106,7 +106,7 @@ hide empty methods
 [*] --> Bound : Evaluation Mission names the risk and the measure
 state "Bound\nrisk has a named test and a named element under test" as Bound
 Bound --> Blocked : the product path the mechanism needs is not integrated
-state "Blocked\nno product entry point reaches the mechanism\nImplementation Model#F3, #F4" as Blocked
+state "Blocked\nno product entry point reaches the mechanism\nIssue #6, Implementation Model#F2, #F8" as Blocked
 Blocked --> Bound : the path is integrated and handed off again
 Bound --> Taken : the test executes against the built product
 state "Taken\npass or fail recorded with the observed value" as Taken
@@ -122,7 +122,8 @@ note right of Blocked
   A measure NOT taken is not a measure passed.
   No risk is retired by a design mechanism,
   by a green build, or by a test that exercises
-  code the product cannot reach.
+  code the product cannot reach. A case that
+  reports Skipped in CI is a measure not taken.
 end note
 
 note bottom of Open

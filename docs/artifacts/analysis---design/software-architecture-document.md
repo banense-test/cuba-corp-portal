@@ -924,7 +924,6 @@ NFR-002 sets two thresholds, measured end-to-end as the employee experiences the
 No throughput, concurrency or resource-usage figure is declared and none is invented here: the declared population is 200 employees in 3 offices, and no scaling requirement beyond that is stated. R006 is the risk that the directory read path does not fit the 3-second budget; the shape named above is the candidate's answer and the measurement is the Tester's, in Elaboration, per the Risk List.
 
 ## Quality
-
 | Quality attribute | Tactic in this architecture | Declared source |
 |---|---|---|
 | Performance | One query per directory search, projected and paged; the clocking pair read and written in one transaction with no AD hop on the press path | NFR-002, R006 |
@@ -938,17 +937,17 @@ No throughput, concurrency or resource-usage figure is declared and none is inve
 
 ### Risk-driven validation plan
 
-No Architectural Proof-of-Concept is produced: the Development Case's optional trigger (`Elaboration phase + at least one technical risk requiring empirical validation`) has not fired at Inception. The validation each architectural risk needs is assigned to a stage of Elaboration 1 and follows the Risk List.
+No Architectural Proof-of-Concept artifact is produced: the Development Case §5.2 optional trigger (`Elaboration phase + at least one technical risk requiring empirical validation`) is recorded as not fired, so no prototype branch is opened and no `record_poc_decision` is made. Every risk below is carried by a named element whose mechanism this baseline fixes; the retirement is the measure the Risk List names, taken by the role and stage it names.
 
-| Risk | Architectural element it bears on | How the candidate answers it | How it is validated, and by whom |
+| Risk | Element it bears on | How the baseline answers it | The stage that closes it |
 |---|---|---|---|
-| R003 (High) | Clocking Record, Portal Data Store | Press key unique in the store; a replay returns the stored row | Design Model fixes the key before any clocking code exists; a test of a replayed press shows one row — Designer, then Tester |
-| R005 | Audit Trail | One audited-write mechanism, co-written in the same transaction | A test that each of the five audited writes yields its audit row — Designer, Tester |
-| R001 | Directory and Person Identity | Live LDAP read, projected attributes, no local copy to fall back on | The live read exercised against the three offices; gaps are an AD data question to Infrastructure — Tester |
-| R006 | Directory and Person Identity | One query, server-side filter, projected, paged; category join in one store query | Measured end-to-end against NFR-002's 3 s — Tester |
-| R004 | Clocking Report | The eight-column contract, the Europe/Madrid boundary and empty-not-zero specified before implementation | Boundary and empty-not-zero tests against FR-005 — Designer, Tester |
+| R003 (High, P3 × I5 = 15) | COMP-002, COMP-008 | `IClockDay.press(employee, pressId)` against a unique key on (adUserId, workDate, pressId) in the store: a replay returns the stored row, and the recorded time is the server's UTC at the first accepted request | Designer — the Design Model fixes the key before any clocking code exists; then Tester — a replayed press shows one row (UC-001 A1) |
+| R005 (Significant, P2 × I5 = 10) | COMP-006, COMP-008 | `IAuditedWrite.append(entry)` the only way in, running in the caller's open transaction; a correction appends a row carrying the previous value and the reason, the original stands (CON-010) | Designer — the Design Model fixes the one audited-write mechanism; then Tester — each of the five audited writes yields its audit row |
+| R001 (Significant, P3 × I3 = 9) | COMP-005 | One live LDAP read with an explicit projection of the six fields; an empty attribute is shown empty and never filled from a local copy (CON-002). Accepted under the Riskpolicy grant recorded for STK-003 | Tester — the live LDAP read exercised against the three offices (Architecture Test Execution) |
+| R006 (Significant, P3 × I3 = 9) | COMP-005, COMP-001 | The read path fixed in §Size and Performance: one LDAP query per search, server-side filter, projected, paged, category joined in one store query, no per-entry lookup, no cache | Tester — the directory page load measured end to end against NFR-002's 3 s |
+| R004 (Significant, P3 × I3 = 9) | COMP-003, COMP-009 | `IMonthReport` carries the eight-column FR-005 contract, the Europe/Madrid `monthBoundary(month)` and the empty-not-zero rule — realized in the Use-Case View as the UC-003 scenario | Designer — the export contract in the Design Model; then Tester — the month-boundary and empty-not-zero tests |
 
-The candidate architecture of Inception makes each risk's cause addressable; none of them is retired by this document. The measure that closes each is the one named in the Risk List, in Elaboration 1.
+None of these risks is retired by this document. The baseline makes each cause addressable in one named element and fixes the shape of the measure that closes it; the Risk List holds the score and the strategy, and the Iteration Assessment records the movement when the measure is taken.
 
 ## Traceability
 

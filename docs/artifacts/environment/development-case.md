@@ -679,18 +679,20 @@ title Exit checkpoint where a measure is the deciding evidence
 
 start
 partition "Rework that re-opens the measures - Implementation (Medium)" {
-  :Integrator - the solution sync made idempotent, so the six-project
-  layout the Software Architecture Document names builds (Issue #2);
-  :Implementer - the OIDC client wired (CON-003) and the entry points
-  the Design Model names exposed (Issue #6);
+  :Integrator - the CI test job serves the store measures
+  (Issue #10): a Skipped case is a measure not taken;
+  :Implementer - the residual rework the Code Reviewer holds
+  (Issue #6): the client-held press key on the clocking card,
+  the repository, Pages-layer and export tests;
   :Code Reviewer - review of the rework branch;
-  :Integrator - iteration-close PR opened, CI green, baseline tagged;
+  :Integrator - merge and iteration-close PR, CI green, baseline tagged;
   :Software Architect - Architecture Baseline Gate on the
   iteration-close PR;
 }
 partition "The measures - Test (Medium)" {
-  :Tester - the five architecture measures run in the confrontation
-  order, R003 first, each result recorded against its Test Case;
+  :Tester - the five architecture measures run in the
+  confrontation order the Risk List states, R003 first,
+  each result recorded against its Test Case;
   if (a measure taken?) then (yes)
     :the risk is re-scored on its measure - the Risk List owns the score;
   else (no)
@@ -708,5 +710,5 @@ stop
 @enduml
 ```
 
-An exit criterion that rests on a measure closes on a recorded result and on nothing else — not a design decision, not a bound Test Case, not a green build. A measure with no running product to run against is a measure not taken, and the iteration has not closed.
+An exit criterion that rests on a measure closes on a recorded result and on nothing else — not a design decision, not a bound Test Case, not a green build. A measure with no running product to run against is a measure not taken, and the iteration has not closed. A test case that reports Skipped is a measure not taken.
 

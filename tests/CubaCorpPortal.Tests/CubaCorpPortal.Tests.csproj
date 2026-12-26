@@ -15,4 +15,8 @@
     <PackageReference Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CubaCorpPortal.Platform\CubaCorpPortal.Platform.csproj" />
+  </ItemGroup>
+
 </Project>

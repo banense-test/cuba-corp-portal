@@ -16,24 +16,19 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Npgsql" Version="11.0.0" />
-    <PackageReference Include="System.DirectoryServices.Protocols" Version="11.0.1" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- [DEFERRED — requires Integrator, Issue #2: the CI solution sync in
-         .github/workflows/ci.yml cannot add the six-project ProjectReference layout] -->
-    <!-- The subsystem sources, the controllers and the Razor Pages of COMP-001 are compiled
-         into the test assembly: the CI solution sync cannot add two referencing projects, so
-         the tests reach the code as sources. Same deferral as src/CubaCorpPortal/CubaCorpPortal.csproj
-         records; the six ProjectReference projects end it. -->
-    <Compile Include="..\..\src\CubaCorpPortal.Platform\**\*.cs"
-             Exclude="..\..\src\CubaCorpPortal.Platform\obj\**;..\..\src\CubaCorpPortal.Platform\bin\**" />
-    <Compile Include="..\..\src\CubaCorpPortal\Controllers\**\*.cs" />
-    <Compile Include="..\..\src\CubaCorpPortal\Pages\**\*.cs" />
-    <EmbeddedResource Include="..\..\src\CubaCorpPortal.Platform\Migrations\V001__baseline.sql"
-                      LogicalName="CubaCorpPortal.Migrations.V001__baseline.sql" />
+    <!-- The tests reach the product through the projects as the web surface does: the
+         six-project layout of the Software Architecture Document §Implementation View is
+         referenced, not re-compiled as sources (Issue #2 closed). -->
+    <ProjectReference Include="..\..\src\CubaCorpPortal\CubaCorpPortal.csproj" />
+    <ProjectReference Include="..\..\src\CubaCorpPortal.Platform\CubaCorpPortal.Platform.csproj" />
+    <ProjectReference Include="..\..\src\CubaCorpPortal.Audit\CubaCorpPortal.Audit.csproj" />
+    <ProjectReference Include="..\..\src\CubaCorpPortal.Directory\CubaCorpPortal.Directory.csproj" />
+    <ProjectReference Include="..\..\src\CubaCorpPortal.Clocking\CubaCorpPortal.Clocking.csproj" />
+    <ProjectReference Include="..\..\src\CubaCorpPortal.News\CubaCorpPortal.News.csproj" />
   </ItemGroup>
 
 </Project>

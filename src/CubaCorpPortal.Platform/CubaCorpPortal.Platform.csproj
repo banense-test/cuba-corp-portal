@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CubaCorpPortal.Platform</RootNamespace>
+    <AssemblyName>CubaCorpPortal.Platform</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The only project that references Npgsql (SAD §Implementation View; docs/CONTRIBUTING.md
+         §4 Persistence), so no subsystem can open its own connection. -->
+    <PackageReference Include="Npgsql" Version="11.0.0" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations\V001__baseline.sql"
+                      LogicalName="CubaCorpPortal.Migrations.V001__baseline.sql" />
+  </ItemGroup>
+
+</Project>

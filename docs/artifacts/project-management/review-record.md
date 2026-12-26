@@ -970,6 +970,8 @@ No finding is re-recorded under a `findingKey`: the ledger carries no finding wi
 ### Reviewer lens
 <!-- review: Elaboration I3 -->
 
+<!-- review: Elaboration I3 -->
+
 #### Resolutions and Actions — Elaboration iteration 3, technical lens
 
 Thirteen findings of this lens were open at the open of this milestone. Each was disposed in the reconciliation state, before any new defect was recorded, on the artifact's current content: eleven closed as **Resolved** on the corrected text, two recorded again under their `findingKey` because the defect still stands.
@@ -1001,16 +1003,18 @@ package "Prior findings of this lens - 13 disposed" {
   }
 }
 
-package "New defects recorded this milestone - 6" {
+package "New defects recorded this milestone - 7" {
   class "Major - 1" as NEWM <<Major>> {
     f4ucm = Use-Case Model#F4 trace-gap
   }
-  class "Minor - 5" as NEWN <<Minor>> {
+  class "Minor - 6, F9 recorded on the upheld concerns" as NEWN <<Minor>> {
     f3dc = Development Case#F3
     f7sad = Software Architecture Document#F7
     f8itp = Iteration Plan#F8
     f8tes = Test Evaluation Summary#F8
     f2rl = Risk List#F2
+    f9tes = Test Evaluation Summary#F9 - CR states repeated
+           where the tracker holds them cr:complete
   }
 }
 
@@ -1043,7 +1047,19 @@ end note
 | Test Evaluation Summary | F3 | Minor | **recorded again** | The summary still cites run 51961594495 / `b36ad169` on `main` and run 52006393640 / `b83e3182` with 12 failed on `iteration/E3`; the tools report `main` at 52011246058 / `9022f6c3` and `iteration/E3` at 52007323998 / `30386a52` with 10 failed |
 | Implementation Model | F1 | Major | **recorded again** | PR #17 (`iteration/E3` → `main`) is OPEN and CHANGES_REQUESTED by the Architecture Baseline Gate; `iteration/E3` is CI-red at run 52007323998 (10 of 135 failed) |
 
-**Actions that follow from this milestone, by owner.** Each is the owner's work on the artifact or the record it names. No action cuts or defers declared scope.
+#### Concerns of the Review Coordinator answered at this milestone
+
+Three concerns were raised on this lens's inspection of the Test Evaluation Summary, all on the IARI-COPY point. All three were upheld, each with **Test Evaluation Summary#F9**, recorded for them, and the point was re-recorded Fail naming that finding.
+
+| # | Artifact | Point | The quote | Answer | Finding |
+|---|---|---|---|---|---|
+| 1 | Test Evaluation Summary | IARI-COPY | "No measure turns on it; it stays open in the tracker" (§Defects and Incidents, Issue #13 row) | Upheld — point re-recorded Fail | Test Evaluation Summary#F9 |
+| 2 | Test Evaluation Summary | IARI-COPY | "labels `change-request, nature:defect, severity:minor, impact:architectural, needs-architect-review`" (§Defects and Incidents, Issue #19 row) | Upheld — point re-recorded Fail | Test Evaluation Summary#F9 |
+| 3 | Test Evaluation Summary | IARI-COPY | "labels `change-request, nature:defect, impact:local, severity:minor, priority:high, cr:approved, assigned:integrator, self-audit, process-defect`" (§Defects and Incidents, Issue #11 row) | Upheld — point re-recorded Fail | Test Evaluation Summary#F9 |
+
+#### Actions that follow from this milestone, by owner
+
+Each is the owner's work on the artifact or the record it names. No action cuts or defers declared scope.
 
 | Action | Owner | Finding |
 |---|---|---|
@@ -1053,7 +1069,8 @@ end note
 | Restate both lines that keep R009 open — the Organization assessment "Risk profile" row and the Proof-of-Concept trigger note — against the Risk List, which retired it | Process Engineer | Development Case#F3 |
 | Cite the Risk List for R009's status, name Issue #16 and Issue #21 as the live block, and stop resting the untaken measures on the closed `Implementation Model#F2`, `#F3`, `#F4` | Software Architect | Software Architecture Document#F7 |
 | Restate the LCA readiness rows: the gate verdict exists and is REQUEST CHANGES on PR #17; the blockers are Issue #16 and Issue #21 on `iteration/E3` CI, with Issue #6 for `main` and Issue #15 for the terminal decisions; Issue #10 is executed with 0 Skipped | Project Manager | Iteration Plan#F8 |
-| Cite `main` at run 52011246058 / `9022f6c3` and `iteration/E3` at run 52007323998 / `30386a52` with 10 failed; add Issue #21 to "Defects and Incidents" with its labels and consequence | Test Manager | Test Evaluation Summary#F3, #F8 |
+| Cite `main` at run 52011246058 / `9022f6c3` and `iteration/E3` at run 52007323998 / `30386a52` with 10 failed; add Issue #21 to "Defects and Incidents" with its labels and consequence | Test Manager | Test Evaluation Summary#F3, #8 |
+| Restate every row of "Defects and Incidents" from `scm_list_issues(state=open)`: carry only the issues the tracker reports open, reduce Issue #13, #19, #11 and #20 to a one-line closed record each, quote the full label set of every row kept, and add the Issue #21 row | Test Manager | Test Evaluation Summary#F9 |
 | Cite the current run and count for R008's cause and attribute the 12-failed figure to Issue #16's record | Project Manager | Risk List#F2 |
 
 **The five architecture measures remain the LCA exit criterion nothing else substitutes for.** No measure is taken (0 of 5, the Test Evaluation Summary records); R003 at P3 × I5 = 15, R005 at 10 and R001, R004, R006 at 9 hold the score they held; R008 is held at P5 × I4 = 20; R009 is retired at the Elaboration 3 close on the CI service that executes its cases. The productive rework landed — PR #14 merged with review 6516640719 APPROVED and `Implementation Model#F8`, `#2` and `#9` closed — and the red of the first run that exercises a store is the integration fixture's own defect (Issue #21, Issue #16).

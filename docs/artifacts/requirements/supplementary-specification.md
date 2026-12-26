@@ -162,6 +162,76 @@ stop
 | Active Directory unreachable | There is no local copy of the employee and no cache, so the portal has nothing to fall back on (CON-002). The directory search states that the directory cannot be read now (UC-010, A2); the monthly export is not produced at all (UC-003, A3), because FullName and WorkerCategory resolution depend on it. Neither degrades silently to a partial answer. |
 | Network reachability (CON-007) | The portal is accessible only from the internal corporate network. Loss of the corporate network is outside the availability commitment. |
 | Data integrity | A clocking record is immutable: the original is never overwritten in place and never deleted; only HR corrects or inserts, and each change is audited (CON-010). A news item is edited or unpublished, never deleted (CON-012). At most one news item is featured at any moment, wherever the change comes from (CON-013); at most one clocking pair exists per employee per calendar day (CON-006). |
+
+### NFR-001 — audit trail: the five audited operations and their verification
+
+```plantuml
+@startuml
+title NFR-001 - the five audited operations and the audit row each one must leave
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Audited writes - NFR-001, exactly five" {
+  class "UC-006 Publish news" as A1 <<audited write>> {
+    row holds = author + timestamp
+  }
+  class "UC-007 Edit published news" as A2 <<audited write>> {
+    row holds = who + when
+  }
+  class "UC-008 Unpublish news" as A3 <<audited write>> {
+    row holds = author + timestamp
+  }
+  class "UC-011 Assign or clear\nworker category" as A4 <<audited write>> {
+    row holds = who + when
+  }
+  class "UC-004 Correct or insert\na clocking" as A5 <<audited write>> {
+    row holds = who + when + previous value
+               + free-text reason
+  }
+}
+
+class "Audit row written in the SAME\ndatabase transaction" as T <<rule>>
+class "Read directly from the database" as R <<reading>>
+
+A1 --> T
+A2 --> T
+A3 --> T
+A4 --> T
+A5 --> T
+T --> R
+
+note bottom of A5
+  A clocking correction is the ONLY audited write that keeps
+  a previous value and a free-text reason.
+end note
+
+note bottom of R
+  No in-portal audit view screen exists and building one is
+  out of scope. No retention period is mandated and no
+  external compliance regime applies; HR or Infrastructure
+  read the trail ad hoc.
+end note
+
+note bottom of T
+  A write whose audit row fails does not land - the
+  transaction rolls back (R005). Employee fields are
+  read-only from AD, so there is nothing to audit there
+  (CON-002).
+end note
+@enduml
+```
+
+| Criterion | How it is verified |
+|---|---|
+| Each of the five audited operations writes exactly one audit row | Perform each operation once, then read the database: exactly one audit row exists for it, in the same transaction as the write it audits. |
+| A clocking correction is the only audited write carrying a previous value and a free-text reason | Read the audit rows of all five operations: only the UC-004 row carries the previous value and the reason (FR-009, NFR-001). |
+| A write whose audit row fails does not land | Break the audit write for each of the five operations: the operation is refused and the audited entity is unchanged (UC-004 EX2, UC-006 EX2, UC-007 EX2, UC-008 EX3, UC-009 EX3, UC-011 EX3). |
+| Nothing about an employee is audited | Read the audit table: no row covers an employee field. Those fields are read-only from Active Directory, so there is nothing to audit there (NFR-001, CON-002). |
+| The trail is readable from the database with no portal screen | Read the audit table directly with a database client. No in-portal audit view screen exists — building one is out of scope. |
+
+No retention period is mandated and no external compliance regime applies: both are declared absent, and neither figure is invented.
+
 ## Performance
 The two thresholds of NFR-002 and the boundary at which each is measured:
 

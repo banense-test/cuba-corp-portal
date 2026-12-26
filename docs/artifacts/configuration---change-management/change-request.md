@@ -140,7 +140,7 @@ Every issue the tracker holds as a change request, with the labels it carries th
 | `Issue #15` | Self-audit: Code Reviewer broke a process invariant in Elaboration iteration 3 — `PR #1` and `PR #9` carry no terminal review decision | defect | minor | high | local | `cr:approved` | `assigned:code-reviewer` |
 | `Issue #12` | Record the inert stray path in `docs/BRANCHING_STRATEGY.md` §1 and §5 | defect | minor | low | local | `cr:approved` | `assigned:configuration-manager` |
 | `Issue #4` | Stray path whose directory name begins with a space cannot be removed from `main` | defect | minor | low | local | `cr:approved` | `assigned:integrator` |
-| `Issue #19` | The CI `test` job runs on `ubuntu-latest` to get the approved PostgreSQL 18 service | defect | minor | high | architectural | `cr:complete` | no executor — `architect:concurs`; the artifact correction is verified |
+| `Issue #19` | The CI `test` job runs on `ubuntu-latest` to get the approved PostgreSQL 18 service | defect | minor | high | architectural | `cr:complete` | `architect:concurs` — the artifact correction is verified |
 | `Issue #13` | `PR #1` targets the superseded workspace `iteration/E1`, so the rework would not reach the iteration-close pull request | defect | major | high | local | `cr:complete` | no executor — superseded by `PR #14` on `iteration/E3` |
 | `Issue #20` | Record: stray paths and two checkout-broken CI runs on `iteration/E3` while the `Issue #10` change was written | defect | minor | low | local | `cr:complete` | no executor — a record, no remedy asked |
 | `Issue #11` | Self-audit: a pull request was merged with review state NONE in Elaboration iteration 2 | defect | minor | high | local | `cr:complete` | no executor — honoured at the `PR #14` merge |
@@ -149,7 +149,7 @@ Every issue the tracker holds as a change request, with the labels it carries th
 
 `Issue #5` carries the `iteration-close` label: it is the integration outcome record of an iteration, not a change request, and it stands outside this register. `PR #17` is the open iteration-close pull request of Elaboration iteration 3; `PR #9` is the iteration-close pull request of Elaboration iteration 2, still open.
 
-Six change requests are open, each with one executor. No change request is deferred, rejected or parked for the Software Architect.
+Eight change requests are open, each with one executor. No change request is deferred, rejected or parked for the Software Architect.
 
 ### Register metrics
 

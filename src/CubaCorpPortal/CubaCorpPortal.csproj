@@ -8,4 +8,10 @@
     <AssemblyName>CubaCorpPortal</AssemblyName>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- COMP-001 Portal Web Surface. Every rule lives behind the interfaces this project
+         reaches; the web surface holds none (SAD Logical View). -->
+    <ProjectReference Include="..\CubaCorpPortal.Platform\CubaCorpPortal.Platform.csproj" />
+  </ItemGroup>
+
 </Project>

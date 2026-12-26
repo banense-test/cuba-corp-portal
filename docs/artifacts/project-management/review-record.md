@@ -1670,7 +1670,7 @@ package "Fail - 3" {
   class "Programming guidelines - project layout" as F1 <<Fail>> {
     result = one project per subsystem not built
     evidence = CubaCorpPortal.Platform + Compile Include
-    finding = Implementation Model#F1 Major, DEFERRED Issue #2
+    finding = Implementation Model#F1, DEFERRED under Issue #2
   }
   class "Design Model conformance - SCR-04 state" as F2 <<Fail>> {
     result = [Worker categories] opens no distinct state
@@ -1700,7 +1700,7 @@ package "Pass - 11" {
                EntryPointTests, PostgreSQL integration suites
   }
   class "Delivered element - the product runs it" as P5 <<Pass>> {
-    evidence = R003 press key on the clocking card, F8 resolved
+    evidence = R003 press key on the clocking card
   }
   class "SAD mechanism entry points" as P6 <<Pass>> {
     evidence = IPortalStore, IClockDay, IAuditedWrite,
@@ -1727,8 +1727,8 @@ package "Pass - 11" {
 
 note bottom
   14 checklist points: 11 Pass, 3 Fail.
-  Two Fail are Minor and hold no merge; the fourth Fail point is the
-  deferred layout finding under Issue #2.
+  Two Fail are Minor and hold no merge; the third carries
+  the [DEFERRED - requires Integrator, Issue #2] marker.
   Verdict: APPROVED.
 end note
 @enduml
@@ -1740,9 +1740,9 @@ end note
 | Traceability trailer in the PR | Pass | PR #14 body: `Implements: UC-001` |
 | Build-tree coverage of every changed file | Pass | 109 changed files, all under `src/` or `tests/`, no second manifest |
 | Programming guidelines — the version stack | Pass | Npgsql 11.0.0, System.DirectoryServices.Protocols 11.0.1, OpenIdConnect 10.0.16 (`docs/CONTRIBUTING.md` §4) |
-| Programming guidelines — project layout | Fail | one project per subsystem is not built; the divergence carries the `[DEFERRED — requires Integrator, Issue #2]` marker (Implementation Model#F1, resolved on the marker, not on the layout) |
+| Programming guidelines — project layout | Fail | the six projects of the SAD §Implementation View are not built; both csproj files carry the `[DEFERRED — requires Integrator, Issue #2]` marker — Implementation Model#F1 |
 | Dual coverage — black-box and white-box | Pass | service unit suites, `PageHandlerTests`, `EntryPointTests`, the four PostgreSQL integration suites; a replayed press, a blank reason, a cross-midnight pair and a directory outage each have their case |
-| Delivered element — the product runs what the tests cover | Pass | the press key of R003 is carried by the clocking card and reaches `IClockDay.PressAsync` (Implementation Model#F8 resolved) |
+| Delivered element — the product runs what the tests cover | Pass | the press key of R003 is carried by the clocking card and reaches `IClockDay.PressAsync` — Implementation Model#F8 |
 | SAD mechanism entry points | Pass | `IPortalStore`/`IPortalSession`, `IClockDay`, `IMonthReport`, `INewsFeed`, `INewsEditorial`, `IPersonLookup`, `ICategoryLink`, `IAuditedWrite`, `ISessionIdentity`, `ICorporateClock` |
 | Store-enforced invariants | Pass | `ux_clocking_press`, `ux_clocking_day_open`/`_complete` scoped to `source='Employee'`, `ux_news_featured`, `ck_worker_category`, `ck_news_state` |
 | No delete or update path on clocking or news | Pass | the schema and the absence of such SQL; `NoDeletePathTests` |
@@ -1751,4 +1751,4 @@ end note
 | FR-005 export contract | Pass | eight columns in order, the Madrid month boundary, empty-not-zero for a missing clock-out, `HoursWorked` from the recorded instants, `Corrected = Y` where HR touched the day |
 | Declared scope not cut or deferred | Pass | the browser-held five-minute clocking retry is built, not deferred |
 
-**What this lens leaves for the next turn.** The two Minor findings (`#F11`, `#F13`) and the two observations (`#F10` for the Integrator and the Tester via Issue #10, `#F12` for the Implementer and the Deployment Manager) are the owner's work; none holds the merge of PR #14. No Critical finding of this lens is open, so nothing escalates to the stakeholder through it. The five architecture measures are not taken here: the SAD §Implementation View layout the SAD fixes is still unbuilt, and the PostgreSQL integration cases the PR adds still skip in CI until Issue #10 lands — so the measures R003, R005 and R004 rest on code that is merged but not yet measured in the pipeline.
+**What this lens leaves for the next turn.** The two Minor findings (`#F11`, `#F13`) and the two observations (`#F10` for the Integrator and the Tester via Issue #10, `#F12` for the Implementer and the Deployment Manager) are the owner's work; none holds the merge of PR #14. No Critical finding of this lens is open, so nothing escalates to the stakeholder through it. The five architecture measures are not taken here: the SAD §Implementation View layout is still unbuilt, and the PostgreSQL integration cases the PR adds still skip in CI until Issue #10 lands — so the measures R003, R005 and R004 rest on code that is merged but not yet measured in the pipeline.

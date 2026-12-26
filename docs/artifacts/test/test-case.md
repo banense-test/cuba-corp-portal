@@ -1255,7 +1255,6 @@ No test data holds private personal information: the seeded directory carries th
 | The end-to-end timings | Chrome and Edge on the corporate network | TC-026, TC-051, TC-055 | NFR-002 is measured as the employee experiences it, including the clocking page's script; a server-side stopwatch is the engineering target, not the check |
 
 ## Traceability
-
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | TC-001 | UC-001 | Tests | — |
@@ -1313,3 +1312,5 @@ No test data holds private personal information: the seeded directory carries th
 | TC-053 | NFR-004 | Tests | — |
 | TC-054 | NFR-003 | Tests | — |
 | TC-055 | CON-015 | Tests | — |
+| TC-056 | UC-003 | Tests | — |
+| TC-057 | UC-002, CON-011 | Tests | — |

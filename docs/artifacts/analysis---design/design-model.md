@@ -4,10 +4,140 @@
 - Milestone Target: end of Elaboration — not yet achieved
 
 ## Design Overview
+The design model of the Cuba Corp Portal at Elaboration 1. It refines the nine elements the Software Architecture Document baselined into 19 analysis classes and 39 design classes, states ten subsystem-boundary interface contracts with their preconditions and postconditions, and realizes all eleven declared use cases as object collaborations. Where this model and the Software Architecture Document disagree, the architecture holds and this model is defective.
 
-The design model of the Cuba Corp Portal for Elaboration 1. It refines the nine elements the Software Architecture Document baselined into 19 analysis classes and 39 design classes, states ten subsystem-boundary interface contracts with their preconditions and postconditions, and realizes the eleven declared use cases as object collaborations. Where this model and the Software Architecture Document disagree, the architecture holds and this model is defective.
+The Design Model is co-authored: the Domain Model, the Use-Case Realizations, the Design Packages and Classes, the Interface Contracts and the Traceability table are the Designer's. The Boundary Classes and Navigation Map is the User Interface Designer's and is referenced here, not restated. The Persistent Data Classes section is the Database Designer's and the Capsules section the Capsule Designer's; neither is written here.
 
-Detailed content follows below.
+### The design decisions this model fixes
+
+Each decision is one the architecture left to the design level — the class and interface that hold it, and the risk or constraint it confronts.
+
+```plantuml
+@startuml
+title Design Overview - the decisions this Design Model fixes, the class and interface that hold each, and the risk it confronts
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Decisions the design fixes at Elaboration 1" {
+
+  class "D1 - a clocking row is appended, never rewritten\nCON-010, CON-006" as D1 <<decision>> {
+    held by = CLS-019 ClockingService, CLS-020 ClockingDay, CLS-021 ClockingRecord
+    contract = INT-001 IClockDay
+    no update, no delete operation exists on ClockingRecord
+  }
+
+  class "D2 - a replayed press records one row\nR003, UC-001 A1" as D2 <<decision>> {
+    held by = CLS-022 PressKey, CLS-021 ClockingRecord
+    contract = INT-001, INT-009 IPortalStore
+    unique key (AdUserId, WorkDate, PressId); a repeat returns the stored row
+  }
+
+  class "D3 - the audited write and its audit row commit together\nNFR-001, R005" as D3 <<decision>> {
+    held by = CLS-035 AuditedWriteService, CLS-034 AuditEntry
+    contract = INT-007 IAuditedWrite
+    the only way an audit row is written; runs in the caller's open transaction
+  }
+
+  class "D4 - the export assembles rows in the FR-005 order\nFR-005, R004, CON-004" as D4 <<decision>> {
+    held by = CLS-023 MonthReportService, CLS-024 MonthReport, CLS-025 ReportRow
+    contract = INT-002 IMonthReport
+    empty not zero; the month boundary comes from INT-010 ICorporateClock
+  }
+
+  class "D5 - the directory is read live and never stored\nCON-002, R001, R006" as D5 <<decision>> {
+    held by = CLS-026 DirectoryQueryService, CLS-031 LdapPersonDirectory, CLS-027 DirectoryEntry
+    contract = INT-005 IPersonLookup
+    one projected, paged query per search; no cache, no write path
+  }
+
+  class "D6 - the portal stores two columns about a person\nCON-016, CON-014, CON-001, CON-009" as D6 <<decision>> {
+    held by = CLS-028 CategoryLinkStore, CLS-029 WorkerCategory
+    contract = INT-006 ICategoryLink
+    AD user id to category; absent is a valid state; decides no access
+  }
+
+  class "D7 - two authorization levels, resolved at sign-in\nCON-011, CON-003" as D7 <<decision>> {
+    held by = CLS-030 SessionIdentityProvider, CLS-033 SessionIdentity
+    contract = INT-008 ISessionIdentity
+    isHr from AD group membership; never from a request parameter
+  }
+
+  class "D8 - the invariants live in the store, not in the caller\nCON-006, CON-013, R003" as D8 <<decision>> {
+    held by = CLS-039 PortalDataStore
+    contract = INT-009 IPortalStore
+    unique keys and a partial unique index; a violation is a refused request
+  }
+}
+
+D1 --> D2 : the append path makes a replay harmless
+D2 --> D8 : the key is the store's
+D3 --> D8 : one transaction
+D4 --> D8 : one read of the month
+D5 --> D6 : one subsystem owns the boundary around a person
+D7 --> D1 : the actor of every audited write
+D6 --> D3 : every write co-writes its audit row
+D8 --> D3 : the transaction that holds both rows
+
+note bottom of D5
+  D5 and D6 are one subsystem (COMP-005) by decision of the architecture:
+  splitting the live LDAP read from the link would put the two-column
+  table on the far side of a boundary from the AD user id it keys on.
+end note
+
+note bottom of D8
+  The application holds no lock, no singleton and no scheduled repair.
+  A race produces a refused request, never a corrupted record.
+end note
+@enduml
+```
+
+### Patterns the design uses, and where each one stops
+
+Each entry names the pattern and the class where its application stops, so the Implementer adds no second instance of it.
+
+| Pattern | Applied to | Where it stops |
+|---|---|---|
+| Repository | `IClockingDayStore`, `INewsStore`, `IAuditStore`, `ICategoryLinkStore` behind `CLS-019`, `CLS-036`, `CLS-035`, `CLS-028` | One repository per stored record; no generic repository, no unit-of-work object beyond `IPortalStore`, no lazy loading |
+| Adapter / port | `IPersonDirectory` with `CLS-031 LdapPersonDirectory` as the only adapter over LDAP | The port exposes reads only; no write operation exists on it (CON-002) |
+| Gateway, not decorator | `CLS-035 AuditedWriteService` — the single append path for audit rows | No interceptor, no decorator, no trigger, no queue (R005) |
+| Value object | `CLS-022 PressKey`, `CLS-025 ReportRow`, `CLS-027 DirectoryEntry`, `CLS-033 SessionIdentity`, `CLS-034 AuditEntry` | Identity by value; no setters; no behaviour beyond the row they describe |
+| Enumeration type | `CLS-029 WorkerCategory`, `NewsCategory`, `DayState`, `ClockingSource`, `NewsState` | A closed type mirrored by a store constraint — not a lookup table, not configuration (CON-001) |
+| Strategy — not used | The export row format, the day-state derivation | Each has exactly one implementation fixed by FR-005 and CON-006. A strategy interface with one subclass buys nothing; the class is the seam |
+| Observer — not used | News publication, clocking, category change | No notification, no push, no event bus exists in scope. An event would add a failure mode NFR-003 does not ask for |
+| State — not used | `CLS-020 ClockingDay`, `CLS-038 NewsItem` | The state is a derived property of the appended records and of the `State` field, not a polymorphic behaviour. A State pattern would duplicate what the store already holds |
+
+### Non-functional requirements at the class level
+
+Where each quantified requirement lands in this design, and the class that changes if a revised figure arrives.
+
+| Requirement | The design holds it by | The class that changes if the figure moves |
+|---|---|---|
+| NFR-002 — clocking responds under 1 s | `INT-001` `status` and `press` are one read and one insert in one transaction (`CLS-019`, `CLS-039`); no LDAP hop on the press path — `sAMAccountName` is already on `CLS-033` (CON-008) | `CLS-019` transaction scope |
+| NFR-002 — page load under 3 s | `INT-005` `search` is one projected, paged LDAP query; `INT-006` `forUserIds` is one store query for the whole result set; `CLS-031` holds no cache | `CLS-031` projection and paging; `CLS-026` join |
+| NFR-002 — the export inside the budget | `INT-002` `exportCsv` resolves names in one `resolveNames` call and reads the month in one `IClockingDayStore.loadMonth` call — no per-row or per-day lookup | `CLS-023` query count |
+| NFR-003 — Monday–Friday 07:00–19:00 | No class of this model owns a timer, a queue, a background worker or a lock; nothing the availability window would have to keep running | not a class — an absence |
+| NFR-001 — audit trail | `INT-007` `append` runs inside the caller's open transaction; `CLS-035` is the only writer of `CLS-034`; no audit read class is designed, because no in-portal audit screen exists | `CLS-034` fields |
+| NFR-004 — PostgreSQL 18 | Explicit parameterised SQL through `CLS-039` only; the invariants are indexes in the store, so no class checks before writing | `CLS-039` is the only reference to Npgsql |
+| CON-011 — two authorization levels | `INT-008` `current()` returns `isHr` resolved once at sign-in; the controller checks it on every HR operation, the sidebar only hides the entry | `CLS-033`, the controller guard |
+| CON-005 — `net10.0` on the Windows Server estate | Signatures use `net10.0` types (`DateOnly`, `YearMonth`, `DateTimeOffset`); the packages are the Software Architecture Document's version table and none is added here | the `net10.0` type choices in every signature |
+
+### Testability entry points
+
+Where a test reaches each class without going through a screen, and what state it can observe. The Implementer injects every dependency named here rather than constructing it.
+
+| Class | Injected dependencies | Observable state a test asserts on |
+|---|---|---|
+| CLS-019 ClockingService | `IClockingDayStore`, `IAuditedWrite`, `ICorporateClock` | The `ClockingDayStatus` returned; the rows in `ClockingRecord` after a press and after a replay (R003) |
+| CLS-023 MonthReportService | `IClockingDayStore`, `ICategoryLink`, `IPersonLookup`, `ICorporateClock` | The `MonthReport.Rows` and the exact `exportCsv` text — the eight columns, the empty cells, the `Corrected` column (R004) |
+| CLS-026 DirectoryQueryService | `IPersonDirectory`, `ICategoryLink` | The `DirectoryEntry` list, including an attribute held empty by AD (R001) and the category filter |
+| CLS-028 CategoryLinkStore | `ICategoryLinkStore`, `IAuditedWrite`, `ICorporateClock` | The link row (two columns) and the audit row written with it; a cleared link leaves no row |
+| CLS-035 AuditedWriteService | `IAuditStore`, an open `IPortalStore` transaction | The `AuditEntry` row; and that a failure rolls the caller's write back (R005) |
+| CLS-030 SessionIdentityProvider | the OIDC claim set | `SessionIdentity.AdUserId`, `sAMAccountName`, `IsHr` (CON-008, CON-011) |
+| CLS-032 CorporateClock | the injected time source | `todayInMadrid()` and `monthBoundary()` at the Europe/Madrid boundary (CON-004) |
+| CLS-037 NewsEditorialService | `INewsStore`, `IAuditedWrite`, `ICorporateClock` | The `NewsItem.State`, `IsFeatured` and the audit row per operation (CON-012, CON-013) |
+| CLS-039 PortalDataStore | the connection | That a duplicate press key is refused, that a second featured row is refused, and that a failed audit row rolls a write back |
 
 ## Domain Model
 

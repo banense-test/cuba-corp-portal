@@ -83,15 +83,17 @@ end note
 No use case is delivered to an employee in this iteration: Elaboration produces the architecture baseline, the design and the executable architecture, not a released slice of the portal.
 
 ## Adherence to Plan
+Variance is what the plan committed against what the iteration delivered. Five variances are recorded, each with its root cause and the adjustment it forces in Elaboration 2.
 
-Variance is what the plan committed against what the iteration delivered. Two variances are recorded, each with its root cause and the adjustment it forces in Elaboration 1.
-
-| # | What the plan committed | What the iteration delivered | Root cause | Status |
+| # | What the plan committed | What the iteration delivered | Root cause | Adjustment for Elaboration 2 |
 |---|---|---|---|---|
-| V1 | Work item 6: "Test Evaluation Summary — only once there is something to record … Nothing to record in Inception: no test has run. Not written this iteration, and no exit criterion names it." Exit criterion E8 asserted the artifact would be absent. | The Test Evaluation Summary exists (20797 characters): the Evaluation Mission for Inception 1, a testability verdict per declared requirement, the risk-to-test binding for R001, R003, R004, R005, R006, the test infrastructure and the defect route. No test executed, and the artifact says so. | The stage reads "Test Evaluation Summary (only once there is something to record)". The Test Manager judged the Evaluation Mission — testability, the risk-to-test binding, the infrastructure — to be something to record in an iteration that runs no test. | Recorded; E8 not met as written (see Results Relative to Evaluation Criteria) |
-| V2 | Exit criteria E2, E6, E7 carried a status column fixed at the moment the plan was written (E2 "Pending — the Software Architect's stage is still to run"; E6 "Partly evidenced"; E7 "Pending"). | All three are evidenced at the close: the SAD exists, the Development Case registers every tool reference with its owner, and this assessment is written. | The plan's status column is a plan-time snapshot by construction; the record of outcome is this assessment. | Resolved by this record; no plan change required |
+| V1 | Work items 9, 11 and 12: the executable architecture in the SCM, the Architecture Baseline Gate verdict on the iteration-close PR, the architecture build green on the integration line and the baseline tagged | PR #1 exists on its branch under change request (Issue #6) and carries four Major findings of the Code Reviewer lens (`Implementation Model#F1` – `#F4`); the iteration-close PR `iteration/E1 → main` was refused (Issue #5); `iteration/E1` carries no commit ahead of `main` and no baseline is tagged. The build of this project is green on `main` (run 51941776330, commit `db667416066f23d71161a748e0a7b2cebdc4865b`) against a host that serves no declared function | The PR registers no OIDC authentication handler, so no request is served at all (`Implementation Model#F4`); only two projects exist where the Software Architecture Document's Implementation View fixes six (`#F1`); no route reaches the correction, own-month, export or editorial operations (`#F3`); and the store and the entry points carry no test (`#F2`) | Elaboration 2 opens with the rework: the Implementer wires the OIDC client CON-003 already provides and exposes the entry points the Design Model names (Issue #6), the Integrator makes the solution sync idempotent (Issue #2), then the Architecture Baseline Gate runs on the new iteration-close PR |
+| V2 | Work items 14, 15, 16: one test case per measure, each measure executed against the executable architecture with its result recorded | Test Cases bound to all five measures, and no result: every measure is recorded not taken in the Test Evaluation Summary, with the finding that blocks it named | A measure needs a running product to run against. With no OIDC handler and no entry point reaching any mechanism, no measure had a subject (`Implementation Model#F2`, `#F3`, `#F4`) | Elaboration 2 takes the five measures in the confrontation order — R003 → R006, R001 → R004 → R005 — once the rework is merged. No clocking write, directory read, export or audited write is implemented ahead of the measure that confirms its decision |
+| V3 | Exit criterion E9: every finding recorded at the LCO milestone closed by the lens that raised it | `Software Architecture Document#F1` and `Test Evaluation Summary#F1` are corrected in the artifacts' content — the Use-Case Model now assesses UC-001, UC-003 and UC-010 at Volatility High and the partition rests on those three, and the Test Evaluation Summary no longer carries a test-effort percentage — and both findings are open: no resolution is recorded against either | Correction is the owner's act and closure is the lens's; the iteration corrected the defect and the Reviewer lens had no round in which to close it | Elaboration 2's review closes both findings by the Reviewer lens. Meanwhile both Major findings still hold the LCA |
+| V4 | The Spend and forecast section: Elaboration forecast `[ASSUMPTION — requires validation]` — "not below the Inception actual of 23,546,362 tokens", agent elapsed time "not below 1.1 h" | Measured at this close: 64,100,372 tokens and 3:22:40.6582481 of agent time against the Inception actual of 23,546,362 tokens and 1.1 h. The artifact surface grew from 180,018 to 707,677 characters; the Design Model alone is 160,809 | The forecast was a floor, and the real figure is 2.7 times that floor. Cost scales with the live artifact surface and the number of times it is re-read, not with the volume emitted: 18 working roles read and re-read 13 artifacts, four of them over 70,000 characters | The Elaboration forecast is replaced by the measured actual. No token budget is declared, so no box exists and no scope is cut or deferred to fit one. The Construction forecast is built from this actual, and no per-iteration velocity is derived from a phase figure |
+| V5 | Work item 18: the Deployment Manager's Deployment Topology placing the application and the database inside the corporate network and deploying no Keycloak | The topology is delivered as the Deployment View of the Software Architecture Document — the plan's own "Produces" column for that work item — and the Deployment Model trigger is recorded not fired | No variance of substance: the work item is named for the section it writes | None. Recorded so the next iteration reads the Deployment View as this stage's output |
 
-No variance in scope: 11 declared FRs, 16 constraints, 4 NFR thresholds and 3 business goals are all carried, and no element outside the declared scope appears in any artifact. No declared scope was cut or deferred. No change request exists in the ledger, so no scope question was decided by change this iteration.
+No variance in scope: eleven declared FRs, sixteen constraints, four NFR thresholds and three business goals are carried, and no element outside the declared scope appears in any artifact. No declared scope was cut or deferred. No change request was rejected or deferred: the three in the ledger (Issue #6, Issue #2, Issue #4) are open, each with an owner named.
 
 ### Measurement taken this iteration
 
@@ -99,43 +101,46 @@ Both currencies are reported apart and never summed: agent work in tokens and el
 
 ```plantuml
 @startuml
-title Measurement with purpose - Inception iteration 1: each figure, the goal it answers, the decision it enables
+title Measurement with purpose - Elaboration iteration 1: each figure, the goal it answers, the decision it enables
 
 hide empty members
 skinparam classAttributeIconSize 0
 
 package "Measurements taken this iteration" {
-  class "Token spend\n14656935 tokens" as M_SPEND <<measure>>
-  class "Agent elapsed time\n0:36:46.6272655" as M_AGENT <<measure>>
-  class "Human queue time\n0:00:00 - approval gate not yet reached" as M_QUEUE <<measure>>
-  class "Agent invocations 13\nuser interactions 13" as M_INV <<measure>>
-  class "Artifacts delivered 8\n180018 characters, measured sizes" as M_ART <<measure>>
+  class "Token spend\n64100372 tokens" as M_SPEND <<measure>>
+  class "Agent elapsed time\n3:22:40.6582481" as M_AGENT <<measure>>
+  class "Human queue time\n0:00:00 - LCA gate not yet reached" as M_QUEUE <<measure>>
+  class "Agent invocations 26\nuser interactions 23" as M_INV <<measure>>
+  class "Artifacts 13\n707677 characters, measured sizes" as M_ART <<measure>>
 }
 
 package "The goal each figure answers" {
-  class "Forecast Elaboration 1 spend\nfrom the first measured actual" as G1 <<goal>>
-  class "Bound the human gate\nas R007, never estimate it" as G2 <<goal>>
-  class "Judge whether the run stayed inside\nthe process the Development Case tailors" as G3 <<goal>>
-  class "Judge whether the live artifact surface\nstays worth the cost of being re-read" as G4 <<goal>>
+  class "Forecast Elaboration 2 spend from\nthe measured actual of a closed phase" as G1 <<goal>>
+  class "Decide whether the remedy for a\nslipped milestone is clock bought\nwith agent parallelism" as G2 <<goal>>
+  class "Bound the human gate\nas R007, never estimate it" as G3 <<goal>>
+  class "Judge whether the iteration ran\non the process the Development\nCase tailors" as G4 <<goal>>
+  class "Judge whether the live artifact\nsurface stays worth the cost of\nbeing re-read every phase" as G5 <<goal>>
 }
 
 package "The decision it enables" {
-  class "No forecast was written before\nthis phase closed. From here the\nmeasured actual replaces any\nassumed share" as D1 <<decision>>
-  class "R007 stays Moderate at the\n14-day ceiling; gate queue time\nis measured when reached" as D2 <<decision>>
-  class "Elaboration 1 opens in the\ndiscipline order the process\nruns, roles as the Development\nCase tailors them" as D3 <<decision>>
-  class "Eight artifacts is the surface\nElaboration re-reads each iteration\n- noted, no threshold from one iteration" as D4 <<decision>>
+  class "No token budget declared - no box,\nno cut, no deferred scope. The\nElaboration forecast is replaced by\nthe measured actual and no\nper-iteration velocity is quoted" as D1 <<decision>>
+  class "R008's contingency is a further\nElaboration iteration, never more\nagents in parallel" as D2 <<decision>>
+  class "R007 stays Moderate at the\n14-day ceiling; the LCA queue time\nis measured when the gate is reached" as D3 <<decision>>
+  class "All 18 working roles took their\nstage; no stage was re-run. The\nvariance came from one work item's\noutput, not from process deviation" as D4 <<decision>>
+  class "The surface grew from 180018 to\n707677 characters in one phase - the\nDesign Model alone 160809. Recorded,\nno threshold from one iteration;\nthe Process Engineer reviews it" as D5 <<decision>>
 }
 
 M_SPEND --> G1
 M_AGENT --> G1
 G1 --> D1
-M_QUEUE --> G2
+M_AGENT --> G2
 G2 --> D2
-M_INV --> G3
-M_ART --> G3
+M_QUEUE --> G3
 G3 --> D3
-M_ART --> G4
+M_INV --> G4
 G4 --> D4
+M_ART --> G5
+G5 --> D5
 
 note bottom of M_QUEUE
   Waiting is not working. Human queue time is reported apart from
@@ -145,19 +150,19 @@ end note
 
 note bottom of M_SPEND
   No token budget is declared for this project: this is a measured
-  actual of a phase, not a ceiling. Nothing is cut or deferred to fit it.
-  No velocity figure is derived from it.
+  actual, not a ceiling. Nothing is cut or deferred to fit it.
 end note
 @enduml
 ```
 
 | Metric | Primitive measure | Goal — the decision it enables |
 |---|---|---|
-| Spend of the phase | 14656935 tokens | Forecast Elaboration 1 from the first measured actual of a closed phase. No forecast existed before this phase closed, and none is invented. |
-| Agent elapsed time | 0:36:46.6272655 | Compare the clock the sequential discipline order costs against the tokens it spends when placing work in parallel later. |
-| Human queue time at the gate | 0:00:00; the end-of-iteration approval gate is excluded and not measured | Bound the human gate as R007 at the 14-day ceiling. This is queue time, not work; it is never added to agent time. |
-| Agent invocations, user interactions | 13 and 13 | Judge whether the iteration ran on the process the Development Case tailors — one turn per role stage, no stage reworked. |
-| Artifacts and their surface | 8 artifacts, 180018 characters; the SAD alone 45019, the Development Case 24061, the Iteration Plan 21790 | Judge whether the live artifact surface stays worth the cost of being re-read every phase (DC §8.1). Eight artifacts is the surface Elaboration re-reads; one iteration sets no threshold. |
+| Spend of the iteration | 64,100,372 tokens (Inception: 23,546,362) | Replace the Elaboration forecast with the measured actual and build the Construction forecast on it. No token budget is declared, so the figure is a measurement and not a ceiling |
+| Agent elapsed time | 3:22:40.6582481 (Inception: 1.1 h) | Judge what the sequential discipline order costs in clock against the tokens it spends, and reject agent parallelism as the remedy for a slipped milestone (R008) |
+| Human queue time at the gate | 0:00:00; the end-of-iteration approval gate is excluded and not measured | Bound the human gate as R007 at the 14-day ceiling. Queue time is waiting, not work, and is never added to agent time |
+| Agent invocations, user interactions | 26 and 23 | Judge whether the iteration ran on the process the Development Case tailors — one turn per role stage, no stage re-worked. It did: the variance is in one work item's output, not in the sequence |
+| Artifacts and their surface | 13 artifacts, 707,677 characters; Design Model 160,809, Test Case 92,504, Review Record 97,423, Software Architecture Document 69,959, Use-Case Model 75,547 | Judge whether the live artifact surface stays worth the cost of being re-read every phase (DC §8.1). One iteration sets no threshold: the Process Engineer reviews the tailoring against the trend |
+| Measures taken against measures bound | 0 of 5 | Decide that the five risks stay open at the score they held and that R008 is raised. A measure not taken is not a measure passed |
 
 No token budget is declared for this project. No figure above is a ceiling, and no declared scope was cut or deferred against one.
 

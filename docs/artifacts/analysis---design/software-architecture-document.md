@@ -1,8 +1,7 @@
 ## Document Control
-
-- Phase: Inception
+- Phase: Elaboration
 - Status: Draft
-- Milestone Target: LCO (end of Inception) — not yet achieved
+- Milestone Target: Lifecycle Architecture (end of Elaboration) — not yet achieved
 
 ## Architectural Representation
 

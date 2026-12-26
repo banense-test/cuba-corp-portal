@@ -342,35 +342,5 @@ Elaboration 2 carries the five architecture measures against the use cases that 
 Declared scope coverage: FR-001 – FR-011 all realized by a use case, 1:1, with no use case outside the declared scope and no cross-cutting mechanism (authentication, the offline retry, auditing) turned into a use case. No declared requirement is cut or deferred: the measures are taken against the declared behaviour as declared.
 
 ## Evaluation Criteria
-### Declared acceptance criteria — the AC-NNN layer
 
-No `AC-NNN` acceptance criterion is declared in this work order, so this layer is empty: no criterion is invented here.
-
-### LCA readiness assessment — Project Manager
-
-| Question the milestone asks | Answer | Basis |
-|---|---|---|
-| Is the architecture baselined? | Yes, on the documents | The Software Architecture Document carries nine components, the architecture decisions and the views; the Design Model carries nineteen analysis classes and thirty-nine design classes the nine become, ten interface contracts and four stored records. |
-| Is the architecture proven? | No | No measure is recorded taken in the Test Evaluation Summary of Elaboration 1. The five architecture measures are this iteration's Test (Medium) stretch: a risk is retired by a recorded measure, not by a decision that names the mechanism. |
-| Are the significant risks confronted and retired? | Confronted at design level; none retired | The Design Model fixes a decision and a store constraint against each cause. The Risk List carries every one of them still open with the stage that takes its measure, and R008, whose cause the rework named above removes. |
-| Is Construction viable? | Not yet answerable | Construction is viable when the LCA certifies the architecture proven. The architecture baseline and the design are in place; the rework and the recorded measures decide the rest. |
-| Is anything blocking? | Yes — Issue #6 (`severity:blocker`, `priority:critical`, no entry point of the running product serves a declared function: `Implementation Model#F3`, `#F4`), with `Issue #2` on the solution sync, which refuses the six-project layout. Neither is a stakeholder gate: CON-003 keeps the OIDC client credentials with the development team and the AD read is read-only (CON-002), so the blocker is the team's own rework and its remedy is another iteration | The issue tracker; Test Case — the smoke gate records Fail with the 55 cases Blocked and names Issue #6; Test Evaluation Summary — the Evaluation Mission is not met |
-| Is the milestone achieved? | Not yet | LCA is the milestone of the end of Elaboration. The milestone is not achieved and is not marked as such here; this iteration produces the evidence the review that decides it reads. |
-
-### This iteration's exit criteria
-
-Each criterion names where it is evidenced and the check that decides it. No column states the status of another role's artifact: that is the registry's to hold and the milestone review's to inspect. A criterion that rests on a measure closes on a recorded result and on nothing else — never on a design decision, a bound Test Case or a green build.
-
-| # | Exit criterion | Where it is evidenced | How it is judged |
-|---|---|---|---|
-| E1 | The solution sync the CI generates accepts the six-project layout the Software Architecture Document's Implementation View fixes | `.github/workflows/ci.yml`; the architecture build; Change Request — Issue #2 | A project already in the solution is skipped, a refusal is tolerated only when the project is present afterwards, and the job fails when it is still absent |
-| E2 | The executable architecture serves a declared function: a request is served through the OIDC client CON-003 provides, and an entry point reaches each mechanism a measure needs | Implementation Model in the SCM; the Code Reviewer's review; the Architecture Baseline Gate verdict | Every route the Design Model names reaches its controller; the HR level and the employee level are resolved from the session; no route throws for want of an authenticated session |
-| E3 | The project layout under `src/` and `tests/` is the one the Software Architecture Document's Implementation View fixes, referenced by `ProjectReference` between the projects | Implementation Model in the SCM | Six projects under `src/`, one data-access client referenced by `CubaCorpPortal.Platform` alone, and no type compiled into two assemblies |
-| E4 | The store, the entry points and the corporate clock carry tests of their own against PostgreSQL 18 | Implementation Model in the SCM; Test Case | A replayed press yields one row (R003), an audit row that cannot be written rolls the subject write back (R005), the HR guard and the unauthenticated refusal are exercised, and `CorporateClock.TodayInMadrid` is tested |
-| E5 | Each of the five architecture measures is taken and its result recorded: the replayed press (R003), the audited write and its rollback (R005), the export contract and the month boundary (R004), the directory page load end to end against NFR-002's 3 s (R006), and the live LDAP read across the three offices (R001) | Test Case; Test Evaluation Summary | A recorded result per measure, against a product path that serves it. A measure not taken is not a measure passed |
-| E6 | The Risk List is re-scored on the recorded measure and on nothing else, with R008 re-scored on what the iteration proved | Risk List — Risk score movement | A risk moves only where its measure is recorded; no risk is retired without the measure that retired it |
-| E7 | The architecture baseline is certified: the Architecture Baseline Gate verdict on the iteration-close PR, and the baseline tagged | Software Architecture Document; the Architecture Baseline Gate; the iteration-close PR; `docs/BRANCHING_STRATEGY.md` | The gate verdict exists; the build is green on the integration line; the baseline tag is written per the scheme |
-| E8 | The findings of the Elaboration 1 LCA review are corrected in the artifact each names, and closed by the lens that recorded it | Review Record — Findings, Resolutions and Actions | The Design Model's declared `Realizes` rows are in the trace tree; the High-risk count is cited from the Risk List and not restated; the Test Evaluation Summary lists Issue #6 and cites the current CI run; the Use-Case Model's SCR-02 row names UC-003; the Development Case's Risk profile row cites the Risk List |
-| E9 | No optional artifact is produced whose trigger is recorded NOT FIRED, and the Development Case's exit checkpoint holds | Development Case — Optional Artifact Triggers, Guidelines and Procedures | `get_optional_artifact_triggers` reports all six not fired; each discipline of the phase ran its stages at the canonical intensity |
-| E10 | The iteration closes with its own record, written before the milestone review reads it | Iteration Assessment | Written after the Integrator merges the iteration-close PR and tags its baseline |
 

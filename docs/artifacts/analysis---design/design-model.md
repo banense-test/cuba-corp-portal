@@ -730,11 +730,11 @@ end note
 
 ### State machine — CLS-020 ClockingDay
 
-The lifecycle of a clocking day, the only design class of the three High use cases with more than two states. Every transition is one the realizations above perform.
+The lifecycle of a clocking day, the only design class of the three High use cases with more than two states. Every transition is one the realizations above perform. The state set is the `DayState` enumeration the class carries — **None, Open, Complete** — and nothing else: a correction by HR appends a record and sets the `IsCorrected` flag, which the `Corrected` column of the FR-005 export reads. `IsCorrected` is a flag on the day, not a fourth `DayState` value.
 
 ```plantuml
 @startuml
-title State machine - CLS-020 ClockingDay, the state a clocking day can hold (CON-006, CON-010)
+title State machine - CLS-020 ClockingDay: three DayState values, a corrected day is a Complete or Open day carrying IsCorrected = true
 
 hide empty description
 skinparam state {
@@ -747,25 +747,31 @@ skinparam state {
 state "None\nno clocking today" as None
 state "Open\na clock-in recorded, no clock-out" as Open
 state "Complete\na pair recorded" as Complete
-state "Corrected\nHR appended a record for the day" as Corrected
 
 None : button = [Clock In]
+None : IsCorrected = false
 None --> Open : press(adUserId, pressId)\n/ append a ClockingRecord, clockInUtc = server UTC\n[no record holds this press key]
+None --> Open : correct(..., reason, actor) [a clock-in only]\n/ append source = HrCorrection, IsCorrected := true\n/ its AuditRecord appended in the same transaction
+None --> Complete : correct(..., reason, actor) [both times]\n/ append source = HrCorrection, IsCorrected := true\n/ its AuditRecord appended in the same transaction
 
 Open : button = [Clock Out]
 Open : ClockOut and HoursWorked export EMPTY (FR-005)
 Open --> Complete : press(adUserId, pressId)\n/ append the clock-out record\n[same calendar date - a pair never crosses midnight]
-
+Open --> Complete : correct(..., reason, actor) [clock-out inserted]\n/ append source = HrCorrection, IsCorrected := true
 Open --> Open : press(adUserId, replayed pressId)\n/ no second record - the stored one is returned (R003)
+Open --> Open : correct(..., reason, actor) [clock-in corrected]\n/ append source = HrCorrection, IsCorrected := true
 
 Complete : no clocking button (CON-006)
 Complete --> Complete : press(adUserId, pressId)\n/ refused - at most one pair per employee per date
+Complete --> Complete : correct(..., reason, actor)\n/ append source = HrCorrection, IsCorrected := true\n/ the earlier record is never overwritten (CON-010)
 
-None --> Corrected : correct(..., reason, actor)\n[actor.isHr, reason given, day shape valid]\n/ append a ClockingRecord, source = HrCorrection\n/ append its AuditRecord in the same transaction
-Open --> Corrected : correct(..., reason, actor)\n[actor.isHr, reason given, day shape valid]\n/ append the closing record + its AuditRecord
-Corrected --> Corrected : correct(..., reason, actor)\n[actor.isHr, reason given, day shape valid]\n/ append - the earlier record is never overwritten (CON-010)
-Corrected : Corrected = Y in the monthly export (FR-005)
-Corrected : button = [Clock In] / [Clock Out] per the effective record
+note right of Complete
+  CORRECTION IS A FLAG, NOT A FOURTH STATE.
+  DayState holds three values - None, Open, Complete.
+  A day HR corrected or inserted a clocking on keeps
+  its DayState and carries IsCorrected = true; that
+  flag is what FR-005's Corrected = Y column reads.
+end note
 
 note right of Open
   OPEN AT MIDNIGHT: the pair never crosses the date
@@ -774,7 +780,7 @@ note right of Open
   No transition crosses midnight.
 end note
 
-note bottom of Corrected
+note bottom of Complete
   There is no transition back from a corrected day: a
   correction appends, it never removes. No delete and no
   undo transition exists (CON-010).

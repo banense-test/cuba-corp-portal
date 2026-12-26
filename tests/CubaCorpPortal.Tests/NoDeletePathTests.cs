@@ -1,4 +1,5 @@
 using Xunit;
+using IODirectory = System.IO.Directory;
 
 namespace CubaCorpPortal.Tests;
 
@@ -9,11 +10,12 @@ namespace CubaCorpPortal.Tests;
 /// </summary>
 public class NoDeletePathTests
 {
-    private static string Repo() 
+    private static string Repo()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "CubaCorpPortal.slnx"))
-                                        && !File.Exists(Path.Combine(directory.FullName, "CubaCorpPortal.sln")))
+        while (directory is not null
+               && !File.Exists(Path.Combine(directory.FullName, "CubaCorpPortal.slnx"))
+               && !File.Exists(Path.Combine(directory.FullName, "CubaCorpPortal.sln")))
         {
             directory = directory.Parent;
         }
@@ -23,11 +25,11 @@ public class NoDeletePathTests
     }
 
     private static IEnumerable<FileInfo> Sources(string folder)
-        => Directory.Exists(folder)
-            ? Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
-                       .Select(path => new FileInfo(path))
-                       .Where(file => !file.FullName.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                                      && !file.FullName.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+        => IODirectory.Exists(folder)
+            ? IODirectory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
+                         .Select(path => new FileInfo(path))
+                         .Where(file => !file.FullName.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+                                        && !file.FullName.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             : Enumerable.Empty<FileInfo>();
 
     [Fact]

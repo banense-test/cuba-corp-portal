@@ -967,7 +967,9 @@ No throughput, concurrency or resource-usage figure is declared and none is inve
 
 ### Risk-driven validation plan
 
-No Architectural Proof-of-Concept artifact is produced: the Development Case §5.2 optional trigger (`Elaboration phase + at least one technical risk requiring empirical validation`) is recorded NOT FIRED at the Elaboration 1 open, so no prototype branch is opened and no prototype code is written. Each technical risk nevertheless carries a recorded retirement disposition — `record_poc_decision`, mode `analysis-only` — so the Implementer reads a decision rather than silence: the mechanism this baseline fixes removes the cause by design, and the measure that confirms it is the Tester's. No risk is retired by this document.
+No Architectural Proof-of-Concept artifact is produced: the Development Case §5.2 optional trigger (`Elaboration phase + at least one technical risk requiring empirical validation`) is recorded NOT FIRED at the Elaboration 1 open, so no prototype branch is opened and no prototype code is written. Each of the five technical risks nevertheless carries a recorded retirement disposition — `record_poc_decision`, mode `analysis-only` — so the Implementer reads a decision rather than silence: the mechanism this baseline fixes removes the cause by design, and the measure that confirms it is the Tester's. No risk is retired by this document.
+
+The Risk List scores two risks High at this milestone — R008 (P4 × I4 = 16) and R003 (P3 × I5 = 15) — and the Risk List owns both scores and both strategies. R008 is a schedule exposure, not a mechanism one: the five architecture measures were not taken because the running product serves no declared function (`Implementation Model#F3`, `#F4`) and the store and entry points carry no test (`Implementation Model#F2`). Its treatment is not this architecture's — it is the rework of PR #1 (Issue #6) and the idempotent solution sync (Issue #2), then the measures below. No element of this document removes its cause.
 
 ```plantuml
 @startuml
@@ -1004,16 +1006,30 @@ package "Disposition recorded per technical risk - mode analysis-only, no protot
   }
 }
 
+package "Not a mechanism disposition - the Risk List holds its score and strategy" {
+  class "R008 - exposure 16, High\ntreatment is not the architecture's" as R008 <<risk>> {
+    element = none - a schedule exposure, no store constraint answers it
+    mechanism = none - the architecture fixes no mechanism for it
+    treatment = rework of PR #1 (Issue #6) and the idempotent
+                solution sync (Issue #2), then the five measures
+  }
+}
+
 R003 --> R005 : same audited-write transaction boundary
 R006 --> R001 : same live LDAP read path (COMP-005)
 R004 --> R006 : both measured end to end
+R008 --> R003 : the rework re-opens the measures, R003 first
 
 note bottom
   No Architectural Proof-of-Concept artifact, no prototype branch and no
   candidate branch: the Development Case 5.2 trigger was re-evaluated at
   the Elaboration 1 open and recorded NOT FIRED.
-  Each cause sits in one named element and the measure that closes it
-  belongs to a named role and stage. None is retired here.
+  Each of the five technical risks carries a recorded retirement
+  disposition (mode analysis-only): its cause sits in one named element
+  and the measure that closes it belongs to a named role and stage.
+  The Risk List scores two risks High - R008 (P4 x I4 = 16) and
+  R003 (P3 x I5 = 15). R008 is not the architecture's to treat.
+  None is retired here.
 end note
 @enduml
 ```
@@ -1025,6 +1041,7 @@ end note
 | R006 (Significant, P3 × I3 = 9) | COMP-005, COMP-001 | analysis-only | One LDAP query per search, server-side filter, projected to the six attributes, paged; categories joined in one store query; no per-entry lookup, no cache | The directory page load, measured end to end including the clocking page script, stays under 3 s on the corporate network — Tester (NFR-002) |
 | R004 (Significant, P3 × I3 = 9) | COMP-003, COMP-009 | analysis-only | `IMonthReport` carries the eight-column FR-005 contract, the Europe/Madrid `monthBoundary(month)` and the empty-not-zero rule | The export carries the eight columns in order, the Madrid boundary, empty (never zero) for a missing clock-out, Corrected = Y where HR touched the day — Tester |
 | R001 (Significant, P3 × I3 = 9) | COMP-005 | analysis-only | One live LDAP read with an explicit projection of the six fields; an empty attribute is shown empty and never filled from a local copy (CON-002). Accepted under the Riskpolicy grant recorded for STK-003 | The live LDAP read exercised against the three offices returns the attributes AD actually holds — Tester, Architecture Test Execution |
+| R008 (High, P4 × I4 = 16) | none — no element of this document | not the architecture's | No mechanism in this document touches it. The Risk List names the treatment: the rework of PR #1 (Issue #6) and the idempotent solution sync (Issue #2) in Elaboration 2, then the five measures above in the confrontation order, R003 first | Every one of the five measures above taken against a running product that serves its declared function — Tester, after the rework |
 
 ### Lifecycle Architecture Milestone readiness — architecture verdict per criterion
 
@@ -1033,17 +1050,15 @@ The six LAM criteria from the architectural side. The milestone is not achieved 
 | # | LAM criterion | Architectural verdict | Evidence |
 |---|---|---|---|
 | 1 | Is the vision of the product stable? | Yes, on the model | 11 declared FRs realized 1:1 by UC-001 – UC-011 (Use-Case Model); the declared exclusions carried in the Vision; no use case outside declared scope |
-| 2 | Is the architecture stable? | Yes — all 4+1 views baselined | Logical View (nine elements, ten interfaces, volatility per subsystem), Process View (four threads of control), Deployment View, Implementation View, Use-Case View (three High use cases realized); eight ADRs with alternatives; Design Mechanisms mapped |
-| 3 | Does the executable prototype show the major risks are addressed? | Open — no prototype exists | No Architectural Proof-of-Concept artifact: the DC §5.2 trigger is recorded NOT FIRED. Each technical risk nevertheless carries a recorded retirement disposition (`record_poc_decision`, mode `analysis-only`), its cause sits in one named element, and its measure is assigned; R003, R005, R001, R006 and R004 stay open until the Designer and Tester stages run |
+| 2 | Is the architecture stable? | Yes — all 4+1 views baselined | Logical View (nine elements, ten interfaces, volatility per subsystem), Process View (four threads of control), Deployment View, Implementation View, Use-Case View (three High use cases realized); seven ADRs with alternatives; Design Mechanisms mapped |
+| 3 | Does the executable prototype show the major risks are addressed? | Open — no risk is retired | No Architectural Proof-of-Concept artifact: the DC §5.2 trigger is recorded NOT FIRED. R003, R005, R001, R006 and R004 each carry a recorded retirement disposition (`record_poc_decision`, mode `analysis-only`), its cause sits in one named element, and its measure is assigned — and none of the five measures has been taken. R008 (P4 × I4 = 16) is the reason: the rework of PR #1 (Issue #6) and the solution sync (Issue #2) precedes the measures |
 | 4 | Is the construction plan sufficiently detailed and backed? | Outside this document | Owned by the Iteration Plan (Project Manager); this baseline fixes the implementation order — clocking core → news → directory and category → HR correction and export |
 | 5 | Do all stakeholders agree the vision is achievable? | Not assessed here | The milestone review's question; no `[SCOPE_QUESTION]` and no consequential assumption is open against the architecture |
 | 6 | Is actual resource expenditure against plan acceptable? | Outside this document | Measured actuals belong to the Iteration Assessment (Project Manager) |
 
-**Findings recorded against this artifact, and where the baseline answers them.** `Software Architecture Document#F1` — the Logical View names, per subsystem, the use case it rests on and that use case's volatility as the Use-Case Model records it: UC-001, UC-003 and UC-010 at **Volatility: High**, the same three the Use-Case Survey marks High; the subsystems resting on no High use case name the declared constraint that fixes them. `Software Architecture Document#F2` — the Implementation View names `CubaCorpPortal.sln` as the manifest `.github/workflows/ci.yml` generates at every run, not a fixed file.
+**Risk resolution status.** Nothing is retired by this document. The Risk List holds the score and the strategy of every risk and carries two High risks at this milestone. R003 (P3 × I5 = 15) and the four Significant mechanisms — R005 (P2 × I5 = 10), R001 (P3 × I3 = 9), R006 (P3 × I3 = 9), R004 (P3 × I3 = 9) — each carry a named mechanism in §Design Mechanisms and §Quality, a recorded retirement disposition (mode `analysis-only`), and a stage that closes them. R008 (P4 × I4 = 16) is named here for what it is: a schedule exposure whose treatment is not the architecture's, and which is the reason none of the five measures was taken this iteration. A risk is retired when its measure is taken, and no measure has been taken in this iteration.
 
-**Risk resolution status.** Nothing is retired by this document. R003 (High, 15), R005 (10), R001 (9), R006 (9) and R004 (9) each carry a named mechanism in §Design Mechanisms and §Quality, a recorded retirement disposition (mode `analysis-only`), and a stage that closes them; the Risk List holds the score and the strategy. A risk is retired when its measure is taken, and no measure has been taken in this iteration.
-
-**What the next iteration inherits.** The three High use cases realized in §Use-Case View, the ten interface contracts, the store-enforced invariants and the design mechanisms are the baseline the Designer refines into design classes. The Designer's Design Model must fix the press key (R003), the audited-write mechanism (R005) and the export contract (R004) before any code exists; the Tester measures R006 and exercises R001 against the three offices.
+**What the next iteration inherits.** The rework that re-opens the measures comes first, and it is not this architecture's work: the OIDC client wired and the entry points the Design Model names exposed (Issue #6), and the solution sync made idempotent so the six-project layout of §Implementation View builds (Issue #2) — the avoidance R008 names. Then the baseline this document hands over: the three High use cases realized in §Use-Case View, the ten interface contracts, the store-enforced invariants and the design mechanisms are what the Designer refines into design classes. The Designer's Design Model must fix the press key (R003), the audited-write mechanism (R005) and the export contract (R004) before any code exists; the Tester then measures R006 and exercises R001 against the three offices, with the five measures run in the confrontation order of §Use-Case View, R003 first.
 
 ## Traceability
 | Element | Traces From | Link Type | Traces To |

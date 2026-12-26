@@ -1232,13 +1232,13 @@ end note
 
 ### Coverage of the declared use cases
 
-Each of the eleven declared use cases has a sequence diagram. The four architecturally forcing ones carry the detailed collaborations (SEQ-001, SEQ-002, SEQ-003, SEQ-004); the seven remaining carry SEQ-005 to SEQ-008.
+Each of the eleven declared use cases has a sequence diagram. The four architecturally forcing ones carry the detailed collaborations (SEQ-001, SEQ-002, SEQ-003, SEQ-004); the seven remaining carry SEQ-005 to SEQ-008. UC-003 has two entry points in SEQ-002 (SCR-06 and the HR-only control of the SCR-02 card header, UC-003 A4); UC-002 carries the render of that control in SEQ-008 (UC-002 A4).
 
 | Use case | Volatility | Realization | Participants |
 |---|---|---|---|
 | UC-001 Clock in / Clock out | High | SEQ-001 | CLS-001, CLS-012, CLS-019, CLS-020, CLS-021, CLS-030, CLS-032 |
 | UC-002 View own clocking history | Low | SEQ-008 | CLS-002, CLS-013, CLS-019, CLS-020, CLS-030, CLS-032 |
-| UC-003 Export monthly clocking report | High | SEQ-002 | CLS-006, CLS-017, CLS-023, CLS-024, CLS-025, CLS-026, CLS-028, CLS-031, CLS-032 |
+| UC-003 Export monthly clocking report | High | SEQ-002 | CLS-002, CLS-013, CLS-006, CLS-017, CLS-023, CLS-024, CLS-025, CLS-026, CLS-028, CLS-031, CLS-032 |
 | UC-004 Correct or insert a clocking | Low | SEQ-004 | CLS-008, CLS-017, CLS-019, CLS-020, CLS-021, CLS-030, CLS-032, CLS-035 |
 | UC-005 Read and filter news | Low | SEQ-007 | CLS-003, CLS-014, CLS-036, CLS-038 |
 | UC-006 Publish news | Low | SEQ-005 | CLS-005, CLS-016, CLS-037, CLS-035, CLS-032, CLS-030 |

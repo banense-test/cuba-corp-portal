@@ -926,43 +926,87 @@ stop
 
 **Trigger:** HR sets or clears the featured flag on a published item.
 **Precondition:** the actor is a member of the HR AD group (CON-011); the item is published.
-**Postcondition:** at most one item is featured; the flag is what HR set and nothing else (CON-013, NFR-001).
+**Postcondition:** at most one item is featured (CON-013); the flag holds exactly what HR set and nothing else; an audit entry records who and when (NFR-001).
 
 **Main flow**
 
 1. HR opens a published item and sets or clears the featured flag.
 2. When setting the flag, the system clears it on the previously featured item, if there is one (CON-013).
 3. The system sets the flag on this item; the item shows in the banner at the top of the news view (UC-005).
-4. The system writes the audit entry — who and when (NFR-001).
+4. The system writes the audit entry in the same database transaction — who and when (NFR-001).
 
-**A1 — HR clears the flag and no other item is featured:** no banner appears until HR flags an item (CON-013).
+**Alternatives and exception paths**
 
-**A2 — HR unpublishes the featured item:** the flag is cleared with the unpublish and no item is promoted in its place (UC-008, CON-013).
+| Path | Condition | Outcome |
+|---|---|---|
+| A1 | HR clears the flag and no other item is featured | No banner appears until HR flags an item (CON-013) |
+| A2 | HR unpublishes the featured item | The flag is cleared with the unpublish and no item is promoted in its place (UC-008, CON-013) |
+| A3 | The same flag is set while publishing or while editing | UC-006 and UC-007 carry it; the invariant is the same wherever the change comes from (CON-013) |
+| EX1 | The actor is not a member of the HR AD group | The flag is not offered (CON-011) |
+| EX2 | The item is unpublished | Refused — an unpublished item cannot be featured, because the banner would show a hidden item (CON-012) |
+| EX3 | The audit row cannot be written | The transaction rolls back; the flags stay as they were (R005) |
+| EX4 | Two HR members feature different items at the same moment | The store holds the invariant: exactly one item is featured at every instant, whichever transaction wins (CON-013) |
 
-**A3 — the same flag can be set while publishing or while editing:** UC-006 and UC-007 carry it; the invariant is the same wherever the change comes from (CON-013).
+**Rules the flow carries**
 
-**Never automatic:** no criteria, no dates, no expiry on the banner, no most-recent and no most-read promotion — HR flags an item and HR unflags it (FR-010, CON-013). The "at most one featured" rule is an invariant of the system, not a convention of the publishing form.
+- Never automatic: no criteria, no dates, no expiry on the banner, no most-recent and no most-read promotion — HR flags an item and HR unflags it (FR-010, CON-013).
+- The "at most one featured" rule is an invariant of the system, not a convention of the publishing form (CON-013).
+
+**Acceptance criteria**
+
+- Given no item is featured, when HR sets the flag on a published item, then that item appears in the banner at the top of the news view and an audit row carries who and when.
+- Given item A is featured, when HR sets the flag on item B, then B is featured and A is not — exactly one featured item exists.
+- Given the featured item, when HR clears its flag, then no item is featured and no banner renders.
+- Given no HR action, when the banner is observed over time, then no item becomes featured by itself — no rule promotes an item.
+- Given an unpublished item, when HR attempts to set the featured flag on it, then the request is refused.
+
+**Risk carried:** R005 — an audited write path that bypasses the audit row; the mitigation is the single transaction of step 4.
 
 ```plantuml
 @startuml
 title FCU-009 - Feature or unfeature news (UC-009)
 
+|HR staff|
 start
-:HR opens a published item and sets or clears\nthe featured flag;
-if (the actor is in the HR AD group?) then (no)
-  :the flag is not offered (CON-011);
+:Open a published item;
+:set or clear the featured flag;
+
+|Portal|
+if (actor in the HR AD group? CON-011) then (no)
+  :EX1 - the flag is not offered;
   stop
 else (yes)
 endif
+if (the item is published?) then (no)
+  :EX2 - refuse. An unpublished item cannot be featured -\nthe banner would show a hidden item;
+  stop
+else (yes)
+endif
+:open one database transaction;
 if (the flag is being set?) then (yes)
   :clear the featured flag on the previously\nfeatured item, if there is one (CON-013);
   :set the featured flag on this item;
   :the item shows in the banner at the top of the news view (UC-005);
 else (no - clearing the flag)
-  :clear the flag on this item;
-  :no banner appears until HR flags an item (CON-013);
+  :A1 - clear the flag on this item;\nno banner appears until HR flags an item (CON-013);
 endif
-:write the audit entry - who and when (NFR-001);
+:insert the audit row in the SAME transaction -\nwho and when (NFR-001);
+if (both rows written?) then (no)
+  :EX3 - roll back. The flags stay as they were;\nthe change never lands without its audit row (R005);
+  stop
+else (yes)
+endif
+:commit;
+note right
+  A2 - HR unpublishes the featured item: the flag is cleared
+  with the unpublish and no item is promoted in its place
+  (UC-008, CON-013).
+  A3 - the same flag is set while publishing (UC-006) or while
+  editing (UC-007); the invariant is the same wherever the
+  change comes from.
+  Never automatic: no criteria, no dates, no expiry on the
+  banner, no most-recent, no most-read promotion (FR-010, CON-013).
+end note
 stop
 @enduml
 ```

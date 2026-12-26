@@ -14,11 +14,12 @@ Each goal is a threshold copied from the declared requirement it tests; none is 
 
 | Dimension | Measurable goal | Declared source | Test cases |
 |---|---|---|---|
-| Functionality | Each of the eleven declared use cases carries at least one executable test case, and every one of FR-001 – FR-011 is reached by the case that verifies it | FR-001 – FR-011; UC-001 – UC-011 | TC-001 – TC-047 |
-| Functionality | The FR-005 export carries the eight declared columns in the declared order, one calendar month bounded 00:00 first day to 23:59:59 last day Europe/Madrid | FR-005, CON-004 | TC-013, TC-014 |
+| Functionality | Each of the eleven declared use cases carries at least one executable test case, and every one of FR-001 – FR-011 is reached by the case that verifies it | FR-001 – FR-011; UC-001 – UC-011 | TC-001 – TC-047, TC-056, TC-057 |
+| Functionality | The FR-005 export carries the eight declared columns in the declared order, one calendar month bounded 00:00 first day to 23:59:59 last day Europe/Madrid | FR-005, CON-004 | TC-013, TC-014, TC-056 |
 | Functionality | A day whose clock-out is missing exports ClockOut and HoursWorked empty, never zero, and the row is still exported | FR-005, CON-006 | TC-015 |
 | Functionality | A day with no clocking produces no row | FR-005 | TC-017 |
 | Functionality | Worker category is one of the four declared values or absent; no default value is invented | CON-001, CON-009 | TC-018, TC-023, TC-028, TC-029 |
+| Functionality | The HR-only `[Export CSV (HR)]` control in the SCR-02 clocking-history card header runs the same FR-005 export over the month the card names, for all employees, and the card's own table stays own-clockings-only | FR-005, FR-004, CON-011, UC-003 A4, UC-002 A4 | TC-056, TC-057 |
 | Reliability | A press replayed with the same pressId records exactly one clocking row, including two requests in flight at once | FR-007, CON-006, CON-010, UC-001 A1, R003 | TC-001, TC-002, TC-004 |
 | Reliability | Each of the five audited writes of NFR-001 leaves exactly one audit row; an audit row that cannot be written leaves the audited record unchanged | NFR-001, CON-010, R005 | TC-010, TC-011, TC-030, TC-036 |
 | Reliability | A clocking row is never updated in place and never deleted; a correction appends | CON-010 | TC-007, TC-011, TC-035 |
@@ -28,7 +29,7 @@ Each goal is a threshold copied from the declared requirement it tests; none is 
 | Performance | Page load under 3 seconds end to end, including the clocking page's script, in Chrome and in Edge on the corporate network | NFR-002 | TC-026 |
 | Performance | Clock in / clock out answers under 1 second end to end, from the press to the confirmation | NFR-002 | TC-051 |
 | Usability | Target browsers are current Chrome and Edge; the six screens are keyboard-only usable at AA contrast with targets at least 40 px; no control the declared constraints forbid exists | CON-015; mandatory design input docs/inputs/employee-portal-design.html | TC-055 |
-| Usability | The two-level authorization and the read-only directory surface are visible in the screen, not only in the entry point | CON-011, CON-002 | TC-024, TC-031, TC-049 |
+| Usability | The two-level authorization and the read-only directory surface are visible in the screen, not only in the entry point | CON-011, CON-002 | TC-024, TC-031, TC-049, TC-057 |
 
 ### Test levels and what each level is allowed to decide
 
@@ -37,9 +38,9 @@ Each goal is a threshold copied from the declared requirement it tests; none is 
 | Unit | xunit.v3 test project under `tests/`, no I/O | A rule that holds without a store: the report-row composition, the closed category list, the month boundary derived through INT-010 | the rule half of TC-014, TC-016 |
 | Integration against PostgreSQL 18 | The same test project, against a real PostgreSQL 18 with `V001__baseline.sql` applied | The invariants the store holds — CON-006, CON-010, CON-013, CON-016 — and the press key of R003. No in-memory substitute holds a store-level invariant | TC-001 – TC-003, TC-005, TC-007 – TC-011, TC-027 – TC-030, TC-032, TC-034 – TC-035, TC-037 – TC-040, TC-052, TC-053 |
 | Integration against live Active Directory | The read-only LDAP path to the three offices | R001 and R006, which are confronted only against the real directory | TC-021, TC-022, TC-025 |
-| System / entry point | Through the product's own entry points behind an OIDC session | The two-level authorization, the session refusal, the read-only screens, the export contract as HR reads it | TC-006, TC-012, TC-013, TC-015, TC-017 – TC-020, TC-024, TC-026, TC-031, TC-033, TC-036, TC-041 – TC-049, TC-054 |
+| System / entry point | Through the product's own entry points behind an OIDC session | The two-level authorization, the session refusal, the read-only screens, the export contract as HR reads it, and both entry points that serve it | TC-006, TC-012, TC-013, TC-015, TC-017 – TC-020, TC-024, TC-026, TC-031, TC-033, TC-036, TC-041 – TC-049, TC-054, TC-056, TC-057 |
 | Acceptance-style end-to-end measurement | In Chrome and in Edge on the corporate network | NFR-002 end to end as the employee experiences it; the usability criteria of the design input | TC-051, TC-055 |
-| Contract | The exact CSV text of the export | The FR-005 column contract | TC-013 – TC-018 |
+| Contract | The exact CSV text of the export | The FR-005 column contract, whichever entry point produced the file | TC-013 – TC-018, TC-056 |
 
 A test at a level above never substitutes for the level below: a passing entry-point test does not show the store held the invariant, and a passing store test does not show the employee saw the right answer.
 
@@ -57,7 +58,7 @@ package "CI - .github/workflows/ci.yml, Integrator" {
 }
 
 package "tests/ - xunit.v3 Microsoft.Testing.Platform executables, run with dotnet run" {
-  component "CubaCorpPortal.Tests\nTC-001 .. TC-055" as SUITE
+  component "CubaCorpPortal.Tests\nTC-001 .. TC-057" as SUITE
   component "PostgresFixture\na real PostgreSQL 18, schema V001__baseline.sql" as PGFIX <<driver>>
   component "FakePersonDirectory\nIPersonLookup stub - six fields per office" as LDAPSTUB <<stub>>
   component "TestSessionDriver\nISessionIdentity - employee and HR principals" as SESS <<driver>>
@@ -107,9 +108,9 @@ end note
 | Substitute or driver | Stands in for | Used by | Why it is legitimate there | Where it is NOT used |
 |---|---|---|---|---|
 | `PostgresFixture` — a real PostgreSQL 18 with `V001__baseline.sql` applied | Nothing — it is a driver, not a substitute | Every integration case | CON-006, CON-010, CON-013 and the press key are indexes of the store; an in-memory stand-in cannot hold them | never replaced by a fake |
-| `FakePersonDirectory` — `IPersonLookup` returning a fixed set of six fields per office | The LDAP read | TC-018, TC-023, TC-029 | The case is not about what AD holds: the fields are the fixed input, the behaviour under test is the link or the export | never for TC-021, TC-022, TC-025 — R001 and R006 are measured against the real directory (CON-002) |
+| `FakePersonDirectory` — `IPersonLookup` returning a fixed set of six fields per office | The LDAP read | TC-018, TC-023, TC-029, TC-056 | The case is not about what AD holds: the fields are the fixed input, the behaviour under test is the link, the export row or the name resolution | never for TC-021, TC-022, TC-025 — R001 and R006 are measured against the real directory (CON-002) |
 | `TestSessionDriver` — `ISessionIdentity` returning an employee or an HR principal | The OIDC session | every system-level case that is not itself about authentication | The identity is a precondition of the case, not its subject (CON-008, CON-011) | never for TC-048, which exercises the real Keycloak client (CON-003: the client is already registered and its credentials are with the development team) |
-| `FixedClock` — `ICorporateClock` at an injected instant | The wall clock | TC-005, TC-014, TC-041 | The Europe/Madrid month boundary and the midnight rule cannot be asserted with the wall clock (CON-004) | never in the NFR-002 measurements, which run against the real clock |
+| `FixedClock` — `ICorporateClock` at an injected instant | The wall clock | TC-005, TC-014, TC-041, TC-056 | The Europe/Madrid month boundary and the midnight rule cannot be asserted with the wall clock (CON-004) | never in the NFR-002 measurements, which run against the real clock |
 | `RecordingAuditedWrite` — `IAuditedWrite` with a Fail switch | Nothing — it decorates the real mechanism | TC-010, TC-030, TC-036 | The switch forces the audit insert to fail, which is the only way to observe the rollback R005 promises | the pass path of every audited case runs the real mechanism |
 | `BrowserMeasurementRig` — Chrome and Edge on the corporate network | Nothing — it is the measurement | TC-026, TC-051, TC-055 | NFR-002 is measured end to end as the employee experiences it; a server-side stopwatch is the engineering target, not the check | — |
 
@@ -133,7 +134,7 @@ partition "Test case design - TC-NNN" {
   :Declare the substitute the case needs, or the real system it requires;
 }
 if (a product entry point reaches the element under test?) then (no)
-  :the test case is DESIGNED and recorded\nwith the blocker named (Implementation Model#F3, #F4);
+  :the test case is DESIGNED and recorded\nwith the blocker named (Implementation Model#F3, F4);
   :the measure is NOT TAKEN - never recorded as passed;
   stop
 else (yes)
@@ -167,7 +168,7 @@ hide empty methods
 [*] --> Designed : Test Designer writes the case against the design baseline
 state "Designed\npreconditions, data, expected outcome, threshold, interface point" as Designed
 Designed --> Blocked : no product entry point reaches the element under test
-state "Blocked\nImplementation Model#F3, #F4 - not a failed measure" as Blocked
+state "Blocked\nImplementation Model#F3, F4 - not a failed measure" as Blocked
 Blocked --> Designed : the entry point is integrated, the case is re-handled
 Designed --> Scripted : the test project carries the case, CI job Test discovers it
 state "Scripted\nxunit.v3 MTP, run via dotnet run" as Scripted
@@ -206,7 +207,8 @@ title The order the measures are run - the architectural stage sequence, not exp
 start
 :TC-001, TC-002 - the replayed press records one row (R003);
 note right
-  UC-001, COMP-002, COMP-008. The one High risk.
+  UC-001, COMP-002, COMP-008.
+  R003 (P3 x I5 = 15, High), as the Risk List scores it.
 end note
 if (taken?) then (no)
   :open in the Risk List, blocker named;
@@ -221,9 +223,13 @@ note right
   never a product failure.
 end note
 
-:TC-013 .. TC-020 - the FR-005 export contract and the Madrid boundary (R004);
+:TC-013 .. TC-020, TC-056 - the FR-005 export contract and the Madrid boundary (R004);
 note right
   UC-003, COMP-003, COMP-009. Eight columns, empty not zero.
+  TC-056 covers the second entry point: the HR-only
+  [Export CSV (HR)] control on the SCR-02 card header
+  (UC-003 A4), which runs the same export over the month
+  the card names.
 end note
 
 :TC-007 .. TC-012, TC-027 .. TC-041 - the audited writes and their rollback (R005);
@@ -252,6 +258,7 @@ endlegend
 
 | Risk | Confronted by no test | Why |
 |---|---|---|
+| R008 (P4 × I4 = 16, High, as the Risk List scores it) | — | A schedule risk: the LCA needs an iteration the phase did not plan because the five architecture measures were not taken. No test can confront it — the remedy is the rework of PR #1 (Issue #6) and the idempotent solution sync (Issue #2), then the five measures. Its exposure is re-scored in the Risk List on that rework, never by a test case. |
 | R002 (Moderate, exposure 6) | — | Digital clocking adoption is a behaviour of people after first release. Measured against BG-001 and BG-003 once the portal is in use; no test asserts it. |
 | R007 (Moderate, exposure 8) | — | Human queue time at a gate is measured in the Iteration Assessment, not by a test. |
 
@@ -259,16 +266,16 @@ No test case asserts BG-001, BG-002 or BG-003: adoption and HR time are outcomes
 
 ### Coverage matrix — declared requirements to the registered test cases
 
-Read from the trace graph of the 62 Tests edges the Test Designer registered. Every one of UC-001 – UC-011 and NFR-001 – NFR-004 carries at least one `TC-NNN`; the eight cases of TC-048 – TC-055 carry no use case and bind a declared constraint or NFR directly. No `TC-NNN` exists outside the declared scope. "Gap rank" is the rank of a test idea in the enumeration of the Test Case Catalog.
+Read from the trace graph of the 66 Tests edges the Test Designer registered. Every one of UC-001 – UC-011 and NFR-001 – NFR-004 carries at least one `TC-NNN`; the eight cases of TC-048 – TC-055 carry no use case and bind a declared constraint or NFR directly. No `TC-NNN` exists outside the declared scope. "Gap rank" is the rank of a test idea in the enumeration of the Test Case Catalog.
 
 ```plantuml
 @startuml
-title Coverage matrix - the eleven use cases, the four NFRs and the sixteen constraints against the 55 registered test cases
+title Coverage matrix - the eleven use cases, the four NFRs and the sixteen constraints against the 57 registered test cases
 
 hide empty members
 skinparam packageStyle rectangle
 
-package "Use cases, their FR and the TC-NNN that tests each - 47 of 55 cases" {
+package "Use cases, their FR and the TC-NNN that tests each - 49 of 57 cases" {
   class "UC-001 Clock in / out\nFR-007" as U1 <<use case>>
   class "UC-002 own clockings\nFR-004" as U2 <<use case>>
   class "UC-003 export CSV\nFR-005" as U3 <<use case>>
@@ -282,8 +289,8 @@ package "Use cases, their FR and the TC-NNN that tests each - 47 of 55 cases" {
   class "UC-011 worker category\nFR-002" as U11 <<use case>>
 
   class "TC-001 .. TC-006" as T1 <<test case>>
-  class "TC-045 .. TC-047" as T2 <<test case>>
-  class "TC-013 .. TC-020" as T3 <<test case>>
+  class "TC-045 .. TC-047, TC-057" as T2 <<test case>>
+  class "TC-013 .. TC-020, TC-056" as T3 <<test case>>
   class "TC-007 .. TC-012" as T4 <<test case>>
   class "TC-042 .. TC-044" as T5 <<test case>>
   class "TC-032 .. TC-033" as T6 <<test case>>
@@ -330,6 +337,10 @@ note bottom of X3
   Every UC-001 .. UC-011 is reached by at least one TC-NNN;
   every FR-001 .. FR-011 refines exactly one UC-NNN.
   No TC-NNN exists outside the declared scope.
+  TC-056 and TC-057 cover the second entry point into the
+  FR-005 export: the HR-only [Export CSV (HR)] control in
+  the SCR-02 clocking-history card header (UC-003 A4,
+  UC-002 A4).
 end note
 @enduml
 ```
@@ -337,8 +348,8 @@ end note
 | Element | Kind | Volatility | Registered TC-NNN | Tests edge | What the registered cases do not yet assert |
 |---|---|---|---|---|---|
 | UC-001 | Use case | High | TC-001 – TC-006 | yes | A2 at screen level: no clocking button when a pair is already complete — the store refusal is TC-003, the rendered card is not asserted (gap rank 29) |
-| UC-002 | Use case | Low | TC-045 – TC-047 | yes | EX3: a day holding more than one pair is shown as recorded, never silently dropped (gap rank 23) |
-| UC-003 | Use case | High | TC-013 – TC-020 | yes | — |
+| UC-002 | Use case | Low | TC-045 – TC-047, TC-057 | yes | EX3: a day holding more than one pair is shown as recorded, never silently dropped (gap rank 23) |
+| UC-003 | Use case | High | TC-013 – TC-020, TC-056 | yes | — |
 | UC-004 | Use case | Low | TC-007 – TC-012 | yes | A4: two HR members correcting the same day at once, both rows appended, none lost (gap rank 5); EX3: the store unavailable during a correction (gap rank 24) |
 | UC-005 | Use case | Low | TC-042 – TC-044 | yes | EX2: the news cannot be read, no list and nothing from a client cache (gap rank 25); EX3: the featured item unpublished between the list and the banner (gap rank 30) |
 | UC-006 | Use case | Low | TC-032, TC-033 | yes | EX4: two HR members publishing with the featured flag at once — the publish path, not only the setFeatured path (gap rank 21) |
@@ -361,7 +372,7 @@ end note
 | CON-008 | Constraint | — | asserted inside TC-018, TC-045 | no | — |
 | CON-009 | Constraint | — | asserted inside TC-018, TC-023, TC-028 | no | — |
 | CON-010 | Constraint | — | asserted inside TC-007, TC-011, TC-035 | no | — |
-| CON-011 | Constraint | — | TC-049, asserted inside TC-012, TC-020, TC-031, TC-036 | yes | — |
+| CON-011 | Constraint | — | TC-049, TC-057, asserted inside TC-012, TC-020, TC-031, TC-036 | yes | — |
 | CON-012 | Constraint | — | asserted inside TC-035 | no | — |
 | CON-013 | Constraint | — | asserted inside TC-038, TC-039, TC-041 | no | — |
 | CON-014 | Constraint | — | TC-050 | yes | — |
@@ -382,7 +393,7 @@ Test ideas no registered `TC-NNN` covers, addressed to the Test Designer to turn
 | 20 | A page other than the directory — home, clocking history, news — is at or above 3 seconds end to end | NFR-002 | Performance | 9 | TC-026 measures the directory page only; TC-051 measures the clocking press |
 | 21 | Two HR members publish with the featured flag at the same moment and both items end up featured | UC-006 EX4, CON-013 | Reliability | 9 | TC-040 exercises the concurrency on the setFeatured path, not on the publish path |
 | 22 | An item is unpublished while another HR member features it: the item ends unpublished and featured | UC-008 EX4, CON-013 | Reliability | 8 | No case crosses the unpublish and the setFeatured paths in one transaction pair |
-| 23 | A day holding more than one pair is silently dropped from the employee's own history instead of being shown as recorded | UC-002 EX3 | Functionality | 7 | TC-045 – TC-047 read a well-formed month |
+| 23 | A day holding more than one pair is silently dropped from the employee's own history instead of being shown as recorded | UC-002 EX3 | Functionality | 7 | TC-045 – TC-047 and TC-057 read a well-formed month |
 | 24 | The store is unavailable during a correction: the attempt is silent, or the day changes | UC-004 EX3 | Reliability | 7 | TC-010 makes the audit write fail, not the store |
 | 25 | The news cannot be read: a list or a stale list is served from a client cache | UC-005 EX2 | Reliability | 7 | TC-042 – TC-044 read a healthy store; no case makes the read fail |
 | 27 | The item is unpublished between the open and the save and the save overwrites the unpublished item | UC-007 EX3, CON-012 | Functionality | 6 | TC-034 asserts an edit of an item already unpublished; the interleaving is not asserted |
@@ -393,7 +404,7 @@ Test ideas no registered `TC-NNN` covers, addressed to the Test Designer to turn
 | 40 | The product does not run as a .NET application on the internal Windows Server estate | CON-005 | Functionality | 4 | TC-053 reads the PostgreSQL version only |
 | 41 | The portal answers a request from outside the internal corporate network | CON-007 | Reliability | 4 | TC-054 probes inside the window from the corporate network only |
 
-No gap sits at exposure 15, 12 or 11: every idea of the one High risk carries a registered case. The highest uncovered exposure is 10, and it is rank 5.
+No gap sits at exposure 15, 12 or 11: every idea of R003 (P3 × I5 = 15) carries a registered case. The highest uncovered exposure is 10, and it is rank 5.
 
 NFR-003 declares "fault tolerance within the corporate network" with no figure behind it: no failover measure, no node count and no recovery time is declared, so TC-054 asserts only that the portal answers at both edges of the declared window and asserts nothing about tolerance. No number is invented to fill the absence.
 

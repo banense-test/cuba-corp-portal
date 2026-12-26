@@ -3231,6 +3231,8 @@ Each criterion is measurable and is checked against the screen named. Where the 
 | Clocking press completes | Under 1 second, press to confirmation shown | SCR-01, the clocking card | NFR-002 |
 | Page load, every screen | Under 3 seconds, browser request to displayed and usable | each of the six screens | NFR-002 |
 | A clocking is reachable without hunting | One press from the first screen after sign-in — the clocking card is on Home, the landing screen | SCR-01 | FR-007, design input |
+| A replayed press records one row | A second submission of the same press — double click, resubmission after a lost response, a retry inside the five-minute window — creates no second record and no second clock-out | SCR-01, the clocking card | R003, CON-006, UC-001 A1 |
+| The retry window is visible and bounded | While a press is unconfirmed the card states the press is not recorded yet and the time left; at five minutes the press is abandoned and the button returns | SCR-01, the clocking card | Scope Statement, UC-001 A1 |
 | A mistake in a day has a visible route | No correction control exists on SCR-02; the employee is told to ask HR | SCR-02 | FR-009 |
 | The featured banner is unambiguous | At most one banner rendered; none rendered when no item is featured | SCR-01, SCR-03 | CON-013 |
 | Every refusal is explained | A refused write states what is missing and writes nothing | SCR-05, SCR-06, D-DAY, D-EDIT | UC-004 A1, UC-006 A1, UC-007 A1 |

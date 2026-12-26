@@ -610,7 +610,6 @@ Each criterion is measurable and is checked against the screen named. Where the 
 No task-completion time, error-rate ceiling, learning-curve maximum or usability-test population is declared in the declared scope, and none is invented here. No accessibility standard beyond the design input's own AA / visible-focus / 40 px / keyboard-only statement is declared.
 
 ## Traceability
-
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | CLS-001 | UC-001, FR-007 | Realizes | — |
@@ -631,3 +630,22 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | CLS-016 | UC-006, UC-007, UC-008, UC-009 | Realizes | — |
 | CLS-017 | UC-003, UC-004 | Realizes | — |
 | CLS-018 | CON-003, CON-011 | Realizes | — |
+| ACL-001 | UC-001 | Realizes | — |
+| ACL-002 | UC-001, UC-004 | Realizes | — |
+| ACL-003 | UC-001, UC-002, UC-004 | Realizes | — |
+| ACL-004 | UC-001, UC-004 | Realizes | — |
+| ACL-005 | UC-001 | Realizes | — |
+| ACL-006 | UC-003 | Realizes | — |
+| ACL-007 | UC-003 | Realizes | — |
+| ACL-008 | UC-003 | Realizes | — |
+| ACL-009 | UC-003 | Realizes | — |
+| ACL-010 | UC-010 | Realizes | — |
+| ACL-011 | UC-010 | Realizes | — |
+| ACL-012 | UC-010 | Realizes | — |
+| ACL-013 | UC-011 | Realizes | — |
+| ACL-014 | UC-010, UC-011, UC-003 | Realizes | — |
+| ACL-015 | CON-003, CON-011 | Derives | — |
+| ACL-016 | UC-010, UC-003 | Realizes | — |
+| ACL-017 | CON-004 | Derives | — |
+| ACL-018 | CON-003, CON-008, CON-011 | Derives | — |
+| ACL-019 | NFR-001, CON-010 | Derives | — |

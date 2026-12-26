@@ -266,61 +266,8 @@ The defect data of this section is the issue tracker, the code review and the CI
 | SCM issue tracker — `Issue #5`, labels `iteration-close` | The iteration-close PR `iteration/E1 → main` was refused: no commit reached `iteration/E1`. The one mechanism PR #1 is under change request and is not merged | No executable architecture reached the integration line in Elaboration 1. Every architecture measure is not taken and no baseline is tagged at that close |
 | SCM issue tracker — `Issue #7` and `Issue #11`, labels `self-audit, process-defect, nature:defect` | IARI's self-audit of recorded tool calls: `#7` — the Reviewer inspected PR #3 and emitted no terminal decision (Elaboration 1); `#11` — the Integrator merged PR #8 with review state NONE (Elaboration 2) | Neither is a product defect; no measure turns on either. They are process records the Change Control Manager triages |
 | CI build of this project — `.github/workflows/ci.yml` | `main` at run 51960603471, commit `3bf724b8`, success — the CI signal of this iteration. The build under test of `Issue #6` is `main` at run 51941776330, commit `db667416`, success — the build the Test Case names | The build-and-test route is live: the job Test discovers and runs the test projects it finds. A green build of a host that serves no declared function is not a quality signal for the mission |
-| Code review — `Implementation Model#F2`, `#F8`, `#F9` | `#F2` (Major, `untested-delivery`): no test constructs `NewsStore` or `CategoryLinkRepository`, the Razor Pages layer is not compiled into the test project, and the FR-005 export contract is asserted against the in-memory fake only. `#F8` (Major, `design-divergence`): `IndexModel.OnPostPressAsync` mints `Guid.NewGuid()` per press, so no screen carries the `pressId` and R003's key is not on the product path. `#F9` (Minor): SCR-06 renders no `[Correct day]` control | `#F2` and `#8` bear directly on the mission: they are the remaining reasons the R003, R005 and R004 measures are not taken on PR #1. The Code Reviewer states both are the Implementer's rework on PR #1 (review 6514958609, CHANGES REQUESTED) |
+| Code review — `Implementation Model#F2`, `#F8`, `#F9` | `#F2` (Major, `untested-delivery`): no test constructs `NewsStore` or `CategoryLinkRepository`, the Razor Pages layer is not compiled into the test project, and the FR-005 export contract is asserted against the in-memory fake only. `#F8` (Major, `design-divergence`): `IndexModel.OnPostPressAsync` mints `Guid.NewGuid()` per press, so no screen carries the `pressId` and R003's key is not on the product path. `#F9` (Minor): SCR-06 renders no `[Correct day]` control | `Implementation Model#F2` and `Implementation Model#F8` bear directly on the mission: they are the remaining reasons the R003, R005 and R004 measures are not taken on PR #1. The Code Reviewer states both are the Implementer's rework on PR #1 (review 6514958609, CHANGES REQUESTED) |
 | Test execution results | None: no measure of the architecture milestone has executed | No pass rate, no defect density and no coverage figure is claimed for this iteration |
-
-### What the review findings mean for the measures
-
-The measures below are the ones the mission binds; the finding and the tracker record that block each are the evidence the mission rests on.
-
-| Measure | What blocks it | What re-opens it |
-|---|---|---|
-| Replayed press records one row (R003) | `Issue #6` — the product on `main` serves no declared function; `Implementation Model#F8` — `OnPostPressAsync` mints a fresh GUID per press, so the `pressId` never reaches the server twice; `Implementation Model#F2` — the store tests exist but `Issue #10` reports they skip in CI | The rework of PR #1 (`Issue #6`) carrying the client-held `pressId` (`Implementation Model#F8`), the PostgreSQL service in the CI test job (`Issue #10`), then a test asserting one row for a replayed pressId |
-| Audited write rollback (R005) | `Issue #6` — no entry point serves the editorial or correction operations on the integration line; `Implementation Model#F2` — `NewsStore` and `CategoryLinkRepository` are covered by no test and the Pages layer is not compiled into the test project; `Issue #10` — the integration cases skip in CI | A test that an audit row failing to write leaves the audited record unchanged, over a path the product takes and against PostgreSQL 18 in CI |
-| Export contract (R004) | `Issue #6` — no route reaches the export on the integration line; `Implementation Model#F2` — the export contract is asserted against the in-memory fake only; `Issue #10` | The export entry point, then a contract test on the CSV text against PostgreSQL 18 |
-| Directory page load (R006) | `Issue #6` — no entry point serves the directory on the integration line; the measurement needs a corporate browser on the estate Infrastructure operates (CON-005, CON-015) | The directory entry point, then an end-to-end measurement in Chrome or Edge |
-| Live LDAP read (R001) | `Issue #6` — the directory read has no entry point on the integration line; the read is read-only and reachable (CON-002, CON-003) | The live read exercised across the three offices once the path is integrated |
-
-```plantuml
-@startuml
-title Defect lifecycle - from a failing measure to a closed change request, labels of docs/CONTRIBUTING.md
-
-hide empty methods
-
-[*] --> Signal : a measure fails or CI is red
-state "Observed signal\na failing measure, a red CI run" as Signal
-Signal --> New : raised in the issue tracker with\nchange-request, nature:defect, severity:blocker|major|minor|trivial
-state "cr:new" as New
-New --> Logged : Change Control Manager triages
-state "cr:logged\npriority set by urgency, never derived from severity" as Logged
-Logged --> Approved : cr:approved + assigned:<role-kebab>
-state "cr:approved\nthe assigned label names the executor" as Approved
-Logged --> Rejected : cr:rejected
-Logged --> Held : cr:hold
-Logged --> Deferred : cr:deferred-next-iteration
-Approved --> Complete : fix merged, correction verified by the Tester
-state "cr:complete" as Complete
-Held --> Logged : resumed
-Rejected --> [*]
-Deferred --> [*]
-Complete --> [*]
-
-note right of Approved
-  A change carrying impact:architectural is parked under
-  needs-architect-review until the Software Architect answers
-  architect:concurs or architect:rejects.
-end note
-note bottom
-  integration-regression is raised by the Integrator when a merge
-  leaves the integration line or the default branch red.
-  A severity:blocker defect blocks the build or the integration.
-  The issue tracker is the only source of defect data for this
-  artifact: no defect is counted from anywhere else.
-end note
-@enduml
-```
-
-Regression is mandatory in every iteration: the set is every test the suite holds, and the CI job Test runs every test project on every push and pull request on all five branch families, so a regression is visible on the branch that caused it. No regression was observed in this iteration: no run executed a measure the suite holds, and the PostgreSQL integration cases report Skipped because no service is provisioned in the CI test job (`Issue #10`).
 
 ## Conclusions
 | Question the milestone asks | Answer | Basis |

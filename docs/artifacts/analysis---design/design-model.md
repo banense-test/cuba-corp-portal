@@ -2561,7 +2561,7 @@ The edges below are registered in the trace graph; the tables are declared in th
 ## Boundary Classes and Navigation Map
 The user-interface realization of the Use-Case Model: the screens of the portal, the boundary and controller classes that own them, the navigation topology that connects them, the wireframes the Implementer builds from, and the UI patterns every screen follows. The visual layer is governed by the mandatory design input `docs/inputs/employee-portal-design.html` — layout, components, states, palette, typography, the three views and the HR Administrator actions. A departure from it is a Change Request with `impact:architectural`.
 
-Everything in this section is derived from the Use-Case Model's **UI interaction flows** subsection and from CON-011 (two authorization levels), CON-013 (one featured item), CON-015 (current Chrome and Edge) and NFR-002 (3 s page load, 1 s clocking press).
+Everything in this section is derived from the Use-Case Model's **UI interaction flows** subsection and from CON-011 (two authorization levels), CON-013 (one featured item), CON-015 (current Chrome and Edge) and NFR-002 (3 s page load, 1 s clocking press). Where the design input fixes how a control looks and is silent on what it carries, the behaviour is fixed here — the clocking card's press key and its five-minute retry are the one state the browser holds.
 
 Controller and boundary classes declared here carry `CLS-NNN` identifiers from the same series the Designer uses; the Designer continues the sequence from the next free number.
 
@@ -2663,7 +2663,9 @@ note right of S1
   the clocking card renders [Clock In] (accent)
   when no pair is open today, [Clock Out] (danger)
   when one is, and no button at all when a pair
-  is completed (CON-006).
+  is completed (CON-006). While a press is
+  unconfirmed the card states the press is not
+  recorded yet and how long remains (UC-001 A1).
 end note
 
 note right of S2
@@ -2712,7 +2714,7 @@ end note
 @enduml
 ```
 
-**Reachability check.** Every screen is reachable from SCR-01 Home in one sidebar transition; SCR-05 and SCR-06 are reached only under the HR AD group guard (CON-011). No screen is a dead end: every screen carries the shell, and the shell carries the sidebar. Every screen has a `[Sign out]` edge to END and a `[session expired]` edge to SCR-SIGNIN. The three dialogs are reachable only from the screen that owns them and return to it on both the confirm and the cancel path — no dialog is reachable from navigation, and none is left without an exit.
+**Reachability check.** Every screen is reachable from SCR-01 Home in one sidebar transition; SCR-05 and SCR-06 are reached only under the HR AD group guard (CON-011). No screen is a dead end: every screen carries the shell, and the shell carries the sidebar. Every screen has a `[Sign out]` edge to END and a `[session expired]` edge to SCR-SIGNIN. The three dialogs are reachable only from the screen that owns them and return to it on both the confirm and the cancel path — no dialog is reachable from navigation, and none is left without an exit. The clocking card's press lifecycle adds no screen and no transition: it is in-screen state on SCR-01, modelled under **The clocking press — the one state the browser holds**.
 
 **Sidebar entries are not screens.** The design input's sidebar carries seven entries, four of them employee-level and three HR-level. They map onto six screens: `Home` → SCR-01, `Clock In/Out` → SCR-02, `News` → SCR-03, `Directory` → SCR-04, `Publish news` → SCR-05, `Clocking report` → SCR-06, and `Worker categories` → SCR-04 in its category-management state, because FR-002 puts the assignment on the directory screen itself. No separate category screen exists.
 
@@ -2749,6 +2751,10 @@ package "Boundary classes - one per screen of the design input (CON-015: current
                featured banner, "View all news"
     controls = [Clock In] / [Clock Out]
                (state-dependent, FR-007)
+    holds = pressId, generated once in the browser
+            per press, posted with the form and
+            carried across every retry for up to
+            5 minutes (UC-001 A1, R003)
     realizes = UC-001
   }
 
@@ -2890,6 +2896,16 @@ note bottom of B2
   month, all employees - for the month the card names. That is the only
   HR control on this screen: no correction action renders on any row
   (FR-009), and the employee's own history is the whole table.
+end note
+
+note bottom of B1
+  CLS-001 is the one boundary class that holds state in the browser:
+  the pressId of an unconfirmed press, kept for at most five minutes and
+  posted unchanged with every retry. The button state is re-read from the
+  recorded day after a confirmation, after a retry that succeeds, and
+  after the window expires - the browser never decides that the employee
+  is clocked in (CON-006). CLS-012 passes the client's pressId to the
+  clocking record; it mints no identifier of its own.
 end note
 
 note bottom of B11
@@ -3223,6 +3239,97 @@ Each criterion is measurable and is checked against the screen named. Where the 
 | Target size | Interactive targets at least 40 px | all six screens | design input |
 
 No task-completion time, error-rate ceiling, learning-curve maximum or usability-test population is declared in the declared scope, and none is invented here. No accessibility standard beyond the design input's own AA / visible-focus / 40 px / keyboard-only statement is declared.
+
+### The clocking press — the one state the browser holds
+
+The declared Scope Statement includes an offline clocking retry, browser-held, of up to five minutes, and excludes every other offline behaviour — no PWA, no service worker, no installable app, no client cache of the directory or the news. This subsection is that behaviour at the interface layer: what the clocking card holds, for how long, and what it must never claim. It is the caller of `INT-001 press(adUserId, pressId)`, whose contract requires the key to be generated by the card once per press and carried unchanged across every retry.
+
+```plantuml
+@startuml
+title Clocking press lifecycle - the state of one press on the SCR-01 clocking card (UC-001 A1, R003)
+
+hide empty description
+
+[*] --> IDLE : card rendered, day state read from the recorded day
+state "IDLE\n[Clock In] or [Clock Out] shown" as IDLE
+state "PRESS_KEY_MINTED\npressId generated once in the browser" as GEN
+state "SENDING\nform posted carrying the pressId" as SEND
+state "CONFIRMED\nconfirmation shown, day re-read" as CONF
+state "RETRYING\npress held in the browser, same pressId" as RETRY
+state "EXPIRED\n5 minutes elapsed, press not recorded" as EXP
+
+IDLE --> GEN : [Clock In] or [Clock Out] pressed
+GEN --> SEND : form posted with the pressId
+SEND --> CONF : [recorded, confirmation shown] (NFR-002)
+SEND --> RETRY : [request failed, no response received]
+RETRY --> CONF : [retry with the same pressId recorded]
+RETRY --> RETRY : [attempt failed] next attempt, same pressId
+RETRY --> EXP : [5 minutes elapsed since the press]
+EXP --> GEN : [the employee presses again] a new pressId
+CONF --> [*] : confirmation read
+
+note right of GEN
+  One press, one key. The pressId is generated in the
+  browser per press and posted with the form; every retry
+  of that press carries it unchanged until the press is
+  confirmed or five minutes elapse. A replay with the same
+  pressId records one row. No identifier is minted for a
+  second press after EXPIRY - that is a new press.
+end note
+
+note right of RETRY
+  The only offline behaviour in scope: the browser holds
+  the press, not the answers. The card stays on SCR-01 and
+  states the press is not recorded yet and how long
+  remains. No other screen caches anything.
+end note
+
+note bottom of EXP
+  The press is not accepted. The card states it and offers
+  the button again, with the day state read from the
+  recorded day - never from the browser's assumption.
+end note
+@enduml
+```
+
+```plantuml
+@startsalt
+{
+  {* Employee Portal - Cuba Corp | "MT  Miguel Torres - Engineering - Havana" | [Sign out] }
+  {
+    {
+      [**Home**]
+      [Clock In/Out]
+      [News]
+      [Directory]
+    } |
+    {
+      "Good morning, Miguel"
+      "Monday, June 22 - 08:15 - Corporate network"
+      .
+      { "Today's clocking" | "! Not recorded yet - retrying" }
+      {
+         "08:15" | [Clock Out]
+      }
+      "Your Clock Out press has not been recorded yet. Retrying - 4 min 12 s left."
+      "Keep this page open. The press is held in this browser with the same press key on every attempt, so it is recorded once, never twice."
+      .
+      { "The portal's only offline behaviour: the browser holds this press for up to five minutes. No other screen caches anything." }
+    }
+  }
+}
+@endsalt
+```
+
+| Rule | What the interface must do | Source |
+|---|---|---|
+| One press, one key | `[Clock In]` / `[Clock Out]` generates the `pressId` once per press in the browser and posts it with the form. Every retry of that press carries the same value. CLS-012 passes it to `INT-001 press(adUserId, pressId)` and mints no identifier of its own — a server-minted key makes a replayed press a second row. | UC-001 A1, R003, INT-001 |
+| Retry window | Five minutes from the press. While the window runs the card stays on SCR-01 and states the press is not recorded yet and the time left. At expiry the press is abandoned, the card says so, and the button returns; a new press mints a new key. | Scope Statement, UC-001 A1 |
+| Recorded, never claimed | The card shows a confirmation only after the server has recorded the press. Until then it says the press is not recorded yet — no optimistic "present since" badge, no disabled button standing in for a record. | NFR-002, UC-001 |
+| Day state is the server's | The button's state (`[Clock In]`, `[Clock Out]`, none) is read from `INT-001 status` after a confirmation, after a retry that succeeds and after the window expires. The browser never decides that the employee is clocked in. | CON-006, FR-007 |
+| Nothing else is held | The press key is the only client-held state. No directory result, no news list and no clocking history is cached in the browser; a failed read shows the degraded message and no rows. | Scope Statement, UC-002 EX1, UC-005 EX2, UC-010 A2 |
+| A press is not a page view | Leaving SCR-01 and returning does not create a press and does not mint a key. Only the button press does. | UC-001, R003 |
+| Reachable without hunting, still | The clocking card remains on the landing screen after sign-in: a press is one click from the first screen, and the retry state adds no navigation step. | FR-007, NFR-002 |
 
 ## Traceability
 | Element | Traces From | Link Type | Traces To |

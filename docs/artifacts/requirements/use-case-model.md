@@ -1852,6 +1852,351 @@ The two realizations that reach this artifact read against the flows it declares
 
 This table is the flows' statement of the correspondence. The `Realizes` links SEQ-002 → UC-003 and SEQ-008 → UC-002 are the System Analyst's to read and clear against it.
 
+### Use-Case Storyboards — the flows at screen level
+
+Storyboards translate the declared flows of events into observable screen states, so the stakeholder can validate the interaction before implementation starts. Each storyboard is a Salt sequence of screen states: what the actor sees, what they operate, and what the portal renders back. SB-001, SB-002 and SB-003 cover the three use cases the Use-Case Survey marks «Volatility: High» — UC-001, UC-003 and UC-010. SB-004 covers UC-004, the day correction the clocking and the export both depend on, and SB-002 carries the second entry point into the UC-003 export that UC-002 A4 declares. The navigation that connects these states is the state machine in the Design Model's **Boundary Classes and Navigation Map** section.
+
+The visual layer is the mandatory design input `docs/inputs/employee-portal-design.html`; a departure from it is a Change Request with `impact:architectural`. Every storyboard step names the flow step or the constraint it realizes.
+
+```plantuml
+@startsalt
+{
+  { "SB-001 - UC-001 Clock in / Clock out - Employee, SCR-01 Home" }
+  {
+    {
+      "STEP 1 - Home, no pair open for today"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Home**] | "Good morning, Miguel" }
+      { "Today's clocking" | "Not clocked in yet" }
+      { "08:14" | [Clock In] }
+      "One large primary target, reachable from the keyboard."
+      "State read from the recorded day, never from the browser clock."
+    } | {
+      "STEP 2 - Clock In pressed and recorded"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Home**] | "Good morning, Miguel" }
+      { "Today's clocking" | "Present since 08:14" }
+      { "08:14" | [Clock Out] }
+      "Confirmation in place, no success page. Button flips to Clock Out."
+      "Under 1 s from press to confirmation (NFR-002)."
+    } | {
+      "STEP 3 - pair completed today"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Home**] | "Good morning, Miguel" }
+      { "Today's clocking" | "Day complete" }
+      { "08:14" | "17:03" }
+      "No clocking button at all (CON-006)."
+      "No correction control - the employee asks HR (FR-009)."
+    }
+  }
+  {
+    {
+      "STEP 4 - the press is held and being retried"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Home**] | "Good morning, Miguel" }
+      { "Today's clocking" | "Sending your clocking..." }
+      { "08:14" | "Retrying - the network is unreachable" }
+      "The browser holds one press and retries it for up to 5 minutes (UC-001 A1)."
+      "The card never claims a clocking that did not land."
+    } | {
+      "STEP 5 - the 5 minutes elapsed, nothing recorded"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Home**] | "Good morning, Miguel" }
+      { "Today's clocking" | "Not clocked in today" }
+      { "!" | "Your clocking was not recorded. Press again when the network is back, or ask HR to fix the day." }
+      "Past the window the press is no longer held (UC-001 A1)."
+      "No clocking row exists; HR's correction is UC-004 (FR-009)."
+    } | {
+      "STEP 6 - the retry is delivered inside the window"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Home**] | "Good morning, Miguel" }
+      { "Today's clocking" | "Present since 08:14" }
+      { "08:14" | [Clock Out] }
+      "Recorded once - a press whose first request did arrive is not recorded twice (R003)."
+      "One row in the store for the press, however many requests reached the portal."
+    }
+  }
+  {
+    "What the stakeholder validates: one press from the landing screen; the button label and colour state the "
+    "current status without reading the record; a completed day offers no second press; a press lost on the "
+    "network is held and retried for up to 5 minutes and never claimed as recorded; a retried press that lands "
+    "after its first request already arrived writes one record and not two (UC-001 A1, R003)."
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { "SB-002 - UC-003 Export monthly clocking report - HR staff, SCR-06 Clocking report" }
+  {
+    {
+      "STEP 1 - the month table, HR only"
+      .
+      {* Employee Portal | "LG  Laura Gomez - HR" | [Sign out] }
+      { [**Clocking report**] | [^June 2026^] | [Export CSV] }
+      { # | Employee | Date | Clock In | Clock Out | Hours | Corrected | |
+        | m.torres | Mon Jun 22 | 08:02 | -- | -- | N | [Correct day]
+        | m.torres | Fri Jun 19 | 07:58 | 17:03 | 9h 05m | N |
+        | a.ramirez | Fri Jun 19 | 09:00 | 17:30 | 8h 30m | Y | }
+      "One line per employee per day with at least one clocking."
+      "A missing clock-out shows a dash, never a zero."
+    } | {
+      "STEP 2 - [Export CSV] pressed"
+      .
+      {* Employee Portal | "LG  Laura Gomez - HR" | [Sign out] }
+      { [**Clocking report**] | [^June 2026^] | [Export CSV] }
+      "The browser receives the file - no success page, no modal."
+      "The month exported is the month the table names."
+      {
+        "EmployeeId,FullName,WorkerCategory,Date,ClockIn,ClockOut,HoursWorked,Corrected"
+        "m.torres,Miguel Torres,Full-time,2026-06-19,07:58,17:03,9.08,N"
+        "m.torres,Miguel Torres,Full-time,2026-06-22,08:02,,,N"
+        "a.ramirez,Ana Ramirez,,2026-06-19,09:00,17:30,8.50,Y"
+      }
+      "The eight columns and their order are FR-005 verbatim - not re-orderable."
+    } | {
+      "STEP 3 - Active Directory cannot be read"
+      .
+      {* Employee Portal | "LG  Laura Gomez - HR" | [Sign out] }
+      { [**Clocking report**] | [^June 2026^] | [Export CSV] }
+      { "!" | "The export could not be produced. The employee names "
+              "come from Active Directory and no local copy exists. "
+              "Try again when the directory answers." }
+      "No partial file is produced (UC-003 A3)."
+      "No local snapshot is offered (CON-002)."
+    }
+  }
+  {
+    {
+      "STEP 4 - second entry point, SCR-02 card header, HR view"
+      .
+      {* Employee Portal | "LG  Laura Gomez - HR" | [Sign out] }
+      { [**Clock In/Out**] | "My clocking history - June 2026" | [Export CSV (HR)] }
+      { # | Date | Clock In | Clock Out | Hours | Status
+        | Mon Jun 22 | 08:02 | -- | -- | In progress
+        | Fri Jun 19 | 07:58 | 17:03 | 9h 05m | Complete }
+      "The control renders for a member of the HR AD group only (CON-011)."
+      "It exports the month this card names - all employees, same eight columns."
+    } | {
+      "STEP 5 - the same card, employee view"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Clock In/Out**] | "My clocking history - June 2026" }
+      { # | Date | Clock In | Clock Out | Hours | Status
+        | Mon Jun 22 | 08:02 | -- | -- | In progress
+        | Fri Jun 19 | 07:58 | 17:03 | 9h 05m | Complete }
+      "No export control renders for anybody outside the HR AD group."
+      "Hiding the control is not the check - the handler checks again (CON-011)."
+    }
+  }
+  {
+    "What the stakeholder validates: the eight columns in order; a missing clock-out exports EMPTY and never a "
+    "zero; a day with no clocking produces no row; Corrected = Y only where HR touched the day; a worker with no "
+    "category exports a blank field; the same export is reachable from SCR-02 through [Export CSV (HR)] for the "
+    "month that card names, and that card's own table stays the employee's own clockings before and after the "
+    "press (UC-003 A4)."
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { "SB-003 - UC-010 Search employee directory - Employee and HR, SCR-04 Directory" }
+  {
+    {
+      "STEP 1 - the search row"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Directory**] | "Employee directory" }
+      { "Search by name..." | [^All departments^] | [^All offices^] | [^All categories^] | [Search] }
+      "No sort control, no advanced query builder, no saved searches."
+    } | {
+      "STEP 2 - matches, employee view"
+      .
+      { { **Laura Gomez** - HR Director
+          Department : HR
+          Office     : Havana
+          Email      : l.gomez@cubacorp.cu
+          Extension  : 1201
+          Category   : Full-time } | {
+          **Miguel Torres** - Software Engineer
+          Department : Engineering
+          Office     : Havana
+          Email      : m.torres@cubacorp.cu
+          Extension  : 1450
+          Category   : -- } }
+      "The six AD fields render as text - not as disabled inputs (CON-002)."
+      "No [Edit] and no [Save] on any card for an employee."
+    } | {
+      "STEP 3 - the same card, HR view"
+      .
+      { { **Laura Gomez** - HR Director
+          Department : HR
+          Office     : Havana
+          Email      : l.gomez@cubacorp.cu
+          Extension  : 1201
+          Category   : Full-time
+          [Worker category] } | {
+          **Miguel Torres** - Software Engineer
+          Department : Engineering
+          Office     : Havana
+          Email      : m.torres@cubacorp.cu
+          Extension  : 1450
+          Category   : --
+          [Worker category] } }
+      "One extra action per card, for a member of the HR AD group only (UC-010 A4)."
+      "The six AD fields stay read-only for HR too."
+    }
+  }
+  {
+    "STEP 4 - no match / directory unavailable"
+    .
+    { { "!" | "No employee matches." }
+      { "!" | "The directory cannot be read now. There is no local copy to fall back on." } }
+    "A field Active Directory holds empty renders empty - the entry is neither hidden nor filled (R001)."
+  }
+  {
+    "What the stakeholder validates: search by name, department, office and worker category in one row; every "
+    "entry shows the seven fields of FR-006; the six AD-sourced fields are visibly read-only; the category action "
+    "appears for HR only; a failed AD read shows no rows rather than a partial list."
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { "SB-004 - UC-004 Correct or insert a clocking - HR staff, SCR-06 row to the day panel" }
+  {
+    {
+      "STEP 1 - the row that carries the missing clock-out"
+      .
+      {* Employee Portal | "LG  Laura Gomez - HR" | [Sign out] }
+      { [**Clocking report**] | [^June 2026^] | [Export CSV] }
+      { # | Employee | Date | Clock In | Clock Out | Hours | Corrected | |
+        | m.torres | Mon Jun 22 | 08:02 | -- | -- | N | [Correct day]
+        | m.torres | Fri Jun 19 | 07:58 | 17:03 | 9h 05m | N | }
+      "Every row carries its own [Correct day] control (design input)."
+      "HR only - no such control renders for an employee (FR-009)."
+    } | {
+      "STEP 2 - the day panel opens on that row"
+      .
+      { "Correct or insert a clocking - Miguel Torres - Mon Jun 22" }
+      { "Recorded as it stands" }
+      { Date | Mon Jun 22 }
+      { Clock In | 08:02 }
+      { Clock Out | -- }
+      { "Corrected or inserted values" }
+      { Clock In  | "08:02      " }
+      { Clock Out | "17:00      " }
+      { Reason    | "                                        " }
+      "Prefilled from the row - no free-text employee id, no date picker."
+      "The panel never asks HR to retype who or which day."
+    } | {
+      "STEP 3 - refused: the reason is blank"
+      .
+      { "Correct or insert a clocking - Miguel Torres - Mon Jun 22" }
+      { Clock Out | "17:00      " }
+      { Reason    | "    (blank)                             " }
+      { "!" | "A reason is required. Nothing has been saved." }
+      { [Cancel] | [Save correction] }
+      "Refusal in place - the panel stays open (UC-004 A1)."
+      "Nothing is written; the day is unchanged."
+    }
+  }
+  {
+    {
+      "STEP 4 - saved: the day now carries the correction"
+      .
+      {* Employee Portal | "LG  Laura Gomez - HR" | [Sign out] }
+      { [**Clocking report**] | [^June 2026^] | [Export CSV] }
+      { # | Employee | Date | Clock In | Clock Out | Hours | Corrected | |
+        | m.torres | Mon Jun 22 | 08:02 | 17:00 | 8h 58m | Y | [Correct day] }
+      "The panel closes; the row shows the corrected day, Corrected = Y."
+      "The original record is never overwritten and never deleted (CON-010)."
+    } | {
+      "STEP 5 - a pair may not cross midnight"
+      .
+      { "Correct or insert a clocking - Miguel Torres - Mon Jun 22" }
+      { Clock In  | "08:02      " }
+      { Clock Out | "00:30      " }
+      { Reason    | "forgot to clock out                         " }
+      { "!" | "A clocking pair cannot cross midnight (CON-006). Nothing has been saved." }
+      "Refused with its reason stated, not silently corrected (UC-004 A2)."
+    } | {
+      "STEP 6 - what the employee then sees on SCR-02"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Clock In/Out**] | "My clocking history - June 2026" }
+      { # | Date | Clock In | Clock Out | Hours | Status
+        | Mon Jun 22 | 08:02 | 17:00 | 8h 58m | Complete }
+      "No correction action exists on the employee's own view (FR-009)."
+      "The employee sees the day HR fixed - read-only."
+    }
+  }
+  {
+    "What the stakeholder validates: the correction starts from the row that needs it, with the recorded pair shown "
+    "beside the values being entered; a blank reason and a midnight-crossing pair are refused in place and write "
+    "nothing; the day then reads Corrected = Y in the month table and in the CSV; the employee sees the corrected "
+    "day read-only, with no correction action of their own (UC-004, FR-009, CON-006, CON-010)."
+  }
+}
+@endsalt
+```
+
+**What each storyboard step realizes.**
+
+| Storyboard | Step | Use-case flow step or path | Constraint it carries |
+|---|---|---|---|
+| SB-001 | 1 — Home, no pair open | UC-001 main flow steps 1–3 (`[Clock In]`) | FR-007, CON-006 |
+| SB-001 | 2 — Clock In pressed | UC-001 main flow steps 4–6, confirmation in place | NFR-002 (under 1 s), CON-010, CON-004 |
+| SB-001 | 3 — pair completed | UC-001 A2 | CON-006, FR-009 (no self-service correction) |
+| SB-001 | 4 — the press held and retrying | UC-001 A1 — the browser holds one press and retries for up to 5 minutes | Scope Statement (offline clocking retry), R002 |
+| SB-001 | 5 — the window elapsed | UC-001 A1 — past 5 minutes the press is no longer held, nothing is recorded | FR-009 (the day is HR's to fix), UC-004 |
+| SB-001 | 6 — the retry delivered inside the window | UC-001 A1 — recorded once, a press whose first request arrived is not recorded twice | R003 (idempotency of the press) |
+| SB-002 | 1 — the month table | UC-003 main flow step 1 | FR-005, CON-006 |
+| SB-002 | 2 — `[Export CSV]` pressed | UC-003 main flow steps 2–8 | FR-005 column order, CON-008 EmployeeId, CON-009 blank category, CON-004 Europe/Madrid |
+| SB-002 | 3 — AD cannot be read | UC-003 A3 | CON-002 (no local copy to fall back on) |
+| SB-002 | 4 — second entry point, HR view | UC-003 A4 / UC-002 A4 — the `[Export CSV (HR)]` control of the SCR-02 card header | CON-011 (HR AD group only), FR-005 (same eight columns, the month the card names) |
+| SB-002 | 5 — the same card, employee view | UC-002 main flow steps 1–5 — the table the employee reads | CON-011, CON-008 (own clockings only) |
+| SB-003 | 1 — the search row | UC-010 main flow steps 1–2 | FR-006, CON-014 (the category filter narrows, decides no access) |
+| SB-003 | 2 — matches, employee view | UC-010 main flow steps 3–5 | CON-002 (read-only), R001 (an empty attribute stays empty) |
+| SB-003 | 3 — HR view | UC-010 A4 | CON-011 (two authorization levels), FR-002 |
+| SB-003 | 4 — no match / unavailable | UC-010 A1, A2 | CON-002, CON-009 |
+| SB-004 | 1 — the row with the missing clock-out | UC-004 main flow step 1 — reached from the SCR-06 month row | FR-009, CON-011 |
+| SB-004 | 2 — the day panel opens on that row | UC-004 main flow steps 2–3 | FR-009, CON-010 (the recorded pair shown as it stands) |
+| SB-004 | 3 — blank reason refused | UC-004 A1 | FR-009 |
+| SB-004 | 4 — saved | UC-004 main flow steps 4–6 | CON-010, NFR-001, FR-005 (Corrected = `Y`) |
+| SB-004 | 5 — pair crossing midnight refused | UC-004 A2 | CON-006 |
+| SB-004 | 6 — what the employee then sees | UC-002 main flow steps 4–5 | FR-009 (no self-service correction) |
+
+**Storyboard feedback to collect from the stakeholder.** These are the points the stakeholder is asked to confirm or reject; each one, if rejected, is a Change Request against the mandatory design input rather than a design decision taken here.
+
+| # | Proposition to validate | What a rejection changes |
+|---|---|---|
+| S1 | One press from the landing screen is the whole clocking interaction — no confirmation step before the record is written | The flow of UC-001 main flow steps 3–6, and NFR-002's 1 s budget |
+| S2 | A completed day offers no clocking button at all, rather than a disabled one | The in-screen state of SCR-01 recorded in the navigation topology |
+| S3 | The clocking card states the status in words (`Not clocked in yet`, `Present since 08:14`, `Day complete`) as well as by button label | The Home wireframe and the design input's clocking card |
+| S4 | The clocking report shows Hours as `9h 05m` while the CSV carries decimal hours (`9.08`) | FR-005's HoursWorked definition and the UI pattern "Hours presentation on screen" |
+| S5 | A missing clock-out shows a dash on screen and exports EMPTY — never `0`, never `00:00` | FR-005 and the UI pattern "Empty means unknown, not zero" |
+| S6 | The directory's six AD-sourced fields render as plain text, not as disabled inputs | CON-002 and the UI pattern "Read-only fields look read-only" |
+| S7 | An HR member sees one extra action per directory card (`[Worker category]`) with no separate screen | FR-002 and the SCR-04 state in the navigation topology |
+| S8 | A press lost on the network is held and retried in the browser for up to 5 minutes; the card states it is retrying and never claims a clocking that did not land, and past the window it says so and points to HR | UC-001 A1 and the browser-held retry the Scope Statement declares; the clocking card's client state |
+| S9 | The SCR-02 clocking-history card carries an HR-only `[Export CSV (HR)]` control in its header — a second entry point into the same export, over the month the card names — and the card's own table stays the employee's own clockings before and after the press | The SCR-02 header, the UC-003 A4 entry point and the sidebar-only navigation of the mandatory design input |
+| S10 | A correction starts from the `[Correct day]` control on the row of the month table, with the day panel prefilled from that row — employee, date and the recorded pair — and never from a free-text employee id or a date picker | The SCR-06 month table row and the day panel the Design Model's navigation topology reaches as `S6 --> DDAY` |
+| S11 | A clocking pair submitted across midnight is refused in place with its reason stated, rather than silently split into two days | CON-006 and the day panel's refusal state (UC-004 A2) |
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |

@@ -377,7 +377,7 @@ else the request cannot reach the portal - offline retry, up to 5 minutes
   alt replayed within 5 minutes
     DAY -> DB : insert keyed by the same pressId
     DB --> DAY : key already present - no second row (R003 avoided)
-    DAY -> UI : confirmation for the original press
+    DAY --> UI : confirmation for the original press
     UI --> EMP : confirmation
   else past 5 minutes
     BUF -> BUF : discard the held press

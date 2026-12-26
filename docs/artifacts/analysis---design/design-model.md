@@ -165,6 +165,7 @@ package "UC-001 Clock in / Clock out - Volatility High - COMP-002" {
   class "ACL-002\nClockingCoordinator" as ACL002 <<control>> {
     responsibility = read today's day and turn one press into the new day state
     responsibility = refuse a press on a completed day
+    responsibility = answer the employee's own month (UC-002)
     becomes = COMP-002 IClockDay
   }
 
@@ -193,6 +194,7 @@ package "UC-003 Export monthly clocking report - Volatility High - COMP-003" {
   class "ACL-006\nClockingReportPage" as ACL006 <<boundary>> {
     responsibility = month selector, the month table and the export control
     responsibility = state that the export could not be produced
+    responsibility = the SAME export is reached a second time from the\nclocking-history card header - HR AD group only (UC-003 A4)
     becomes = COMP-001 Portal Web Surface
   }
 
@@ -310,6 +312,14 @@ ACL015 --> ACL018 : yields
 ACL018 ..> ACL017 : the actor's identity
 ACL002 ..> ACL017 : today's calendar date
 ACL003 ..> ACL017 : the day boundary
+
+note right of ACL006
+  UC-003 A4: the export has a second entry point - the HR-only
+  [Export CSV (HR)] control of the clocking-history card header
+  (UC-002 A4). It reaches this same coordinator and this same
+  eight-column export; no second coordinator is introduced.
+  The entry point is a boundary/controller concern of COMP-001.
+end note
 
 note right of ACL003
   CON-006 at most one pair per employee per date,

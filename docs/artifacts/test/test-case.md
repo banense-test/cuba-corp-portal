@@ -1234,7 +1234,7 @@ A -> DB : INSERT clocking_record ON CONFLICT (ad_user_id, work_date, press_id) D
 DB --> A : zero rows inserted
 C -> DB : SELECT by (ad_user_id, work_date, press_id)
 DB --> C : the clocking stored at T0
-C -> P : the stored clocking, not a new one
+C --> P : the stored clocking, not a new one
 P --> H : answer carries clock_in_utc = T0
 
 H -> DB : SELECT count(*) WHERE press_id = P
@@ -1266,7 +1266,7 @@ H -> P : submit the press, pressId = P - the response is lost
 P -> C : press(ad_user_id, P)
 C -> DB : INSERT clocking_record (ad_user_id, work_date, press_id = P)
 DB --> C : one row inserted
-C -> P : recorded clocking
+C --> P : recorded clocking
 
 H -> B : retry the same press inside the 5-minute window
 B -> P : resubmit the SAME pressId = P from sessionStorage
@@ -1275,7 +1275,7 @@ C -> DB : INSERT ... ON CONFLICT (ad_user_id, work_date, press_id) DO NOTHING
 DB --> C : zero rows inserted
 C -> DB : SELECT by (ad_user_id, work_date, press_id)
 DB --> C : the clocking stored on the first request
-C -> P : the stored clocking, not a new one
+C --> P : the stored clocking, not a new one
 P --> H : one confirmation
 
 H -> DB : SELECT count(*) WHERE press_id = P

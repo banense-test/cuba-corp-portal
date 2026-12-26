@@ -68,17 +68,17 @@
 - Milestone verdict: not achieved — no Critical finding is open, so nothing escalates to the stakeholder; five open Major findings stand in front of the sanction
 
 ### Code Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
 - Phase: Elaboration
 - Status: Draft
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
 
-- Lens: Code Reviewer — implementation discipline lens, code review of the evolutionary architectural prototype, Elaboration iteration 2
-- PR queue this turn: 2 open PRs — PR #1 (`feature/E1-R003-clocking-press` → `iteration/E1`, reworked) and PR #3 (`chore/remove-stray-paths` → `main`)
-- PRs disposed: 2 of 2 — PR #1 CHANGES REQUESTED (review 6514958609); PR #3 APPROVED (review 6514958701)
-- Findings recorded by this lens on `Implementation Model` this iteration: 4 — 0 Critical, 2 Major (#F2 persisting, #F8 new), 1 Minor (#F9), 1 Info (#F10)
-- Prior findings of this lens reconciled this iteration: 7 — closed as Resolved 6, left open 1 (#F2, re-recorded under its own findingKey), Deferred 0, Rejected 0
+- Lens: Code Reviewer — implementation discipline lens, code review of the evolutionary architectural prototype, Elaboration iteration 3
+- PR queue this turn: 1 ready-for-review branch (`feature/E3-R003-clocking-press`, CI green) and 2 open PRs of earlier hand-offs (#1, #9)
+- PRs disposed: 1 of 1 — PR #14 (`feature/E3-R003-clocking-press` → `iteration/E3`) APPROVED (review 6516640719); PR #1 carries a supersession comment and no new finding
+- Findings recorded by this lens on `Implementation Model` this iteration: 4 — 0 Critical, 0 Major, 2 Minor (#F11, #13), 2 Info (#F10, #F12)
+- Prior findings of this lens reconciled this iteration: 4 — closed as Resolved 3 (#F8, #F2, #F9), left open 1 (#F10, re-recorded under its own findingKey), Deferred 0, Rejected 0
 - Artifacts written by this lens: Review Record
 
 ## Review Scope and Criteria

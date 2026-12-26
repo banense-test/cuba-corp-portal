@@ -127,7 +127,7 @@ Each line below is a declared exclusion. It stays out unless a Change Request br
 - No rule that features a news item by itself — no most-recent, no most-read, no expiry date on the banner; HR flags it and HR unflags it.
 
 ## Features
-Each feature is stated with the declared requirement it realizes and a measurable success criterion.
+Each feature is stated with the declared requirement it realizes and a measurable success criterion. Volatility is not restated here: the Use-Case Model owns that value, per use case, in its Use-Case Survey.
 
 ```plantuml
 @startwbs
@@ -152,32 +152,20 @@ title Cuba Corp Portal - features by area, declared requirement and priority
 @endwbs
 ```
 
-| Feature | Declared requirement | Realized by | Priority | Measurable success criterion | Volatility |
-|---|---|---|---|---|---|
-| Clock in / clock out | FR-007 | UC-001 | Must | The button reflects the employee's current status; a press records the exact time and confirms; the operation responds in under 1 s (NFR-002). | Low |
-| Offline clocking retry | Scope statement (offline clocking retry, browser-held, up to 5 minutes — the only offline behaviour) | UC-001 | Must | A clocking attempted while the network is unreachable is held in the browser and sent on retry within 5 minutes; beyond that it is not held. | Medium |
-| View own current-month clocking history | FR-004 | UC-002 | Must | An employee sees their own clockings for the current month and no other employee's. | Low |
-| Correct or insert a clocking (HR) | FR-009 | UC-004 | Must | Only HR can correct or insert; the original record is never overwritten in place and never deleted (CON-010); the change carries who, when, previous value and a free-text reason (NFR-001). | Low |
-| Export monthly clocking report (CSV) | FR-005 | UC-003 | Must | One calendar month, Europe/Madrid; the eight columns in the declared order; one row per employee per day with at least one clocking; a missing clock-out exports ClockOut and HoursWorked empty; Corrected = Y when HR touched that day. | Medium |
-| Read and filter news | FR-008 | UC-005 | Must | News sorted newest first; filter by the four categories; the featured item shows as a banner when one is featured; no comments, no reactions. | Low |
-| Publish news | FR-011 | UC-006 | Must | HR publishes title, body, date and one of the four categories; author and timestamp are recorded (NFR-001). | Low |
-| Edit published news | FR-003 | UC-007 | Must | HR edits without republishing; the edit is audited (who, when) exactly as the publication is. | Low |
-| Unpublish news | FR-001 | UC-008 | Must | Unpublish hides the item and keeps the record (CON-012); the audit trail survives. | Low |
-| Feature or unfeature news | FR-010 | UC-009 | Must | At most one item is featured at any moment wherever the change comes from (CON-013); featuring one un-features the previous; with none featured the banner does not render. | Low |
-| Search employee directory | FR-006 | UC-010 | Must | Search by name, department or office; each entry shows name, job title, department, office, email, extension and worker category; the six AD fields are read-only over LDAP; corporate data only. | Medium |
-| Assign or clear worker category | FR-002 | UC-011 | Must | HR assigns one of the four declared categories or clears it from the directory screen; the change is audited; category never drives access control (CON-014). | Low |
-
-### Architecture-significant features
-
-These force architectural decisions and are the 10–20 % of the model detailed in Inception.
-
-| Feature | Why it forces an architectural decision |
-|---|---|
-| Clock in / clock out with offline retry (FR-007) | A browser-held retry of up to five minutes means a clocking may be flushed after a reload; the retry semantics and the idempotency of the press must be decided, not conventional. |
-| Export monthly clocking report (FR-005) | The exact column contract, the Europe/Madrid boundary, the empty-not-zero rule for a missing clock-out and the Corrected flag are a format the DB read must satisfy — this is where an implementation decision would silently corrupt HR's report. |
-| Search employee directory over LDAP (FR-006) | Every search reads Active Directory live, read-only, with no local copy (CON-002, CON-016); LDAP attribute availability across the three offices is the project's significant risk (R001). |
-| Auditing on every write (NFR-001) | Four different records — news publish, edit, unpublish, category change, clocking correction — carry an audit trail read directly from the database, with no in-portal view screen. |
-
+| Feature | Declared requirement | Realized by | Priority | Measurable success criterion |
+|---|---|---|---|---|
+| Clock in / clock out | FR-007 | UC-001 | Must | The button reflects the employee's current status; a press records the exact time and confirms; the operation responds in under 1 s (NFR-002). |
+| Offline clocking retry | Scope statement (offline clocking retry, browser-held, up to 5 minutes — the only offline behaviour) | UC-001 | Must | A clocking attempted while the network is unreachable is held in the browser and sent on retry within 5 minutes; beyond that it is not held. |
+| View own current-month clocking history | FR-004 | UC-002 | Must | An employee sees their own clockings for the current month and no other employee's. |
+| Correct or insert a clocking (HR) | FR-009 | UC-004 | Must | Only HR can correct or insert; the original record is never overwritten in place and never deleted (CON-010); the change carries who, when, previous value and a free-text reason (NFR-001). |
+| Export monthly clocking report (CSV) | FR-005 | UC-003 | Must | One calendar month, Europe/Madrid; the eight columns in the declared order; one row per employee per day with at least one clocking; a missing clock-out exports ClockOut and HoursWorked empty; Corrected = Y when HR touched that day. |
+| Read and filter news | FR-008 | UC-005 | Must | News sorted newest first; filter by the four categories; the featured item shows as a banner when one is featured; no comments, no reactions. |
+| Publish news | FR-011 | UC-006 | Must | HR publishes title, body, date and one of the four categories; author and timestamp are recorded (NFR-001). |
+| Edit published news | FR-003 | UC-007 | Must | HR edits without republishing; the edit is audited (who, when) exactly as the publication is. |
+| Unpublish news | FR-001 | UC-008 | Must | Unpublish hides the item and keeps the record (CON-012); the audit trail survives. |
+| Feature or unfeature news | FR-010 | UC-009 | Must | At most one item is featured at any moment wherever the change comes from (CON-013); featuring one un-features the previous; with none featured the banner does not render. |
+| Search employee directory | FR-006 | UC-010 | Must | Search by name, department or office; each entry shows name, job title, department, office, email, extension and worker category; the six AD fields are read-only over LDAP; corporate data only. |
+| Assign or clear worker category | FR-002 | UC-011 | Must | HR assigns one of the four declared categories or clears it from the directory screen; the change is audited; category never drives access control (CON-014). |
 ## Assumptions and Dependencies
 
 | Item | Type | Statement | If it fails |

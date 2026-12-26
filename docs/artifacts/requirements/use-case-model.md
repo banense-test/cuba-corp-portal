@@ -1130,6 +1130,437 @@ stop
 @enduml
 ```
 
+### UI interaction flows — the screen-level realization of the use cases
+
+The user-interface realization of every use case of UI significance: the screen the flow happens on, the controls the actor operates, and the states the portal renders. The visual layer — layout, components, palette, typography, the three views and the HR actions — is governed by the mandatory design input `docs/inputs/employee-portal-design.html`; a departure from it is a Change Request with `impact:architectural`. The navigation model these flows compose into is the state machine in the Design Model's **Boundary Classes and Navigation Map** section.
+
+The flow diagram of each use case (FCU-NNN) states the behaviour and its rules; the diagram below states what the actor sees and operates while that behaviour runs. Both describe the same scenario.
+
+**Screen inventory** — the six screens of the portal, all inside the one shell (topbar + sidebar + content) of the design input:
+
+| Screen | Reached from | Use cases that render on it |
+|---|---|---|
+| SCR-01 Home | sidebar `Home` | UC-001 (clocking card), UC-005 (featured banner + link) |
+| SCR-02 Clocking history | sidebar `Clock In/Out` | UC-002 |
+| SCR-03 News | sidebar `News`, or `View all news` on SCR-01 | UC-005, and the HR-only actions of UC-007, UC-008, UC-009 |
+| SCR-04 Directory | sidebar `Directory` | UC-010, and the HR-only action of UC-011 |
+| SCR-05 Publish news | sidebar HR block `Publish news` | UC-006 |
+| SCR-06 Clocking report | sidebar HR block `Clocking report` | UC-003, and the HR-only action of UC-004 |
+
+The sidebar exposes the four employee entries to everyone and the three HR entries only to a member of the HR AD group (CON-011). No screen exists for permissions, for audit, or for a news archive — none is in scope.
+
+```plantuml
+@startuml
+title UI interaction flow - UC-001 Clock in / Clock out - SCR-01 Home, "Today's clocking" card
+
+|Portal|
+:Home screen renders the "Today's clocking" card -\nreading clock, status chip, one primary button;
+if (a pair is already completed today?) then (yes)
+  :card shows the recorded pair and\nno clocking button (CON-006);
+  stop
+else (no)
+endif
+if (a pair is open for today?) then (yes)
+  :card shows [Clock Out] in danger red (FR-007);
+else (no)
+  :card shows [Clock In] in accent green (FR-007);
+endif
+
+|Employee|
+:press the button - one primary target,\nreachable from the keyboard;
+
+|Portal|
+:record the exact press time in UTC (CON-004);\nappend one row, nothing overwritten (CON-010);
+:card shows the confirmation, the new status chip\nand the flipped button label - under 1 s (NFR-002);
+note right
+  A press that does not reach the portal is held by the
+  browser and retried for up to 5 minutes (UC-001 A1).
+  The card never claims a clocking that did not land.
+end note
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title UI interaction flow - UC-002 View own clocking history - SCR-02 Clocking history
+
+|Employee|
+start
+:sidebar - [Clock In/Out], then the\n"My clocking history" card;
+
+|Portal|
+:the card names the current month in its header;
+if (the month holds any clocking?) then (no)
+  :the card states that the month has no clockings -\nno row is invented (UC-002 A1);
+  stop
+else (yes)
+endif
+:one row per calendar day of the current month\nthat holds at least one clocking (FR-004);
+:columns Date, Clock In, Clock Out, Hours, Status;
+:either a complete day, or a day whose clock-out\nis missing shown with a dash, never a zero;
+note right
+  No [Correct] link exists on any row (FR-009) - the
+  employee asks HR outside the portal. No month other
+  than the current one is offered, and no other
+  employee appears in this table.
+end note
+
+|Employee|
+:read the month;
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title UI interaction flow - UC-003 Export monthly clocking report - SCR-06 Clocking report
+
+|HR staff|
+start
+:sidebar, HR Administrator block -\n[Clocking report];
+
+|Portal|
+:month selector and one line per employee per day\nthat has at least one clocking (FR-005);
+:table columns Employee, Date, Clock In, Clock Out,\nHours, Corrected;
+
+|HR staff|
+:pick the calendar month;
+:press [Export CSV];
+
+|Portal|
+if (the month is bounded and Active Directory\nanswers the name lookup?) then (yes)
+  :build the eight columns in the declared order -\nEmployeeId, FullName, WorkerCategory, Date,\nClockIn, ClockOut, HoursWorked, Corrected;
+  :return the CSV file to the browser;
+else (no)
+  :the view states the export could not be produced -\nFullName is AD data and no local copy exists (UC-003 A3);
+  stop
+endif
+note right
+  A day with a missing clock-out shows a dash in the
+  table and exports ClockOut and HoursWorked EMPTY,
+  never a zero. A day with no clocking produces no row
+  at all. Corrected = Y on a day HR corrected or
+  inserted a clocking (FR-005).
+end note
+
+|HR staff|
+:open the CSV;
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title UI interaction flow - UC-004 Correct or insert a clocking - SCR-06, the day panel
+
+|HR staff|
+start
+:Clocking report - pick one employee in one day\nof the month table, then [Correct day];
+
+|Portal|
+:the day panel opens showing the recorded pair\nas it stands, or the day empty when HR inserts;
+:form - Clock In, Clock Out, reason (free text),\n[Save correction] and [Cancel];
+
+|HR staff|
+:enter the times and the reason;
+:press [Save correction];
+
+|Portal|
+if (the reason is given?) then (no)
+  :the form states the reason is required and\nrefuses the save - nothing is written (UC-004 A1);
+  stop
+else (yes)
+endif
+if (the times respect the shape of a day?) then (no)
+  :the form refuses the save - at most one pair,\nnever crossing midnight (UC-004 A2, CON-006);
+  stop
+else (yes)
+endif
+:the panel closes and the row shows the corrected\nday with Corrected = Y;
+note right
+  The original record is never overwritten and never
+  deleted (CON-010) - the correction appends.
+  [Cancel] leaves the day unchanged.
+  The audit trail has no screen: it is read from the
+  database (NFR-001).
+end note
+
+|HR staff|
+:read the corrected row;
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title UI interaction flow - UC-005 Read and filter news - SCR-03 News
+
+|Employee|
+start
+:sidebar - [News], or the [View all news] link\non the home screen;
+
+|Portal|
+:if a news item is featured, the banner renders at\nthe top - category, title, excerpt (FR-008);
+:if none is featured, no banner is rendered (CON-013);
+:category chips - All, General, HR, IT, Events;
+:the list renders newest first - category, date,\nauthor, title, body;
+note right
+  Read-only: no comment box, no reaction control
+  (FR-008). No [Archive] and no [Load more] - newest
+  first plus the category filter is the whole
+  navigation. An unpublished item never appears.
+end note
+
+|Employee|
+:pick a category chip;
+
+|Portal|
+if (any item matches the filter?) then (no)
+  :the list states that no news matches the filter\n(UC-005 A2);
+  stop
+else (yes)
+endif
+:the list narrows to that category, still newest first;
+
+|Employee|
+:open an item;
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title UI interaction flow - UC-006 Publish news - SCR-05 Publish news
+
+|HR staff|
+start
+:sidebar, HR Administrator block - [Publish news];
+
+|Portal|
+:the publishing form renders - Title, Body, Date,\nCategory select (General, HR, IT, Events),\n[Featured on the home banner] checkbox;
+
+|HR staff|
+:fill the form;
+:optionally tick [Featured on the home banner];
+:press [Publish];
+
+|Portal|
+if (title, body, date and one category all given?) then (no)
+  :the form states what is missing and\nrefuses the publish (UC-006 A1);
+  stop
+else (yes)
+endif
+:the form closes and the published item is shown;\nit appears newest first in the news list;
+note right
+  Ticking [Featured on the home banner] clears the flag
+  on the previously featured item - at most one banner
+  exists (CON-013), and the form says so before the
+  press. The date field is the news date, not an
+  expiry. No draft state and no [Save draft] exist.
+  [Cancel] publishes nothing.
+end note
+
+|HR staff|
+:read the published item;
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title UI interaction flow - UC-007 Edit published news - SCR-03, the [Edit] action
+
+|HR staff|
+start
+:News view - [Edit] on a published item\n(HR only);
+
+|Portal|
+:the edit form opens prefilled - Title, Body, Date,\nCategory select, [Featured on the home banner] checkbox;
+
+|HR staff|
+:correct what needs correcting;
+:press [Save changes];
+
+|Portal|
+if (title, body, date and one category all still present?) then (no)
+  :the form states which field is empty and\nrefuses the save - nothing is written (UC-007 A1);
+  stop
+else (yes)
+endif
+:the form closes; the item shows the corrected text\nand STAYS PUBLISHED - no republish (FR-003);
+note right
+  Ticking [Featured on the home banner] here un-features
+  the previously featured item in the same change
+  (CON-013). Clearing it leaves no banner until HR
+  flags an item.
+  An unpublished item is not reachable from any screen -
+  there is no archive (CON-012).
+  [Cancel] leaves the item as it was.
+end note
+
+|HR staff|
+:read the edited item;
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title UI interaction flow - UC-008 Unpublish news - SCR-03, the [Unpublish] action
+
+|HR staff|
+start
+:News view - [Unpublish] on a published item\n(HR only);
+
+|Portal|
+:confirmation dialog - "Unpublish this item?\nIt stops appearing for everyone and is kept."\nwith [Unpublish] and [Cancel];
+
+|HR staff|
+:press [Unpublish] in the dialog;
+
+|Portal|
+if (the item is currently featured?) then (yes)
+  :the featured flag is cleared with it - the banner\ndisappears and no other item takes its place (CON-013);
+else (no)
+endif
+:the item leaves the news list for every employee;\nthe record is kept - nothing is deleted (CON-012);
+:the dialog closes and the item is shown as no longer\npublished, with no [Unpublish] and no [Edit] action;
+note right
+  There is no [Delete] anywhere in the interface and no
+  [Restore] - deletion is excluded (CON-012) and there is
+  no archive screen. [Cancel] leaves the item published.
+end note
+
+|HR staff|
+:see the item as no longer published;
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title UI interaction flow - UC-009 Feature or unfeature news - SCR-03, the featured control
+
+|HR staff|
+start
+:News view - the [Featured on the home banner] control\non a published item (HR only);
+
+|Portal|
+:the control shows the item's current flag state;
+
+|HR staff|
+:set or clear the flag;
+
+|Portal|
+if (the flag is being set?) then (yes)
+  :the previously featured item loses its flag and\nthis one gains it - one banner only (CON-013);
+else (no - clearing)
+  :the flag is cleared; no banner renders until\nHR flags an item (CON-013);
+endif
+:the news view reflects the change - the banner at\nthe top shows this item, or shows nothing;
+note right
+  The flag is never set by a rule: no [Feature most
+  recent], no [Auto-feature], no expiry date on the
+  banner (FR-010). The same checkbox exists on the
+  publish form (UC-006) and the edit form (UC-007).
+  An unpublished item has no such control.
+end note
+
+|HR staff|
+:see the banner changed;
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title UI interaction flow - UC-010 Search employee directory - SCR-04 Directory
+
+|Employee|
+start
+:sidebar - [Directory];
+
+|Portal|
+:search row - name input, Department select,\nOffice select, Worker category select, [Search];
+
+|Employee|
+:type a name, or pick a department, an office\nor a worker category;
+:press [Search];
+
+|Portal|
+if (Active Directory answers?) then (yes)
+  :person cards, one per matching user -\nname, job title, department, office, email,\nextension, worker category (FR-006);
+else (no)
+  :the view states the directory cannot be read now -\nno local copy to fall back on (UC-010 A2, CON-002);
+  stop
+endif
+if (any user matches?) then (no)
+  :the view states that no employee matches (UC-010 A1);
+  stop
+else (yes)
+endif
+note right
+  The six AD-sourced fields render read-only - no input,
+  no edit form, no [Save] (CON-002). A field AD holds
+  empty renders empty (R001). A worker with no category
+  shows a dash (CON-009).
+  An HR member sees one extra action per card -
+  [Worker category] (UC-011).
+end note
+
+|Employee|
+:read a card;
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title UI interaction flow - UC-011 Assign or clear worker category - SCR-04, the [Worker category] action
+
+|HR staff|
+start
+:Directory view - a person card, then the\n[Worker category] action on that card (FR-002);
+
+|Portal|
+:the category control opens on the card showing the\ncurrent value, or nothing where none is assigned;
+:choices - Full-time, Part-time, Contractor, Intern,\nand [Clear category]; [Save] and [Cancel];
+
+|HR staff|
+:pick one of the four, or clear the category;
+:press [Save];
+
+|Portal|
+:the card shows the new category, or a dash where\ncleared - no default value appears (CON-009);
+note right
+  The list is closed: exactly four values, no [Add
+  category] and no [Rename] (CON-001).
+  The six AD-sourced fields on the same card stay
+  read-only - no edit form for them (CON-002).
+  [Cancel] leaves the link unchanged.
+  The audit trail has no screen (NFR-001).
+end note
+
+|HR staff|
+:read the updated card;
+stop
+@enduml
+```
+
+**Controls the interface does not have.** Each absence is a declared constraint, not an omission — an implementer who adds one breaches the requirement:
+
+| Absent control | Why |
+|---|---|
+| Any edit form or save action on the six directory fields | The fields are read over LDAP and read-only; a change is made in Active Directory (CON-002) |
+| A self-service correction action on the employee's own clockings | Only HR corrects or inserts; the employee asks HR outside the portal (FR-009) |
+| Delete, archive or restore on a news item | Unpublishing hides it and the record is kept (CON-012); there is no archive screen |
+| A second featured item, or an automatic feature rule | At most one banner, set by HR alone — no most-recent, no most-read, no expiry (CON-013, FR-010) |
+| A draft or save-draft state on a news item | A news item is published or unpublished; editing keeps it published (FR-003) |
+| An audit view screen | The trail is read directly from the database (NFR-001) |
+| A permission or role administration screen | Two authorization levels derived from AD group membership, and nothing else (CON-011) |
+| A day with no clocking shown as an absence or a zero | The portal records clockings, not absences; a missing clock-out is empty, never zero (FR-005) |
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |

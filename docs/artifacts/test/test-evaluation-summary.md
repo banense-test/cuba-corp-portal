@@ -3,7 +3,7 @@
 - Status: Draft
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
 ## Test Scope
-The Development Case records the Test Plan trigger as not fired (no formal delivery, no regulatory audit, no contractual test reporting; NFR-001 states no external compliance regime applies). Per-iteration testing scope is therefore carried here, in the Evaluation Mission. The Iteration Plan sets the per-iteration test scope of Elaboration 1 and is the owner of the schedule; this section states the mission that scope serves and what would close it.
+The Development Case records the Test Plan trigger as not fired (no formal delivery, no regulatory audit, no contractual test reporting; NFR-001 states no external compliance regime applies). Per-iteration testing scope is therefore carried here, in the Evaluation Mission. The Iteration Plan sets the per-iteration test scope and is the owner of the schedule; this section states the mission that scope serves and what would close it.
 
 ### Test types and the acceptance threshold each measure must meet
 
@@ -19,11 +19,11 @@ Each threshold is copied from the declared requirement it tests; none is invente
 
 ### Test configurations the mission requires
 
-No separate test environment is declared. Each configuration below is the one the architecture places the element in (SAD Deployment View); none is invented.
+No separate test environment is declared. Each configuration below is the one the architecture places the element in (SAD Deployment View, Implementation View); none is invented.
 
 | Configuration | What it is | Confines the measure to | Constraint |
 |---|---|---|---|
-| PostgreSQL 18, major pinned | A PostgreSQL 18 instance the tests can reach | The three invariants held by the store (CON-006, CON-010, CON-013) and the press key (R003) | NFR-004. No in-memory substitute holds a store-level invariant |
+| PostgreSQL 18, major pinned | A PostgreSQL 18 instance the tests can reach — in CI a `postgres:18` service container in the `test` job of `.github/workflows/ci.yml` (`Issue #10`, `Issue #19`) | The three invariants held by the store (CON-006, CON-010, CON-013) and the press key (R003) | NFR-004. No in-memory substitute holds a store-level invariant. The service is provisioned on `iteration/E3`, `CUBA_PORTAL_TEST_POSTGRES` is exported and the integration cases execute with 0 Skipped; they fail at the fixture path (`Issue #16`) |
 | Keycloak OIDC client, already registered | The registered client whose credentials the development team holds | The two authorization levels (CON-011) and the session identity (CON-008) | CON-003. Login is testable from day one; no request to Infrastructure |
 | Read-only Active Directory path | LDAP read to the three offices | R001 and R006, which are confronted only against the real directory | CON-002. No write-back, no local copy |
 | Corporate browser on the corporate network | Chrome or Edge on the estate the portal runs on | The NFR-002 end-to-end measurements | CON-015, CON-007, CON-005 |
@@ -31,7 +31,7 @@ No separate test environment is declared. Each configuration below is the one th
 
 ### Regression scope
 
-Regression is mandatory in every iteration and is not traded against new-feature effort. The set is every test the suite holds: the CI job Test runs every test project under `tests/` on every push and pull request on all five branch families, so a regression is visible on the branch that caused it. In Elaboration 1 the set is the tests the executable architecture carries; an iteration that omits the re-run accumulates defect debt that no later test recovers.
+Regression is mandatory in every iteration and is not traded against new-feature effort. The set is every test the suite holds: the CI job Test runs every test project under `tests/` on every push and pull request on all five branch families, so a regression is visible on the branch that caused it. On the integration line the suite is `CubaCorpPortal.Tests`: CI run 52006393640 on `iteration/E3` executes 135 cases with 12 failed and 0 skipped — the twelve are the PostgreSQL integration cases and are recorded as `Issue #16`. An iteration that omits the re-run accumulates defect debt that no later test recovers.
 
 ### Metrics the mission uses
 
@@ -51,7 +51,7 @@ The two currencies the project measures are tokens and elapsed time, reported ap
 |---|---|
 | Purpose | Measure the five risks the candidate architecture confronts by design — R003, R005, R004, R006, R001 — against the executable architecture, so that the LCA milestone can decide whether the architecture baseline is proven rather than merely stated. |
 | Focus | The five mechanism measures of the architecture milestone: a replayed press records one row (R003), each audited write carries its audit row and an audit row that cannot be written rolls the write back (R005), the FR-005 export contract and the Europe/Madrid month boundary (R004), the directory page load measured end to end against NFR-002 (R006), and the live LDAP read across the three offices (R001). |
-| Acceptable outcome | Each of the five measures is executed against the executable architecture and its observed result is recorded, or the measure is recorded as not taken with the element the product does not reach and the stage that takes it in Elaboration 2. A risk is retired only where its measure holds. No pass rate, no coverage percentage and no zero-defect criterion is part of the acceptable outcome: the declared scope gives none. |
+| Acceptable outcome | Each of the five measures is executed against the executable architecture and its observed result is recorded, or the measure is recorded as not taken with the element the product does not reach and the stage that takes it. A risk is retired only where its measure holds. No pass rate, no coverage percentage and no zero-defect criterion is part of the acceptable outcome: the declared scope gives none. |
 | Scope in | Test execution against the mechanisms the Design Model fixes (D2, D3, D4, D5, D8); the acceptance threshold of each measure; the test configurations each measure needs; the regression set; the route from a failed measure to a change request. |
 | Scope out | Any measure of BG-001 and BG-003 (adoption, measured after first release and confronted by no test); the queue time of R007 (measured in the Iteration Assessment); an in-portal audit view screen (excluded by NFR-001); a test of any control the declared constraints forbid to exist. |
 | Monitoring | The SCM issue tracker is the only source of defect data for this artifact; the CI build of this project is the quality signal; the mission is re-stated at the open of every iteration against the increment that iteration produces. |
@@ -66,11 +66,11 @@ start
 partition "The Test stretch of the iteration" {
   :Test Designer - one test case per measure of the architecture milestone:\nR003, R005, R004, R006, R001;
   :Tester - the architecture test execution against the built product;
-  if (does a product path reach the mechanism under test?) then (no)
-    :the measure is NOT TAKEN - recorded with the tracker record\nthat blocks it (Issue #6, Issue #10) and the review finding\nthat blocks it (Implementation Model#F2, #F8);
-  else (yes)
+  if (does a product path reach the mechanism, and do its cases execute to a verdict?) then (yes)
     :run the measure against the store, the audit path,\nthe clock boundary, the live directory read\nand the corporate browser;
     :record pass or fail with the observed value;
+  else (no)
+    :the measure is NOT TAKEN - a failing harness is not a result;\nrecorded with the tracker record that blocks it\n(Issue #16, Issue #6) and the review finding that blocks it\n(Implementation Model#F11, #F13);
   endif
   :Test Analyst - coverage of the declared requirements by the measures,\nand the risk each measure leaves unaddressed;
 }
@@ -82,8 +82,10 @@ partition "The gate the mission sets" {
     :no clocking write, no directory read, no export and no audited write\nis implemented ahead of the measure that confirms its decision;
   endif
 }
-partition "Elaboration 2 - the measures this iteration leaves open" {
-  :the Test stretch runs the same sequence against the increment Elaboration 2 produces;
+partition "The integration line of this iteration" {
+  :PR #14 merged into iteration/E3, review 6516640719 APPROVED;
+  :the CI test job provisions a PostgreSQL 18 service container\nand exports CUBA_PORTAL_TEST_POSTGRES (Issue #10, Issue #19);
+  :CI run 52006393640 - 135 executed, 12 failed, 0 skipped:\nthe store cases execute and none reports Skipped (Issue #16);
   :regression - every test the suite holds, re-run on every push and pull request;
 }
 stop
@@ -105,10 +107,10 @@ hide empty methods
 
 [*] --> Bound : Evaluation Mission names the risk and the measure
 state "Bound\nrisk has a named test and a named element under test" as Bound
-Bound --> Blocked : the product path the mechanism needs is not integrated
-state "Blocked\nno product entry point reaches the mechanism\nIssue #6, Implementation Model#F2, #F8" as Blocked
-Blocked --> Bound : the path is integrated and handed off again
-Bound --> Taken : the test executes against the built product
+Bound --> Blocked : no product path reaches the mechanism, or the integration fixture fails before the assertion
+state "Blocked\nno measure result exists\nIssue #6 on main; Issue #16 on the integration line" as Blocked
+Blocked --> Bound : the path is integrated and the fixture repaired
+Bound --> Taken : the test executes against the built product and reaches its assertion
 state "Taken\npass or fail recorded with the observed value" as Taken
 Taken --> Retired : the measure holds - the risk is re-scored in the Risk List
 state "Retired\nrisk re-scored on the evidence of the measure" as Retired
@@ -119,11 +121,12 @@ Retired --> [*]
 Open --> [*]
 
 note right of Blocked
-  A measure NOT taken is not a measure passed.
-  No risk is retired by a design mechanism,
-  by a green build, or by a test that exercises
-  code the product cannot reach. A case that
-  reports Skipped in CI is a measure not taken.
+  A measure NOT taken is not a measure passed, and a case
+  that fails in its own fixture is not a verdict on the
+  invariant it carries. No risk is retired by a design
+  mechanism, by a green build, or by a test run that
+  never reached its assertion. A case that reports Skipped
+  in CI is a measure not taken as well.
 end note
 
 note bottom of Open

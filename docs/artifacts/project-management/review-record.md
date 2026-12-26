@@ -313,7 +313,7 @@ The Use-Case Model was read to verify the absence rather than assumed from the I
 
 #### Findings — Elaboration iteration 3, technical lens
 
-Eleven findings of this lens stand at this milestone: 0 Critical, 2 Major, 9 Minor. Two of them are prior findings recorded again under their `findingKey` (Test Evaluation Summary#F3 Minor; Implementation Model#F1 Major); nine are new — Use-Case Model#F4 (Major), Development Case#F3, Iteration Plan#F8, Software Architecture Document#F7, Test Evaluation Summary#F8 and Risk List#F2 (Minor), plus the three recorded in the reconciliation of the prior ledger. Thirteen prior findings of this lens were disposed before any new defect was recorded: eleven closed as Resolved on the corrected text, two recorded again.
+Eight findings of this lens stand at this milestone: 0 Critical, 2 Major, 6 Minor. Two of them are prior findings recorded again under their `findingKey` (Test Evaluation Summary#F3 Minor; Implementation Model#F1 Major); six are new — Use-Case Model#F4 (Major) and Development Case#F3, Software Architecture Document#F7, Iteration Plan#F8, Test Evaluation Summary#F8, Risk List#F2 (Minor). Thirteen prior findings of this lens were disposed in the reconciliation state before any new defect was recorded: eleven closed as Resolved on the corrected text, two recorded again.
 
 ```plantuml
 @startuml
@@ -328,12 +328,12 @@ package "Major - 2 open at this milestone" {
   class "Implementation Model#F1\nexit-criterion-unmet\nPR #17 CHANGES_REQUESTED,\niteration/E3 CI red (Issue #16, #21)" as M2 <<Major>>
 }
 
-package "Minor - 9 recorded or re-recorded this milestone" {
+package "Minor - 6 open at this milestone" {
   class "Test Evaluation Summary#F3\ncontained-defect (re-recorded)\nrun 52006393640 / 12 failed vs\nrun 52007323998 / 10 failed" as N1 <<Minor>>
-  class "Software Architecture Document#F7\ncontained-defect\nR009 stated as open cause;\nclosed Impl Model#F2 #F3 #F4 cited" as N2 <<Minor>>
-  class "Iteration Plan#F8\ncontained-defect\nreadiness: no gate verdict exists;\nIssue #13 and #10 named blockers" as N3 <<Minor>>
-  class "Development Case#F3\ncontained-defect\nR009 stated as open in two lines" as N4 <<Minor>>
-  class "Test Evaluation Summary#F8\ncontained-defect\nIssue #21 omitted from\nDefects and Incidents" as N5 <<Minor>>
+  class "Test Evaluation Summary#F8\ncontained-defect\nIssue #21 omitted from\nDefects and Incidents" as N2 <<Minor>>
+  class "Software Architecture Document#F7\ncontained-defect\nR009 stated as open cause;\nclosed Impl Model#F2 #F3 #F4 cited" as N3 <<Minor>>
+  class "Iteration Plan#F8\ncontained-defect\nreadiness: no gate verdict exists;\nIssue #13 and #10 named blockers" as N4 <<Minor>>
+  class "Development Case#F3\ncontained-defect\nR009 stated as open in two lines" as N5 <<Minor>>
   class "Risk List#F2\ncontained-defect\nsuperseded run 52006393640,\n12 failed as R008 cause" as N6 <<Minor>>
 }
 
@@ -369,8 +369,8 @@ note bottom of M2
   Architecture Baseline Gate and the branch is CI-red.
 end note
 
-note bottom of N2
-  Six Minor findings share one root: an artifact restates a
+note bottom of N3
+  Five Minor findings share one root: an artifact restates a
   status or a build fact another owner holds. The owner of the
   record is the Risk List, the issue tracker and the build status.
 end note

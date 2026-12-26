@@ -650,6 +650,584 @@ end note
 
 The remaining seven use cases (UC-002, UC-005 – UC-009, UC-011) are realized by the same design classes and add no collaboration of their own: each reads or writes through CLS-020/CLS-021, CLS-028, CLS-035 and CLS-032 exactly as the sequences above do.
 
+## Design Packages and Classes
+
+### Package COMP-002 Clocking Record and COMP-003 Clocking Report
+
+```plantuml
+@startuml
+title Design classes - COMP-002 Clocking Record and COMP-003 Clocking Report: the two High-volatility packages
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "COMP-002 Clocking Record - offers IClockDay" {
+
+  interface "IClockDay" as IClockDay {
+    + status(adUserId : string) : ClockingDayStatus
+    + press(adUserId : string, pressId : Guid) : ClockingDayStatus
+    + correct(adUserId : string, workDate : DateOnly, times : CorrectedTimes, reason : string, actorAdUserId : string) : ClockingDayStatus
+    + ownMonth(adUserId : string, month : YearMonth) : ClockingDay list
+  }
+
+  class "CLS-019 ClockingService" as C019 <<service>> {
+    - store : IClockingDayStore
+    - audit : IAuditedWrite
+    - clock : ICorporateClock
+    + status(adUserId : string) : ClockingDayStatus
+    + press(adUserId : string, pressId : Guid) : ClockingDayStatus
+    + correct(adUserId : string, workDate : DateOnly, times : CorrectedTimes, reason : string, actorAdUserId : string) : ClockingDayStatus
+    + ownMonth(adUserId : string, month : YearMonth) : ClockingDay list
+  }
+
+  class "CLS-020 ClockingDay" as C020 <<entity>> {
+    + AdUserId : string
+    + WorkDate : DateOnly
+    + Records : ClockingRecord list
+    + State : DayState
+    + IsComplete : bool
+    + IsOpen : bool
+    + IsCorrected : bool
+    + Effective() : ClockingRecord
+    + Append(record : ClockingRecord) : void
+  }
+
+  class "CLS-022 PressKey" as C022 <<value>> {
+    + AdUserId : string
+    + WorkDate : DateOnly
+    + PressId : Guid
+    + Equals(other : PressKey) : bool
+    + GetHashCode() : int
+  }
+}
+
+package "COMP-003 Clocking Report - offers IMonthReport" {
+
+  interface "IMonthReport" as IMonthReport {
+    + month(month : YearMonth) : MonthReport
+    + exportCsv(month : YearMonth) : string
+  }
+
+  class "CLS-023 MonthReportService" as C023 <<service>> {
+    - store : IClockingDayStore
+    - categories : ICategoryLink
+    - people : IPersonLookup
+    - clock : ICorporateClock
+    + month(month : YearMonth) : MonthReport
+    + exportCsv(month : YearMonth) : string
+    - BuildRows(month : YearMonth, names : NameMap, categories : CategoryMap) : ReportRow list
+  }
+
+  class "CLS-024 MonthReport" as C024 <<entity>> {
+    + Month : YearMonth
+    + FromUtc : DateTimeOffset
+    + ToUtc : DateTimeOffset
+    + Rows : ReportRow list
+  }
+
+  class "CLS-025 ReportRow" as C025 <<value>> {
+    + EmployeeId : string
+    + FullName : string
+    + WorkerCategory : WorkerCategory
+    + Date : DateOnly
+    + ClockIn : string
+    + ClockOut : string
+    + HoursWorked : string
+    + Corrected : string
+    + ToCsvLine() : string
+  }
+}
+
+interface "IClockingDayStore" as STORE <<repository>> {
+  + loadDay(adUserId : string, workDate : DateOnly) : ClockingRecord list
+  + append(record : ClockingRecord) : ClockingRecord
+  + loadMonth(fromUtc : DateTimeOffset, toUtc : DateTimeOffset) : ClockingRecord list
+}
+
+class "CLS-021 ClockingRecord" as C021 <<data class>> {
+  + ClockingId : Guid
+  + AdUserId : string
+  + WorkDate : DateOnly
+  + PressId : Guid
+  + ClockInUtc : DateTimeOffset
+  + ClockOutUtc : DateTimeOffset
+  + Source : ClockingSource
+  + RecordedBy : string
+  + RecordedAtUtc : DateTimeOffset
+  + PreviousValue : string
+  + Reason : string
+}
+
+enum "DayState" as DayState {
+  None
+  Open
+  Complete
+}
+
+enum "ClockingSource" as Src {
+  Employee
+  HrCorrection
+  HrInsertion
+}
+
+enum "WorkerCategory" as WC {
+  FullTime
+  PartTime
+  Contractor
+  Intern
+}
+
+IClockDay <|.. C019
+IMonthReport <|.. C023
+C019 --> C020 : loads and appends through
+C020 "1" *-- "0..*" C021 : holds
+C019 ..> C022 : accepts one press keyed by
+C019 ..> STORE : loads and appends through
+C023 --> C024 : builds
+C024 "1" *-- "1..*" C025 : holds
+C023 ..> STORE : reads the month once, not per day
+C021 ..> Src
+C020 ..> DayState
+C025 ..> WC
+
+note right of C021
+  CON-010: no update and no delete operation exists on this
+  class. A correction appends a record; the day reads the last
+  appended one as the effective record.
+  CON-006: the unique key (AdUserId, WorkDate, PressId) is a
+  store index - a repeat of the insert returns the stored row.
+  ClockOutUtc and Reason are null where they do not apply.
+end note
+
+note right of C025
+  FR-005, the eight cells in this order and not re-orderable.
+  ClockOut and HoursWorked are empty strings when the clock-out
+  is missing - never "0" and never "00:00".
+  HoursWorked is computed from the recorded instants, not from
+  the minute-rounded ClockIn/ClockOut strings.
+end note
+
+note bottom of C023
+  NFR-002: the names are resolved in one query per export, the
+  month is read in one query, and no per-row lookup exists.
+end note
+@enduml
+```
+
+### Package COMP-005 Directory and Person Identity, COMP-007 Access Guard, COMP-009 Corporate Clock
+
+```plantuml
+@startuml
+title Design classes - COMP-005 Directory and Person Identity, COMP-007 Access Guard, COMP-009 Corporate Clock
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "COMP-005 Directory and Person Identity - offers IPersonLookup and ICategoryLink" {
+
+  interface "IPersonLookup" as IPersonLookup {
+    + search(term : string, department : string, office : string, category : WorkerCategory) : DirectoryEntry list
+    + detail(adUserId : string) : DirectoryEntry
+    + resolveNames(adUserIds : string list) : NameMap
+  }
+
+  interface "ICategoryLink" as ICategoryLink {
+    + forUserIds(adUserIds : string list) : CategoryMap
+    + assign(adUserId : string, category : WorkerCategory, actorAdUserId : string) : void
+    + clear(adUserId : string, actorAdUserId : string) : void
+  }
+
+  class "CLS-026 DirectoryQueryService" as C026 <<service>> {
+    - directory : IPersonDirectory
+    - categories : ICategoryLink
+    + search(term : string, department : string, office : string, category : WorkerCategory) : DirectoryEntry list
+    + detail(adUserId : string) : DirectoryEntry
+    + resolveNames(adUserIds : string list) : NameMap
+  }
+
+  class "CLS-031 LdapPersonDirectory" as C031 <<adapter>> {
+    + search(term : string, department : string, office : string) : DirectoryEntry list
+    + read(adUserId : string) : DirectoryEntry
+    + resolveNames(adUserIds : string list) : NameMap
+  }
+
+  class "CLS-027 DirectoryEntry" as C027 <<value>> {
+    + AdUserId : string
+    + Name : string
+    + JobTitle : string
+    + Department : string
+    + Office : string
+    + Email : string
+    + Extension : string
+    + Category : WorkerCategory
+  }
+
+  class "CLS-028 CategoryLinkStore" as C028 <<service>> {
+    - store : ICategoryLinkStore
+    - audit : IAuditedWrite
+    - clock : ICorporateClock
+    + forUserIds(adUserIds : string list) : CategoryMap
+    + assign(adUserId : string, category : WorkerCategory, actorAdUserId : string) : void
+    + clear(adUserId : string, actorAdUserId : string) : void
+  }
+}
+
+package "COMP-007 Access Guard - offers ISessionIdentity" {
+
+  interface "ISessionIdentity" as ISessionIdentity {
+    + current() : SessionIdentity
+  }
+
+  class "CLS-030 SessionIdentityProvider" as C030 <<service>> {
+    + current() : SessionIdentity
+  }
+
+  class "CLS-033 SessionIdentity" as C033 <<value>> {
+    + AdUserId : string
+    + sAMAccountName : string
+    + IsHr : bool
+  }
+}
+
+package "COMP-009 Corporate Clock - offers ICorporateClock" {
+
+  interface "ICorporateClock" as ICorporateClock {
+    + utcNow() : DateTimeOffset
+    + todayInMadrid() : DateOnly
+    + monthBoundary(month : YearMonth) : DateRange
+    + toUtc(local : DateTime, date : DateOnly) : DateTimeOffset
+    + toLocal(instant : DateTimeOffset) : DateTime
+  }
+
+  class "CLS-032 CorporateClock" as C032 <<service>> {
+    + utcNow() : DateTimeOffset
+    + todayInMadrid() : DateOnly
+    + monthBoundary(month : YearMonth) : DateRange
+    + toUtc(local : DateTime, date : DateOnly) : DateTimeOffset
+    + toLocal(instant : DateTimeOffset) : DateTime
+  }
+}
+
+interface "IPersonDirectory" as PDIR <<adapter port>> {
+  + search(term : string, department : string, office : string) : DirectoryEntry list
+  + read(adUserId : string) : DirectoryEntry
+  + resolveNames(adUserIds : string list) : NameMap
+}
+
+interface "ICategoryLinkStore" as CATSTORE <<repository>> {
+  + selectFor(adUserIds : string list) : CategoryMap
+  + upsert(adUserId : string, category : WorkerCategory) : void
+  + delete(adUserId : string) : void
+}
+
+interface "IAuditedWrite" as IAUD <<gateway>> {
+  + append(entry : AuditEntry) : AuditEntry
+}
+
+IPersonLookup <|.. C026
+ICategoryLink <|.. C028
+ISessionIdentity <|.. C030
+ICorporateClock <|.. C032
+C026 --> PDIR : one live read per search
+C026 --> C028 : joins the category in one query
+C026 --> C027 : returns
+PDIR <|.. C031
+C031 ..> C027 : projects exactly the six attributes
+C028 ..> CATSTORE : two columns, keyed by the AD user id
+C028 ..> IAUD : appends its audit row in the same transaction
+C032 ..> C032 : owns UTC now and the Madrid month boundary
+
+note right of C027
+  CON-002: the six AD-sourced fields have no local home and no
+  operation of this class changes one of them. R001: a field AD
+  holds empty is held as an empty string - never filled from a copy.
+end note
+
+note right of C031
+  Stateless: no cache, no local copy, no write operation (CON-002).
+  One query per search, filtered server-side, projected to the six
+  attributes and paged - the shape that keeps the page load inside
+  3 seconds (NFR-002, R006).
+end note
+
+note right of C028
+  CON-016: the store behind this class holds the AD user id and the
+  category - two columns and nothing else. Absent is a valid state,
+  no default value is substituted (CON-009). Every write appends its
+  audit row through IAuditedWrite in the same transaction (NFR-001).
+end note
+
+note bottom of C033
+  CON-003, CON-008, CON-011: resolved once at OIDC sign-in from the
+  authenticated session and the AD group membership. No operation
+  accepts an identity from a request parameter, and no operation reads
+  the worker category to decide access (CON-014).
+end note
+@enduml
+```
+
+### Package COMP-004 News Publishing, COMP-006 Audit Trail, COMP-008 Portal Data Store
+
+```plantuml
+@startuml
+title Design classes - COMP-004 News Publishing, COMP-006 Audit Trail, COMP-008 Portal Data Store
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "COMP-004 News Publishing - offers INewsFeed and INewsEditorial" {
+
+  interface "INewsFeed" as INewsFeed {
+    + list(category : NewsCategory) : NewsItem list
+    + featured() : NewsItem
+    + read(newsItemId : Guid) : NewsItem
+  }
+
+  interface "INewsEditorial" as INewsEditorial {
+    + publish(item : NewsDraft, featured : bool, actorAdUserId : string) : NewsItem
+    + edit(newsItemId : Guid, item : NewsDraft, featured : bool, actorAdUserId : string) : NewsItem
+    + unpublish(newsItemId : Guid, actorAdUserId : string) : NewsItem
+    + setFeatured(newsItemId : Guid, flag : bool, actorAdUserId : string) : NewsItem
+  }
+
+  class "CLS-036 NewsFeedService" as C036 <<service>> {
+    - store : INewsStore
+    - clock : ICorporateClock
+    + list(category : NewsCategory) : NewsItem list
+    + featured() : NewsItem
+    + read(newsItemId : Guid) : NewsItem
+  }
+
+  class "CLS-037 NewsEditorialService" as C037 <<service>> {
+    - store : INewsStore
+    - audit : IAuditedWrite
+    - clock : ICorporateClock
+    + publish(item : NewsDraft, featured : bool, actorAdUserId : string) : NewsItem
+    + edit(newsItemId : Guid, item : NewsDraft, featured : bool, actorAdUserId : string) : NewsItem
+    + unpublish(newsItemId : Guid, actorAdUserId : string) : NewsItem
+    + setFeatured(newsItemId : Guid, flag : bool, actorAdUserId : string) : NewsItem
+  }
+
+  class "CLS-038 NewsItem" as C038 <<entity>> {
+    + NewsItemId : Guid
+    + Title : string
+    + Body : string
+    + PublishedOn : DateOnly
+    + Category : NewsCategory
+    + State : NewsState
+    + IsFeatured : bool
+    + AuthorAdUserId : string
+    + PublishedAtUtc : DateTimeOffset
+  }
+}
+
+package "COMP-006 Audit Trail - offers IAuditedWrite" {
+
+  interface "IAuditedWrite" as IAW {
+    + append(entry : AuditEntry) : AuditEntry
+  }
+
+  class "CLS-035 AuditedWriteService" as C035 <<service>> {
+    - store : IAuditStore
+    + append(entry : AuditEntry) : AuditEntry
+  }
+
+  class "CLS-034 AuditEntry" as C034 <<value>> {
+    + AuditId : Guid
+    + AuditedType : AuditedType
+    + AuditedId : Guid
+    + Action : AuditAction
+    + ActorAdUserId : string
+    + OccurredAtUtc : DateTimeOffset
+    + PreviousValue : string
+    + Reason : string
+  }
+}
+
+package "COMP-008 Portal Data Store - the transactional handle" {
+
+  interface "IPortalStore" as IPORTAL {
+    + inTransaction(work : Action) : void
+    + commit() : void
+    + rollback() : void
+  }
+
+  class "CLS-039 PortalDataStore" as C039 <<repository>> {
+    + inTransaction(work : Action) : void
+    + commit() : void
+    + rollback() : void
+    + the invariants are indexes in this store
+  }
+}
+
+interface "INewsStore" as NEWSSTORE <<repository>> {
+  + listPublished(category : NewsCategory) : NewsItem list
+  + featured() : NewsItem
+  + read(newsItemId : Guid) : NewsItem
+  + insert(item : NewsItem) : NewsItem
+  + update(item : NewsItem) : NewsItem
+  + clearFeatured() : void
+}
+
+interface "IAuditStore" as AUDSTORE <<repository>> {
+  + insert(entry : AuditEntry) : AuditEntry
+}
+
+enum "NewsCategory" as NC {
+  General
+  HR
+  IT
+  Events
+}
+
+enum "NewsState" as NS {
+  Published
+  Unpublished
+}
+
+INewsFeed <|.. C036
+INewsEditorial <|.. C037
+IAuditedWrite <|.. C035
+C036 --> NEWSSTORE : reads published only, newest first
+C037 --> NEWSSTORE : writes in one transaction
+C037 ..> IAW : publishes, edits, unpublishes and features - each with its audit row
+C037 ..> C038 : creates and updates
+C035 ..> AUDSTORE : inserts the audit row
+C035 ..> IPORTAL : runs inside the caller's open transaction
+C037 ..> IPORTAL
+C036 ..> C038
+C038 ..> NC
+C038 ..> NS
+
+note right of C038
+  CON-012: no delete operation exists. Unpublish sets State =
+  Unpublished and keeps the record. CON-013: at most one row holds
+  IsFeatured - enforced by a partial unique index in the store, not
+  by a check in this class. FR-010: the flag is never set by a rule.
+end note
+
+note right of C035
+  The only way an audit row is written (NFR-001). It runs inside the
+  caller's open transaction, so the audited write and its audit row
+  commit or neither does (R005). No interceptor, no queue, no trigger.
+end note
+
+note bottom of C034
+  PreviousValue and Reason are populated for the clocking correction
+  only - NFR-001 names five audited writes and only one carries them.
+  No in-portal audit view screen exists and none is designed; the
+  trail is read directly from the database.
+end note
+
+note bottom of C039
+  Holds the invariants a race could break: the unique key on
+  (AdUserId, WorkDate, PressId), the unique key on (AdUserId, WorkDate)
+  for the day's pair, and the partial unique index over IsFeatured.
+  NFR-004: PostgreSQL 18, explicit parameterised SQL.
+end note
+@enduml
+```
+
+### Package organization
+
+```plantuml
+@startuml
+title Design Model organization - packages, layer boundaries and the direction every dependency runs
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class "Boundary classes\nCLS-001..CLS-011" as WEB_B <<boundary>>
+class "Controllers\nCLS-012..CLS-018" as WEB_C <<controller>>
+class "COMP-002 Clocking Record\nCLS-019..CLS-022\nIClockDay" as P002 <<package>>
+class "COMP-003 Clocking Report\nCLS-023..CLS-025\nIMonthReport" as P003 <<package>>
+class "COMP-004 News Publishing\nCLS-036..CLS-038\nINewsFeed, INewsEditorial" as P004 <<package>>
+class "COMP-005 Directory and Person Identity\nCLS-026..CLS-029, CLS-031\nIPersonLookup, ICategoryLink" as P005 <<package>>
+class "COMP-006 Audit Trail\nCLS-034, CLS-035\nIAuditedWrite" as P006 <<package>>
+class "COMP-007 Access Guard\nCLS-030, CLS-033\nISessionIdentity" as P007 <<package>>
+class "COMP-008 Portal Data Store\nCLS-039\nIPortalStore" as P008 <<package>>
+class "COMP-009 Corporate Clock\nCLS-032\nICorporateClock" as P009 <<package>>
+class "Active Directory\nLDAP read-only, never written" as AD <<external>>
+class "Keycloak\nOIDC provider" as KC <<external>>
+class "PostgreSQL 18\nNFR-004" as PG <<external>>
+
+WEB_B --> WEB_C : delegates every rule
+WEB_C ..> P002 : IClockDay
+WEB_C ..> P003 : IMonthReport
+WEB_C ..> P004 : INewsFeed, INewsEditorial
+WEB_C ..> P005 : IPersonLookup, ICategoryLink
+WEB_C ..> P007 : ISessionIdentity
+
+P002 ..> P005 : IPersonLookup - the name of an employee
+P002 ..> P006 : IAuditedWrite - the correction
+P002 ..> P008 : IPortalStore
+P002 ..> P009 : ICorporateClock
+P003 ..> P005 : IPersonLookup, ICategoryLink
+P003 ..> P008 : IPortalStore
+P003 ..> P009 : ICorporateClock
+P004 ..> P006 : IAuditedWrite
+P004 ..> P008 : IPortalStore
+P004 ..> P009 : ICorporateClock
+P005 ..> P006 : IAuditedWrite
+P005 ..> P008 : IPortalStore
+P005 ..> AD : LDAP read-only, no write
+P006 ..> P008 : IPortalStore
+P007 ..> P005 : IPersonLookup
+P007 ..> KC : OIDC sign-in
+P008 ..> PG : Npgsql 11.0.0, explicit SQL
+
+note bottom of WEB_C
+  No controller holds a rule of its own: it resolves the actor
+  and delegates to the subsystem interface named in the SAD.
+  Identity is never taken from a request parameter (CON-003, CON-008).
+end note
+
+note bottom of P005
+  The boundary around a person is one package: the live LDAP read
+  and the one local link (CON-016). Splitting them would put the
+  link on the far side of a boundary from the AD user id it keys on.
+end note
+
+note bottom of P008
+  The only package that references Npgsql, so no subsystem opens
+  its own connection. The invariants are indexes here, not checks
+  in the classes above (CON-006, CON-010, CON-013).
+end note
+@enduml
+```
+
+### Design classes and where they live
+
+| Design class | Package | Implements / offers | Realizes |
+|---|---|---|---|
+| CLS-019 ClockingService | COMP-002 | `IClockDay` | UC-001, UC-004 |
+| CLS-020 ClockingDay | COMP-002 | entity | UC-001, UC-002, UC-004 |
+| CLS-021 ClockingRecord | COMP-008 | data class, appended only | UC-001, UC-004 |
+| CLS-022 PressKey | COMP-002 | value, the store's unique key | UC-001 |
+| CLS-023 MonthReportService | COMP-003 | `IMonthReport` | UC-003 |
+| CLS-024 MonthReport | COMP-003 | entity | UC-003 |
+| CLS-025 ReportRow | COMP-003 | value, the eight FR-005 cells | UC-003 |
+| CLS-026 DirectoryQueryService | COMP-005 | `IPersonLookup` | UC-010, UC-003 |
+| CLS-027 DirectoryEntry | COMP-005 | value, six AD fields + category | UC-010 |
+| CLS-028 CategoryLinkStore | COMP-005 | `ICategoryLink` | UC-011, UC-010, UC-003 |
+| CLS-029 WorkerCategory | COMP-005 | enumeration, four values | UC-010, UC-011, UC-003 |
+| CLS-030 SessionIdentityProvider | COMP-007 | `ISessionIdentity` | the session precondition of every UC |
+| CLS-031 LdapPersonDirectory | COMP-005 | `IPersonDirectory` adapter | UC-010, UC-003 |
+| CLS-032 CorporateClock | COMP-009 | `ICorporateClock` | UC-001, UC-002, UC-003, UC-004 |
+| CLS-033 SessionIdentity | COMP-007 | value, identity + HR level | the session precondition of every UC |
+| CLS-034 AuditEntry | COMP-006 | value, the audit row | UC-004, UC-006 – UC-009, UC-011 |
+| CLS-035 AuditedWriteService | COMP-006 | `IAuditedWrite` | UC-004, UC-006 – UC-009, UC-011 |
+| CLS-036 NewsFeedService | COMP-004 | `INewsFeed` | UC-005, UC-009 |
+| CLS-037 NewsEditorialService | COMP-004 | `INewsEditorial` | UC-006, UC-007, UC-008, UC-009 |
+| CLS-038 NewsItem | COMP-004 | entity | UC-005 – UC-009 |
+| CLS-039 PortalDataStore | COMP-008 | `IPortalStore` | every UC that touches the store |
+
+No design class exists that is not reachable from an analysis class above, and every analysis class above has at least one design class. Package dependencies run from the web surface inward and never the reverse; every one crosses an interface.
+
 ## Boundary Classes and Navigation Map
 The user-interface realization of the Use-Case Model: the screens of the portal, the boundary and controller classes that own them, the navigation topology that connects them, the wireframes the Implementer builds from, and the UI patterns every screen follows. The visual layer is governed by the mandatory design input `docs/inputs/employee-portal-design.html` — layout, components, states, palette, typography, the three views and the HR Administrator actions. A departure from it is a Change Request with `impact:architectural`.
 
@@ -1301,3 +1879,24 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | SEQ-002 | UC-003 | Realizes | — |
 | SEQ-003 | UC-010 | Realizes | — |
 | SEQ-004 | UC-004 | Realizes | — |
+| CLS-019 | UC-001, UC-004 | Realizes | — |
+| CLS-020 | UC-001, UC-002, UC-004 | Realizes | — |
+| CLS-021 | UC-001, UC-004 | Realizes | — |
+| CLS-022 | UC-001 | Realizes | — |
+| CLS-023 | UC-003 | Realizes | — |
+| CLS-024 | UC-003 | Realizes | — |
+| CLS-025 | UC-003 | Realizes | — |
+| CLS-026 | UC-010, UC-003 | Realizes | — |
+| CLS-027 | UC-010 | Realizes | — |
+| CLS-028 | UC-011, UC-010, UC-003 | Realizes | — |
+| CLS-029 | UC-010, UC-011, UC-003 | Realizes | — |
+| CLS-030 | CON-003, CON-011 | Derives | — |
+| CLS-031 | UC-010, UC-003 | Realizes | — |
+| CLS-032 | CON-004 | Derives | — |
+| CLS-033 | CON-003, CON-008, CON-011 | Derives | — |
+| CLS-034 | NFR-001, CON-010 | Derives | — |
+| CLS-035 | UC-004, UC-006, UC-007, UC-008, UC-009, UC-011 | Realizes | — |
+| CLS-036 | UC-005, UC-009 | Realizes | — |
+| CLS-037 | UC-006, UC-007, UC-008, UC-009 | Realizes | — |
+| CLS-038 | UC-005, UC-006, UC-007, UC-008, UC-009 | Realizes | — |
+| CLS-039 | NFR-004 | Derives | — |

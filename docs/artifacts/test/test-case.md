@@ -404,7 +404,7 @@ Test ideas no registered `TC-NNN` covers, addressed to the Test Designer to turn
 | 40 | The product does not run as a .NET application on the internal Windows Server estate | CON-005 | Functionality | 4 | TC-053 reads the PostgreSQL version only |
 | 41 | The portal answers a request from outside the internal corporate network | CON-007 | Reliability | 4 | TC-054 probes inside the window from the corporate network only |
 
-No gap sits at exposure 15, 12 or 11: every idea of R003 (P3 × I5 = 15) carries a registered case. The highest uncovered exposure is 10, and it is rank 5.
+No gap sits at exposure 15, 12 or 11: every idea of R003 (P3 × I5 = 15, High), as the Risk List scores it, carries a registered case. The highest uncovered exposure is 10, and it is rank 5. R008 (P4 × I4 = 16, High) is a schedule risk no test confronts; its avoidance and its re-scoring are recorded in "What no test confronts" above.
 
 NFR-003 declares "fault tolerance within the corporate network" with no figure behind it: no failover measure, no node count and no recovery time is declared, so TC-054 asserts only that the portal answers at both edges of the declared window and asserts nothing about tolerance. No number is invented to fill the absence.
 

@@ -337,7 +337,7 @@ stop
 
 | Stage or artifact the diagram removes | Reason |
 |---|---|
-| Architectural Proof-of-Concept, Deployment Model, Data Model, Test Plan, Glossary, User-Interface Prototype | §5.2 trigger NOT FIRED at the Elaboration 1 open — see **Optional Artifact Triggers** |
+| Architectural Proof-of-Concept, Deployment Model, Data Model, Test Plan, Glossary, User-Interface Prototype | §5.2 trigger NOT FIRED — re-evaluated at every iteration open, see **Optional Artifact Triggers** |
 | Capsule Designer — every stage | real-time-system = false |
 | Business Process Analyst — every stage | business-process-led = false |
 | A Data Model artifact | the four stored records are refined into persistent data classes in the Design Model by the Database Designer |

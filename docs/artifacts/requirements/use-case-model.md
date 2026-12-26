@@ -1582,6 +1582,200 @@ stop
 | A permission or role administration screen | Two authorization levels derived from AD group membership, and nothing else (CON-011) |
 | A day with no clocking shown as an absence or a zero | The portal records clockings, not absences; a missing clock-out is empty, never zero (FR-005) |
 
+### Use-Case Storyboards — the three High-volatility flows at screen level
+
+The storyboards for the three use cases the Use-Case Survey marks «Volatility: High» — UC-001, UC-003 and UC-010 — and the one flow the mandatory design input makes most visible to every employee. They translate the declared flows of events into observable screen states, so the stakeholder can validate the interaction before implementation starts. Each storyboard is a Salt sequence of screen states: what the actor sees, what they operate, and what the portal renders back. The navigation that connects these states is the state machine in the Design Model's **Boundary Classes and Navigation Map** section.
+
+The visual layer is the mandatory design input `docs/inputs/employee-portal-design.html`; a departure from it is a Change Request with `impact:architectural`. Every storyboard step names the flow or the constraint it realizes.
+
+```plantuml
+@startsalt
+{
+  { "SB-001 - UC-001 Clock in / Clock out - Employee, SCR-01 Home" }
+  {
+    {
+      "STEP 1 - Home, no pair open for today"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Home**] | "Good morning, Miguel" }
+      { "Today's clocking" | "Not clocked in yet" }
+      { "08:14" | [Clock In] }
+      "One large primary target, reachable from the keyboard."
+      "State read from the recorded day, never from the browser clock."
+    } | {
+      "STEP 2 - Clock In pressed and recorded"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Home**] | "Good morning, Miguel" }
+      { "Today's clocking" | "Present since 08:14" }
+      { "08:14" | [Clock Out] }
+      "Confirmation in place, no success page. Button flips to Clock Out."
+      "Under 1 s from press to confirmation (NFR-002)."
+    } | {
+      "STEP 3 - pair completed today"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Home**] | "Good morning, Miguel" }
+      { "Today's clocking" | "Day complete" }
+      { "08:14" | "17:03" }
+      "No clocking button at all (CON-006)."
+      "No correction control - the employee asks HR (FR-009)."
+    }
+  }
+  {
+    "What the stakeholder validates: one press from the landing screen; the button label and colour state the "
+    "current status without reading the record; a completed day offers no second press; a press lost on the "
+    "network is held and retried for up to 5 minutes and never claimed as recorded (UC-001 A1)."
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { "SB-002 - UC-003 Export monthly clocking report - HR staff, SCR-06 Clocking report" }
+  {
+    {
+      "STEP 1 - the month table, HR only"
+      .
+      {* Employee Portal | "LG  Laura Gomez - HR" | [Sign out] }
+      { [**Clocking report**] | [^June 2026^] | [Export CSV] }
+      { # | Employee | Date | Clock In | Clock Out | Hours | Corrected | |
+        | m.torres | Mon Jun 22 | 08:02 | -- | -- | N | [Correct day]
+        | m.torres | Fri Jun 19 | 07:58 | 17:03 | 9h 05m | N |
+        | a.ramirez | Fri Jun 19 | 09:00 | 17:30 | 8h 30m | Y | }
+      "One line per employee per day with at least one clocking."
+      "A missing clock-out shows a dash, never a zero."
+    } | {
+      "STEP 2 - [Export CSV] pressed"
+      .
+      {* Employee Portal | "LG  Laura Gomez - HR" | [Sign out] }
+      { [**Clocking report**] | [^June 2026^] | [Export CSV] }
+      "The browser receives the file - no success page, no modal."
+      "The month exported is the month the table names."
+      {
+        "EmployeeId,FullName,WorkerCategory,Date,ClockIn,ClockOut,HoursWorked,Corrected"
+        "m.torres,Miguel Torres,Full-time,2026-06-19,07:58,17:03,9.08,N"
+        "m.torres,Miguel Torres,Full-time,2026-06-22,08:02,,,N"
+        "a.ramirez,Ana Ramirez,,2026-06-19,09:00,17:30,8.50,Y"
+      }
+      "The eighth column order is FR-005 verbatim and is not re-orderable."
+    } | {
+      "STEP 3 - Active Directory cannot be read"
+      .
+      {* Employee Portal | "LG  Laura Gomez - HR" | [Sign out] }
+      { [**Clocking report**] | [^June 2026^] | [Export CSV] }
+      { "!" | "The export could not be produced. The employee names "
+              "come from Active Directory and no local copy exists. "
+              "Try again when the directory answers." }
+      "No partial file is produced (UC-003 A3)."
+      "No local snapshot is offered (CON-002)."
+    }
+  }
+  {
+    "What the stakeholder validates: the eight columns in order; a missing clock-out exports EMPTY and never a "
+    "zero; a day with no clocking produces no row; Corrected = Y only where HR touched the day; a worker with no "
+    "category exports a blank field; the same export is reachable from SCR-02 through [Export CSV (HR)] for the "
+    "month that card names (UC-003 A4)."
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { "SB-003 - UC-010 Search employee directory - Employee and HR, SCR-04 Directory" }
+  {
+    {
+      "STEP 1 - the search row"
+      .
+      {* Employee Portal | "MT  Miguel Torres" | [Sign out] }
+      { [**Directory**] | "Employee directory" }
+      { "Search by name..." | [^All departments^] | [^All offices^] | [^All categories^] | [Search] }
+      "No sort control, no advanced query builder, no saved searches."
+    } | {
+      "STEP 2 - matches, employee view"
+      .
+      { { **Laura Gomez** - HR Director
+          Department : HR
+          Office     : Havana
+          Email      : l.gomez@cubacorp.cu
+          Extension  : 1201
+          Category   : Full-time } | {
+          **Miguel Torres** - Software Engineer
+          Department : Engineering
+          Office     : Havana
+          Email      : m.torres@cubacorp.cu
+          Extension  : 1450
+          Category   : -- } }
+      "The six AD fields render as text - not as disabled inputs (CON-002)."
+      "No [Edit] and no [Save] on any card for an employee."
+    } | {
+      "STEP 3 - the same card, HR view"
+      .
+      { { **Laura Gomez** - HR Director
+          Department : HR
+          Office     : Havana
+          Email      : l.gomez@cubacorp.cu
+          Extension  : 1201
+          Category   : Full-time
+          [Worker category] } | {
+          **Miguel Torres** - Software Engineer
+          Department : Engineering
+          Office     : Havana
+          Email      : m.torres@cubacorp.cu
+          Extension  : 1450
+          Category   : --
+          [Worker category] } }
+      "One extra action per card, for a member of the HR AD group only (UC-010 A4)."
+      "The six AD fields stay read-only for HR too."
+    }
+  }
+  {
+    "STEP 4 - no match / directory unavailable"
+    .
+    { { "!" | "No employee matches." }
+      { "!" | "The directory cannot be read now. There is no local copy to fall back on." } }
+    "A field Active Directory holds empty renders empty - the entry is neither hidden nor filled (R001)."
+  }
+  {
+    "What the stakeholder validates: search by name, department, office and worker category in one row; every "
+    "entry shows the seven fields of FR-006; the six AD-sourced fields are visibly read-only; the category action "
+    "appears for HR only; a failed AD read shows no rows rather than a partial list."
+  }
+}
+@endsalt
+```
+
+**What each storyboard step realizes.**
+
+| Storyboard | Step | Use-case flow step or path | Constraint it carries |
+|---|---|---|---|
+| SB-001 | 1 — Home, no pair open | UC-001 main flow steps 1–3 (`[Clock In]`) | FR-007, CON-006 |
+| SB-001 | 2 — Clock In pressed | UC-001 main flow steps 4–6, confirmation in place | NFR-002 (under 1 s), CON-010, CON-004 |
+| SB-001 | 3 — pair completed | UC-001 A2 | CON-006, FR-009 (no self-service correction) |
+| SB-002 | 1 — the month table | UC-003 main flow step 1 | FR-005, CON-006 |
+| SB-002 | 2 — `[Export CSV]` pressed | UC-003 main flow steps 2–8 | FR-005 column order, CON-008 EmployeeId, CON-009 blank category, CON-004 Europe/Madrid |
+| SB-002 | 3 — AD cannot be read | UC-003 A3 | CON-002 (no local copy to fall back on) |
+| SB-003 | 1 — the search row | UC-010 main flow steps 1–2 | FR-006, CON-014 (category filter narrows, decides no access) |
+| SB-003 | 2 — matches, employee view | UC-010 main flow steps 3–5 | CON-002 (read-only), R001 (an empty attribute stays empty) |
+| SB-003 | 3 — HR view | UC-010 A4 | CON-011 (two authorization levels), FR-002 |
+| SB-003 | 4 — no match / unavailable | UC-010 A1, A2 | CON-002, CON-009 |
+
+**Storyboard feedback to collect from the stakeholder.** These are the points the stakeholder is asked to confirm or reject; each one, if rejected, is a Change Request against the mandatory design input rather than a design decision taken here.
+
+| # | Proposition to validate | What a rejection changes |
+|---|---|---|
+| S1 | One press from the landing screen is the whole clocking interaction — no confirmation step before the record is written | The flow of UC-001 main flow steps 3–6, and NFR-002's 1 s budget |
+| S2 | A completed day offers no clocking button at all, rather than a disabled one | The in-screen state of SCR-01 recorded in the navigation topology |
+| S3 | The clocking card states the status in words (`Not clocked in yet`, `Present since 08:14`, `Day complete`) as well as by button label | The Home wireframe and the design input's clocking card |
+| S4 | The clocking report shows Hours as `9h 05m` while the CSV carries decimal hours (`9.08`) | FR-005's HoursWorked definition and the UI pattern "Hours presentation on screen" |
+| S5 | A missing clock-out shows a dash on screen and exports EMPTY — never `0`, never `00:00` | FR-005 and the UI pattern "Empty means unknown, not zero" |
+| S6 | The directory's six AD-sourced fields render as plain text, not as disabled inputs | CON-002 and the UI pattern "Read-only fields look read-only" |
+| S7 | An HR member sees one extra action per directory card (`[Worker category]`) with no separate screen | FR-002 and the SCR-04 state in the navigation topology |
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |

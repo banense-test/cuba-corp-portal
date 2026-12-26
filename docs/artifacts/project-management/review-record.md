@@ -589,7 +589,7 @@ The Use-Case Model was read to verify the absence rather than assumed from the I
 
 <!-- review: Elaboration I1 -->
 
-Twelve findings at this milestone: 0 Critical, 3 Major, 9 Minor, 0 Info. Each is recorded through `record_artifact_finding` under the key cited here; the remediation follows the recording, `record_artifact_inspection` carries the verdict per point.
+Fourteen findings at this milestone: 0 Critical, 3 Major, 11 Minor, 0 Info. Each is recorded through `record_artifact_finding` under the key cited here; the remediation follows the recording, `record_artifact_inspection` carries the verdict per point.
 
 ```plantuml
 @startuml
@@ -605,6 +605,8 @@ object "Design Model#F2" as DMF2
 object "Design Model#F3" as DMF3
 object "Design Model#F4" as DMF4
 object "SAD#F3" as SADF3
+object "SAD#F4" as SADF4
+object "Test Case#F1" as TCF1
 object "Test Evaluation Summary#F2" as TESF2
 object "Test Evaluation Summary#F3" as TESF3
 object "Development Case#F1" as DCF1
@@ -614,7 +616,7 @@ object "Iteration Plan#F6" as ITPF6
 package "Major - 3, hold the milestone" {
   object "major" as MAJ
 }
-package "Minor - 9" {
+package "Minor - 11" {
   object "minor" as MIN
 }
 package "Critical - none recorded by this lens" {
@@ -628,7 +630,7 @@ IMF1 : identical to main, no CI run, no baseline tagged
 
 DMF1 : criterion = trace-gap
 DMF1 : CLS-001..CLS-017 declared Realizes rows,
-DMF1 : no link in the trace tree — the whole
+DMF1 : no link in the trace tree - the whole
 DMF1 : boundary/controller layer hangs under no UC
 
 ITPF5 : criterion = consumed-defect
@@ -650,8 +652,18 @@ DMF4 : use-case realization
 
 SADF3 : contained-defect
 SADF3 : day-pair key stated as a plain unique key
-SADF3 : on (adUserId, workDate) — forbids the HR
+SADF3 : on (adUserId, workDate) - forbids the HR
 SADF3 : correction row CON-010 requires
+
+SADF4 : contained-defect
+SADF4 : ADR Context: 'R003 is the one High risk'
+SADF4 : - the Risk List carries two, R008 (16)
+SADF4 : and R003 (15); R008 named nowhere
+
+TCF1 : contained-defect
+TCF1 : 'every idea of the one High risk'
+TCF1 : in the coverage map note - the Risk List
+TCF1 : carries two High risks, R008 and R003
 
 TESF2 : contained-defect
 TESF2 : Defects and Incidents omits Issue #6
@@ -680,6 +692,8 @@ MIN --> DMF2
 MIN --> DMF3
 MIN --> DMF4
 MIN --> SADF3
+MIN --> SADF4
+MIN --> TCF1
 MIN --> TESF2
 MIN --> TESF3
 MIN --> DCF1
@@ -687,12 +701,12 @@ MIN --> UCMF1
 MIN --> ITPF6
 
 note bottom
-  Critical 0 - Major 3 - Minor 9 - Info 0 (this lens, this milestone)
+  Critical 0 - Major 3 - Minor 11 - Info 0 (this lens, this milestone)
   Prior findings of this lens reconciled: 9 closed as Resolved
   (Vision#F1, Risk List#F1, Iteration Plan#F1 - #F4,
    Software Architecture Document#F1 and #F2, Test Evaluation Summary#F1)
   Artifacts clean of findings: Supplementary Specification, Vision,
-  Risk List, Test Case, Change Request
+  Risk List, Change Request
   SCM: PR #1 CHANGES_REQUESTED (Code Reviewer lens, 4 Major, 3 Minor)
   left open; PR #3 repository maintenance, left open to Elaboration 2;
   no iteration-close PR exists (Issue #5); Issue #6 blocker open
@@ -720,8 +734,8 @@ package "iteration/E1 integration line" {
 }
 
 B --> C : delegates every rule
-C ..> U : Realizes — DECLARED, NOT IN TREE
-D ..> U : Realizes — registered
+C ..> U : Realizes - DECLARED, NOT IN TREE
+D ..> U : Realizes - registered
 
 note right of B
   Design Model#F1 - trace-gap, Major.
@@ -733,7 +747,7 @@ note right of B
 end note
 
 note bottom of LINE
-  Implementation Model#F2 Major (Code Reviewer lens) +
+  Implementation Model#F1 Major (Code Reviewer lens) +
   Issue #6 severity:blocker: no entry point serves a
   declared function; no OIDC handler. PR #1 is
   CHANGES_REQUESTED and was never merged, so
@@ -763,9 +777,11 @@ end note
 
 **Software Architecture Document#F3** — `contained-defect`, Minor. §Data View and §Design Mechanisms state the day-pair key of CON-006 as a plain unique key on `(adUserId, workDate)`; taken literally it forbids HR-appended correction rows on the same day and contradicts CON-010 (a correction appends a second row). The Design Model scopes the key to the employee-recorded rows (two partial unique indexes over `source = 'Employee'`) and records the divergence in its own text. *Remediation:* restate the invariant in both sections as the Design Model holds it.
 
+**Software Architecture Document#F4** — `contained-defect`, Minor. The ADR "the retried clocking press is idempotent by a press key held in the store" states in its Context "R003 is the one High risk (P3 × I5 = 15)". The Risk List — the owner of the risk scores — carries two High risks at this milestone: R008 (P4 × I4 = 16, raised at the Elaboration 1 close) and R003 (P3 × I5 = 15). R008 is named nowhere in the document, neither in "Risk resolution status" nor in "What the next iteration inherits", which enumerate only R003, R005, R001, R006 and R004. *Remediation:* drop the count and cite the Risk List — "R003 (P3 × I5 = 15, High) is the risk this press key removes the cause of" — and name both High risks wherever the document enumerates the open risks.
+
 Prior findings reconciled: **#F1** (`subsystem-partition`, Major) — Resolved: the Logical View now names, per subsystem, the use case it rests on and that use case's volatility, and the Use-Case Model's Use-Case Survey marks UC-001, UC-003 and UC-010 «Volatility: High» — the same three. **#F2** (`contained-defect`, Minor) — Resolved: the Implementation View names `CubaCorpPortal.sln` as generated by `.github/workflows/ci.yml` at every run.
 
-All other 15 points of the SAD list Pass, and the architecture's substance holds: ten interface contracts, six ADRs each with context, alternatives and consequences, every race-sensitive invariant a store constraint, the Deployment View inside the corporate network with Keycloak and AD left undeployed, the Risk-driven validation plan binding R003, R005, R006, R004, R001 to a mechanism and a closing stage.
+All other 14 points of the SAD list Pass, and the architecture's substance holds: ten interface contracts, six ADRs each with context, alternatives and consequences, every race-sensitive invariant a store constraint, the Deployment View inside the corporate network with Keycloak and AD left undeployed, the Risk-driven validation plan binding R003, R005, R006, R004, R001 to a mechanism and a closing stage.
 
 #### Design Model
 
@@ -825,7 +841,9 @@ All other 7 points Pass: the Evaluation Mission is stated and judged; every figu
 
 #### Test Case
 
-No finding. 14 of 14 points Pass: 55 test cases each with failure scenario, threshold, level and observable interface point; every UC-001 – UC-011 and NFR-001 – NFR-004 covered by at least one TC; 16 coverage gaps enumerated by exposure rank with their targets; verdicts name the build (db667416) and every Blocked verdict names its blocker and Issue #6; trace edges registered for all 55.
+**Test Case#F1** — `contained-defect`, Minor. The Test Case Catalog coverage-map legend note states "No gap sits at exposure 15, 12 or 11: every idea of the one High risk carries a registered case", and the measure-order diagram repeats "The one High risk" against R003. The Risk List — the owner of the risk scores — carries two High risks at this milestone: R008 (P4 × I4 = 16, raised at the Elaboration 1 close) and R003 (P3 × I5 = 15). The coverage fact the sentence states holds (the highest uncovered exposure in Coverage Gaps is 10, rank 5); the count it is phrased on is not the one the owner gives. *Remediation:* drop the count and cite the Risk List — "every idea of R003 (P3 × I5 = 15) carries a registered case" — and name R008 (P4 × I4 = 16, High) wherever the artifact enumerates the risks no test confronts, as that table already does for R002 and R007.
+
+All other 13 points Pass: 55 test cases each with failure scenario, threshold, level and observable interface point; every UC-001 – UC-011 and NFR-001 – NFR-004 covered by at least one TC; 16 coverage gaps enumerated by exposure rank with their targets; verdicts name the build (db667416) and every Blocked verdict names its blocker and Issue #6; trace edges registered for all 55.
 
 #### Change Request
 

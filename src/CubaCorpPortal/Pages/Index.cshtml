@@ -21,7 +21,8 @@
             }
         </div>
         <div class="bd">
-            <form method="post" asp-page-handler="Press">
+            <form method="post" asp-page-handler="Press" id="clocking-press-form">
+                <input type="hidden" name="pressId" id="clocking-press-id" value="" />
                 @if (Model.Status?.State == DayState.None)
                 {
                     <button type="submit" class="btn btn-in">Clock In</button>
@@ -35,6 +36,7 @@
                     <p class="muted">The pair for today is complete. No further press is offered (CON-006).</p>
                 }
             </form>
+            <p class="muted" id="clocking-press-state" aria-live="polite"></p>
             @if (!string.IsNullOrEmpty(Model.ClockInText))
             {
                 <p class="muted">Clock-in recorded today at <strong>@Model.ClockInText</strong>. The record is immediate and is audited with your username and the exact time.</p>
@@ -60,3 +62,4 @@
         </div>
     </section>
 </div>
+<script src="~/clocking-press.js"></script>

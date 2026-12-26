@@ -30,6 +30,18 @@ public class ReportModel : PageModel
         _clock = clock;
     }
 
+    /// <summary>
+    /// CLS-008 DayCorrectionPanel opened from the [Correct day] control of one row: it is
+    /// headed with that row's employee and date and shows the recorded values beside the
+    /// corrected ones (Design Model, Boundary Classes and Navigation Map).
+    /// </summary>
+    public sealed record DayPanel(
+        string AdUserId,
+        string EmployeeName,
+        DateOnly WorkDate,
+        string RecordedClockIn,
+        string RecordedClockOut);
+
     public YearMonth Month { get; private set; }
 
     public string MonthLabel { get; private set; } = string.Empty;
@@ -37,6 +49,8 @@ public class ReportModel : PageModel
     public bool Unreadable { get; private set; }
 
     public IReadOnlyList<ReportRow> Rows { get; private set; } = Array.Empty<ReportRow>();
+
+    public DayPanel? Panel { get; private set; }
 
     [BindProperty]
     public string AdUserId { get; set; } = string.Empty;
@@ -70,7 +84,8 @@ public class ReportModel : PageModel
         return $"{totalMinutes / 60}h {totalMinutes % 60:00}m";
     }
 
-    public async Task<IActionResult> OnGetAsync(int? year, int? month, CancellationToken ct)
+    public async Task<IActionResult> OnGetAsync(
+        int? year, int? month, string? correct, string? date, CancellationToken ct)
     {
         var actor = _session.Current();
         if (!actor.IsHr)
@@ -95,7 +110,40 @@ public class ReportModel : PageModel
             Unreadable = true;
         }
 
+        OpenPanelFromRow(correct, date);
+
         return Page();
+    }
+
+    /// <summary>
+    /// The [Correct day] control of one row opens the day panel prefilled from that row:
+    /// its employee, its work date and the clock-in and clock-out recorded as it stands.
+    /// </summary>
+    private void OpenPanelFromRow(string? correct, string? date)
+    {
+        if (string.IsNullOrWhiteSpace(correct) || string.IsNullOrWhiteSpace(date))
+            return;
+
+        if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var panelDate))
+            return;
+
+        var isoDate = panelDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var row = Rows.FirstOrDefault(r =>
+            string.Equals(r.EmployeeId, correct, StringComparison.Ordinal) &&
+            string.Equals(r.Date, isoDate, StringComparison.Ordinal));
+
+        if (row is null)
+            return;
+
+        Panel = new DayPanel(row.EmployeeId, row.FullName, panelDate, row.ClockIn, row.ClockOut);
+        AdUserId = row.EmployeeId;
+        WorkDate = panelDate;
+
+        if (TimeOnly.TryParseExact(row.ClockIn, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var recordedIn))
+            ClockIn = recordedIn;
+
+        if (TimeOnly.TryParseExact(row.ClockOut, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var recordedOut))
+            ClockOut = recordedOut;
     }
 
     public async Task<IActionResult> OnGetExportAsync(int year, int month, CancellationToken ct)

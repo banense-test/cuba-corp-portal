@@ -538,7 +538,8 @@ note right of COMP003
   The eight-column FR-005 contract, the Europe/Madrid month
   boundary and empty-not-zero are the decision this subsystem
   encapsulates (R004). It serves the HR month view and the
-  CSV export from the same read.
+  CSV export from the same read, whichever control on the
+  web surface invokes it.
 end note
 
 note right of COMP005
@@ -564,9 +565,14 @@ end note
 
 note bottom of COMP008
   Holds the invariants that survive a race: the unique key on
-  (adUserId, workDate, pressId), the unique key for the day's
-  pair, and the partial unique index allowing at most one
-  featured news row.
+  (adUserId, workDate, pressId) for a replayed press; two partial
+  unique indexes over the employee-recorded rows (source = Employee)
+  - at most one open row and at most one completed row per employee
+  per calendar date (CON-006); and the partial unique index allowing
+  at most one featured news row (CON-013).
+  HR-appended rows are unbounded by design (CON-010): a correction
+  APPENDS a row for the same day, so the day-pair key is scoped to
+  the employee-recorded rows and never to the HR-appended ones.
 end note
 @enduml
 ```
@@ -591,6 +597,8 @@ The interfaces are the compile-time seams the projects of the Implementation Vie
 Two interfaces belong to one subsystem rather than straddling a boundary — `IPersonLookup` and `ICategoryLink` are both offered by COMP-005 — because both answer one question: what the portal knows about a person. Splitting the live LDAP read from the category link would put the CON-016 link on the other side of a boundary from the AD user id it is keyed on.
 
 Clocking Record and Clocking Report are kept apart even though both read the clocking table, because they encapsulate different decisions: one writes the day under the immutability rule of CON-010, the other reads a month under the column contract HR owns (FR-005). No subsystem holds a reference to another's implementation: every dependency in the diagram runs to an interface.
+
+**Two entry points into the FR-005 export, one export.** UC-003 is entered from the clocking report screen and — for a member of the HR AD group — from the `[Export CSV (HR)]` control in the header of the clocking-history card on the main clocking screen (UC-002 alternative path A4; the control is mandated by `docs/inputs/employee-portal-design.html`). Both call `IMonthReport.exportCsv(month)` on COMP-003 for the month the control names: one implementation, one contract, no boundary change. COMP-002's `ownMonth` read is untouched — the card's own table stays the employee's current month only, and the export control is not served by COMP-002.
 
 The boundary classes `CLS-001`–`CLS-011` and the controllers `CLS-012`–`CLS-018` that the Design Model declares live in COMP-001; each controller resolves state and delegates every rule to the subsystem named above. No rule is re-implemented in the web surface.
 

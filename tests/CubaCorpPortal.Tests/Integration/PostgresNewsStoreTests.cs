@@ -111,7 +111,11 @@ public class PostgresNewsStoreTests
         var w = Build(connectionString);
 
         await w.Editorial.PublishAsync(Draft("First"), featured: true, "l.gomez");
-        await w.Portal.InTransactionAsync((_, ct) => w.Store.ClearFeaturedAsync(ct));
+        await w.Portal.InTransactionAsync(async (_, ct) =>
+        {
+            await w.Store.ClearFeaturedAsync(ct);
+            return true;
+        });
 
         Assert.Equal(0L, await ScalarAsync(w.Portal, "SELECT count(*) FROM news_item WHERE is_featured = true"));
         Assert.Null(await w.Store.FeaturedAsync());

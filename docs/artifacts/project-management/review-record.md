@@ -1373,12 +1373,12 @@ end note
 |---|---|---|
 | Vision | Approved | 12 of 12 points Pass; no finding |
 | Supplementary Specification | Approved | 10 of 10 points Pass; NFR-001 – NFR-004 and CON-001 – CON-016 carried, verifiable, none inventing a figure |
-| Use-Case Model | Rejected — Major open | Use-Case Model#F4: eight trace links stand «SUSPECT → System Analyst». 21 Pass, 8 NotApplicable |
-| Design Model | Approved | 19 Pass, 2 NotApplicable (the capsule points); 42 classes, 10 interface contracts, 4 stored records, 8 sequence diagrams; all Elaboration 2 findings Resolved |
-| Software Architecture Document | Approved with Minor | Software Architecture Document#F7. Fifteen of sixteen points Pass; the decomposition, interfaces, ADRs and store-held invariants hold |
-| Test Evaluation Summary | Approved with Minor | Test Evaluation Summary#F3 (recorded again), #F8. The mission verdict holds: 0 of 5 measures taken |
+| Use-Case Model | Rejected — Major open | Use-Case Model#F4: eight trace links stand «SUSPECT → System Analyst». 19 Pass, 9 NotApplicable |
+| Design Model | Approved | 19 Pass, 2 NotApplicable (the capsule points); 19 analysis classes, 39 design classes, 10 interface contracts, 4 stored records, 8 sequence diagrams; all Elaboration 2 findings Resolved |
 | Test Case | Approved | 14 of 14 points Pass; no finding |
 | Change Request | Approved | 11 Pass, 1 NotApplicable; the ledger now matches the tracker exactly |
+| Software Architecture Document | Approved with Minor | Software Architecture Document#F7. Fifteen of sixteen points Pass; the decomposition, interfaces, ADRs and store-held invariants hold |
+| Test Evaluation Summary | Approved with Minor | Test Evaluation Summary#F3 (recorded again), #F8. The mission verdict holds: 0 of 5 measures taken |
 | Risk List | Approved with Minor | Risk List#F2. Scores, strategies, owners and the retirement record hold |
 | Iteration Plan | Approved with Minor | Iteration Plan#F8. The roadmap, objectives, exit criteria and spend policy hold |
 | Development Case | Approved with Minor | Development Case#F3. Deltas only, triggers audited, ownership untouched |

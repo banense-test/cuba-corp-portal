@@ -248,6 +248,29 @@ No token budget is declared for this project. No figure above is a ceiling, and 
 | A5 | The artifact surface is reported at every iteration close: eight artifacts and 180018 characters at this one, with the SAD the largest. Elaboration adds the Design Model, the detailed use cases and the test cases to that surface. No threshold is set from one iteration; the Process Engineer reviews the tailoring against the trend. | Project Manager, Process Engineer |
 | A6 | The measurement of R007 starts at the LCO milestone review that follows: the queue time of the stakeholder's single confirmation is reported in the Elaboration 1 assessment, apart from agent time. | Project Manager |
 
+### Inception iteration 1 — the closed record of the previous iteration
+
+Variance is what the plan committed against what the iteration delivered. Two variances are recorded, each with its root cause and the adjustment it forces in Elaboration 1.
+
+| # | What the plan committed | What the iteration delivered | Root cause | Adjustment |
+|---|---|---|---|---|
+| V1 | Work item 6: the Test Evaluation Summary was named as not written this iteration, and exit criterion E8 asserted the artifact would be absent | The Test Evaluation Summary exists: the Evaluation Mission for Inception 1, a testability verdict per declared requirement, the risk-to-test binding for R001, R003, R004, R005, R006, the test infrastructure and the defect route. No test executed, and the artifact says so | The stage reads "Test Evaluation Summary (only once there is something to record)"; the Test Manager judged the Evaluation Mission to be something to record in an iteration that runs no test | Recorded; E8 not met as written; correction A1 |
+| V2 | Exit criteria E2, E6 and E7 carried a status column fixed at the moment the plan was written | All three are evidenced at the close: the SAD exists, the Development Case registers every tool reference with its owner, and the assessment is written | The plan's status column is a plan-time snapshot by construction; the record of outcome is the assessment | Resolved by the record; no plan change required |
+
+No variance in scope at Inception: 11 declared FRs, 16 constraints, 4 NFR thresholds and 3 business goals were carried, and no element outside the declared scope appeared in any artifact. No declared scope was cut or deferred. No change request existed in the ledger at that close.
+
+#### Inception measurement
+
+Both currencies are reported apart and never summed: agent work in tokens and elapsed agent time, the human gate in days of queue time.
+
+| Metric | Primitive measure | Goal — the decision it enables |
+|---|---|---|
+| Spend of the phase | 14,656,935 tokens | Forecast Elaboration 1 from the first measured actual of a closed phase. No forecast existed before this phase closed, and none is invented |
+| Agent elapsed time | 0:36:46.6272655 | Compare the clock the sequential discipline order costs against the tokens it spends when placing work in parallel later |
+| Human queue time at the gate | 0:00:00; the end-of-iteration approval gate is excluded and not measured | Bound the human gate as R007 at the 14-day ceiling. Queue time is not work and is never added to agent time |
+| Agent invocations, user interactions | 13 and 13 | Judge whether the iteration ran on the process the Development Case tailors — one turn per role stage, no stage reworked |
+| Artifacts and their surface | 8 artifacts, 180,018 characters; the SAD alone 45,019, the Development Case 24,061, the Iteration Plan 21,790 | Judge whether the live artifact surface stays worth the cost of being re-read every phase (DC §8.1). Eight artifacts is the surface Elaboration re-reads; one iteration sets no threshold |
+
 ## Use Cases and Scenarios Implemented
 No use case is delivered to an employee in Elaboration 1, as the Iteration Plan states. All eleven are specified and all eleven are realized in the design; none is reachable in a running product: no OIDC handler is registered (`Implementation Model#F4`) and no route reaches the correction, own-month, export or editorial operations (`Implementation Model#F3`).
 

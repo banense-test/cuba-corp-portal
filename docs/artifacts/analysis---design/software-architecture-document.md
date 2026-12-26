@@ -947,6 +947,25 @@ No Architectural Proof-of-Concept artifact is produced: the Development Case §5
 
 None of these risks is retired by this document. The baseline makes each cause addressable in one named element and fixes the shape of the measure that closes it; the Risk List holds the score and the strategy, and the Iteration Assessment records the movement when the measure is taken.
 
+### Lifecycle Architecture Milestone readiness — architecture verdict per criterion
+
+The six LAM criteria from the architectural side. The milestone is not achieved in this iteration and this document marks it so; the Architecture Baseline is what this iteration contributes to it.
+
+| # | LAM criterion | Architectural verdict | Evidence |
+|---|---|---|---|
+| 1 | Is the vision of the product stable? | Yes, on the model | 11 declared FRs realized 1:1 by UC-001 – UC-011 (Use-Case Model); the declared exclusions carried in the Vision; no use case outside declared scope |
+| 2 | Is the architecture stable? | Yes — all 4+1 views baselined | Logical View (nine elements, ten interfaces, volatility per subsystem), Process View (four threads of control), Deployment View, Implementation View, Use-Case View (three High use cases realized); eight ADRs with alternatives; Design Mechanisms mapped |
+| 3 | Does the executable prototype show the major risks are addressed? | Open — no prototype exists | No Architectural Proof-of-Concept: the DC §5.2 trigger is recorded not fired. Each risk's cause sits in one named element and its measure is assigned; R003, R005, R001, R006, R004 stay open until the Designer and Tester stages run |
+| 4 | Is the construction plan sufficiently detailed and backed? | Outside this document | Owned by the Iteration Plan (Project Manager); this baseline fixes the implementation order — clocking core → news → directory and category → HR correction and export |
+| 5 | Do all stakeholders agree the vision is achievable? | Not assessed here | The milestone review's question; no `[SCOPE_QUESTION]` and no consequential assumption is open against the architecture |
+| 6 | Is actual resource expenditure against plan acceptable? | Outside this document | Measured actuals belong to the Iteration Assessment (Project Manager) |
+
+**Open architecture issues.** The two findings recorded against this artifact at LCO are closed in the text of this baseline: `Software Architecture Document#F1` — the Logical View now names, per subsystem, the use case it rests on and that use case's volatility as the Use-Case Model records it (UC-001, UC-003 and UC-010 at **Volatility: High**; the same set the Use-Case Model names), and clears the three suspect traces that the volatility re-assessment raised; `Software Architecture Document#F2` — the Implementation View names `CubaCorpPortal.sln` as the manifest `.github/workflows/ci.yml` generates, not a fixed file. The three suspect traces against COMP-002 → UC-001, COMP-003 → UC-003 and COMP-005 → UC-010 were cleared with their resolutions recorded.
+
+**Risk resolution status.** Nothing is retired by this document. R003 (High, 15), R005 (10), R001 (9), R006 (9) and R004 (9) each carry a named mechanism in §Design Mechanisms and §Quality and a stage that closes them; the Risk List holds the score and the strategy. A risk is retired when its measure is taken, and no measure has been taken in this iteration.
+
+**What the next iteration inherits.** The three High use cases realized below, the ten interface contracts, the store-enforced invariants and the design mechanisms are the baseline the Designer refines into design classes. The Designer's Design Model must fix the press key (R003), the audited-write mechanism (R005) and the export contract (R004) before any code exists; the Tester measures R006 and exercises R001 against the three offices.
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |

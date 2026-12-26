@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CubaCorpPortal.Directory</RootNamespace>
+    <AssemblyName>CubaCorpPortal.Directory</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The read-only LDAP client of COMP-005 (CON-002), resolved for net10.0. -->
+    <PackageReference Include="System.DirectoryServices.Protocols" Version="11.0.1" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CubaCorpPortal.Audit\CubaCorpPortal.Audit.csproj" />
+    <ProjectReference Include="..\CubaCorpPortal.Platform\CubaCorpPortal.Platform.csproj" />
+  </ItemGroup>
+
+</Project>

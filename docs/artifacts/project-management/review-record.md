@@ -1608,7 +1608,7 @@ end note
 
 **Verdict: NO-GO. The Lifecycle Architecture milestone is not sanctioned at Elaboration iteration 2. Elaboration iterates — Elaboration 3.**
 
-This verdict is on the milestone, not on the lens. The three management artifacts this lens inspected are approved on their discipline with three Minor findings, none of which holds a milestone. What holds the LCA is the exit criterion the phase turns on and the findings of the other lenses that state it: the architecture baseline is not certified and no high-magnitude risk is retired on evidence.
+This verdict is on the milestone, not on the lens. The management artifacts this lens inspected carry one Major and three Minor findings of its own. What holds the LCA is the exit criterion the phase turns on and the findings across the lenses that state it: the architecture baseline is not certified and no high-magnitude risk is retired on evidence.
 
 ```plantuml
 @startuml
@@ -1629,10 +1629,11 @@ Gate --> Major : no Critical, any open Major?
 Gate --> Sanction : neither
 state "Critical - escalate" as Critical
 Critical : 0 open - nothing escalates to the stakeholder
-state "Major - 5 open across lenses" as Major
+state "Major - 6 open across lenses" as Major
 Major : Implementation Model#F1, #F2, #F8
 Major : Use-Case Model#F2
 Major : Change Request#F1
+Major : Iteration Assessment#F3 - this lens
 Major --> NoGo
 state "NO-GO" as NoGo
 NoGo : the LCA is not sanctioned at Elaboration 2
@@ -1656,16 +1657,18 @@ end note
 |---|---|
 | Is the architecture baselined, certified and stable? | On the documents the baseline is consistent — nine components, ten interfaces, six ADRs, the views, the design classes and interface contracts. It is not **certified**: no Architecture Baseline Gate verdict, no iteration-close PR merged, no baseline tagged. `Implementation Model#F1` (Major, Reviewer lens) states the same on the iteration |
 | Are the high-magnitude risks retired? | No. 0 of 5 architecture measures taken; R008 re-scored upward to P5 × I4 = 20 with its trigger fired a second time; R003 15, R005 10, R001, R004, R006 at 9 unchanged; no risk retired and none moved down |
-| Did the iteration meet its own plan? | 4 of 10 exit criteria met (E1, E6, E9, E10); E2, E3, E4, E5, E7, E8 not met. All six objectives the Iteration Plan stated are answered met or not met with evidence; four are not met |
+| Did the iteration meet its own plan? | 4 of 10 exit criteria met (E1, E6, E9, E10); E2, E3, E4, E5, E7, E8 not met. All six objectives the Iteration Plan stated are answered met or not met with evidence; four are not met. One of those verdicts — row 6, "Close what the LCO milestone left" — does not hold on the ledger and is recorded as `Iteration Assessment#F3` (Major) |
 | Is there anything only the stakeholder can unblock? | No. No Critical finding is open on any artifact. `Issue #6` (`severity:blocker`, `priority:critical`) and `Issue #10` are the team's own rework: CON-003 keeps the OIDC client credentials with the development team and the AD read is read-only (CON-002) |
 | Was any declared scope cut or deferred? | No. Eleven declared FRs realised 1:1 by UC-001 – UC-011, sixteen constraints, four NFR thresholds and three business goals carried. R008's contingency is an added Elaboration iteration, not a scope cut, and no token budget is declared so no box exists to cut against |
 | Is the plan of record fit to carry Elaboration 3? | Yes. The roadmap holds three Elaboration iterations with the Construction schedule restated; "Next iteration plan" opens on R008 with the work its avoidance names (`Issue #6` — `Implementation Model#F8` and `#F2` — and `Issue #2`), then R009 with the CI PostgreSQL service (`Issue #10`), then the five measures in the confrontation order the plan and the Risk List state identically. Its spend is in the two currencies the system measures, the Inception measured actual is quoted once and correctly, and the Elaboration forecast carries `[ASSUMPTION — requires validation]` with its basis |
+
+**What `Iteration Assessment#F3` changes in this verdict.** The iteration's record of its own objectives is the evidence the milestone reads for whether the iteration met its plan; row 6 states the closure of the two findings the LCO milestone left as not recorded, which the finding ledger contradicts — both are Resolved by the Reviewer in Elaboration iteration 1. The Major finding does not decide the milestone: 4 of 10 exit criteria met, 0 of 5 measures taken and no certified baseline do. It does mean the iteration's outcome is stated one objective short of the ledger, and the Project Manager restates row 6 to Met before the next review reads it.
 
 **The stakeholder sanction is not asked at this review.** No Critical finding is open, so nothing escalates; the Review Coordinator moderates the review first, and the Management Reviewer puts the milestone question once the review is satisfactory. This review therefore records `requiresIteration = true` for the phase.
 
 **What closes the verdict.** Elaboration 3 opens with the residual rework of PR #1 — the client-held `pressId` (`Implementation Model#F8`) and the `NewsStore`, `CategoryLinkRepository`, Pages-layer and PostgreSQL export-contract tests (`Implementation Model#F2`) — with the PostgreSQL 18 service and `CUBA_PORTAL_TEST_POSTGRES` in the CI test job (`Issue #10`, R009), then the five measures in the confrontation order R003 → R006, R001 → R004 → R005, each with its result recorded against its Test Case, the Architecture Baseline Gate on the iteration-close PR and the baseline tagged. The LCA is sanctioned when both exit criteria hold on the record: the baseline certified, and the high-magnitude risks with a decreasing trend line on a recorded measure.
 
-**The three Minor findings of this lens** (Iteration Plan#F6, Risk List#F2, Iteration Assessment#F2) are the Project Manager's in its next turn. They are one figure stated wrongly or twice — R008's exposure, R009's ranking, and the assessment's claim about corrections that have not landed — and no role builds on the wrong part of them.
+**The four findings of this lens** (Iteration Assessment#F3 Major; Iteration Plan#F6, Risk List#F2, Iteration Assessment#F2 Minor) are the Project Manager's in its next turn. The Major is the assessment's own record of the iteration's objectives; the three Minor are one figure stated wrongly or twice — R008's exposure, R009's ranking, and the assessment's claim about corrections that have not landed.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->

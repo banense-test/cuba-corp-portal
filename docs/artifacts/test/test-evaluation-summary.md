@@ -1,9 +1,7 @@
 ## Document Control
-
-- Phase: Inception
+- Phase: Elaboration
 - Status: Draft
-- Milestone Target: LCO (end of Inception) — not yet achieved
-
+- Milestone Target: LCA (end of Elaboration) — not yet achieved
 ## Test Scope
 
 The Development Case records the Test Plan trigger as not fired (no formal delivery, no regulatory audit, no contractual test reporting; NFR-001 states no external compliance regime applies). Per-iteration testing scope is therefore carried here, in the Evaluation Mission.

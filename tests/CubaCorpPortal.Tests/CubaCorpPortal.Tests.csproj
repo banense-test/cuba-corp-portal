@@ -24,13 +24,14 @@
   <ItemGroup>
     <!-- [DEFERRED — requires Integrator, Issue #2: the CI solution sync in
          .github/workflows/ci.yml cannot add the six-project ProjectReference layout] -->
-    <!-- The subsystem sources and the controllers of COMP-001 are compiled into the test
-         assembly: the CI solution sync cannot add two referencing projects, so the tests
-         reach the code as sources. Same deferral as src/CubaCorpPortal/CubaCorpPortal.csproj
+    <!-- The subsystem sources, the controllers and the Razor Pages of COMP-001 are compiled
+         into the test assembly: the CI solution sync cannot add two referencing projects, so
+         the tests reach the code as sources. Same deferral as src/CubaCorpPortal/CubaCorpPortal.csproj
          records; the six ProjectReference projects end it. -->
     <Compile Include="..\..\src\CubaCorpPortal.Platform\**\*.cs"
              Exclude="..\..\src\CubaCorpPortal.Platform\obj\**;..\..\src\CubaCorpPortal.Platform\bin\**" />
     <Compile Include="..\..\src\CubaCorpPortal\Controllers\**\*.cs" />
+    <Compile Include="..\..\src\CubaCorpPortal\Pages\**\*.cs" />
     <EmbeddedResource Include="..\..\src\CubaCorpPortal.Platform\Migrations\V001__baseline.sql"
                       LogicalName="CubaCorpPortal.Migrations.V001__baseline.sql" />
   </ItemGroup>

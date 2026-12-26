@@ -258,7 +258,6 @@ endlegend
 No test case asserts BG-001, BG-002 or BG-003: adoption and HR time are outcomes of use, and no figure of them is declared that a test could hold.
 
 ## Test Case Catalog
-
 Every case names the failure it is designed to expose first, then the expectation that would disprove the implementation. A case with a plausible failure scenario in mind is a test; a case without one is a confirmation.
 
 ```plantuml
@@ -702,6 +701,120 @@ stop
 | TC-053 | The store is not PostgreSQL major 18 | Deployment check | Query the running server's version | The major version reports 18; a patch-level upgrade is not a failure. Fail on any other major | `SELECT version()`; NFR-004 |
 | TC-054 | The portal is unavailable inside the declared window | Acceptance, operational | Probe at 07:00 and up to 19:00 Monday–Friday from the corporate network | Clocking, news and directory each answer. No 24/7 criterion and no uptime figure is asserted | Probe at both window edges; NFR-003, CON-007 |
 | TC-055 | A forbidden control exists, or the visual layer departs from the design input | Usability, browser | Walk the six screens in Chrome and Edge, keyboard only, against docs/inputs/employee-portal-design.html | AA contrast, visible focus, targets at least 40 px, keyboard-only usable; and none of the forbidden controls exists: no edit form on the six directory fields, no self-service correction, no delete/archive/restore, no draft state, no permission screen, no audit screen, no second banner and no automatic feature rule. Fail on any | Manual and scripted walk; rendered-control enumeration; CON-015, CON-002, CON-011, CON-012, CON-013 |
+
+### Execution findings
+
+Build under test: `main` at `db667416066f23d71161a748e0a7b2cebdc4865b`, CI run 51941776330 — job Build and job Test, success. `iteration/E1` carries no CI run of its own and no commit ahead of `main` (Issue #5).
+
+```plantuml
+@startuml
+title Architecture Test Execution - Elaboration 1, the sequence as executed against build db667416
+
+start
+:Load the Test Case baseline, the Review Record findings\nand the issue tracker;
+:Smoke gate - read the CI build of this project;\nrun 51941776330 on main at db667416066f23d71161a748e0a7b2cebdc4865b - success;
+if (does the built product serve a declared entry point?) then (no)
+  :Observed - Program.cs maps /healthz and the Razor page;\nIndex.cshtml renders a bootstrap heading; SkeletonTests asserts true;
+  :Smoke gate Fail - the build is green and the product\nserves no declared function;
+  :STOP detailed execution - heuristics #1;
+  :File one defect, severity:blocker, against this build\n(cause cited: Implementation Model#F3, Implementation Model#F4);
+  :Record all 55 test cases Blocked, blocker named per case;
+  :Re-score no risk - a measure not taken is not a measure passed;
+else (yes)
+  :Run the five measures of the Evaluation Mission -\nR003, R005, R004, R006, R001;
+  :Record Pass or Fail with the observed value;
+  :Re-score each risk on its measure;
+endif
+stop
+
+note right
+  The CI build of this project is green and is not the measure:
+  a green build of a host that serves no declared function
+  answers none of the five risks the architecture confronts.
+end note
+@enduml
+```
+
+**Smoke gate: Fail.** The CI build is green and the product serves no declared function. `src/CubaCorpPortal/Program.cs` (blob 67c73e11) maps `/healthz` and the Razor page and registers no authentication; `src/CubaCorpPortal/Pages/Index.cshtml` (blob f395f50b) renders a bootstrap heading and no control; `tests/CubaCorpPortal.Tests/SkeletonTests.cs` (blob dbb10ab5) is one fact asserting `true`. Detailed execution does not start. Defect filed: **Issue #6** — `change-request, cr:logged, nature:defect, severity:blocker`.
+
+| What the gate rests on | Observed on the integration line |
+|---|---|
+| CI build of this project | run 51941776330, success, `main` at `db667416066f23d71161a748e0a7b2cebdc4865b` |
+| Routes the product maps | `/healthz` and the Razor page — no declared use case reached |
+| Authentication registered | none — no `AddOpenIdConnect`, no `UseAuthentication` (`Implementation Model#F4`) |
+| Entry points the Design Model names | absent — no route to the clocking press, correction, own month, export, directory search or news editorial (`Implementation Model#F3`) |
+| Test project under `tests/` | one placeholder fact asserting `true`; no test constructs a store, a service or an entry point (`Implementation Model#F2`) |
+| Store schema on the integration line | none — no baseline schema file, no PostgreSQL 18 instance to query |
+| Measures of the Evaluation Mission taken | 0 of 5 |
+| Risks re-scored | 0 — R003, R005, R004, R006, R001 carry no new score |
+
+### Verdict per test case
+
+Elaboration iteration 1, build `db667416`, CI run 51941776330. Every case is Blocked at the smoke gate; none is Scripted against the running product and none has executed. A blocked case is not a failed measure: it carries its threshold and the blocker that re-opens it (Issue #6).
+
+| TC | UC | Verdict | Blocker |
+|---|---|---|---|
+| TC-001 | UC-001 | Blocked | `INT-001 press` reached by no route (`Implementation Model#F3`); no OIDC handler (`Implementation Model#F4`) |
+| TC-002 | UC-001 | Blocked | `INT-001 press` reached by no route; no OIDC handler |
+| TC-003 | UC-001 | Blocked | `INT-001 press` reached by no route; no OIDC handler |
+| TC-004 | UC-001 | Blocked | `INT-001 press` reached by no route; no OIDC handler |
+| TC-005 | UC-001 | Blocked | `INT-001 press` reached by no route; no OIDC handler |
+| TC-006 | UC-001 | Blocked | no clocking screen exists on the integration line; no OIDC handler |
+| TC-007 | UC-004 | Blocked | `IClockDay.CorrectAsync` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-008 | UC-004 | Blocked | `IClockDay.CorrectAsync` reached by no route; no OIDC handler |
+| TC-009 | UC-004 | Blocked | `IClockDay.CorrectAsync` reached by no route; no OIDC handler |
+| TC-010 | UC-004 | Blocked | `IClockDay.CorrectAsync` reached by no route; no OIDC handler |
+| TC-011 | UC-004 | Blocked | no audit table exists on the integration line — no baseline schema, no store |
+| TC-012 | UC-004 | Blocked | no HR screen exists; no OIDC handler to establish either authorization level |
+| TC-013 | UC-003 | Blocked | `IMonthReport` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-014 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-015 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-016 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-017 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-018 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-019 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-020 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-021 | UC-010 | Blocked | `INT-005 search` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-022 | UC-010 | Blocked | `INT-005 search` reached by no route; no OIDC handler; the live directory read is exercised by no running path |
+| TC-023 | UC-010 | Blocked | `INT-006 forUserIds` reached by no route; no OIDC handler |
+| TC-024 | UC-010 | Blocked | no directory screen exists on the integration line; no OIDC handler |
+| TC-025 | UC-010 | Blocked | `INT-005 search` reached by no route; no OIDC handler |
+| TC-026 | UC-010 | Blocked | no directory page exists to measure; no OIDC handler |
+| TC-027 | UC-011 | Blocked | `INT-006 assign` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-028 | UC-011 | Blocked | `INT-006 clear` reached by no route; no OIDC handler |
+| TC-029 | UC-011 | Blocked | `INT-006 assign` reached by no route; no OIDC handler |
+| TC-030 | UC-011 | Blocked | `INT-006 assign` reached by no route; no OIDC handler |
+| TC-031 | UC-011 | Blocked | no directory screen exists; no OIDC handler to establish either authorization level |
+| TC-032 | UC-006 | Blocked | `INewsEditorial` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-033 | UC-006 | Blocked | `INewsEditorial` reached by no route; no OIDC handler |
+| TC-034 | UC-007 | Blocked | `INewsEditorial` reached by no route; no OIDC handler |
+| TC-035 | UC-008 | Blocked | `INewsEditorial` reached by no route; no OIDC handler |
+| TC-036 | UC-008 | Blocked | `INewsEditorial` reached by no route; no OIDC handler |
+| TC-037 | UC-009 | Blocked | `INT-004 setFeatured` reached by no route; no OIDC handler |
+| TC-038 | UC-009 | Blocked | `INT-004 setFeatured` reached by no route; no OIDC handler |
+| TC-039 | UC-009 | Blocked | `INT-004 setFeatured` reached by no route; no OIDC handler |
+| TC-040 | UC-009 | Blocked | `INT-004 setFeatured` reached by no route; no OIDC handler |
+| TC-041 | UC-009 | Blocked | `INT-004 setFeatured` reached by no route; no OIDC handler |
+| TC-042 | UC-005 | Blocked | `INT-003 list` reached by no route; no OIDC handler |
+| TC-043 | UC-005 | Blocked | `INT-003 list` reached by no route; no OIDC handler |
+| TC-044 | UC-005 | Blocked | no news screen exists on the integration line; no OIDC handler |
+| TC-045 | UC-002 | Blocked | `IClockDay.OwnMonthAsync` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-046 | UC-002 | Blocked | `IClockDay.OwnMonthAsync` reached by no route; no OIDC handler |
+| TC-047 | UC-002 | Blocked | `IClockDay.OwnMonthAsync` reached by no route; no OIDC handler |
+| TC-048 | CON-003 | Blocked | no declared route exists to request without a session; no OIDC client is registered (`Implementation Model#F4`) |
+| TC-049 | CON-011 | Blocked | no declared route and no OIDC handler to establish either authorization level |
+| TC-050 | CON-014 | Blocked | no declared screen or route exists to diff across two sessions |
+| TC-051 | NFR-002 | Blocked | no clocking page exists to measure; no OIDC handler |
+| TC-052 | NFR-001 | Blocked | no audit table exists on the integration line — no baseline schema, no store |
+| TC-053 | NFR-004 | Blocked | the product references no store and the integration line reaches no PostgreSQL 18 instance to query |
+| TC-054 | NFR-003 | Blocked | no use case is served by the product, so no probe of the window can be answered |
+| TC-055 | CON-015 | Blocked | the six screens do not exist; `Index.cshtml` is a bootstrap heading |
+
+**Verdict tally, Elaboration iteration 1:** Pass 0 — Fail 0 — Scripted 0 — Blocked 55. Every case keeps its threshold and the element it measures; Issue #6 and `Implementation Model#F3`, `Implementation Model#F4` name what re-opens them. The cases are re-run unchanged as regression cases from the iteration that first scripts them.
+
+### Regression status
+
+No test has executed, so nothing was re-run and no regression is observable this iteration. The CI job Test runs every project under `tests/` on every push and pull request on all five branch families; the set it holds on the integration line is the placeholder fact of `SkeletonTests.cs`, which is not a test case of this artifact. Every one of the 55 cases is recorded to be re-run unchanged once a product path reaches the element it measures.
 
 ## Test Data
 

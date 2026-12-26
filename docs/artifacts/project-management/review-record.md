@@ -1056,134 +1056,84 @@ end note
 **The five architecture measures remain the LCA exit criterion nothing else substitutes for.** No measure is taken (0 of 5, the Test Evaluation Summary records); R003 at P3 × I5 = 15, R005 at 10 and R001, R004, R006 at 9 hold the score they held; R008 is held at P5 × I4 = 20; R009 is retired at the Elaboration 3 close on the CI service that executes its cases. The productive rework landed — PR #14 merged with review 6516640719 APPROVED and `Implementation Model#F8`, `#2` and `#9` closed — and the red of the first run that exercises a store is the integration fixture's own defect (Issue #21, Issue #16).
 
 ### Management Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-#### Resolutions and actions — Elaboration iteration 2, project management lens
+#### Resolutions and actions — Elaboration iteration 3, project management lens
 
-Three findings of this lens were open at the open of this milestone. Each was disposed in the reconciliation state, on the artifact's current content, before any new defect was recorded: three closed as **Resolved**; none deferred, none rejected, none re-recorded.
-
-| Artifact | findingKey | Was | Disposition | Basis |
-|---|---|---|---|---|
-| Iteration Plan | F4 | Major | Resolved | "Risk confronted first" opens on R008 with the work its avoidance names (Issue #6 — Implementation Model#F8 and #F2 — and Issue #2), R009 in the same Implementation stretch, then R003 → R006, R001 → R004 → R005; "What it must add" carries the residual rework |
-| Iteration Plan | F5 | Minor | Resolved | "Is anything blocking?" answers Yes — Issue #6 (`severity:blocker`, `priority:critical`, Implementation Model#F3, #F4) with Issue #2, and states neither is a stakeholder gate |
-| Iteration Assessment | F1 | Minor | Resolved | The Inception measurement block states the recorded actual of the closed phase: 23,546,362 tokens, 1.1 h agent time, 10.0 h stakeholder queue, 18 agent runs, 10 artifacts |
-
-#### Project health — four axes
+Four findings of this lens were open at the open of this milestone. Each was disposed in the reconciliation state, on the artifact's current content, before any new defect was recorded: four closed as **Resolved**; none deferred, none rejected, none re-recorded.
 
 ```plantuml
 @startuml
-title Project health scorecard - four axes, Management Reviewer lens, LCA milestone, Elaboration iteration 2
+title Finding closure state - Management Reviewer lens, Elaboration iteration 3
 
 hide empty members
 skinparam classAttributeIconSize 0
 
-package "Scope - GREEN" {
-  class "Scope" as SCOPE <<axis>> {
-    status = Green
-    evidence = 11 declared FR realised 1:1 by UC-001 to UC-011
-    evidence = 16 CON, 4 NFR, 3 BG carried; no undeclared element
-    evidence = no scope cut or deferred against a box
-    finding = none
+package "Prior findings of this lens - 4 disposed" {
+  class "Resolved - 4" as RES <<closed>> {
+    f2rl = Risk List#F2 Minor - grant paragraph
+         restated: R008, R003, R005 highest; R009 Significant
+    f6ip = Iteration Plan#F6 Minor - R008 exposure cited
+         from the Risk List, not restated
+    f2ia = Iteration Assessment#F2 Minor - E8 and V3 restated
+         against what the artifacts hold
+    f3ia = Iteration Assessment#F3 Major - row 6 reads Met
+         on the ledger
+  }
+  class "Deferred 0 - Rejected 0 - recorded again 0" as OTHER <<none>>
+}
+
+package "New defects recorded this milestone - 3" {
+  class "Minor - 3, no Major, no Critical" as NEW <<Minor>> {
+    f3rl = Risk List#F3 Minor
+    f7ip = Iteration Plan#F7 Minor
+    f4ia = Iteration Assessment#F4 Minor
   }
 }
 
-package "Schedule - RED" {
-  class "Schedule" as SCHED <<axis>> {
-    status = Red
-    evidence = R008 re-scored upward to P5 x I4 = 20, High
-    evidence = the phase needs a third Elaboration iteration
-    evidence = 0 of 5 measures; no baseline gate; no baseline tag
-    finding = R008, R009 in the Risk List
-  }
-}
-
-package "Cost - AMBER" {
-  class "Cost" as COST <<axis>> {
-    status = Amber
-    evidence = no token budget declared - no box, no cut
-    evidence = Elaboration 2 measured 52,106,813 tokens,
-               1:50:08 agent time - below Elaboration 1
-    evidence = Elaboration has not closed: no phase actual
-    finding = none open of this lens
-  }
-}
-
-package "Quality - RED" {
-  class "Quality" as QUAL <<axis>> {
-    status = Red
-    evidence = 0 of 5 architecture measures taken
-    evidence = PR #1 CHANGES_REQUESTED (review 6514958609)
-    evidence = 6 Major findings open across lenses
-    finding = Implementation Model#F1,#F2,#F8; Use-Case Model#F2;
-               Change Request#F1; Iteration Assessment#F3
-  }
-}
-
-package "The verdict these four axes force" {
-  class "Recommendation" as RECO <<verdict>> {
-    verdict = NO-GO - the LCA is not sanctioned at Elaboration 2
-    path = Elaboration iterates (Elaboration 3)
-    remedy = residual rework of PR #1, CI PostgreSQL service,
-             then the five measures
-    sanction = not asked at this review; 0 Critical open
-  }
-}
-
-SCOPE --> RECO : one of four green - not a green project
-SCHED --> RECO : red
-COST --> RECO : amber
-QUAL --> RECO : red
+RES --> NEW : closure precedes recording
 
 note bottom
-  A project green on three axes and red on one is not a green project;
-  here it is green on one, amber on one and red on two. The two red axes
-  are the milestone's own exit criteria: the architecture is baselined on
-  the documents and is neither certified nor proven.
+  Every closure rests on the artifact's own corrected text, read
+  before the closure. No finding was deferred and none rejected.
+  One Major of this lens closed; none recorded.
 end note
 @enduml
 ```
 
-| Axis | Verdict | Evidence |
+| Artifact | findingKey | Was | Disposition | Basis |
+|---|---|---|---|---|
+| Risk List | F2 | Minor | Resolved | "The grant this List cites" now names the three Highest-exposure risks as R008 (20), R003 (15) and R005 (10), all avoided, and R009 separately as Significant (P3 × I3 = 9) and retired, below R005 |
+| Iteration Plan | F6 | Minor | Resolved | The roadmap gantt note and the Stretch 4 note cite the Risk List for R008's exposure; no occurrence of P4 × I4 = 16 remains in the plan |
+| Iteration Assessment | F2 | Minor | Resolved | E8's evidence and V3 separate the corrections that landed and were closed from the findings still standing, each by identifier; the sentence asserting corrections the artifacts did not carry is gone |
+| Iteration Assessment | F3 | Major | Resolved | Row 6 of the Elaboration 2 record reads **Met**, on the ledger: `Software Architecture Document#F1` and `Test Evaluation Summary#F1` Resolved by the Reviewer in Elaboration iteration 1; the sentence "closure is the Reviewer lens's act and no resolution is recorded" is deleted and the header states four met (1, 3, 6, 7) |
+
+#### Actions this milestone places on the owners
+
+| Action | Owner | Finding |
 |---|---|---|
-| Scope | Green | Eleven declared FRs realised 1:1 by UC-001 – UC-011; sixteen constraints, four NFR thresholds and three business goals carried; no element outside the declared scope; no declared scope cut or deferred |
-| Schedule | Red | R008 re-scored to P5 × I4 = 20 and the phase needs a third Elaboration iteration; 0 of 5 architecture measures taken; no Architecture Baseline Gate verdict and no baseline tag; E2, E3, E4, E5, E7, E8 of the iteration's exit criteria not met |
-| Cost | Amber | No token budget declared — no box, no cut. Elaboration 2 measured 52,106,813 tokens and 1:50:08 of agent time, below Elaboration 1's 64,100,372 and 3:22:40; Elaboration has not closed so no phase actual is quoted. The second clock was shorter and the milestone still did not move — the shortfall was one work item's output |
-| Quality | Red | 0 of 5 architecture measures taken; PR #1 CHANGES_REQUESTED (review 6514958609) with Implementation Model#F8 and #F2; six Major findings open across the Reviewer, Code Reviewer and Management Reviewer lenses (Implementation Model#F1, #F2, #F8; Use-Case Model#F2; Change Request#F1; Iteration Assessment#F3); the PostgreSQL integration cases report Skipped in CI (`Issue #10`) |
+| Cite `iteration/E3` at run 52007323998, commit 30386a52, 135 executed / 10 failed / 0 skipped in the Scoring record, the R008 register row and the R008 mitigation row; attribute the 12-failed figure to Issue #16's record; start R008's "Iterations open" at Elaboration 1 | Project Manager | Risk List#F3 |
+| Restate the LCA readiness rows: the Architecture Baseline Gate verdict exists and is REQUEST CHANGES on PR #17; the blockers are Issue #16 and Issue #21 on `iteration/E3` CI, with Issue #6 for `main` and Issue #15 for the terminal decisions on PR #9 and PR #1; Issue #10 is executed with 0 Skipped | Project Manager | Iteration Plan#F7 |
+| Restate the gate state in the E7 row and the O1 note, and the CI run and count in the E4 row, the "Address High-Risk Elements" objective, V1's root cause and both diagram notes — with no verdict moved | Project Manager | Iteration Assessment#F4 |
+| Repair the integration fixture on `iteration/E3`: serialize the integration classes against the one PostgreSQL 18 database (Issue #21) and fix the schema apply / `TRUNCATE` path (Issue #16); Code Reviewer approves; Integrator merges with an APPROVED review state recorded (Issue #11) | Implementer, Code Reviewer, Integrator | Implementation Model#F1 (Reviewer lens, Major) |
+| Resubmit PR #17 on a CI-green `iteration/E3` for the Architecture Baseline Gate; tag the baseline on the green merge commit; emit the terminal decision on PR #9 and PR #1 (Issue #15) | Integrator, Software Architect, Code Reviewer | Implementation Model#F1 |
+| Review the eight «SUSPECT» links (ACL-001, ACL-002, ACL-005, INT-001, SEQ-001 → UC-001; ACL-002, INT-001 → UC-004; INT-001 → UC-002) against the UC-001 / UC-002 / UC-004 flows and clear them, or correct the flow where a realization carries a step the flow does not hold | System Analyst | Use-Case Model#F4 (Reviewer lens, Major) |
+| Then take the five architecture measures in the confrontation order R003 → R006, R001 → R004 → R005, each with its result recorded against its Test Case, and tag the baseline | Tester, Software Architect, Integrator | E5, E7 |
 
-#### Actions this review places on the owners
-
-| Action | Owner | Finding or criterion it answers |
-|---|---|---|
-| Restate row 6 of the seven objectives the Iteration Plan stated to Met on the ledger, and drop the sentence that no resolution is recorded; where the artifact counts objectives met against the plan, state four met (1, 3, 6, 7) and three not met (2, 4, 5) | Project Manager | Iteration Assessment#F3 |
-| Restate E8's evidence and V3 against what the artifacts hold: the corrections that landed, and that the R008 exposure is still 16 in four artifacts and the stale CI run still cited | Project Manager | Iteration Assessment#F2 |
-| Restate the roadmap gantt note and the Stretch 4 note to R008 at P5 × I4 = 20, or cite the Risk List without restating the exposure | Project Manager | Iteration Plan#F6 |
-| Restate "The grant this List cites" against the Scoring record — the three highest-exposure risks are R008, R003 and R005; R009 is Significant and avoided | Project Manager | Risk List#F2 |
-| Rework PR #1 on Implementation Model#F8 (the client-held `pressId` on the clocking card) and #F2 (`NewsStore`, `CategoryLinkRepository` and Pages-layer tests, the export contract against PostgreSQL), then re-review and merge | Implementer, then Code Reviewer, then Integrator | Implementation Model#F8, #F2 |
-| Provision the PostgreSQL 18 service in the CI test job and export `CUBA_PORTAL_TEST_POSTGRES` | Integrator | Issue #10, R009 |
-| Clear the two `SUSPECT` trace links SEQ-002 → UC-003 and SEQ-008 → UC-002 | System Analyst | Use-Case Model#F2 |
-| Register Issue #13 in the change request ledger and restate the register against the tracker | Change Control Manager | Change Request#F1 |
-| Then take the five measures in the confrontation order R003 → R006, R001 → R004 → R005, with the result recorded against its Test Case, and certify the baseline on the iteration-close PR | Tester, Software Architect, Integrator | E2, E4, E5, E7 |
-
-No action cuts or defers declared scope. The remedy for R008 is a third Elaboration iteration; adding agent roles in parallel is not the remedy and no declared scope is cut against a token box — no budget is declared.
+No action cuts or defers declared scope. No token budget is declared, so no box exists to cut against.
 
 #### What the milestone turns on
 
-The LCA sanction rests on two exit criteria of the phase and neither is met on the record:
+The LCA sanction rests on two exit criteria of the phase, and neither is met on the record:
 
-1. **The architecture baseline is not certified.** No Architecture Baseline Gate verdict exists, no iteration-close PR is merged and no baseline is tagged (`Implementation Model#F1`, Reviewer lens, Major); `PR #9` reads CHANGES_REQUESTED carrying the idempotent solution sync and no productive code.
-2. **The high-magnitude risks are not retired.** 0 of 5 architecture measures taken; R008 re-scored upward to P5 × I4 = 20, R003 still 15, R005 10, R001, R004 and R006 at 9, R009 raised at 9; no risk retired and none moved down.
+1. **The architecture baseline is not certified.** The Architecture Baseline Gate on PR #17 returned REQUEST CHANGES; `iteration/E3` is CI-red at run 52007323998 (135 executed, 10 failed, 0 skipped — Issue #21, Issue #16); no baseline is tagged. The productive rework did land — PR #14 merged with review 6516640719 APPROVED, closing `Implementation Model#F8`, `#F2` and `#9` — so the iteration advanced and did not close.
+2. **No high-magnitude risk is retired on a measure.** 0 of 5 architecture measures taken; R009 is retired on the cause the CI service removed; R008 is held at P5 × I4 = 20 with its trigger fired a third time; R003 15, R005 10, R001, R004 and R006 9 unchanged.
 
-Neither is a stakeholder gate: CON-003 keeps the OIDC client credentials with the development team and the AD read is read-only (CON-002), so the remedy is the team's own rework in Elaboration 3. No Critical finding is open on any artifact, so nothing escalates to the stakeholder.
+Neither is a stakeholder gate: CON-003 keeps the OIDC client credentials with the development team and the AD read is read-only (CON-002), so the remedy is the team's own rework. No Critical finding is open on any artifact, so nothing escalates to the stakeholder.
 
-#### Moderation round 1 — concern on this lens's inspection
-
-| Artifact | Point | Quote the concern rests on | Disposition | Finding |
-|---|---|---|---|---|
-| Iteration Assessment | ITA-OBJECTIVES | "`Software Architecture Document#F1` and `Test Evaluation Summary#F1` are corrected in the artifacts' content and remain open: closure is the Reviewer lens's act and no resolution is recorded" (§Iteration Objectives Reached, the seven objectives the Iteration Plan stated, row 6) | Upheld — `read_artifact_findings` returns a resolution with status Resolved on both findings, recorded by the Reviewer in Elaboration iteration 1 | Iteration Assessment#F3 (Major, `consumed-defect`) |
-
-The concern was verified against the ledger, not against memory: Software Architecture Document#F1 carries a Resolved resolution dated 2026-12-26T12:03:20Z and Test Evaluation Summary#F1 one dated 2026-12-26T12:03:21Z, both with `resolverRole` Reviewer and phase Elaboration, iteration 1; no finding the LCO milestone left is listed open. The `ITA-OBJECTIVES` point and the `IARI-COPY` point were re-recorded Fail naming `Iteration Assessment#F3`, and the concern answered with its key. No earlier finding of this lens was questioned, so none was withdrawn.
+The Elaboration 2 direction — fix and close the Major findings — was advanced this iteration: four of the six Major findings the stakeholder was shown were closed by the lenses that recorded them, and one Major of this lens is closed here. Two Major findings stand: `Implementation Model#F1` (the iteration not delivered) and `Use-Case Model#F4` (eight trace links unreviewed).
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->

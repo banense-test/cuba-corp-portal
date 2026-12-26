@@ -5,20 +5,18 @@
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
 
 ## Iteration Objectives
-
-Elaboration iteration 1 — the first of the two iterations the phase plans. It confronts the architectural risks the Inception baseline named and produces the architecture baseline and the design the Construction iterations build against.
+Elaboration iteration 2 is the second of the iterations the phase plans. Its first work is the work that R008's avoidance names — the solution sync made idempotent (Issue #2, Integrator) and the rework of PR #1 (Issue #6, Implementer) — because no mechanism measure has a subject until a request is served and an entry point exposed. The five architecture measures follow, in the confrontation order.
 
 | Objective | Basis | Evidence that closes it |
 |---|---|---|
-| Confront the one High risk at design level | R003 (P3 × I5 = 15, High) — a retried press recording a second row leaves CON-006 and CON-010 impossible to meet as declared | Design Model — the press key, the store unique index, `INT-001 press`; the Test Case for UC-001 A1 |
-| Confront the four Significant technical risks by a design decision and a measure | R005 (10), R001 (9), R004 (9), R006 (9) | Design Model — D3, D4, D5; Test Case; Test Evaluation Summary |
-| Detail all eleven declared use cases to the depth a Construction team builds from | 11 declared FRs realised 1:1 by UC-001 – UC-011 | Use-Case Model — the use-case specifications; Supplementary Specification — the NFR thresholds |
-| Baseline the architecture | The candidate architecture the Inception baseline named | Software Architecture Document — the views, the architecture decisions, the mechanisms; the Architecture Baseline Gate on the iteration-close PR |
-| Put the executable architecture in the SCM | Implementation at Medium intensity in Elaboration | Implementation Model in the SCM — the executable architecture and the architecture build |
-| Close what the LCO milestone left | `Software Architecture Document#F1`, `Test Evaluation Summary#F1`, and the Minor findings recorded at that milestone by the Reviewer and the Management Reviewer lenses | Review Record — Findings; the lens that raised a finding closes it |
+| Remove the cause of R008 and make the six-project layout the architecture fixes build | R008 — the risk the Risk List puts first, whose avoidance names Issue #2 (Integrator) and Issue #6 (Implementer) | `.github/workflows/ci.yml` — the solution sync idempotent (Issue #2); Implementation Model in the SCM — PR #1 reworked (Issue #6); the Code Reviewer's review in the Review Record; the Architecture Baseline Gate verdict |
+| Measure the five architecture risks against a running product | R003, R005, R004, R006, R001 — each cause is removed in the design the Design Model fixes, and none is measured | Test Case — one case per measure; Test Evaluation Summary — a recorded result per measure |
+| Re-score the Risk List on the recorded measure and on nothing else | Development Case, Guidelines and Procedures — Measurement policy | Risk List — Risk score movement |
+| Certify the architecture baseline and prove the architecture | The LCA exit criteria: the architecture is baselined, the highest technical risks are retired, Construction is viable | Software Architecture Document — the Architecture Baseline Gate verdict on the iteration-close PR; Test Evaluation Summary |
+| Correct what the Elaboration 1 review recorded against the design, the architecture and the test artifacts | Review Record — Findings, LCA milestone of Elaboration 1 | The artifact each finding names; the lens that recorded the finding closes it |
 | Keep this plan and the risk record current against what the iteration proves | Development Case, Guidelines and Procedures — Measurement policy | Risk List — Risk score movement; Iteration Plan — Evaluation Criteria |
 
-No use case is delivered to an employee in this iteration: Elaboration produces the architecture baseline, the design and the executable architecture, not a released slice of the portal.
+No use case is delivered to an employee in this iteration: Elaboration produces the architecture baseline, the design and the proven architecture, not a released slice of the portal.
 
 ## Plan and Milestones
 

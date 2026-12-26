@@ -178,16 +178,16 @@ Four of the seven objectives are met (1, 3, 6, 7) and three are not met (2, 4, 5
 No use case is delivered to an employee in this iteration: Elaboration produces the architecture baseline, the design and the executable architecture, not a released slice of the portal.
 
 ## Adherence to Plan
-Variance is what the plan committed against what the iteration delivered. Four variances are recorded, each with its root cause and the adjustment it forces in Elaboration 3.
+Variance is what the plan committed against what the iteration delivered. Four variances are recorded, each with its root cause and the adjustment it forces in the next iteration.
 
-| # | What the plan committed | What the iteration delivered | Root cause | Adjustment for Elaboration 3 |
+| # | What the plan committed | What the iteration delivered | Root cause | Adjustment for the next iteration |
 |---|---|---|---|---|
-| V1 | Work items 9 and 10: the solution sync made idempotent (Issue #2, Integrator) and the executable architecture rework (Issue #6, Implementer) — the six-project layout, the OIDC client wired, the entry points exposed, the store and entry-point tests | The Integrator's stage landed: the solution sync is idempotent on `main` at `744b1e1` and `Issue #2` is closed in the ledger. The Implementer's did not reach a mergeable state: `PR #1` stands CHANGES_REQUESTED (review 6514958609) with `Implementation Model#F8` — the press key is minted per request and carried by no screen — and `#F2` — `NewsStore`, `CategoryLinkRepository` and the Pages layer untested, the export contract asserted against the in-memory fake only — open against it. The six-project layout is deferred under `Issue #2` (`Implementation Model#F1`), and `Issue #6` is open | The rework was scoped by the Code Reviewer's four findings of Elaboration 1 and did not cover two mechanisms the design requires: the client-held `pressId` of R003 and the tests of the repositories the Pages layer calls. The rework closed part of the surface and left the rest | Elaboration 3 opens with the residual rework — the client-held `pressId` (`Implementation Model#F8`), the `NewsStore`, `CategoryLinkRepository`, Pages-layer and PostgreSQL export-contract tests (`Implementation Model#F2`), the Code Reviewer's re-review and the Integrator's merge. No other work precedes it |
-| V2 | Exit criterion E5: each of the five architecture measures taken with its result recorded against a product that serves a declared function | Zero of five. The Test Evaluation Summary records all five not taken, naming per measure the element the product does not reach and the finding or tracker record that blocks it | A measure needs a running product path to run against, and the rework that was to create it did not merge (V1); the PostgreSQL integration cases additionally report Skipped in CI because no service is provisioned (`Issue #10`, `Implementation Model#F10`) | Elaboration 3 takes the five measures in the confrontation order — R003 → R006, R001 → R004 → R005 — with the CI PostgreSQL service (`Issue #10`) provisioned first so the three store measures execute in the pipeline |
-| V3 | Exit criterion E8: the findings of the Elaboration 1 LCA review corrected in the artifact each names and closed by the lens that recorded it | The corrections that landed: the declared `Realizes` edges of `CLS-001` – `CLS-017` are in the trace tree, the Iteration Plan's next-iteration boundary opens on R008 and its blocking row names `Issue #6`, the SCR-02 row names UC-003, `Issue #6` is the first row of the Test Evaluation Summary's "Defects and Incidents" and the High-risk count is gone from it. The corrections that did not land, at the milestone review this assessment precedes: the superseded R008 exposure is still restated as 16 in `Software Architecture Document#F5`, `Test Evaluation Summary#F5` and `Test Case#F2`, and in this plan's own `Iteration Plan#F7` — corrected in the restatement the plan carries now; the confrontation order is restated in the Software Architecture Document's "What the next iteration inherits" (`Software Architecture Document#F6`); and the Test Evaluation Summary still cites run 51960603471 at `3bf724b8` while `main` stands at run 51961594495, commit `b36ad169` (`Test Evaluation Summary#F3`) | Correction is the owner's act and closure is the lens's; corrections asserted at this assessment had not landed in the artifacts they name, so the finding that names each of them stands | Elaboration 3's review closes the findings the lens that recorded each considers corrected, and re-records the ones that still stand — the R008 exposure in the Software Architecture Document, the Test Evaluation Summary and the Test Case, the confrontation order, the stale CI run and the two `nature:defect` issues omitted from "Defects and Incidents" among them; and the two Code Reviewer findings on PR #1, `#F2` and `#F8`, which are rework and not closure |
-| V4 | The LCA readiness assessment of the Iteration Plan: the phase closes at Elaboration 2 with the five measures taken, and the Construction schedule the roadmap baselines stands | The LCA is not reached: the measures were not taken, the iteration-close PR has nothing to sit on and no baseline is tagged. The roadmap's contingency — a third Elaboration iteration — is now the iteration the phase runs | V1 and V2: one work item's output did not reach the integration line | The roadmap holds three Elaboration iterations and the Construction schedule it baselines moves by one. Declared scope is neither cut nor deferred; adding agent roles in parallel is not the remedy |
+| V1 | Work items 9 – 16: the residual rework of PR #1, the CI PostgreSQL service, the Code Reviewer's re-review, the merge with an APPROVED review state (Issue #11), the Architecture Baseline Gate and the baseline tag | `PR #14` (`feature/E3-R003-clocking-press` → `iteration/E3`) merged with review 6516640719 APPROVED, closing `Implementation Model#F8`, `#F2` and `#9`; the CI `test` job provisions a `postgres:18` service container and exports `CUBA_PORTAL_TEST_POSTGRES` (`Issue #10`, `Issue #19`); CI run 52006393640 on `iteration/E3` executes 135 cases with 0 Skipped. Not delivered: the six-project layout stays deferred (`Implementation Model#F1`, `Issue #2`), and the iteration-close `PR #17` (`iteration/E3` → `main`) is open and held on `Issue #16`, so no baseline is tagged and no Architecture Baseline Gate verdict exists | The first CI run that executed the store against PostgreSQL 18 exposed a defect in the integration fixture itself: the integration classes run in parallel and `TRUNCATE` the one shared database (`Issue #21`), and the schema apply and `TRUNCATE` path of `PostgresTestDatabase.PrepareAsync` fails (`Issue #16`) — 12 of 135 cases fail before their assertion. The rework itself was correct and is on the integration line | The next iteration opens with the fixture repair — `Issue #21`, then `Issue #16` — then the `PR #17` resubmission and the baseline tag. No other work precedes it |
+| V2 | Exit criterion E5: each of the five architecture measures taken and its result recorded | Zero of five. The Test Evaluation Summary records all five not taken: the store measures (R003, R005, R004) fail at the integration fixture before their assertion; the directory page load end to end against NFR-002 (R006) and the live LDAP read across the three offices (R001) have no recorded measurement | A measure needs a case that reaches its assertion. The fixture defect (V1) blocks the three store measures; R006 and R001 are blocked by nothing but the absence of the measurement itself — the directory read is on `iteration/E3` and the read is read-only and reachable (CON-002, CON-003) | The next iteration repairs the fixture (`Issue #21`, `Issue #16`) and then takes the five measures in the confrontation order — R003 → R006, R001 → R004 → R005. R006 and R001 are taken against the running portal and are not blocked by the fixture |
+| V3 | Exit criterion E8: the findings of the Elaboration 2 LCA review corrected in the artifact each names, and closed by the lens that recorded it | The corrections that landed and were closed: `Design Model#F1` – `#F4`, `Software Architecture Document#F3`, `#F4`, `Test Evaluation Summary#F2`, `#F4`, `Test Case#F1`, `Development Case#F1`, `Iteration Plan#F4`, `#F5`, `Iteration Assessment#F1`, `Implementation Model#F2`, `#F8`, `#F9`. Still standing at this assessment: 21 records — 4 Major (`Change Request#F1`, `Implementation Model#F1`, `Iteration Assessment#F3`, `Use-Case Model#F2`), 15 Minor, 2 Info — among them `Software Architecture Document#F5`, `#F6`, `Test Evaluation Summary#F3`, `#F5`, `#F6`, `#F7`, `Test Case#F2`, `Iteration Plan#F6`, `#F7`, `Risk List#F2`, `Use-Case Model#F3`, `Development Case#F2` | Correction is the owner's act and closure is the lens's; the R008 exposure was restated in five artifacts and was corrected unevenly, and the iteration's own turns went to the rework and the CI service | The milestone review that follows re-inspects all 21: each is closed by the lens that recorded it where the artifact is corrected, and re-recorded where it still stands. The Project Manager's own are corrected in the artifacts this turn — `Risk List#F2`, `Iteration Plan#F6`, `#F7`, `Iteration Assessment#F2`, `#F3` |
+| V4 | The LCA readiness assessment of the Iteration Plan: the phase closes at Elaboration 3 with the five measures taken, and the Construction schedule the roadmap baselines stands | The LCA is not reached: no measure was taken, `PR #17` is open and no baseline is tagged. The three Elaboration iterations the roadmap holds are spent and the phase still needs one: the contingency R008 registered — an Elaboration iteration the roadmap did not plan | V1 and V2: one defect in the CI integration fixture, found by the first run that executed the store | The phase takes a fourth Elaboration iteration and the Construction schedule the roadmap baselines moves by one. Declared scope is neither cut nor deferred; adding agent roles in parallel is not the remedy |
 
-No variance in scope: eleven declared FRs, sixteen constraints, four NFR thresholds and three business goals are carried, and no element outside the declared scope appears in any artifact. No declared scope was cut or deferred. No change request was rejected or deferred: `Issue #6`, `Issue #10`, `Issue #11`, `Issue #4` and `Issue #12` are open, each with an owner role.
+No variance in scope: eleven declared FRs, sixteen constraints, four NFR thresholds and three business goals are carried, and no element outside the declared scope appears in any artifact. No declared scope was cut or deferred. No change request is deferred or rejected: eight are open, each with an owner role.
 
 ### Measurement taken this iteration
 
@@ -195,33 +195,36 @@ Both currencies are reported apart and never summed: agent work in tokens and el
 
 ```plantuml
 @startuml
-title Measurement with purpose - Elaboration iteration 2: each figure, the goal it answers, the decision it enables
+title Measurement with purpose - Elaboration iteration 3: each figure, the goal it answers, the decision it enables
 
 hide empty members
 skinparam classAttributeIconSize 0
 
 package "Measurements taken this iteration" {
-  class "Token spend\n52106813 tokens" as M_SPEND <<measure>>
-  class "Agent elapsed time\n1:50:08.198564" as M_AGENT <<measure>>
-  class "Human queue time\n0:00:00 - LCA gate not yet reached" as M_QUEUE <<measure>>
-  class "Agent invocations 26\nuser interactions 23" as M_INV <<measure>>
-  class "Artifacts 13\n874680 characters" as M_ART <<measure>>
+  class "Token spend\n53209309 tokens" as M_SPEND <<measure>>
+  class "Agent elapsed time\n3:02:25.6012556" as M_AGENT <<measure>>
+  class "Human queue time\n0:00:00" as M_QUEUE <<measure>>
+  class "Agent invocations 26\nuser interactions 24" as M_INV <<measure>>
+  class "Artifacts 13\n922509 characters" as M_ART <<measure>>
+  class "Measures taken against\nmeasures bound: 0 of 5" as M_MEAS <<measure>>
 }
 
 package "The goal each figure answers" {
-  class "Judge whether the Elaboration spend\nshape still supports the forecast\nbuilt on it" as G1 <<goal>>
-  class "Decide whether the remedy for a\nmilestone that slipped twice is\nclock bought with parallelism" as G2 <<goal>>
+  class "Judge whether the Elaboration spend\nshape supports the forecast built on it" as G1 <<goal>>
+  class "Decide whether the remedy for a\nmilestone that slipped a third time\nis clock bought with parallelism" as G2 <<goal>>
   class "Bound the human gate as R007,\nnever estimate it" as G3 <<goal>>
   class "Judge whether the iteration ran on\nthe process the Development Case\ntailors" as G4 <<goal>>
-  class "Judge whether the live artifact\nsurface still stays worth being\nre-read every iteration" as G5 <<goal>>
+  class "Judge whether the live artifact\nsurface stays worth being re-read\nevery iteration" as G5 <<goal>>
+  class "Decide what each risk is re-scored\nto at this close" as G6 <<goal>>
 }
 
 package "The decision it enables" {
-  class "Elaboration has not closed: no\nphase actual is quoted as a\nforecast, and no per-iteration\nvelocity is derived from this\niteration's spend. No token budget\ndeclared - no box, no cut" as D1 <<decision>>
-  class "R008's contingency is a further\nElaboration iteration - never more\nagents in parallel, never cut scope" as D2 <<decision>>
-  class "R007 stays Moderate at the\n14-day ceiling; the LCA queue time\nis measured when the gate is reached" as D3 <<decision>>
-  class "All 18 working roles took their\nstage and no stage was re-run: the\niteration failed on one work item's\noutput, not on process deviation" as D4 <<decision>>
-  class "The surface grew from 707677 to\n874680 characters; the Review\nRecord alone 153457. Reported at\nevery close; the Process Engineer\nreviews the tailoring against it" as D5 <<decision>>
+  class "Elaboration has not closed: no\nphase actual is quoted as a forecast\nand no per-iteration velocity is\nderived. No token budget declared,\nno box, no cut" as D1 <<decision>>
+  class "Another iteration, never more\nagents in parallel and never a cut\nof declared scope" as D2 <<decision>>
+  class "R007 stays Moderate at the\n14-day ceiling" as D3 <<decision>>
+  class "All 18 working roles took their\nstage; the iteration failed on one\ndefect in the CI fixture, not on\nprocess deviation" as D4 <<decision>>
+  class "The surface grew from 874680 to\n922509 characters, the Design Model\nthe largest at 183103. Reported at\nevery close" as D5 <<decision>>
+  class "R009 is retired on the removed\ncause; R008 holds at P5 x I4 = 20;\nthe other five hold their score -\nno measure was taken" as D6 <<decision>>
 }
 
 M_SPEND --> G1
@@ -235,6 +238,8 @@ M_INV --> G4
 G4 --> D4
 M_ART --> G5
 G5 --> D5
+M_MEAS --> G6
+G6 --> D6
 
 note bottom of M_QUEUE
   Waiting is not working. Human queue time is reported apart from
@@ -251,12 +256,12 @@ end note
 
 | Metric | Primitive measure | Goal — the decision it enables |
 |---|---|---|
-| Spend of the iteration | 52,106,813 tokens | Judge whether the Elaboration spend shape still supports the forecast the phase carries (Elaboration 1: 64,100,372; Inception: 23,546,362). Elaboration has not closed, so no phase actual is quoted as a forecast and no per-iteration velocity is derived from this figure. No token budget is declared, so it is a measurement and not a ceiling |
-| Agent elapsed time | 1:50:08.198564 (Elaboration 1: 3:22:40; Inception: 1.1 h) | Decide whether the remedy for a milestone that slipped twice is clock bought with agent parallelism. It is not: the remedy is another iteration. The second clock was shorter than the first and the milestone still did not move, because the shortfall was one work item's output |
+| Spend of the iteration | 53,209,309 tokens | Judge whether the Elaboration spend shape still supports the forecast the phase carries (Elaboration 2: 52,106,813; Elaboration 1: 64,100,372; Inception: 23,546,362). Elaboration has not closed, so no phase actual is quoted as a forecast and no per-iteration velocity is derived from this figure. No token budget is declared, so it is a measurement and not a ceiling |
+| Agent elapsed time | 3:02:25.6012556 (Elaboration 2: 1:50:08.198564; Elaboration 1: 3:22:40; Inception: 1.1 h) | Decide whether the remedy for a milestone that has slipped three times is clock bought with agent parallelism. It is not: the remedy is another iteration. The clock is the sequential discipline order, and the shortfall was one defect in the CI integration fixture |
 | Human queue time at the gate | 0:00:00; the end-of-iteration approval gate is excluded and not measured | Bound the human gate as R007 at the 14-day ceiling. Queue time is waiting, not work, and is never added to agent time |
-| Agent invocations, user interactions | 26 and 23 | Judge whether the iteration ran on the process the Development Case tailors — one turn per role stage, no stage re-worked. It did: all 18 working roles took their stage |
-| Artifacts and their surface | 13 artifacts, 874,680 characters; Design Model 171,392, Review Record 153,457, Test Case 109,582, Use-Case Model 88,074, Software Architecture Document 80,171 | Judge whether the live artifact surface stays worth the cost of being re-read every iteration (DC §8.1). Reported at every close; the Process Engineer reviews the tailoring against the trend |
-| Measures taken against measures bound | 0 of 5 | Decide that the five risks stay open at the score they held, that R008 is re-scored upward and that R009 is raised. A measure not taken is not a measure passed |
+| Agent invocations, user interactions | 26 and 24 | Judge whether the iteration ran on the process the Development Case tailors — one turn per role stage, no stage re-worked. It did: all 18 working roles took their stage |
+| Artifacts and their surface | 13 artifacts, 922,509 characters; Design Model 183,103, Review Record 129,696, Test Case 120,964, Use-Case Model 102,861, Software Architecture Document 85,697 | Judge whether the live artifact surface stays worth the cost of being re-read every iteration (DC §8.1). Reported at every close; the Process Engineer reviews the tailoring against the trend |
+| Measures taken against measures bound | 0 of 5 | Decide what each risk is re-scored to at this close: R009 retired on the removed cause, R008 held at P5 × I4 = 20, the other five at the score they held. A measure not taken is not a measure passed |
 
 No token budget is declared for this project. No figure above is a ceiling, and no declared scope was cut or deferred against one.
 
@@ -304,6 +309,39 @@ Both currencies are reported apart and never summed: agent work in tokens and el
 | A4 | The five measures then run in the confrontation order this plan sets — R003 → R006, R001 → R004 → R005 — against the Test Cases already bound to them. No clocking write, directory read, export or audited write is implemented ahead of the measure that confirms its decision | Tester |
 | A5 | R008 is re-scored to P5 × I4 = 20, High, its trigger having fired a second time, and R009 is carried at P3 × I3 = 9, Significant. R008's contingency is an Elaboration iteration the roadmap did not plan; the Construction schedule moves by one. Adding agent roles in parallel is not the remedy and declared scope is neither cut nor deferred | Project Manager |
 | A6 | The findings open at this assessment go to the review that follows: each is closed by the lens that recorded it once the artifact is corrected, and re-recorded where it still stands. `Implementation Model#F2` and `#F8` are rework and not closure | Reviewers, then the owning roles |
+
+### Adjustments for the next iteration
+
+| # | Adjustment | Owner |
+|---|---|---|
+| A1 | The next iteration opens with the integration fixture repair and nothing else: the integration classes serialized against the one PostgreSQL 18 database (`Issue #21`) and the schema apply and `TRUNCATE` path corrected (`Issue #16`), so the twelve failing cases reach their assertion. The iteration-close `PR #17` is then resubmitted and the baseline tagged | Implementer, then Integrator |
+| A2 | The five measures follow in the confrontation order — R003 → R006, R001 → R004 → R005 — against the Test Cases already bound to them. R006 and R001 are not blocked by the fixture and are taken against the running portal. No clocking write, directory read, export or audited write is implemented ahead of the measure that confirms its decision | Tester |
+| A3 | R008 is held at P5 × I4 = 20, High: the phase now needs a fourth Elaboration iteration its roadmap did not plan, and the Construction schedule moves by one. Adding agent roles in parallel is not the remedy and declared scope is neither cut nor deferred | Project Manager |
+| A4 | R009 is retired on the recorded CI result — CI run 52006393640 executes 135 cases with 0 Skipped (`Issue #10`, `Issue #19`). No other risk is retired and no other score moves: no measure was taken | Project Manager |
+| A5 | The six-project layout the architecture's measures are organised by is restored once the measures admit it (`Implementation Model#F1`) | Implementer |
+| A6 | The 21 findings open at this assessment go to the review that follows: each is closed by the lens that recorded it where the artifact is corrected, and re-recorded where it still stands. The Project Manager's own are corrected in the artifacts this turn | Reviewers, then the owning roles |
+
+### Elaboration iteration 2 — the closed record of the previous iteration
+
+Variance is what the plan committed against what the iteration delivered. Four variances were recorded, each with its root cause and the adjustment it forced in Elaboration 3.
+
+| # | What the plan committed | What the iteration delivered | Root cause | Adjustment for Elaboration 3 |
+|---|---|---|---|---|
+| V1 | Work items 9 and 10: the solution sync made idempotent (Issue #2, Integrator) and the executable architecture rework (Issue #6, Implementer) | The Integrator's stage landed: the solution sync is idempotent on `main` at `744b1e1` and `Issue #2` is closed in the ledger. The Implementer's did not reach a mergeable state: `PR #1` stands CHANGES_REQUESTED (review 6514958609) with `Implementation Model#F8` and `#F2` open against it; the six-project layout is deferred under `Issue #2` (`Implementation Model#F1`) | The rework was scoped by the Code Reviewer's four findings of Elaboration 1 and did not cover two mechanisms the design requires: the client-held `pressId` of R003 and the tests of the repositories the Pages layer calls | Elaboration 3 opens with the residual rework — `Implementation Model#F8`, `#F2`, the Code Reviewer's re-review and the Integrator's merge |
+| V2 | Exit criterion E5: each of the five architecture measures taken with its result recorded | Zero of five; the Test Evaluation Summary records all five not taken | A measure needs a running product path to run against, and the rework that was to create it did not merge (V1); the PostgreSQL integration cases additionally report Skipped in CI because no service is provisioned (`Issue #10`) | Elaboration 3 takes the five measures in the confrontation order, with the CI PostgreSQL service provisioned first |
+| V3 | Exit criterion E8: the findings of the Elaboration 1 LCA review corrected in the artifact each names and closed by the lens that recorded it | The corrections that landed: the declared `Realizes` edges of `CLS-001` – `CLS-017` are in the trace tree, the Iteration Plan's next-iteration boundary opens on R008 and its blocking row names `Issue #6`, the SCR-02 row names UC-003, `Issue #6` is the first row of the Test Evaluation Summary's "Defects and Incidents" and the High-risk count is gone from it. The corrections that did not land at that milestone: the superseded R008 exposure restated as 16 in `Software Architecture Document#F5`, `Test Evaluation Summary#F5` and `Test Case#F2`, and in the plan's own `Iteration Plan#F7` — corrected in the restatement the plan carries now; the confrontation order restated in the Software Architecture Document's "What the next iteration inherits" (`Software Architecture Document#F6`); and the Test Evaluation Summary still cites run 51960603471 at `3bf724b8` while `main` stands at run 51961594495, commit `b36ad169` (`Test Evaluation Summary#F3`) | Correction is the owner's act and closure is the lens's; corrections asserted at that assessment had not landed in the artifacts they name | Elaboration 3's review closes the findings the lens that recorded each considers corrected, and re-records the ones that still stand |
+| V4 | The LCA readiness assessment of the Iteration Plan: the phase closes at Elaboration 2 with the five measures taken | The LCA was not reached: the measures were not taken, the iteration-close PR had nothing to sit on and no baseline was tagged | V1 and V2: one work item's output did not reach the integration line | The roadmap holds three Elaboration iterations and the Construction schedule moves by one; declared scope is neither cut nor deferred |
+
+#### Measurement taken in Elaboration iteration 2
+
+| Metric | Primitive measure | Goal — the decision it enabled |
+|---|---|---|
+| Spend of the iteration | 52,106,813 tokens | Judge whether the Elaboration spend shape still supported the forecast the phase carried (Elaboration 1: 64,100,372; Inception: 23,546,362). No token budget declared, so a measurement and not a ceiling |
+| Agent elapsed time | 1:50:08.198564 (Elaboration 1: 3:22:40; Inception: 1.1 h) | Decide whether the remedy for a milestone that slipped twice is clock bought with agent parallelism — it is not: the remedy is another iteration |
+| Human queue time at the gate | 0:00:00; the end-of-iteration approval gate excluded and not measured | Bound the human gate as R007 at the 14-day ceiling |
+| Agent invocations, user interactions | 26 and 23 | Judge whether the iteration ran on the process the Development Case tailors — all 18 working roles took their stage |
+| Artifacts and their surface | 13 artifacts, 874,680 characters; Design Model 171,392, Review Record 153,457 | Judge whether the live artifact surface stays worth the cost of being re-read every iteration |
+| Measures taken against measures bound | 0 of 5 | Decide that the five risks stay open at the score they held, that R008 is re-scored upward and that R009 is raised |
 
 ## Use Cases and Scenarios Implemented
 No use case is delivered to an employee in Elaboration 2, as the Iteration Plan states. All eleven are specified and all eleven are realized in the design; none is reachable in a running product: `Issue #6` (`severity:blocker`) is open, `PR #1` stands CHANGES_REQUESTED (review 6514958609), and the integration line carries no entry point that reaches a declared function.

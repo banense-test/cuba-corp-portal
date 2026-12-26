@@ -863,7 +863,7 @@ end note
 |---|---|---|
 | Framework | `net10.0` | Enterprise version policy pin, governing the `nuget` registry — anchored here, and reproduced in the Supplementary Specification's Design Constraints |
 | Database | PostgreSQL 18 — major pinned, patch floats | NFR-004; version policy pin |
-| Data access | `Npgsql` 11.0.0 | Resolved against the `net10.0` platform under the version policy |
+| Data access | `Npgsql` 11.0.0 | Resolved against the `net10.0` platform under the version policy; brings the `Microsoft.Extensions.*` abstractions, which are not added separately |
 | LDAP client | `System.DirectoryServices.Protocols` 11.0.1 | Resolved for `net10.0` |
 | OIDC client | `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.16 | Resolved for `net10.0` — the newest stable that supports the declared framework; 11.0.1 does not |
 | Web stack | Razor Pages, no SPA | Mandatory design input `docs/inputs/employee-portal-design.html` |
@@ -874,6 +874,10 @@ end note
 **The interface boundary is what the gate verifies, and it holds.** Every dependency the merged code creates between subsystems runs to an interface: the page models and controllers resolve `IClockDay`, `IMonthReport`, `INewsFeed`, `INewsEditorial`, `IPersonLookup`, `ICategoryLink` and `ISessionIdentity` by DI; `ClockingService` reaches `IClockingDayStore`, `IAuditedWrite`, `IPortalStore` and `ICorporateClock`; `MonthReportService` reaches `IClockingDayStore`, `ICategoryLink`, `IPersonLookup` and `ICorporateClock`; `NewsEditorialService` and `CategoryLinkStore` reach their store through `IAuditedWrite` and `IPortalStore`; the repositories touch SQL only through `IPortalSession`. No page and no controller opens a connection, reaches Active Directory or writes an audit row by another path. What the single-project packaging does not give is a compile-time seam: `Npgsql` and the LDAP client are referenced by more than one assembly — the rule of `docs/CONTRIBUTING.md` §4 that `Npgsql` is referenced only by `CubaCorpPortal.Platform` is not enforced until the six projects exist.
 
 No coding convention is invented in this document: the conventions that the architecture fixes are the ones `docs/CONTRIBUTING.md` §4 already carries (UTC storage with Europe/Madrid display, the closed worker-category list, the read-only AD fields, `sAMAccountName` as EmployeeId); the rest comes from `.editorconfig`, owned by the Integrator.
+
+### The committed solution file
+
+The repository carries a `CubaCorpPortal.sln` file listing the two projects that exist today. It is inert: the CI deletes and regenerates it from every `*.csproj` under `src/` and `tests/` at every run (`rm -f CubaCorpPortal.sln CubaCorpPortal.slnx`, then `dotnet new sln -n CubaCorpPortal`). No project has to be registered in the committed file, and a stale copy cannot fail the build — the solution `dotnet restore` and `dotnet build` run against is the one regenerated in the same run.
 
 ## Data View
 Everything the portal stores. A person contributes two columns and nothing else (CON-016); the directory fields have no table because they have no local home (CON-002).

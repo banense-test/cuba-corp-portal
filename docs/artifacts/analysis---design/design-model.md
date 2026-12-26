@@ -1977,7 +1977,6 @@ end note
 | INT-010 `ICorporateClock` | CLS-019, CLS-023, CLS-028, CLS-036, CLS-037 — `toLocal` from CLS-023 (SEQ-002, the `ClockIn` and `ClockOut` export cells), CLS-036 (SEQ-007, the news date an entry renders) and CLS-019 (SEQ-008, the employee's own month) | any class that calls `DateTime.Now` or a timezone conversion directly |
 
 ## Persistent Data Classes
-
 The persistence of the Cuba Corp Portal: four stored records in PostgreSQL 18 (NFR-004), reached through `IPortalStore` with explicit parameterised SQL — no object-relational mapper sits over them (ADR: persistence is PostgreSQL 18 read through Npgsql with explicit SQL). The Data Model artifact is not produced: the Development Case §5.2 trigger (data-centric system OR >10 entities OR data-migration in scope) is recorded NOT FIRED, and this section carries the whole persistence design.
 
 Four tables, `TBL-001`–`TBL-004`. No table exists for an employee: the six directory fields have no local home (CON-002) and the portal stores AD user id → worker category and nothing else about a person (CON-016). No migration from a prior schema exists — this is the first schema the portal has.
@@ -2261,7 +2260,7 @@ end note
 | `ix_news_category_feed` | `TBL-003` | UC-005 category filter; FR-008 | partial, B-tree |
 | `pk_worker_category_link` | `TBL-004` | UC-010, UC-011, UC-003 category lookup; CON-009 | primary key |
 
-**The day-pair key is scoped to `source = 'Employee'`.** The Software Architecture Document's Data View names "a unique key on (adUserId, workDate) for the day's pair". A plain unique key on those two columns would make an HR correction impossible, because CON-010 requires a correction to append a second row for the same day. The constraint is therefore expressed as two partial unique indexes over the employee-recorded rows only: at most one open and at most one completed employee row per employee per calendar date. HR-appended rows are unbounded by design — every correction appends, and the effective row stays the greatest `append_seq`. A press on a day whose effective row is already complete is refused by `CLS-019` reading the day state, not by the store; the store refuses a second open and a second completed employee row.
+**The day-pair key is scoped to `source = 'Employee'`.** CON-006 is held by two partial unique indexes over the employee-recorded rows only: at most one open and at most one completed employee row per employee per calendar date. A plain unique key on `(adUserId, workDate)` would make an HR correction impossible, because CON-010 requires a correction to append a second row for the same day; HR-appended rows are therefore unbounded by design, and the effective row of a day stays the greatest `append_seq`. A press on a day whose effective row is already complete is refused by `CLS-019` reading the day state, not by the store; the store refuses a second open and a second completed employee row. The Software Architecture Document's Data View holds the same two partial unique indexes.
 
 ### Persistence mapping — design class to table
 

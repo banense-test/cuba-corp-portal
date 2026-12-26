@@ -343,20 +343,6 @@ stop
 | A Data Model artifact | the four stored records are refined into persistent data classes in the Design Model by the Database Designer |
 | A Deployment Model artifact | the topology is the Deployment View section of the Software Architecture Document |
 
-### Organization assessment findings
-
-| Finding | Fact the tailoring rests on | Consequence |
-|---|---|---|
-| Process maturity | One closed Inception iteration measured: 1.1 h of agent time, 10.0 h of stakeholder queue time, 23,546,362 tokens, 18 agent runs, 10 artifacts. One repository; no other process document exists. | The process is configured from the baseline and re-confirmed each iteration against recorded evidence. There is no assessment backlog to replay and no inherited deviation to honour. |
-| Active roles per iteration | Inception ran 9 working roles plus 4 review lenses; Elaboration puts 18 working roles at work plus the same 4 lenses. Each role takes its stage for the discipline the phase puts at work. | No coordination structure is added: the Change Control Manager alone decides on change requests, and no standing board is constituted. |
-| Architectural complexity | One .NET application on the estate Infrastructure runs (CON-005), one PostgreSQL 18 instance on that same estate (NFR-004), one corporate network (CON-007), three offices that are network locations and not deployment nodes. Nine architectural elements, ten interface contracts, four stored records. | Analysis & Design at the canonical Critical intensity is sufficient. No deployment-topology artifact, no proof-of-concept — the topology is the SAD Deployment View and the persistence is the Design Model Persistent Data Classes section. |
-| External dependencies | Keycloak and Active Directory are operated by Infrastructure (STK-004); the OIDC client is already registered and its credentials are with the development team (CON-003). | No human gate is opened by the process for authentication: login is testable from the first iteration, and no queue-time risk is registered for it. |
-| Risk profile | The Risk List owns the scores and the Risk List is the record read here: it carries eight risks, ordered by exposure — R008 (P4 × I4 = 16, High) first, then R003 (15, High), R005 (10), R001, R004 and R006 (9, Significant), R007 (8) and R002 (6, Moderate). No count and no ordering is copied into this row: a re-score is the Project Manager's and this document does not restate it. | No risk is retired by ceremony. Each technical risk is answered by a mechanism the architecture fixes and a measure at the Tester's stage; R008 is avoided by the rework of PR #1 (Issue #6) and the idempotent solution sync (Issue #2); the treatment of each stays in the Risk List. The process adds no review gate for any risk. |
-| Tooling | CI and code style are not authored by this document: `.github/workflows/` and `.editorconfig` are the Integrator's, and this document names the path and its owner only. | No project-specific lint, build or test tool is configured here. A tooling need is a change request to the role that owns the path. |
-| Domain vocabulary | Fixed by the declared constraints — the four worker categories (CON-001), the clocking pair (CON-006), EmployeeId as sAMAccountName (CON-008). | No stakeholder-validated glossary: terms are defined where they are used, in the Supplementary Specification. |
-| Design input | `docs/inputs/employee-portal-design.html` is a mandatory stakeholder input to the UI visual layer and to the target stack (.NET 10, Razor Pages, Chrome and Edge). | It is a stakeholder input, not a project artifact: it is never upserted and never replaced by an OPTIONAL artifact; Designer, User Interface Designer and Implementer work from it, and a change to it is a Change Request. |
-| Co-authored artifacts | The Design Model is co-authored by section — Designer, Database Designer, User Interface Designer. | Each contributor writes only its own section through the section parameter; a whole-document replace would overwrite another role's work. |
-
 ## Artifacts and Templates
 
 Deltas over the baseline's artifact set:

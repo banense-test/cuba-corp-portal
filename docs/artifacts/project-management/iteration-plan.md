@@ -297,7 +297,37 @@ The next iteration is Construction 1 — the first Construction iteration, opene
 | Fine plan | Not written here: it is built at the open of Construction 1 from Elaboration 3's Iteration Assessment and the Review Record's findings. |
 
 ## Resources
-| Reviewer, BusinessReviewer, ManagementReviewer, ReviewCoordinator | LCO lenses | LCA lenses | IOC lenses | PR lenses |
+The roles at work in Elaboration 3, per the Development Case's tailoring of the IARI process. All 26 roles are active in the project; the table records only what each does in this iteration.
+
+| Role | Discipline | At work in Elaboration 3 | What it produces |
+|---|---|---|---|
+| System Analyst | Requirements (High) | yes | Use-Case Model, Supplementary Specification, Vision — the two «SUSPECT» links into UC-002 and UC-003 cleared |
+| Requirements Specifier | Requirements (High) | yes | Supplementary Specification, Use-Case Model |
+| User Interface Designer | Requirements (High); Analysis & Design (Critical) | yes | Supplementary Specification, Use-Case Model; Design Model — Boundary Classes and Navigation Map |
+| Process Engineer | Environment (Medium) | yes | Development Case; `docs/CONTRIBUTING.md` |
+| Software Architect | Analysis & Design (Critical); Implementation (Medium) | yes | Software Architecture Document; the Architecture Baseline Gate verdict |
+| Designer | Analysis & Design (Critical) | yes | Design Model — Domain Model, Use-Case Realizations, Design Packages and Classes, Interface Contracts, Traceability |
+| Database Designer | Analysis & Design (Critical) | yes | Design Model — Persistent Data Classes |
+| Implementer | Implementation (Medium) | yes | Implementation Model in the SCM — the residual rework of PR #1 under Issue #6: the client-held `pressId`, the repository, Pages-layer and export-contract tests, the six-project layout |
+| Code Reviewer | Implementation (Medium) | yes | Review Record — the re-review of PR #1 |
+| Integrator | Implementation (Medium) | yes | the productive branch on the integration line (Issue #13); `.github/workflows/ci.yml` — the PostgreSQL 18 service in the test job (Issue #10); the merge (Issue #11); the architecture build |
+| Project Manager | Project Management (Medium) | yes | Iteration Plan, Risk List, Iteration Assessment |
+| Test Manager | Test (Medium) | yes | Test Evaluation Summary — the Evaluation Mission, the recorded result per measure and the testability verdicts |
+| Test Designer | Test (Medium) | yes | Test Case |
+| Tester | Test (Medium) | yes | Test Case — the architecture test execution of the five measures |
+| Test Analyst | Test (Medium) | yes | Test Case — test ideas and coverage analysis |
+| Deployment Manager | Deployment (Low) | yes | Software Architecture Document — Deployment View |
+| Configuration Manager | Configuration & Change Management (Medium) | yes | `docs/BRANCHING_STRATEGY.md` |
+| Change Control Manager | Configuration & Change Management (Medium) | yes | Change Request — Issue #6, #10, #11, #12 and #13, each with its executor |
+| Reviewer, Business Reviewer, Management Reviewer, Review Coordinator | LCA milestone review lenses | yes | inspection verdicts, the Review Record |
+| Business Process Analyst | Business Modeling | no — business-process-led = false | — |
+| Capsule Designer | Analysis & Design | no — real-time-system = false | — |
+| Software Archaeologist | Discovery (inactive) | no | — |
+| Technical Writer | Deployment | no — first stage is in Construction | — |
+
+Concurrency is low by design: the discipline order in the critical chain is sequential. The only pairs the process leaves unordered are the Deployment stretch against the Configuration & Change Management stretch, and the Architecture Baseline gate against the Integrator's build. Adding agent roles in parallel would buy clock and cost tokens without changing the gate — and it is not the remedy for R008: the remedy is this iteration, and if a measure is still not taken, an Elaboration iteration the roadmap did not plan.
+
+Effort and spend are not quoted in any unit other than the two this project measures: tokens consumed and elapsed agent time, and days of human queue time at the gate — reported apart, never summed.
 ## Use Cases and Scenarios Addressed
 Elaboration 2 carries the five architecture measures against the use cases that carry the risks. Volatility is the Use-Case Model's, carried unchanged.
 

@@ -897,6 +897,12 @@ note bottom of CLK
   never crosses midnight (CON-006).
   The missing clock-out is the absence of clockOutUtc -
   not a zero, which is why FR-005 exports it empty.
+  CON-006 is held by two partial unique indexes over the
+  employee-recorded rows only (source = Employee): at most
+  one open and one completed employee row per (adUserId,
+  workDate). A plain key on those two columns would forbid
+  the HR-appended row CON-010 requires, so HR-appended rows
+  are unbounded by design.
 end note
 
 note bottom of AUD
@@ -909,7 +915,7 @@ end note
 
 | Invariant | Where it is held | Declared by |
 |---|---|---|
-| At most one clocking pair per employee per calendar day | Unique key on (adUserId, workDate) over the day's pair | CON-006 |
+| At most one employee-recorded open clocking row and one employee-recorded completed row per employee per calendar date | Two partial unique indexes over the employee-recorded rows only (`source = 'Employee'`): `ux_clocking_day_open` and `ux_clocking_day_complete` on (adUserId, workDate). HR-appended rows are unbounded by design — CON-010 requires a correction to append a second row for the same day; the effective row of a day is the greatest append order | CON-006, CON-010 |
 | A replayed press records no second row | Unique key on (adUserId, workDate, pressId) | FR-007, UC-001 A1, R003 |
 | A clocking row is never updated in place, never deleted | No update and no delete path exists; corrections append (`source`) | CON-010 |
 | At most one news item is featured | Partial unique index over `isFeatured` | CON-013 |
@@ -918,7 +924,6 @@ end note
 | The portal stores nothing else about a person | `WorkerCategoryLink` has exactly two columns | CON-016 |
 
 The attribute names above are provisional, chosen to make the constraints readable; the final names, column types and the pair-versus-rows representation of a clocking day are the Design Model's and the Data Model's. What is architectural here is the set of invariants and the fact that each is held by the store — the mechanism for each is in §Design Mechanisms.
-
 ## Size and Performance
 NFR-002 sets two thresholds, measured end-to-end as the employee experiences them on the corporate network, including the clocking page's script. The architecture answers each with a specific path.
 

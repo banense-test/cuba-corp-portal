@@ -211,7 +211,8 @@ partition "Elaboration 1 - Tester, Architecture Test Execution: NO measure taken
   :Implementation Model#F2 - the store and the entry points carry
   no test of their own;
   :so R003, R005, R004, R006 and R001 stay at the score they held;
-  :R008 raised - the LCA slips to an iteration the phase did not plan;
+  :R008 raised (P4 x I4 = 16, High) - the LCA slips to an
+  iteration the phase did not plan;
 }
 partition "Elaboration 1 close - Project Manager, Iteration Assessment" {
   :re-score R001 - R007 against the evidence the iteration produced;
@@ -221,6 +222,19 @@ partition "Elaboration 1 close - Project Manager, Iteration Assessment" {
     No token budget is declared for this project - no box,
     no cut, no deferred scope. Where spend rises while the exit
     criteria stay unmet, the remedy is another iteration.
+  end note
+}
+partition "Elaboration 2 - the rework and the measure it re-opens" {
+  :Integrator - Issue #2: the solution sync made idempotent, so the
+  six-project layout the SAD Implementation View fixes builds;
+  :Implementer - Issue #6: the OIDC client wired (CON-003) and the
+  entry points the Design Model names exposed;
+  :Tester - the five measures then run in the confrontation order,
+  R003 first;
+  note right
+    No clocking write, no directory read, no export and no audited
+    write is implemented ahead of the measure that confirms its
+    decision. A measure NOT taken is not a measure passed.
   end note
 }
 partition "Milestone review - human gate" {
@@ -239,16 +253,18 @@ stop
 
 **The confrontation order, and the rule that sets it.** The risks are confronted in the order of the architectural stage sequence the Software Architecture Document's Use-Case View states — the risk carried by the use case the architecture realizes first is confronted first: **R003** (UC-001, COMP-002) → **R006, R001** (UC-010, COMP-005) → **R004** (UC-003, COMP-003) → **R005** (UC-004, COMP-006 Audit Trail). The order is not exposure order: R005's exposure of 10 is met in the Designer's audited-write stage, after R004 and after the directory read path. The Scoring record above is ordered by exposure and is the scoring list; the Iteration Plan and the Software Architecture Document's Use-Case View give this same confrontation order.
 
+**R008 precedes that order and opens Elaboration 2.** It is not a mechanism measure: it is the reason no mechanism measure could run. The rework of PR #1 (Issue #6) and the idempotent solution sync (Issue #2) are the first work of the next iteration, because until a request is served and an entry point exposed there is no running product for a measure to run against.
+
 ### The grant this List cites
 
-R001, R002 and R007 are accepted under the Riskpolicy recorded for STK-003, which grants acceptance in advance for every risk whose mechanism is set by the declared constraints or lies outside the team's control and cannot be transferred, provided the treatment never cuts or defers declared scope. The grant is recorded here against the Riskpolicy paragraph, not re-asked. R003 is the only High risk and it is avoided, so no grant is required or asked for it. R008 is avoided on the same ground and needs no grant: its cause is the team's own two change requests.
+R001, R002 and R007 are accepted under the Riskpolicy recorded for STK-003, which grants acceptance in advance for every risk whose mechanism is set by the declared constraints or lies outside the team's control and cannot be transferred, provided the treatment never cuts or defers declared scope. The grant is recorded here against the Riskpolicy paragraph, not re-asked. **The two High risks, R008 and R003, are both avoided, so no grant is asked for either of them**: R003's cause is removed by a design decision, R008's by the team's own two change requests.
 
 ### Strategy, mitigation and contingency per risk
 
 | Risk | Magnitude | Strategy | Mitigation action | Contingency if it materializes | Trigger |
 |---|---|---|---|---|---|
+| R008 | High (P4 I4 = 16) | Avoid — Elaboration 2, Implementer (Issue #6) and Integrator (Issue #2) | The rework that re-opens the measures is the first work of Elaboration 2: the Implementer wires the OIDC client CON-003 already provides and exposes the entry points the Design Model names (Issue #6), and the Integrator makes the solution sync idempotent so the six-project layout the SAD Implementation View fixes builds (Issue #2). The five measures then run in the confrontation order, R003 first. No measure is taken against a host that serves no declared function. | The phase runs a third Elaboration iteration to reach the LCA, and the Construction schedule the Iteration Plan baselines moves by one; declared scope is neither cut nor deferred. Adding agent parallelism and cutting declared scope are not remedies. | An Elaboration iteration closes with the architecture measures still not taken. |
 | R003 | High (P3 I5 = 15) | Avoid — Elaboration 1, Designer, Design Model; measure in Elaboration 2 | The Design Model fixes D2: the press carries an idempotency key (`CLS-022 PressKey` on adUserId, workDate, pressId), the store holds the unique index `ux_clocking_press`, and `INT-001 press` returns the stored row on a repeat. The at-most-one-pair-per-day rule of CON-006 is held by two partial unique indexes in `TBL-001`. The measure that confirms it is the Tester's, once Issue #6 exposes the entry point. | A test of the retried press that shows two rows is a Major finding against the Design Model, fixed before any clocking implementation starts; no clocking use case is implemented while the retry semantics is unconfirmed. | The design of UC-001 A1 leaves the retry semantics undecided, or a test shows two rows for one press. |
-| R008 | Significant (P3 I4 = 12) | Avoid — Elaboration 2, Implementer (Issue #6) and Integrator (Issue #2) | The rework that re-opens the measures is carried in Elaboration 2 as its first work: the Implementer wires the OIDC client and exposes the entry points the Design Model names (Issue #6), and the Integrator makes the solution sync idempotent so the six-project layout the SAD fixes builds (Issue #2). The five measures then run in the confrontation order, R003 first. No measure is taken against a host that serves no declared function. | The phase runs a third Elaboration iteration to reach the LCA, and the Construction schedule the Iteration Plan baselines moves by one; declared scope is neither cut nor deferred. The remedy for an iteration that does not reach its exit criteria is another iteration. | An Elaboration iteration closes with the architecture measures still not taken. |
 | R005 | Significant (P2 I5 = 10) | Avoid — Elaboration 1, Designer, Design Model; measure in Elaboration 2 | The Design Model fixes D3: one audited-write mechanism (`CLS-035 AuditedWriteService`, `INT-007 IAuditedWrite`) through which every audited write of NFR-001 passes, running inside the caller's open `IPortalStore` transaction so the two commit or neither does; a correction appends a new `ClockingRecord` carrying who, when, the previous value and the reason — never an in-place overwrite (CON-010). Measure: each of the five audited writes yields its audit row, and a failed audit row rolls the write back. | A write found without its audit row is a Major finding against the Design Model; the write path is routed through the mechanism and the missing row is written. | A design write path can reach the data without passing the audit mechanism, or a test finds a write with no audit row. |
 | R001 | Significant (P3 I3 = 9) | Accept — grant held (Riskpolicy, STK-003) | The live LDAP read of UC-010 is exercised against the three offices by the Tester's measure, before any directory screen is built on it. The Design Model keeps the read live and read-only through one stateless adapter (`CLS-031`) with no cache, and shows an attribute AD holds empty as empty (CON-002). Gaps found are raised as a Change Request against the directory field set, or reported to STK-004 for AD data repair — never filled by a local copy (CON-002, CON-016). | The directory shows the attributes AD actually holds; the gap is put to STK-004 as an AD data question and HR communicates the affected field to employees. No local copy and no sync job are built to compensate (CON-002, CON-016). | The test read returns an empty or inconsistent job-title or extension attribute for any of the three offices. |
 | R004 | Significant (P3 I3 = 9) | Avoid — Elaboration 1, Designer, Design Model; measure in Elaboration 2 | The Design Model fixes D4: the eight FR-005 cells live in one value object (`CLS-025 ReportRow`) with the column order in `ToCsvLine()`, the month boundary comes from `INT-010 ICorporateClock` (`monthBoundary`, Europe/Madrid), `EmployeeId` is the sAMAccountName from the session (CON-008), and `ClockOut` and `HoursWorked` are empty — never zero — for a missing clock-out. A Test Case covers the boundary and the empty-not-zero rule. | A wrong export is a defect with a Change Request against the export; HR's report is regenerated from the corrected read. | The export contract is not specified in the Design Model, or a test of the month boundary or the empty-not-zero rule fails. |

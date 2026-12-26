@@ -1274,7 +1274,9 @@ What the process does next, in the order the milestone prescribes:
 | Implementation Model#F1 | Major | Implementer, with the Integrator on the CI path | Second — the project layout is the container the remaining rework lands in |
 | Implementation Model#F3 | Major | Implementer, with the Designer on the Design Model | Third — the entry points the Design Model names |
 | Implementation Model#F2 | Major | Implementer | Fourth — the store, surface and clock tests the fixed layout and surface make placeable |
-| Implementation Model#F5, #F6, #F7 | Minor | Implementer (with the Designer for #F7) | In the owner's next turn, after the four Major findings |
+| Implementation Model#F5 | Minor | Implementer | In the owner's next turn, after the four Major findings |
+| Implementation Model#F6 | Minor | Implementer | In the owner's next turn, after the four Major findings |
+| Implementation Model#F7 | Minor | Implementer, with the Designer on the Design Model | In the owner's next turn, after the four Major findings |
 
 The four Major findings are held open against PR #1 and the PR carries no approval. Under `docs/CONTRIBUTING.md` §5 a review that finds a defect records a finding against the artifact it concerns, and the artifact's owner reworks it in its next turn.
 
@@ -1282,14 +1284,14 @@ What the Code Reviewer verifies when the branch is handed off again:
 
 | Finding | What re-opens the gate |
 |---|---|
-| F1 | Six projects under `src/` per SAD §Implementation View, `ProjectReference` between them, Npgsql and the LDAP client referenced by `CubaCorpPortal.Platform` alone — or a Change Request on `.github/workflows/ci.yml` with the SAD and §4 updated in the same chain — or a `[DEFERRED — …]` marker |
-| F2 | A test against PostgreSQL 18 for the replayed press (R003) and the audited write's rollback (R005), entry-point tests for the HR guard and the unauthenticated refusal, and a test of `CorporateClock.TodayInMadrid` — or a `[DEFERRED — …]` marker naming the Test Case |
-| F3 | Routes to `CorrectAsync`, `OwnMonthAsync` and `INewsEditorial`, or the Design Model recording the deferral, or the Design Model matching the minimal-API surface |
-| F5 | `EditAsync` refusing or excluding an Unpublished item |
-| F6 | One answer for an unparseable category across both endpoints |
-| F7 | INT-009 row and the code in one statement |
+| Implementation Model#F1 | Six projects under `src/` per SAD §Implementation View, `ProjectReference` between them, Npgsql and the LDAP client referenced by `CubaCorpPortal.Platform` alone — or a Change Request on `.github/workflows/ci.yml` with the SAD and §4 updated in the same chain — or a `[DEFERRED — …]` marker |
+| Implementation Model#F2 | A test against PostgreSQL 18 for the replayed press (R003) and the audited write's rollback (R005), entry-point tests for the HR guard and the unauthenticated refusal, and a test of `CorporateClock.TodayInMadrid` — or a `[DEFERRED — …]` marker naming the Test Case |
+| Implementation Model#F3 | Routes to `CorrectAsync`, `OwnMonthAsync` and `INewsEditorial`, or the Design Model recording the deferral, or the Design Model matching the minimal-API surface |
+| Implementation Model#F5 | `EditAsync` refusing or excluding an Unpublished item |
+| Implementation Model#F6 | One answer for an unparseable category across both endpoints |
+| Implementation Model#F7 | The INT-009 row and the code in one statement |
 
-The Mechanism discipline the PR already satisfies is not re-litigated at the next hand-off: the interface seams, the store-held invariants, the immutable clocking row, the absence of a news delete path, the clock as the one owner of UTC and Europe/Madrid, and the read-only LDAP boundary all passed and stay passed.
+The mechanism discipline the PR already satisfies is not re-litigated at the next hand-off: the interface seams, the store-held invariants, the immutable clocking row, the absence of a news delete path, the clock as the one owner of UTC and Europe/Madrid, and the read-only LDAP boundary all passed and stay passed.
 
 ## Disposition
 ### Reviewer lens

@@ -84,84 +84,64 @@
 
 ## Review Scope and Criteria
 ### Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+#### Review scope and criteria — LCA milestone, Elaboration iteration 3
 
-#### Review Scope and Criteria — Elaboration iteration 2, technical lens
-
-Eleven artifacts of the work order inspected, each against the inspection list the process returns for it; every point answered with a verdict. Prior findings of this lens reconciled first, in a state of their own, before any new defect was recorded.
+Eleven artifacts were inspected at this milestone, each against the inspection list `get_inspection_checklist` returns for it: 160 points, 145 Pass, 7 Fail, 12 NotApplicable. Every Fail names the finding recorded for it.
 
 ```plantuml
 @startuml
-title LCA compliance matrix - Elaboration iteration 2, Reviewer lens: every point of each inspection list answered
+title Compliance matrix - inspection points per artifact, Reviewer lens, LCA milestone, Elaboration iteration 3
 
 hide empty members
 skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
 
-package "Clean - every point Pass" {
-  class "Vision\n12 points - 12 Pass" as A2 <<Pass>>
-  class "Supplementary Specification\n10 points - 10 Pass" as A4 <<Pass>>
-  class "Risk List\n11 points - 11 Pass" as A5 <<Pass>>
-  class "Design Model\n21 points - 19 Pass, 2 NotApplicable\n(capsule points, real-time-system = false)" as A9 <<Pass>>
+package "Artifacts inspected - 11 of 11, every point of its list answered" {
+  class "Development Case\n13 points | 12 Pass 1 Fail\nFail: IARI-COPY -> #F3" as A1 <<inspected>>
+  class "Vision\n12 points | 12 Pass 0 Fail\nno finding" as A2 <<inspected>>
+  class "Use-Case Model\n29 points | 21 Pass 8 NotApplicable 1 Fail\nFail: IARI-TRACE -> #F4\nNA: the nine BIZ- points (Business Modeling INACTIVE)" as A3 <<inspected>>
+  class "Supplementary Specification\n10 points | 10 Pass 0 Fail\nno finding" as A4 <<inspected>>
+  class "Risk List\n11 points | 10 Pass 1 Fail\nFail: IARI-COPY -> #F2" as A5 <<inspected>>
+  class "Iteration Plan\n13 points | 11 Pass 1 NotApplicable 1 Fail\nFail: IARI-COPY -> #F8\nNA: ITP-ACCEPTANCE (no AC-NNN declared)" as A6 <<inspected>>
+  class "Software Architecture Document\n16 points | 15 Pass 1 Fail\nFail: IARI-COPY -> #F7" as A7 <<inspected>>
+  class "Test Evaluation Summary\n9 points | 6 Pass 3 Fail\nFail: IARI-COPY + IARI-SCM -> #F3,\nTES-DEFECTS -> #F8" as A8 <<inspected>>
+  class "Design Model\n21 points | 19 Pass 2 NotApplicable 0 Fail\nNA: DSM-CAPSULES, DSM-CAPSULE-BEHAVIOUR\n(real-time-system = false)" as A9 <<inspected>>
+  class "Test Case\n14 points | 14 Pass 0 Fail\nno finding" as A10 <<inspected>>
+  class "Change Request\n12 points | 11 Pass 1 NotApplicable 0 Fail\nNA: CRQ-RELEASE (no release gate in Elaboration)" as A11 <<inspected>>
 }
 
-package "One failing point" {
-  class "Development Case\n13 points - 12 Pass\nFAIL IARI-DOC -> F2 Minor" as A1 <<Fail>>
-  class "Iteration Plan\n13 points - 12 Pass\nFAIL IARI-COPY -> F7 Minor" as A6 <<Fail>>
-  class "Software Architecture Document\n16 points - 15 Pass\nFAIL IARI-COPY -> F5 Minor" as A7 <<Fail>>
-  class "Test Case\n14 points - 13 Pass\nFAIL IARI-COPY -> F2 Minor" as A10 <<Fail>>
-}
+class "Total points answered: 160\nPass 145 | Fail 7 | NotApplicable 12\nFindings open of this lens: 2 Major, 9 Minor, 0 Critical" as TOT <<total>>
 
-package "Several failing points" {
-  class "Use-Case Model\n29 points - 18 Pass, 9 NotApplicable (BIZ-*)\nFAIL IARI-TRACE -> F2 Major, IARI-DOC -> F3 Minor" as A3 <<Fail>>
-  class "Test Evaluation Summary\n9 points - 5 Pass\nFAIL IARI-COPY -> F5, IARI-SCM -> F3,\nTES-DEFECTS -> F6, IARI-DOC -> F7" as A8 <<Fail>>
-  class "Change Request\n12 points - 9 Pass, 1 NotApplicable (CRQ-RELEASE)\nFAIL IARI-SCM and CRQ-OPEN -> F1 Major" as A11 <<Fail>>
-}
+A1 --> TOT
+A2 --> TOT
+A3 --> TOT
+A4 --> TOT
+A5 --> TOT
+A6 --> TOT
+A7 --> TOT
+A8 --> TOT
+A9 --> TOT
+A10 --> TOT
+A11 --> TOT
 
 note bottom
-  11 of 11 artifacts of the Work Order inspected at this milestone.
-  160 points answered in total: 136 Pass, 12 NotApplicable, 12 Fail.
-  Each Fail names the finding recorded for it.
-  IARI-DOC was re-recorded Fail on Test Evaluation Summary, Use-Case Model
-  and Development Case after moderation round 1 showed the artifact's own
-  text defeated the Pass.
+  One fail is one finding: Test Evaluation Summary#F3 answers both the
+  IARI-COPY and the IARI-SCM point, Test Evaluation Summary#F8 answers
+  TES-DEFECTS. Every Fail names the findingKey of the finding recorded.
 end note
 @enduml
 ```
 
-| Artifact inspected | Points | Pass | NotApplicable | Fail |
-|---|---|---|---|---|
-| Development Case | 13 | 12 | 0 | 1 — IARI-DOC (Development Case#F2) |
-| Vision | 12 | 12 | 0 | 0 |
-| Use-Case Model | 29 | 18 | 9 (BIZ-*, Business Modeling INACTIVE) | 2 — IARI-TRACE (Use-Case Model#F2), IARI-DOC (Use-Case Model#F3) |
-| Supplementary Specification | 10 | 10 | 0 | 0 |
-| Risk List | 11 | 11 | 0 | 0 |
-| Iteration Plan | 13 | 12 | 0 | 1 — IARI-COPY (Iteration Plan#F7) |
-| Software Architecture Document | 16 | 15 | 0 | 1 — IARI-COPY (Software Architecture Document#F5) |
-| Test Evaluation Summary | 9 | 5 | 0 | 4 — IARI-COPY (F5), IARI-SCM (F3), TES-DEFECTS (F6), IARI-DOC (F7) |
-| Design Model | 21 | 19 | 2 (DSM-CAPSULES, DSM-CAPSULE-BEHAVIOUR) | 0 |
-| Test Case | 14 | 13 | 0 | 1 — IARI-COPY (Test Case#F2) |
-| Change Request | 12 | 9 | 1 (CRQ-RELEASE — Elaboration, no release gate) | 2 — IARI-SCM, CRQ-OPEN (Change Request#F1) |
-| **Total** | **160** | **136** | **12** | **12** |
-
-**Moderation round 1 — three IARI-DOC verdicts re-recorded Fail.** The Review Coordinator questioned the `IARI-DOC` Pass of this lens on Test Evaluation Summary, Use-Case Model and Development Case. Each concern was verified against the artifact's own text and upheld: the Test Evaluation Summary body opens "No architecture measure has been taken in Elaboration 1" and heads its coverage column "Coverage in Elaboration 1"; the Use-Case Diagram is titled "Cuba Corp Portal - Use-Case Diagram (Elaboration, iteration 1)"; the organization-baseline diagram is titled "Organization baseline - roles at work in Elaboration 1, disciplines active, tool references". Each artifact carries one finding for it (Test Evaluation Summary#F7, Use-Case Model#F3, Development Case#F2, all Minor, `contained-defect`), the point fails naming that finding, and the concern is upheld with its key.
-
-**Upstream artifacts read before the verdicts:** the Use-Case Model, the Supplementary Specification, the Software Architecture Document, the Design Model, the Risk List, the Test Case, the Test Evaluation Summary, the Change Request ledger — and the SCM state: four pull requests (`PR #9` open, `iteration/E2` → `main`, CHANGES_REQUESTED; `PR #1` open, `feature/E1-R003-clocking-press` → `iteration/E1`, CHANGES_REQUESTED; `PR #8` and `PR #3` closed), nine issues, `main` at run 51961594495, commit `b36ad169`, success. The trace tree was read at root level Business: no declared requirement and no use case is «NO TRACE»; two links stand «SUSPECT» (SEQ-002 → UC-003, SEQ-008 → UC-002), recorded as Use-Case Model#F2.
-
-**What this lens inspects and what it does not.** This is the technical lens at a lifecycle milestone: it judges whether the artifacts collectively satisfy the LCA exit criteria and whether the artifacts a role builds on are sound and consistent. It gives no verdict to a pull request — `PR #9` is the Software Architect's to gate and the Integrator to deliver, and the sanction to proceed is the Management Reviewer's with the stakeholder.
-
-| What is assessed | Where it is read |
+| Criterion the lens applies | Where it was answered from |
 |---|---|
-| Does the architecture still agree with the Use-Case Model and with itself | Software Architecture Document — §Logical View, §Use-Case View, §Design Mechanisms, §Data View, §Traceability; Use-Case Survey volatility |
-| Does the design realize every declared use case, on the contracts the architecture fixed | Design Model — Use-Case Realizations, Interface Contracts, Persistent Data Classes, Boundary Classes and Navigation Map, Traceability |
-| Is the trace chain intact | `get_trace_chain(rootLevel=Business)` read against every declared `Realizes` / `Tests` / `Specifies` row |
-| Do the artifacts state the score the risk owner holds | Risk List Scoring record read against every artifact that repeats an exposure |
-| Do the facts an artifact states about the repository match the tools | `scm_list_pull_requests`, `scm_list_issues`, `scm_get_build_status`, `scm_get_pull_request_review_state(9)` |
-| Was the use-case model derived from the declared scope only | Use-Case Survey Source column, Traceability table against FR-001 – FR-011 |
-| Is the iteration delivered | the SCM state: the iteration-close PR of `iteration/E2` and whether a baseline is tagged |
-| Does no line but Document Control date itself to another iteration | the diagram captions and section bodies of Development Case, Use-Case Model and Test Evaluation Summary, read against Document Control |
+| Every artifact of the Work Order inspected, every point of its list given a verdict | 11 inspections recorded through `record_artifact_inspection` |
+| Artifacts the Work Order names as due and not registered | none — no `exit-criterion-unmet` finding for a missing artifact |
+| Trace tree read against the artifacts that declare the labels | `get_trace_chain(rootLevel=Business)`: 41 roots, 8 «SUSPECT» links, none «NO TRACE» for a declared requirement |
+| SCM state read as evidence | `scm_list_pull_requests(all)` — PR #17 open CHANGES_REQUESTED, PR #9 open CHANGES_REQUESTED, PR #1 open, PR #14 closed APPROVED; `scm_get_build_status` on `main` (52011246058, success) and `iteration/E3` (52007323998, failure, 10 failed); `scm_list_issues(all)` — 15 issues, 8 open change requests |
+| Prior findings of this lens reconciled before any new defect was recorded | 13 disposed: 11 Resolved on the corrected text, 2 recorded again under their `findingKey` |
+
+**SCM state at this review.** PR #14 (`feature/E3-R003-clocking-press` → `iteration/E3`) is merged with review state APPROVED (Code Reviewer, review 6516640719): the productive code of this iteration is on the integration line, and `Implementation Model#F8`, `#F2` and `#9` are closed. PR #17 (`iteration/E3` → `main`), the Elaboration 3 iteration-close pull request, is OPEN and CHANGES_REQUESTED by the Software Architect's Architecture Baseline Gate. `iteration/E3` is CI-red at run 52007323998 (135 executed, 10 failed, 0 skipped — Issue #21, Issue #16). `main` is green at run 52011246058 over a host that serves no declared function (Issue #6). PR #9 and PR #1 stand open with no terminal review decision (Issue #15). No pull request was created or merged by this lens, and no review decision was posted on any pull request at this milestone.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->

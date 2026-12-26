@@ -387,63 +387,80 @@ One line per exit criterion the Iteration Plan carried. Four are met and six are
 
 ```plantuml
 @startuml
-title Results relative to the evaluation criteria - Elaboration iteration 2, exit criteria E1 to E10
+title Results relative to the evaluation criteria - Elaboration iteration 3, exit criteria E1 to E10
 
 hide empty members
 skinparam classAttributeIconSize 0
 
 package "Met - 4" {
-  class "E1\nsolution sync accepts the layout" as E1 <<met>>
-  class "E6\nRisk List re-scored" as E6 <<met>>
+  class "E1\nthe rework is on iteration/E3" as E1 <<met>>
+  class "E4\ntests exist and execute in CI" as E4 <<met>>
+  class "E6\nRisk List re-scored on the record" as E6 <<met>>
   class "E9\nno unfired optional made" as E9 <<met>>
-  class "E10\niteration has its own record" as E10 <<met>>
 }
 
 package "Not met - 6" {
   class "E2\nserves a declared function" as E2 <<not met>>
   class "E3\nsix-project layout" as E3 <<not met>>
-  class "E4\nstore, entry points, clock tested" as E4 <<not met>>
   class "E5\nfive measures taken" as E5 <<not met>>
   class "E7\nbaseline certified and tagged" as E7 <<not met>>
   class "E8\nprior findings closed" as E8 <<not met>>
+  class "E10\nclose recorded after the merge" as E10 <<not met>>
 }
 
 package "What blocks each" {
-  class "Issue #6 severity:blocker open;\nPR #1 CHANGES_REQUESTED\n(review 6514958609)" as B2 <<cause>>
-  class "the six-project layout deferred\n(Implementation Model#F1);\nno ProjectReference layout built" as B3 <<cause>>
-  class "Implementation Model#F2 persists;\nIssue #10 - the PostgreSQL cases\nreport Skipped in CI" as B4 <<cause>>
-  class "Test Evaluation Summary:\n0 of 5 measures taken" as B5 <<cause>>
-  class "No Architecture Baseline Gate\nverdict; iteration/E1 carries no\nCI run; no baseline tagged" as B7 <<cause>>
-  class "each finding of the\nElaboration 1 review that still\nstands is listed in Rework\nRequired" as B8 <<cause>>
+  class "the replayed press has no recorded\nresult - the store cases fail at the\nintegration fixture (Issue #16)" as B2 <<cause>>
+  class "the six-project layout deferred\n(Implementation Model#F1)" as B3 <<cause>>
+  class "0 of 5 measures taken\n(Test Evaluation Summary)" as B5 <<cause>>
+  class "PR #17 open, held on Issue #16;\nno gate verdict; no baseline tag" as B7 <<cause>>
+  class "21 findings stand open in the\nledger - closure is the lens's act" as B8 <<cause>>
+  class "PR #17 (iteration/E3 -> main) is\nnot merged and no baseline is tagged" as B10 <<cause>>
 }
 
 E2 --> B2
 E3 --> B3
-E4 --> B4
 E5 --> B5
 E7 --> B7
 E8 --> B8
+E10 --> B10
 
 note bottom of E1
-  The solution sync is idempotent on main at 744b1e1 and Issue #2
-  is closed in the ledger. The layout the sync must accept is
-  still not built - that is E3.
+  PR #14 (feature/E3-R003-clocking-press -> iteration/E3) merged with
+  review 6516640719 APPROVED; Issue #13 closed on the supersession of
+  PR #1, so no merge targets the superseded workspace iteration/E1.
+end note
+
+note bottom of E4
+  PostgresNewsStoreTests, PostgresCategoryLinkTests and
+  PostgresExportContractTests assert against PostgreSQL 18
+  (Implementation Model#F2 closed); CI run 52006393640 executes 135
+  cases with 0 Skipped and 12 failed at the integration fixture.
+end note
+
+note bottom of E2
+  Three of the four judging clauses hold on PR #14 and its APPROVED
+  review: the clocking card carries the pressId (Implementation
+  Model#F8 closed), every route reaches its controller, the HR and
+  employee levels are resolved from the session and the fallback
+  policy demands an authenticated user. The first clause - a replayed
+  submission with the same pressId writes one row - has no recorded
+  result, and Issue #6 stands open on main.
 end note
 @enduml
 ```
 
 | Criterion | Result | Evidence |
 |---|---|---|
-| E1 — The solution sync the CI generates accepts the six-project layout the Software Architecture Document's Implementation View fixes | Met | The solution sync is idempotent on `main` at `744b1e1`: `dotnet sln add` no longer refuses the six-project `ProjectReference` layout, and `Issue #2` is closed in the change request ledger. The criterion judges the sync, not the layout — no six-project layout is built (E3) |
-| E2 — The executable architecture serves a declared function: a request is served through the OIDC client CON-003 provides, and an entry point reaches each mechanism a measure needs | Not met | `Issue #6` (`severity:blocker`, `priority:critical`) is open: on the integration line the product serves no declared function. `PR #1` stands CHANGES_REQUESTED (review 6514958609) with `Implementation Model#F8` — the press key is minted per request and no screen carries the `pressId` — and `#F2` open against it. The build of this project is green on `main` at run 51961594495, commit `b36ad169c0eea6864f05ba83baf6c4228110a6a1`, against a host that serves no declared function |
-| E3 — The project layout under `src/` and `tests/` is the one the Software Architecture Document's Implementation View fixes | Not met | The six-project layout is deferred: `Implementation Model#F1` records the deferral under `Issue #2` in both `csproj` files, and the layout is not built. No `ProjectReference` chain between six projects exists on the integration line |
-| E4 — The store, the entry points and the corporate clock carry tests of their own against PostgreSQL 18 | Not met | `Implementation Model#F2` persists: no test constructs `NewsStore` or `CategoryLinkRepository`, the Razor Pages layer is not compiled into the test project, and the FR-005 export contract is asserted against the in-memory fake only. The PostgreSQL integration suite that does exist reports Skipped on every run (`Issue #10`, `Implementation Model#F10`) — a case that reports Skipped is a measure not taken |
-| E5 — Each of the five architecture measures is taken and its result recorded | Not met | Test Evaluation Summary — all five measures bound with their acceptance thresholds and all five recorded **not taken**, each naming what blocks it (`Issue #6`, `Implementation Model#F2`, `#F8`, `Issue #10`). No measure is recorded as passed or as failed |
-| E6 — The Risk List is re-scored on the recorded measure and on nothing else, with R008 re-scored on what the iteration proved | Met | Risk List — Risk score movement: R008 re-scored from P4 × I4 = 16 to P5 × I4 = 20 because its trigger fired a second time; R009 raised at P3 × I3 = 9; R003, R005, R004, R006, R001, R007 and R002 hold the score they held; no risk retired, because no measure exists to retire one |
-| E7 — The architecture baseline is certified: the Architecture Baseline Gate verdict on the iteration-close PR, and the baseline tagged | Not met | No Architecture Baseline Gate verdict exists; `iteration/E1` carries no CI run; no baseline tag is written. The build of the integration line is not a quality signal for the mission |
-| E8 — The findings of the Elaboration 1 LCA review are corrected in the artifact each names, and closed by the lens that recorded it | Not met | The corrections that landed: the declared `Realizes` edges of `CLS-001` – `CLS-017` are in the trace tree (`Design Model#F1`), the Iteration Plan's next-iteration boundary opens on R008 and its blocking row names `Issue #6` (`Iteration Plan#F4`, `#F5`), the SCR-02 row names UC-003 (`Use-Case Model#F1`), the store-held day-pair invariants are stated as the Design Model holds them (`Software Architecture Document#F3`), `Issue #6` is the first row of "Defects and Incidents" (`Test Evaluation Summary#F2`), and the High-risk count is dropped from the Test Evaluation Summary and the Test Case with an R008 row added (`Test Evaluation Summary#F4`, `Test Case#F1`). The corrections that did not land, which the artifacts still carry at this assessment: the superseded R008 exposure is restated in the Software Architecture Document (`Software Architecture Document#F5`), the Test Evaluation Summary (`Test Evaluation Summary#F5`) and the Test Case (`Test Case#F2`); the confrontation order is restated in the Software Architecture Document's "What the next iteration inherits" (`Software Architecture Document#F6`); the Test Evaluation Summary still cites run 51960603471 at `3bf724b8` while `main` stands at run 51961594495, commit `b36ad169` (`Test Evaluation Summary#F3`), omits `Issue #13` and `Issue #12` from "Defects and Incidents" (`Test Evaluation Summary#F6`) and dates its body to the previous iteration (`Test Evaluation Summary#F7`). Closure is the lens's act: each finding that still stands at this assessment is listed in Rework Required |
-| E9 — No optional artifact is produced whose trigger is recorded NOT FIRED | Met | `get_optional_artifact_triggers` returns `fired: false` for all six — Glossary, Architectural Proof-of-Concept, Data Model, Deployment Model, User-Interface Prototype, Test Plan — and none is registered among the thirteen artifacts; each discipline ran its stages at the canonical intensity |
-| E10 — The iteration closes with its own record, written before the milestone review reads it | Met | This Iteration Assessment, written before the LCA milestone review that reads it |
+| E1 — The productive branch is on the iteration's integration line, and the iteration-close PR carries the rework | Met | `PR #14` (`feature/E3-R003-clocking-press` → `iteration/E3`) merged with review 6516640719 APPROVED; `Issue #13` closed `cr:complete` on the supersession of `PR #1`, so no merge targets the superseded workspace `iteration/E1`. `PR #17` (`iteration/E3` → `main`) is the iteration-close PR and carries the rework |
+| E2 — The executable architecture serves a declared function: a request is served through the OIDC client CON-003 provides, and the clocking card carries the press key of R003 to the server | Not met | Three of the four clauses the criterion is judged by hold on `PR #14`: the clocking card generates and posts the `pressId` (`Implementation Model#F8` closed), every route the Design Model names reaches its controller, and the HR and employee levels are resolved from the session with an authenticated fallback on every route but `/healthz`. The first clause — a replayed submission with the same `pressId` writes one row — has no recorded result: the store cases fail at the integration fixture (`Issue #16`). `Issue #6` stands open on `main`, which still serves no declared function |
+| E3 — The six-project layout the Software Architecture Document's Implementation View fixes builds, referenced by `ProjectReference` between the projects | Not met | The six-project layout is still deferred: `Implementation Model#F1` records the deferral in both `csproj` files. No `ProjectReference` chain between six projects exists on the integration line |
+| E4 — The store, the entry points and the corporate clock carry tests of their own against PostgreSQL 18, and those tests execute in the pipeline | Met | `Implementation Model#F2` is closed: `PostgresNewsStoreTests`, `PostgresCategoryLinkTests` and `PostgresExportContractTests` assert against PostgreSQL 18, and the Pages layer is compiled into the test project (`PageHandlerTests`). The CI `test` job provisions a `postgres:18` service container and exports `CUBA_PORTAL_TEST_POSTGRES` (`Issue #10`, `Issue #19`); CI run 52006393640 executes 135 cases with 0 Skipped. The criterion judges that the tests exist and execute; twelve fail at the integration fixture, which is what E5 records |
+| E5 — Each of the five architecture measures is taken and its result recorded | Not met | Test Evaluation Summary — all five measures bound and none **taken**: the three store measures (R003, R005, R004) fail at the integration fixture before their assertion (`Issue #16`, `Issue #21`); the directory page load end to end against NFR-002 (R006) and the live LDAP read across the three offices (R001) have no recorded measurement. No measure is recorded as passed or as failed |
+| E6 — The Risk List is re-scored on the recorded measure and on nothing else, with every risk moved only where its measure is recorded | Met | Risk List — R009 retired on the record that removed its cause (CI run 52006393640 executes 135 cases with 0 Skipped); R008 held at P5 × I4 = 20, its trigger a third time; R003, R005, R004, R006 and R001 hold the score they held, because no measure was taken |
+| E7 — The architecture baseline is certified: the Architecture Baseline Gate verdict on the iteration-close PR, and the baseline tagged | Not met | No Architecture Baseline Gate verdict exists; `PR #17` is open and held on `Issue #16`; no baseline tag is written |
+| E8 — The findings of the Elaboration 2 LCA review are corrected in the artifact each names, and closed by the lens that recorded it | Not met | 21 finding records stand open at this assessment — 4 Major (`Change Request#F1`, `Implementation Model#F1`, `Iteration Assessment#F3`, `Use-Case Model#F2`), 15 Minor, 2 Info. The corrections that landed and were closed: `Design Model#F1` – `#F4`, `Software Architecture Document#F3`, `#F4`, `Test Evaluation Summary#F2`, `#F4`, `Test Case#F1`, `Development Case#F1`, `Iteration Plan#F4`, `#F5`, `Iteration Assessment#F1`, `Implementation Model#F2`, `#F8`, `#F9`. The corrections the Project Manager owes are in the artifacts at this assessment — `Risk List#F2`, `Iteration Plan#F6`, `#F7`, `Iteration Assessment#F2`, `#F3` — and the closure is the lens's act. Each finding that stands is listed in Rework Required |
+| E9 — No optional artifact is produced whose trigger is recorded NOT FIRED, and the Development Case's exit checkpoint holds | Met | `get_optional_artifact_triggers` returns `fired: false` for all six — Glossary, Architectural Proof-of-Concept, Data Model, Deployment Model, User-Interface Prototype, Test Plan — and none is registered among the thirteen artifacts; each discipline ran its stages at the canonical intensity |
+| E10 — The iteration closes with its own record, written before the milestone review reads it | Not met | The criterion is judged by the close it is written after: `PR #17` (`iteration/E3` → `main`) is open and held on `Issue #16`, and no baseline is tagged. This Iteration Assessment is written before the milestone review that reads it; the merge it is conditioned on has not happened |
 
 ### Inception iteration 1 — the closed record of the previous iteration
 
@@ -459,6 +476,21 @@ One line per exit criterion the Inception Iteration Plan carried.
 | E6 — The process that governs the work is recorded, and the tool references are named with their owners | Met | Development Case — Tailoring Overview, Disciplines and Intensity, Optional Artifact Triggers, Guidelines and Procedures; the tool reference table names each path with its owner |
 | E7 — The iteration closed with its own record, written before the milestone review reads it | Met | The Inception Iteration Assessment, written after the Integrator's build and before the LCO milestone review |
 | E8 — Every plan item with no work to record is absent because its condition is unmet, not missing | Not met | The Change Request item held — no change request existed at that close. The Test Evaluation Summary was delivered (variance V1): the plan's statement that it would not be written was overturned by the delivery; correction recorded as A1 |
+
+### Elaboration iteration 2 — the closed record of the previous iteration
+
+| Criterion | Result | Evidence |
+|---|---|---|
+| E1 — The solution sync the CI generates accepts the six-project layout the Software Architecture Document's Implementation View fixes | Met | The solution sync is idempotent on `main` at `744b1e1`; `Issue #2` is closed in the ledger. The criterion judged the sync, not the layout |
+| E2 — The executable architecture serves a declared function | Not met | `Issue #6` (`severity:blocker`) open; `PR #1` CHANGES_REQUESTED (review 6514958609) with `Implementation Model#F8` and `#F2` against it |
+| E3 — The project layout under `src/` and `tests/` is the one the Implementation View fixes | Not met | The six-project layout deferred (`Implementation Model#F1`, `Issue #2`) |
+| E4 — The store, the entry points and the corporate clock carry tests against PostgreSQL 18 | Not met | `Implementation Model#F2`; the PostgreSQL integration suite reported Skipped (`Issue #10`, `Implementation Model#F10`) |
+| E5 — Each of the five architecture measures is taken and its result recorded | Not met | Test Evaluation Summary — all five recorded not taken |
+| E6 — The Risk List is re-scored on the recorded measure and on nothing else | Met | R008 re-scored from P4 × I4 = 16 to P5 × I4 = 20; R009 raised at P3 × I3 = 9; no risk retired |
+| E7 — The architecture baseline is certified and tagged | Not met | No Architecture Baseline Gate verdict; `iteration/E1` carried no CI run; no baseline tag |
+| E8 — The findings of the Elaboration 1 LCA review corrected and closed | Not met | Corrections landed in part; findings stood open at that assessment |
+| E9 — No optional artifact is produced whose trigger is recorded NOT FIRED | Met | `get_optional_artifact_triggers` returned `fired: false` for all six |
+| E10 — The iteration closes with its own record, written before the milestone review reads it | Met | The Elaboration 2 Iteration Assessment, written before the LCA milestone review that read it |
 
 ## Test Results
 No architecture measure has been taken in this iteration and no defect has been raised by a failing test. The Test Evaluation Summary records why, per measure, and what blocks each.

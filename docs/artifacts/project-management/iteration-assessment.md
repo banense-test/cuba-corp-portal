@@ -376,7 +376,7 @@ package "What blocks each" {
   class "Implementation Model#F2 persists;\nIssue #10 - the PostgreSQL cases\nreport Skipped in CI" as B4 <<cause>>
   class "Test Evaluation Summary:\n0 of 5 measures taken" as B5 <<cause>>
   class "No Architecture Baseline Gate\nverdict; iteration/E1 carries no\nCI run; no baseline tagged" as B7 <<cause>>
-  class "finding records open at this\nassessment, listed in Rework\nRequired" as B8 <<cause>>
+  class "21 finding records open at this\nassessment, listed in Rework\nRequired" as B8 <<cause>>
 }
 
 E2 --> B2
@@ -403,25 +403,9 @@ end note
 | E5 — Each of the five architecture measures is taken and its result recorded | Not met | Test Evaluation Summary — all five measures bound with their acceptance thresholds and all five recorded **not taken**, each naming what blocks it (`Issue #6`, `Implementation Model#F2`, `#F8`, `Issue #10`). No measure is recorded as passed or as failed |
 | E6 — The Risk List is re-scored on the recorded measure and on nothing else, with R008 re-scored on what the iteration proved | Met | Risk List — Risk score movement: R008 re-scored from P4 × I4 = 16 to P5 × I4 = 20 because its trigger fired a second time; R009 raised at P3 × I3 = 9; R003, R005, R004, R006, R001, R007 and R002 hold the score they held; no risk retired, because no measure exists to retire one |
 | E7 — The architecture baseline is certified: the Architecture Baseline Gate verdict on the iteration-close PR, and the baseline tagged | Not met | No Architecture Baseline Gate verdict exists; `iteration/E1` carries no CI run; no baseline tag is written. The build of the integration line is not a quality signal for the mission |
-| E8 — The findings of the Elaboration 1 LCA review are corrected in the artifact each names, and closed by the lens that recorded it | Not met | The corrections are in the artifacts — the declared `Realizes` edges of `CLS-001` – `CLS-017` are in the trace tree, the Iteration Plan's next-iteration boundary opens on R008 and its blocking row names `Issue #6`, the stale High-risk counts cite the Risk List, the Test Evaluation Summary lists `Issue #6` and cites the current CI run, the SCR-02 row names UC-003 — and the closure is not recorded: 22 finding records stand open at this assessment (6 Major, 15 Minor, 1 Info), each listed in Rework Required. `Implementation Model#F2` and `#F8` are rework and not closure |
+| E8 — The findings of the Elaboration 1 LCA review are corrected in the artifact each names, and closed by the lens that recorded it | Not met | The corrections are in the artifacts — the declared `Realizes` edges of `CLS-001` – `CLS-017` are in the trace tree, the Iteration Plan's next-iteration boundary opens on R008 and its blocking row names `Issue #6`, the stale High-risk counts cite the Risk List, the Test Evaluation Summary lists `Issue #6` and cites the current CI run, the SCR-02 row names UC-003 — and the closure is not recorded: 21 finding records stand open at this assessment on 8 artifacts (0 Critical, 6 Major, 14 Minor, 1 Info), each listed in Rework Required. `Implementation Model#F2` and `#F8` are rework and not closure |
 | E9 — No optional artifact is produced whose trigger is recorded NOT FIRED | Met | `get_optional_artifact_triggers` returns `fired: false` for all six — Glossary, Architectural Proof-of-Concept, Data Model, Deployment Model, User-Interface Prototype, Test Plan — and none is registered among the thirteen artifacts; each discipline ran its stages at the canonical intensity |
 | E10 — The iteration closes with its own record, written before the milestone review reads it | Met | This Iteration Assessment, written before the LCA milestone review that reads it |
-
-### Inception iteration 1 — the closed record of the previous iteration
-
-One line per exit criterion the Inception Iteration Plan carried.
-
-| Criterion | Result | Evidence |
-|---|---|---|
-| E1 — Stakeholders agree the scope: every declared FR realised by a use case, nothing in the model outside the declared scope | Met | Use-Case Model survey (UC-001 – UC-011, each sourced to FR-001 – FR-011) and its traceability table; Vision "Not in scope" carrying the declared exclusions |
-| E2 — The project is viable: a candidate architecture exists that satisfies CON-002, CON-003, CON-005, CON-016, NFR-002 and NFR-004 | Met | SAD — the ADR on the person boundary (CON-002, CON-016), on OIDC delegation to the existing Keycloak (CON-003), on one .NET application on the estate (CON-005), on PostgreSQL 18 read through Npgsql (NFR-004), and the Size and Performance section on NFR-002; the Logical View's nine components |
-| E3 — Initial risks are identified and classified: every registered risk scored on the IARI scale, its magnitude its exposure's band, strategy, mitigation and contingency recorded | Met | Risk List — Scoring record (R001 – R007), Risk Mitigation and Contingency |
-| E4 — Every accepted Significant risk carries the stakeholder's grant | Met | Risk List — R001, accepted under the Riskpolicy grant recorded for STK-003; R003 – R006 are avoided and need no grant |
-| E5 — Every declared constraint and NFR threshold is captured with its identifier | Met | Supplementary Specification — Functionality and Design Constraints; Vision constraints table (CON-001 – CON-016, NFR-001 – NFR-004) |
-| E6 — The process that governs the work is recorded, and the tool references are named with their owners | Met | Development Case — Tailoring Overview, Disciplines and Intensity, Optional Artifact Triggers, Guidelines and Procedures; the tool reference table names each path with its owner |
-| E7 — The iteration closed with its own record, written before the milestone review reads it | Met | The Inception Iteration Assessment, written after the Integrator's build and before the LCO milestone review |
-| E8 — Every plan item with no work to record is absent because its condition is unmet, not missing | Not met | The Change Request item held — no change request existed at that close. The Test Evaluation Summary was delivered (variance V1): the plan's statement that it would not be written was overturned by the delivery; correction recorded as A1 |
-
 ## Test Results
 No architecture measure has been taken in this iteration and no defect has been raised by a failing test. The Test Evaluation Summary records why, per measure, and what blocks each.
 

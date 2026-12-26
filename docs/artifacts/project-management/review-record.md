@@ -612,9 +612,9 @@ One Minor finding stands; Development Case#F1 (the stale Risk profile count) is 
 
 #### Findings — Elaboration iteration 2, project management lens
 
-Three findings of this lens stand at this milestone: 0 Critical, 0 Major, 3 Minor. All three are new. Three prior findings of this lens (Iteration Plan#F4 Major, Iteration Plan#F5 Minor, Iteration Assessment#F1 Minor) were closed as Resolved in the reconciliation state before any new defect was recorded; none was deferred, rejected or re-recorded.
+Four findings of this lens stand at this milestone: 0 Critical, 1 Major, 3 Minor. All four are new. Three prior findings of this lens (Iteration Plan#F4 Major, Iteration Plan#F5 Minor, Iteration Assessment#F1 Minor) were closed as Resolved in the reconciliation state before any new defect was recorded; none was deferred, rejected or re-recorded.
 
-No finding of this lens holds the LCA milestone. The milestone is held by five Major findings of the Reviewer and Code Reviewer lenses and by the LCA exit criteria that fail on the record — set out under `#### LCA exit criteria — compliance`.
+`Iteration Assessment#F3` was recorded in moderation round 1, when the Review Coordinator's concern on the `ITA-OBJECTIVES` point was verified against the finding ledger and upheld.
 
 ```plantuml
 @startuml
@@ -623,20 +623,20 @@ title Defect distribution - Management Reviewer lens, LCA milestone, Elaboration
 hide empty members
 skinparam classAttributeIconSize 0
 
+package "Major - 1 recorded at this milestone" {
+  class "Iteration Assessment#F3\nconsumed-defect\nrow 6 of the objectives the plan stated\nreads Not met on two findings the ledger\nholds Resolved - Software Architecture\nDocument#F1 and Test Evaluation Summary#F1" as M1 <<Major>>
+}
+
 package "Minor - 3 recorded at this milestone" {
   class "Iteration Plan#F6\ncontained-defect\nR008 stated at P4 x I4 = 16 in the\ngantt note and the Stretch 4 note;\nthe Risk List holds P5 x I4 = 20" as N1 <<Minor>>
   class "Risk List#F2\ncontained-defect\nthe grant paragraph names R009 among\nthe three highest-exposure risks;\nR005 at exposure 10 outranks it" as N2 <<Minor>>
   class "Iteration Assessment#F2\ncontained-defect\nE8 and V3 assert corrections that the\nSoftware Architecture Document, Test\nEvaluation Summary and Test Case do not carry" as N3 <<Minor>>
 }
 
-package "Critical - 0, Major - 0 recorded by this lens" {
+package "Critical - 0" {
   class "Critical" as CRIT <<none>> {
     none
     nothing escalates to the stakeholder
-  }
-  class "Major" as MAJ <<none>> {
-    none recorded by this lens
-    five Majors of other lenses stand open
   }
 }
 
@@ -649,15 +649,17 @@ package "Prior findings of this lens - reconciled this milestone" {
   class "Deferred 0 - Rejected 0 - recorded again 0" as OTHER <<none>>
 }
 
-N1 --> MAJ : recorded at this milestone
-N2 --> MAJ : recorded at this milestone
-N3 --> MAJ : recorded at this milestone
+N1 --> M1 : recorded at this milestone
+N2 --> M1 : recorded at this milestone
+N3 --> M1 : recorded at this milestone
 RES --> N1 : closure precedes new recording
 
 note bottom
-  Inspections recorded at this milestone:
-  Risk List 10 Pass / 1 Fail; Iteration Plan 12 Pass / 1 Fail / 1 NotApplicable;
-  Iteration Assessment 7 Pass / 1 Fail.
+  Iteration Assessment#F3 was recorded when the Review Coordinator's
+  concern 1 on ITA-OBJECTIVES was upheld; the point ITA-OBJECTIVES and
+  IARI-COPY now read Fail naming it. Inspections recorded at this
+  milestone: Risk List 10 Pass / 1 Fail; Iteration Plan 12 Pass /
+  1 Fail / 1 NotApplicable; Iteration Assessment 6 Pass / 2 Fail.
   Verdict recommended: NO-GO.
 end note
 @enduml
@@ -682,6 +684,7 @@ No other finding on the List. The scale is cited from the IARI baseline and none
 Iteration Assessment#F1 (Minor) is closed as Resolved: the Inception measurement block now states the recorded actual of the closed phase — 23,546,362 tokens, 1.1 h agent time, 10.0 h stakeholder queue time, 18 agent runs, 10 artifacts — and agrees with the assessment's own "Measurement taken this iteration" row.
 
 - **Iteration Assessment#F2** (Minor, `contained-defect`) — two places state corrections to other artifacts that those artifacts do not carry. E8's evidence reads "the stale High-risk counts cite the Risk List, the Test Evaluation Summary lists Issue #6 and cites the current CI run", and V3 repeats it — while at this milestone the Software Architecture Document, the Test Evaluation Summary, the Test Case and the Iteration Plan still restate R008 at P4 × I4 = 16 (Software Architecture Document#F5, Test Evaluation Summary#F5, Test Case#F2, Iteration Plan#F7) and the Test Evaluation Summary still cites run 51960603471 at `3bf724b8` while `main` stands at run 51961594495, commit `b36ad169` (Test Evaluation Summary#F3, recorded again). *Remediation:* restate E8's evidence and V3 against what the artifacts hold — name the corrections that did land and state that the R008 exposure is still restated as 16 in four artifacts and the stale CI run is still cited, citing the five findings above.
+- **Iteration Assessment#F3** (Major, `consumed-defect`) — row 6 of "The seven objectives the Iteration Plan stated" — "Close what the LCO milestone left" — carries the verdict **Not met** on a finding status the ledger contradicts. Its evidence reads "`Software Architecture Document#F1` and `Test Evaluation Summary#F1` are corrected in the artifacts' content and remain open: closure is the Reviewer lens's act and no resolution is recorded", while `read_artifact_findings` returns a resolution with status **Resolved** on both, recorded by the Reviewer in Elaboration iteration 1 — Software Architecture Document#F1 at 2026-12-26T12:03:20Z and Test Evaluation Summary#F1 at 2026-12-26T12:03:21Z — and no finding the LCO milestone left stands open at this milestone. The objective was to close what the LCO left; the record shows it closed and the verdict says it is not. The milestone review's determination of whether the iteration reached the objectives its plan stated rests on this table, so the iteration's outcome is stated one objective short of the ledger. *Remediation:* restate row 6 to **Met**, with the ledger as its evidence — Software Architecture Document#F1 and Test Evaluation Summary#F1 carry a Resolved resolution recorded by the Reviewer in Elaboration iteration 1, and the Minor findings the LCO milestone left are closed; delete the sentence "closure is the Reviewer lens's act and no resolution is recorded", which states a status no finding entry holds. Where the artifact counts the objectives the iteration met against the plan's seven, state four met (1, 3, 6, 7) and three not met (2, 4, 5).
 
 The rest of the assessment holds: the four phase objectives and the six objectives the Iteration Plan stated each carry met or not met with the evidence that closes it; E1 – E10 each carry met or not met with the artifact or tool result; V1 – V4 each carry a root cause and the adjustment it forces in Elaboration 3; every metric states the goal it answers and the decision it enables, with tokens and agent time in one currency and human queue time reported apart and never added; the assessment declares no milestone verdict of its own.
 
@@ -786,6 +789,7 @@ package "Pass - 7" {
   }
   class "Iteration objectives stated met or missed" as P3 <<Pass>> {
     evidence = Iteration Assessment, Iteration Objectives Reached
+    note = row 6 fails on the ledger - Iteration Assessment#F3 Major
   }
   class "Variances carry root cause and adjustment" as P4 <<Pass>> {
     evidence = V1 - V4, each with an adjustment for Elaboration 3
@@ -804,9 +808,9 @@ package "Pass - 7" {
 }
 
 note bottom
-  The 3 Fail hold the LCA sanction, together with the 5 Major findings
-  open across the Reviewer and Code Reviewer lenses. The 7 Pass are the
-  management artifacts' own content.
+  The 3 Fail hold the LCA sanction, together with the six Major findings
+  open across the Reviewer, Code Reviewer and Management Reviewer lenses.
+  The 7 Pass are the management artifacts' own content.
 end note
 @enduml
 ```

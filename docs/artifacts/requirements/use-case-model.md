@@ -1840,17 +1840,17 @@ The visual layer is the mandatory design input `docs/inputs/employee-portal-desi
 
 ### Realization of the second export entry point — step correspondence
 
-The two realizations the Design Model changed after this artifact's last review — SEQ-002 and SEQ-008 — are read here against the flows this artifact declares, at the point where each one leaves the flow.
+The two realizations that reach this artifact read against the flows it declares, step by step.
 
-| Realization | Use case | Steps it carries | Steps the flow does not hold |
+| Realization | Use case | Steps it carries | A step the flow does not hold |
 |---|---|---|---|
 | SEQ-002, entry point A — `CLS-006` → `CLS-017` → `CLS-023`, the SCR-06 clocking report | UC-003 | Main flow 1–8; A1, A2, A3, EX1 | none |
-| SEQ-002, entry point B — `CLS-002` → `CLS-013` (`require(actor.isHr)`) → `CLS-017` → `CLS-023`, the `[Export CSV (HR)]` control of the SCR-02 card header | UC-003 A4 | Main flow 2–8 — the month the card names bounded, FullName and the category resolved, the eight columns in order, empty-never-zero, `Corrected = Y` where HR touched the day; EX1 on the press | none. Step 1 is not carried because the cross-employee month table is SCR-06's — A4 says so |
+| SEQ-002, entry point B — `CLS-002` → `CLS-013` (`require(actor.isHr)`) → `CLS-017` → `CLS-023`, the `[Export CSV (HR)]` control of the SCR-02 card header | UC-003 A4 | Main flow 2–8 — the month the card names bounded, FullName and the worker category resolved, the eight columns in order, empty-never-zero, `Corrected = Y` where HR touched the day; EX1 on the press | none. Step 1 is not carried, because the cross-employee month table is SCR-06's — A4 says so |
 | SEQ-008 — `CLS-002` → `CLS-013` → `CLS-019`, the employee's own month, with the branch that renders the `[Export CSV (HR)]` control | UC-002 | Main flow 1–5; A1, A3, A4, EX1, EX3 | none |
 
-**What this holds and what it does not.** Both entry points reach one `IMonthReport.exportCsv` over one Europe/Madrid month boundary and produce one eight-column contract — the content of the export does not vary with the entry point, and no second coordinator is introduced for A4. The HR AD group check is made on the press at both entry points, so a hidden control is never the check (CON-011). The SCR-02 card's own table stays the employee's own clockings for the current month before and after the press, for an HR member as for anyone else (CON-008).
+**What the flows hold.** Both entry points reach one `IMonthReport.exportCsv` over one Europe/Madrid month boundary and produce one eight-column contract — the content of the export does not vary with the entry point, and no second coordinator is introduced for A4. The HR AD group check is made on the press at both entry points, so a hidden control is never the check (CON-011). The SCR-02 card's own table stays the employee's own clockings for the current month before and after the press, for an HR member as for anybody else (CON-008).
 
-The correspondence above is the flows' statement. Clearing the two `Realizes` links SEQ-002 → UC-003 and SEQ-008 → UC-002 in the trace repository is the System Analyst's act, on this artifact as it stands.
+This table is the flows' statement of the correspondence. The `Realizes` links SEQ-002 → UC-003 and SEQ-008 → UC-002 are the System Analyst's to read and clear against it.
 
 ## Traceability
 

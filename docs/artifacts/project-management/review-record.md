@@ -1536,7 +1536,7 @@ The mechanism discipline the PR already satisfies is not re-litigated at the nex
 | Question the LCA asks of the technical lens | Verdict |
 |---|---|
 | Is the architecture baseline sound and consistent with the Use-Case Model? | Yes — nine elements, ten interface contracts, six ADRs, every boundary an interface; the three High use cases (UC-001, UC-003, UC-010) now agree between the Use-Case Model and the SAD (SAD#F1 closed) |
-| Does every subsystem map to a «Volatility: High» use case? | Yes — COMP-002 on UC-001, COMP-003 on UC-003, COMP-005 on UC-010; the remaining elements name the declared constraint that fixes them (SAD-PARTITION Pass) |
+| Does every subsystem map to a «Volatility: High» use case? | Yes — COMP-002 on UC-001, COMP-003 on UC-003, COMP-005 on UC-010; the remaining elements name the declared constraint that fixes them |
 | Does the design realize all eleven declared use cases? | Yes — 19 analysis classes, 39 design classes, ten interface contracts with preconditions and postconditions, four stored records; the Realizes edges for the boundary/controller layer are declared but not in the tree (Design Model#F1) |
 | Are the architecture measures taken? | No — 0 of 5. `iteration/E1` is identical to `main`; PR #1 is CHANGES_REQUESTED; Issue #6 is a `severity:blocker` defect; 55 of 55 test cases Blocked |
 | Is the iteration delivered? | No — no iteration-close PR was opened for `iteration/E1` (Implementation Model#F1, Issue #5); no baseline tagged |
@@ -1565,8 +1565,8 @@ package "LCA technical lens verdict" {
 package "What holds the LCA sanction - 3 Major findings" {
   class "Implementation Model#F1\ncriterion exit-criterion-unmet" as M1 <<Major>> {
     defect = no iteration-close PR for iteration/E1
-    effect = the iteration is not delivered;
-             no baseline tagged; 0 of 5 measures taken
+    effect = the iteration is not delivered
+    effect = no baseline tagged; 0 of 5 measures taken
     owner = Implementer with the Integrator
   }
   class "Design Model#F1\ncriterion trace-gap" as M2 <<Major>> {
@@ -1592,11 +1592,11 @@ package "What does not hold the milestone" {
     effect = owner's next turn, after Critical and Major
   }
   class "Clean artifacts" as CLEAN <<clean>> {
-    = Supplementary Specification, Vision, Risk List,
-      Test Case, Change Request — no finding
-    = PR #1 in-flight, in scope, not flagged
-    = PR #3 repository maintenance, left open to Elaboration 2
-    = no scm-phase-discipline violation
+    clean = Supplementary Specification, Vision,
+    clean = Risk List, Test Case, Change Request
+    scm = PR #1 in-flight, in scope, not flagged
+    scm = PR #3 repository maintenance, left open to Elaboration 2
+    scm = no scm-phase-discipline violation
   }
 }
 
@@ -1612,13 +1612,12 @@ note bottom of V
   the sanction to proceed is the Management Reviewer's with the
   stakeholder. The milestone is not marked achieved here.
 end note
-@endtuml
 @enduml
 ```
 
-| Finding | Severity | Closed by this lens at this milestone |
+| Finding | Severity | Disposition at this milestone |
 |---|---|---|
-| Vision#F1, Risk List#F1, Iteration Plan#F1–#F4, Software Architecture Document#F1–#F2, Test Evaluation Summary#F1 | Major 2, Minor 7 | Resolved 9 |
+| Vision#F1, Risk List#F1, Iteration Plan#F1–#F4, Software Architecture Document#F1–#F2, Test Evaluation Summary#F1 | Major 2, Minor 7 | closed by this lens — Resolved 9 |
 | Implementation Model#F1, Design Model#F1, Iteration Plan#F5 | Major 3 | open |
 | Design Model#F2–#F4, SAD#F3, Test Evaluation Summary#F2–#F3, Development Case#F1, Use-Case Model#F1, Iteration Plan#F6 | Minor 9 | open |
 

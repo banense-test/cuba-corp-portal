@@ -674,7 +674,7 @@ Elaboration iteration 3, build `iteration/E3` at `30386a52`, CI run 52007323998.
 | TC-059 | UC-001 | Blocked | no end-to-end run of the browser-held retry; PR #17 open (`Issue #16`) |
 | TC-060 | UC-004 | Blocked | `Issue #16` — CI red; `Issue #21` |
 
-**Verdict tally, Elaboration iteration 3:** Pass 0 — Fail 1 — Blocked 59. Every case keeps its threshold and the element it measures; `Issue #16`, `Issue #21` and the named measurement that has not run say what re-opens each one. The cases are re-run unchanged as regression cases from the iteration that first scripts them.
+**Verdict tally, Elaboration iteration 3:** Pass 0 — Fail 1 — Blocked 59. The one Fail is the harness failing before the invariant was exercised (`Issue #21`); it is not a verdict on CON-013. Every case keeps its threshold and the element it measures; `Issue #16`, `Issue #21` and the named measurement that has not run say what re-opens each one. The cases are re-run unchanged as regression cases from the iteration that first scripts them.
 
 #### Regression status
 

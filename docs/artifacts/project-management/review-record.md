@@ -953,6 +953,194 @@ Both hold on the artifact text: `read_artifact_findings` returns them with `"res
 
 Development Case, Use-Case Model, Supplementary Specification — inspected by the Reviewer lens, no finding recorded on any of the three. Fourteen inspection lists carry no finding at all.
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+<!-- review: Elaboration I1 -->
+
+Seven findings at this milestone, all recorded on `Implementation Model` through `record_artifact_finding`: 0 Critical, 4 Major, 3 Minor. The four Major findings are the reason the disposition is `request_changes`.
+
+```plantuml
+@startuml
+title Defect distribution - Code Reviewer lens, PR #1 (feature/E1-R003-clocking-press -> iteration/E1)
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+object "Implementation Model#F1" as F1
+object "Implementation Model#F2" as F2
+object "Implementation Model#F3" as F3
+object "Implementation Model#F4" as F4
+object "Implementation Model#F5" as F5
+object "Implementation Model#F6" as F6
+object "Implementation Model#F7" as F7
+
+package "Major - 4, holds PR #1" {
+  object "major" as MAJ
+}
+package "Minor - 3" {
+  object "minor" as MIN
+}
+
+F1 : criterion = design-divergence
+F1 : module = COMP-001, COMP-002..006, COMP-008
+F1 : six-project layout not built; 2 projects,
+F1 : Compile Include folds Platform into the host
+F1 : and Npgsql referenced by two assemblies
+
+F2 : criterion = untested-delivery
+F2 : module = COMP-008, COMP-001, COMP-009
+F2 : no test of any store class; Session throws;
+F2 : R003 and R005 measured by SQL substring
+F2 : FixedClock tested, CorporateClock not
+
+F3 : criterion = design-divergence
+F3 : module = COMP-001
+F3 : CLS-012..CLS-017 not built; 7 minimal-API
+F3 : routes; no route to CorrectAsync,
+F3 : OwnMonthAsync or INewsEditorial
+
+F4 : criterion = design-divergence
+F4 : module = COMP-007
+F4 : no AddOpenIdConnect, no UseAuthentication;
+F4 : every route throws No authenticated session
+
+F5 : criterion = contained-defect
+F5 : module = COMP-004
+F5 : EditAsync edits an Unpublished item
+
+F6 : criterion = contained-defect
+F6 : module = COMP-001
+F6 : NEWS category filter silent, DIRECTORY 400
+
+F7 : criterion = contained-defect
+F7 : module = COMP-008
+F7 : INT-009 commit()/rollback() not offered
+
+MAJ --> F1
+MAJ --> F2
+MAJ --> F3
+MAJ --> F4
+MIN --> F5
+MIN --> F6
+MIN --> F7
+
+note bottom
+  Critical 0 - Major 4 - Minor 3 - Info 0
+  Build: CI green, run 51932306918, commit bed695cc
+  Build-tree coverage: all 71 changed files under src/ and tests/
+  Traceability trailer: Implements: UC-001 - present
+  Verdict: REQUEST CHANGES (review 6513805625)
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title Annotated findings - the nine SAD modules PR #1 touches, and where the four Major defects sit
+
+skinparam componentStyle rectangle
+
+package "src/ as the PR builds it (two projects)" {
+  component "CubaCorpPortal/\nCOMP-001 Portal Web Surface\nProgram.cs, 7 minimal-API routes" as W
+  component "CubaCorpPortal.Platform/\nCOMP-002..006 + COMP-007,008,009\nnamespaces only" as P
+}
+
+package "COMP-007 Access Guard" {
+  component "ISessionIdentity\nSessionIdentityProvider\nISessionIdentity.cs" as G
+}
+package "COMP-008 Portal Data Store" {
+  component "PortalDataStore\nClockingDayStore, NewsStore\nAuditStore, CategoryLinkRepository" as S
+}
+package "COMP-009 Corporate Clock" {
+  component "CorporateClock\nICorporateClock" as C
+}
+package "External" {
+  component "Keycloak OIDC\n(already deployed)" as KC
+  component "Active Directory\nLDAP read-only" as AD
+}
+
+W --> P : Program.cs calls the interfaces
+G --> KC : NO HANDLER
+S ..> P : Compile Include folds\nPlatform into the host
+P --> AD : LDAP read
+
+note top of W
+  F3 - design-divergence, Major.
+  Design Model declares CLS-001..011 and
+  CLS-012..CLS-017; the PR adds 7 minimal-API
+  routes and no controller. No route reaches
+  CorrectAsync (FR-009), OwnMonthAsync (FR-004)
+  or any INewsEditorial operation (FR-001,
+  FR-003, FR-010, FR-011).
+end note
+
+note right of G
+  F4 - design-divergence, Major.
+  No AddOpenIdConnect, no UseAuthentication,
+  package referenced by no project.
+  current() throws on the first call of
+  every route - the product serves nothing.
+end note
+
+note left of P
+  F1 - design-divergence, Major.
+  SAD Implementation View fixes 6 projects;
+  the PR builds 2. Both csproj carry
+  Compile Include of Platform sources and
+  both reference Npgsql + LDAP client.
+  The compile-time interface boundary is gone.
+end note
+
+note bottom of S
+  F2 - untested-delivery, Major.
+  No test constructs any store class;
+  PassThroughPortalStore.Session throws
+  NotSupportedException. R003 asserted by
+  Assert.Contains on the SQL text.
+  F7 - contained-defect, Minor: INT-009
+  commit()/rollback() not offered.
+end note
+
+note bottom of C
+  F2 (part): CorporateClockTests exercises
+  FixedClock.TodayInMadrid, not the
+  CorporateClock.TodayInMadrid the product calls.
+end note
+
+note bottom of KC
+  CON-003: Keycloak already deployed and
+  federated to AD; the OIDC client is
+  registered and the credentials are with
+  the development team. Nothing gates F4.
+end note
+@enduml
+```
+
+#### PR #1 — feature/E1-R003-clocking-press → iteration/E1
+
+**Disposition: CHANGES REQUESTED** (review 6513805625). Modules inspected: 9 of 9. CI green on `bed695cc7f76c34df8d816396883e11e322b97ad` (run 51932306918); the build-tree check passes — all 71 changed files land under `src/` and `tests/`; the PR body carries `Implements: UC-001`.
+
+**Implementation Model#F1** — `design-divergence`, **Major**. The six-project layout the SAD §Implementation View and `docs/CONTRIBUTING.md` §4 fix is not the layout this PR builds. Only `src/CubaCorpPortal/` and `src/CubaCorpPortal.Platform/` exist under `src/`; the COMP-002, COMP-003, COMP-004, COMP-005 and COMP-006 sources are folded into `CubaCorpPortal.Platform` as namespaces. `src/CubaCorpPortal/CubaCorpPortal.csproj` and `tests/CubaCorpPortal.Tests/CubaCorpPortal.Tests.csproj` both compile `..\CubaCorpPortal.Platform\**\*.cs` by `Compile Include`, so the same types are compiled into two assemblies, and both reference Npgsql 11.0.0 and System.DirectoryServices.Protocols 11.0.1 — against §4's "Npgsql is referenced only by `CubaCorpPortal.Platform`, so no subsystem opens its own connection". The compile-time interface boundary the Implementation View names is not enforced. The csproj comment records the CI solution sync as the reason, but neither the SAD §Implementation View nor §4 was updated in this PR chain and no `[DEFERRED]` marker was raised.
+*Remediation:* create the six projects and reference them with `ProjectReference`. If the CI solution sync genuinely refuses it, that is a Change Request on `.github/workflows/ci.yml` with the SAD §Implementation View and §4 updated in the same PR chain; a workaround hidden in `<Compile Include>` is not the remedy. Otherwise raise the `[DEFERRED — …]` marker.
+
+**Implementation Model#F2** — `untested-delivery`, **Major**. The persistence layer and the web entry points ship with no test of their own. No test constructs `ClockingDayStore`, `PortalDataStore`, `NewsStore`, `AuditStore` or `CategoryLinkRepository`; `PassThroughPortalStore.Session` throws `NotSupportedException("the tests do not reach SQL.")`. R003 is verified only by `Assert.Contains("ux_clocking_press", Schema)` on the SQL text and by in-memory fakes that re-implement the semantics, so the `ON CONFLICT (ad_user_id, work_date, press_id) WHERE press_id IS NOT NULL DO NOTHING` path of `ClockingDayStore.AppendAsync` and `PortalDataStore.RequireTransaction`'s refusal of a write outside a transaction (R005) are untested. `RecordingAuditedWrite.Fail` and `PassThroughPortalStore.TransactionsOpened` are declared and never asserted, so the rollback claim in `ClockingService.CorrectAsync`'s comment has no test behind it. The seven endpoints of `Program.cs` are unexercised, including `if (!actor.IsHr) return Results.Forbid();`, which is the whole of the two-level model of CON-011. `CorporateClockTests.Today_is_the_Madrid_calendar_date_of_the_instant` exercises `FixedClock.TodayInMadrid`, not the `CorporateClock.TodayInMadrid` the product calls.
+*Remediation:* ship the integration tests `docs/CONTRIBUTING.md` §4 "Tests" requires against PostgreSQL 18 — a replayed press yields one row (R003), an audit row that cannot be written rolls the subject write back (R005) — plus entry-point tests for the HR guard and the unauthenticated refusal, and a test of `CorporateClock.TodayInMadrid`. If the Tester's Architecture Test Execution is the stage that takes these measures, raise `[DEFERRED — …]` naming the Test Case that takes each.
+
+**Implementation Model#F3** — `design-divergence`, **Major**. The web surface built is not the one the Design Model names, and three areas have no entry point at all. The Design Model declares boundary classes CLS-001–CLS-011 and controllers CLS-012 … CLS-017 in COMP-001; the PR adds seven minimal-API JSON routes in `Program.cs` and implements neither. No route reaches `IClockDay.CorrectAsync` (FR-009, UC-004), `IClockDay.OwnMonthAsync` (FR-004, UC-002) or any operation of `INewsEditorial` (FR-001, FR-003, FR-010, FR-011 — UC-006 to UC-009), so four of the eight audited actions of NFR-001 cannot be produced by the running product, and the tests that certify them certify code no product path calls. Nothing in this PR chain updates the Design Model or records a `[DEFERRED]` marker.
+*Remediation:* expose the entry points, or state in the Design Model that a later branch carries them and raise `[DEFERRED — …]`. If minimal-API routes replace CLS-012–CLS-017, record that in Design Model §Interface Contracts in the same PR chain.
+
+**Implementation Model#F4** — `design-divergence`, **Major**. The Access Guard has no OIDC handler behind it, so the product cannot serve a single request. CON-003 makes the portal an OpenID Connect client of the existing Keycloak and the SAD §Implementation View fixes `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.16; `Program.cs` registers no authentication — no `AddAuthentication`, no `AddOpenIdConnect`, no `UseAuthentication` — and no project references the package. `HttpContext.User` is therefore never populated, `SessionIdentityProvider.current()` throws `InvalidOperationException("No authenticated session …")` on the first call of every route, and the COMP-007 → Keycloak edge of the Logical View is an interface with no handler.
+*Remediation:* wire the OIDC client the Implementation View names — authority, client id, scopes, and the claims `SessionClaimsOptions` reads (CON-003, CON-008). CON-003 records the client is already registered and its credentials are with the development team, so nothing gates this.
+
+**Implementation Model#5** — `contained-defect`, **Minor**. `NewsEditorialService.EditAsync` does not enforce the precondition INT-004 states for edit — "the item is published". It reads with `INewsStore.ReadAsync` (which returns an Unpublished item) and writes the draft over it, where `SetFeaturedAsync` guards the same state explicitly. *Remediation:* read with `ReadPublishedAsync`, or reject as `SetFeaturedAsync` does, and add a test for that path.
+
+**Implementation Model#6** — `contained-defect`, **Minor**. `GET /api/news?category=…` silently drops a value outside the four declared categories and returns the whole feed, while `GET /api/directory?category=…` answers 400 citing CON-001. *Remediation:* answer 400 for an unrecognised news category so the two filters agree.
+
+**Implementation Model#7** — `contained-defect`, **Minor**. The implemented INT-009 `IPortalStore` does not carry the operation set the Design Model §Interface Contracts lists: the contract gives `inTransaction(work)`, `commit()`, `rollback()`; the code gives `InTransactionAsync<T>(work, ct)` plus a `Session` property the contract does not mention. *Remediation:* bring the two into one statement in the same PR chain — update the INT-009 row or implement the contract as written.
+
+**What passed, module by module.** Every mechanism goes through the interface the SAD names: `IPortalStore` for store access, `IClockDay` for clocking writes, `IAuditedWrite.append` for every audited write inside the caller's transaction; no controller holds a rule of its own; no identity is read from a request parameter and no access decision reads the worker category (CON-014). The baseline schema holds CON-001, CON-006, CON-010, CON-012, CON-013, CON-016 and R003 as constraints and indexes, with no delete path on a news item and no update or delete on a clocking row. `ICorporateClock` owns every UTC and Europe/Madrid conversion. The LDAP adapter is read-only, stateless, one projected and paged query per search (CON-002). The FR-005 export emits the eight columns in order, the Europe/Madrid month boundary, empty-not-zero for a missing clock-out, `HoursWorked` from the recorded instants, and `Corrected = Y` where HR touched the day. Dual coverage is present for the service layer, black-box and branch paths both; the gap F2 records is the store, the surface and one clock method.
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Inception I1 -->

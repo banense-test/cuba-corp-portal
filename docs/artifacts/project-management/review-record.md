@@ -1594,6 +1594,8 @@ end note
 
 **Verdict: NO-GO. The Lifecycle Architecture milestone is not sanctioned at Elaboration iteration 2. Elaboration iterates — Elaboration 3.**
 
+This verdict is on the milestone, not on the lens. The management artifacts this lens inspected carry one Major and three Minor findings of its own. What holds the LCA is the exit criterion the phase turns on and the findings across the lenses that state it: the architecture baseline is not certified and no high-magnitude risk is retired on evidence.
+
 Stakeholder confirmation: CONFIRMED
 Stakeholder sanction: REFUSED
 
@@ -1610,27 +1612,42 @@ state "Assessed on the record" as Assessed
 Assessed : exit criteria E1-E10 - 4 met of 10
 Assessed : 0 of 5 architecture measures taken
 Assessed : Risk List - no risk retired; R008 at P5 x I4 = 20
-Assessed : 0 Critical, 6 Major open across the lenses
-Assessed --> NoGo
+Assessed : R009 raised at P3 x I3 = 9
+Assessed --> Gate
+state "Gate test" as Gate <<choice>>
+Gate --> Critical : any open Critical finding?
+Gate --> Major : no Critical, any open Major?
+Gate --> Sanction : neither
+state "Critical - escalate" as Critical
+Critical : 0 open - nothing escalates to the stakeholder
+state "Major - 6 open across lenses" as Major
+Major : Implementation Model#F1, #F2, #F8
+Major : Use-Case Model#F2
+Major : Change Request#F1
+Major : Iteration Assessment#F3 - this lens
+Major --> NoGo
 state "NO-GO - the LCA is not sanctioned at Elaboration iteration 2" as NoGo
 NoGo : the architecture baseline is not certified
 NoGo : no high-magnitude risk is retired on a recorded measure
 NoGo : Elaboration iterates - Elaboration 3
-NoGo --> Sanction
-state "Sanction put to the stakeholder, once" as Sanction
-Sanction : Stakeholder confirmation: CONFIRMED
-Sanction : Stakeholder sanction: REFUSED
-Sanction : direction - fix and close the Major findings
-Sanction --> Recorded
+NoGo --> Sanction2
+state "Sanction put to the stakeholder, once - the review is satisfactory" as Sanction2
+Sanction2 : Stakeholder confirmation: CONFIRMED
+Sanction2 : Stakeholder sanction: REFUSED
+Sanction2 : direction - fix and close the Major findings
+Sanction2 --> Recorded
 state "Recorded" as Recorded
 Recorded : requiresIteration = true
 Recorded --> [*]
+state "Sanction" as Sanction
+Sanction : the Management Reviewer asks the stakeholder once
+Sanction --> [*]
 
-note bottom of Recorded
-  No Critical finding is open, so nothing escalates. The refusal carries no
-  scope decision: the remedy is the team's own rework of the six Major
-  findings in Elaboration 3. Nothing here marks the milestone, the
-  iteration or the phase as achieved.
+note bottom of NoGo
+  A Major finding holds the milestone while it stands; the LCA exit
+  criterion fails on the record as well. The remedy is the team's own
+  rework in Elaboration 3 - no scope cut, no deferral, no agent
+  parallelism, no token box.
 end note
 @enduml
 ```

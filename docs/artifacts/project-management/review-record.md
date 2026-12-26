@@ -556,75 +556,219 @@ Traceability: TC-001 – TC-057 each carry a `Tests` edge (66 registered); every
 No finding. Thirteen of thirteen points Pass: deltas only, no baseline restated, intensity per canonical matrix, Business Modeling INACTIVE on `business-process-led = false`, Discovery INACTIVE per baseline, a verdict with its project fact for each of the six optional triggers, ownership untouched, tool references by path and owner. Development Case#F1 (the stale Risk profile count) is closed as Resolved.
 
 ### Management Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-This lens records three findings at this milestone: 0 Critical, 1 Major, 2 Minor. Five findings of this lens carried from the LCO milestone are closed as Resolved in this round.
+<!-- review: Elaboration I2 -->
+
+#### Findings — Elaboration iteration 2, project management lens
+
+Three findings of this lens stand at this milestone: 0 Critical, 0 Major, 3 Minor. All three are new. Three prior findings of this lens (Iteration Plan#F4 Major, Iteration Plan#F5 Minor, Iteration Assessment#F1 Minor) were closed as Resolved in the reconciliation state before any new defect was recorded; none was deferred, rejected or re-recorded.
+
+No finding of this lens holds the LCA milestone. The milestone is held by five Major findings of the Reviewer and Code Reviewer lenses and by the LCA exit criteria that fail on the record — set out under `#### LCA exit criteria — compliance`.
 
 ```plantuml
 @startuml
-title Defect distribution - Management Reviewer lens, LCA milestone, Elaboration iteration 1
+title Defect distribution - Management Reviewer lens, LCA milestone, Elaboration iteration 2
 
 hide empty members
 skinparam classAttributeIconSize 0
 
-object "Iteration Plan#F4" as F4
-object "Iteration Plan#F5" as F5
-object "Iteration Assessment#F1" as AF1
-
-package "Major - 1, holds the milestone" {
-  object "major" as MAJ
-}
-package "Minor - 2" {
-  object "minor" as MIN
-}
-package "Critical - none recorded by this lens" {
-  object "critical" as CRIT
+package "Minor - 3 recorded at this milestone" {
+  class "Iteration Plan#F6\ncontained-defect\nR008 stated at P4 x I4 = 16 in the\ngantt note and the Stretch 4 note;\nthe Risk List holds P5 x I4 = 20" as N1 <<Minor>>
+  class "Risk List#F2\ncontained-defect\nthe grant paragraph names R009 among\nthe three highest-exposure risks;\nR005 at exposure 10 outranks it" as N2 <<Minor>>
+  class "Iteration Assessment#F2\ncontained-defect\nE8 and V3 assert corrections that the\nSoftware Architecture Document, Test\nEvaluation Summary and Test Case do not carry" as N3 <<Minor>>
 }
 
-F4 : criterion = consumed-defect
-F4 : 'Next iteration plan' opens on R003 and omits R008
-F4 : (P4 x I4 = 16, High), which the Risk List says
-F4 : 'precedes that order and opens Elaboration 2'
+package "Critical - 0, Major - 0 recorded by this lens" {
+  class "Critical" as CRIT <<none>> {
+    none
+    nothing escalates to the stakeholder
+  }
+  class "Major" as MAJ <<none>> {
+    none recorded by this lens
+    five Majors of other lenses stand open
+  }
+}
 
-F5 : criterion = contained-defect
-F5 : LCA readiness answers 'No known blocker' while
-F5 : Issue #6 is severity:blocker, priority:critical
-F5 : and the smoke gate is Fail with 55 TC Blocked
+package "Prior findings of this lens - reconciled this milestone" {
+  class "Resolved - 3" as RES <<closed>> {
+    Iteration Plan#F4 Major - boundary opens on R008
+    Iteration Plan#F5 Minor - blocking row answers Yes, Issue #6
+    Iteration Assessment#F1 Minor - Inception actual restated
+  }
+  class "Deferred 0 - Rejected 0 - recorded again 0" as OTHER <<none>>
+}
 
-AF1 : criterion = contained-defect
-AF1 : Inception measurement block states 14,656,935 tokens,
-AF1 : 13 invocations, 8 artifacts - the recorded actual is
-AF1 : 23,546,362 tokens, 18 runs, 10 artifacts
-
-MAJ --> F4
-MIN --> F5
-MIN --> AF1
+N1 --> MAJ : recorded at this milestone
+N2 --> MAJ : recorded at this milestone
+N3 --> MAJ : recorded at this milestone
+RES --> N1 : closure precedes new recording
 
 note bottom
-  Critical 0 - Major 1 - Minor 2 - Info 0 (this lens, this milestone)
-  Prior findings of this lens reconciled as Resolved: 5
-  (Vision#F1, Risk List#F1, Iteration Plan#F1, #F2, #F3)
-  Management artifacts inspected: Risk List 11/11 Pass,
-  Iteration Plan 11 of 13 Pass, Iteration Assessment 7 of 8 Pass
+  Inspections recorded at this milestone:
+  Risk List 10 Pass / 1 Fail; Iteration Plan 12 Pass / 1 Fail / 1 NotApplicable;
+  Iteration Assessment 7 Pass / 1 Fail.
+  Verdict recommended: NO-GO.
 end note
 @enduml
 ```
 
 #### Iteration Plan
 
-**Iteration Plan#F4** — `consumed-defect`, **Major**. The boundary the plan fixes for Elaboration 2 does not name the highest-exposure risk the Risk List carries. "Next iteration plan" → "Risk confronted first" opens on R003 and lists R006, R001, R004, R005, then R007 and R002 — R008 (P4 × I4 = 16, High, raised at the Elaboration 1 close and highest in the Scoring record) is absent, while the Risk List states "R008 precedes that order and opens Elaboration 2" and names the rework of PR #1 (Issue #6) and the idempotent solution sync (Issue #2) as the first work of the next iteration. "What it must add" omits that rework too. The Software Architect, the Implementer and the Integrator plan Elaboration 2 from this row, and the plan of record and the risk record give two different first items for the next iteration. *Remediation:* restate "Next iteration plan" against the Risk List as it stands — R008 first, with the work its avoidance names (Issue #6, Issue #2), then the confrontation order of the mechanism measures (R003 → R006, R001 → R004 → R005); add the rework and the solution sync to "What it must add".
+Two prior findings of this lens are closed as Resolved. Iteration Plan#F4 (Major) is fixed: "Next iteration plan" → "Risk confronted first" now opens on R008, with the work its avoidance names (Issue #6 — Implementation Model#F8 and #F2 — and Issue #2), R009 in the same Implementation stretch, then the mechanism measures in the confrontation order the plan declares; "What it must add" carries the residual rework. Iteration Plan#F5 (Minor) is fixed: "Is anything blocking?" answers Yes, naming Issue #6 (`severity:blocker`, `priority:critical`, Implementation Model#F3, #F4) with Issue #2, and states that neither is a stakeholder gate.
 
-**Iteration Plan#F5** — `contained-defect`, Minor. The LCA readiness assessment answers "Is anything blocking?" with "No known blocker", while the issue tracker holds Issue #6 (`severity:blocker`, `priority:critical`), the Test Case records the smoke gate Fail with all 55 cases Blocked, and the Test Evaluation Summary answers the same question "Yes". At the milestone whose sanction turns on readiness, the plan states a blocking status its companion artifacts contradict. *Remediation:* restate the row against the tracker and the Test Evaluation Summary — the blocker is Issue #6 with Issue #2, and neither is a stakeholder gate, since CON-003 keeps the OIDC credentials with the development team and the AD read is read-only (CON-002).
+- **Iteration Plan#F6** (Minor, `contained-defect`) — the plan states two magnitudes for R008. The roadmap gantt note reads "Elaboration 3 is the iteration R008 (P4 x I4 = 16, High) adds to the phase" and the Stretch 4 note of the critical chain reads "R008 (P4 x I4 = 16, High) is avoided here", while the Risk List — which owns the score — re-scored R008 to P5 × I4 = 20 at the Elaboration 2 close and this plan's own "What it inherits" row cites R008 at P5 × I4 = 20. One artifact of record carries two exposures for the same risk, and the lower of the two is not the one the Risk List holds. *Remediation:* cite the Risk List by identifier in the gantt note and the Stretch 4 note instead of restating the exposure, or restate both to R008 (P5 × I4 = 20, High), so the plan gives one figure throughout.
+
+The rest of the plan holds: the roadmap carries three Elaboration iterations with R008's contingency declared as the added iteration and declared scope neither cut nor deferred; the six iteration objectives and the ten exit criteria each name where they are evidenced and how they are judged, with no column stating another role's artifact status; the spend table carries the Inception measured actual and tags the Elaboration forecast `[ASSUMPTION — requires validation]` with its basis, with no token budget declared; the roadmap is unanchored, marks one ordinal tick per iteration and claims no duration in days, weeks or person-anything.
 
 #### Risk List
 
-No finding. 11 of 11 points Pass. Eight risks are scored on the IARI scale with a magnitude that is the band of the exposure (R008 16, R003 15, R005 10, R001/R004/R006 9, R007 8, R002 6); every risk names its owner role, its strategy, a mitigation and a contingency, and the stage that confronts it; R001 and R002 cite the Riskpolicy grant recorded for STK-003; no risk is retired and the List states it. **Risk List#F1** (Minor, Inception) is Resolved: the scale is cited directly to the IARI baseline.
+- **Risk List#F2** (Minor, `contained-defect`) — "The grant this List cites" names R009 among "the three Highest-exposure risks — R008, R003 and R009", while the List's own Scoring record ranks R005 at exposure 10 above R009 at 9 — the three highest exposures are R008 (20), R003 (15) and R005 (10) — and classifies R009 Significant, not High. The grant paragraph misstates the exposure ranking and the magnitude class the List itself holds. *Remediation:* restate the paragraph against the Scoring record — the three highest-exposure risks are R008, R003 and R005, all avoided; name R009 separately as Significant (P3 × I3 = 9) and avoided by the Integrator's CI stage, so no grant is asked for it either.
+
+No other finding on the List. The scale is cited from the IARI baseline and none is defined here; every risk — R008 5×4=20, R003 3×5=15, R005 2×5=10, R001, R004, R006 and R009 3×3=9, R007 2×4=8, R002 3×2=6 — carries its probability, its impact and a magnitude that is the band of their product; every open risk names its owner role, its strategy with the stage that removes its cause, a mitigation and a contingency; R001 and R002 cite the Riskpolicy grant recorded for STK-003 and the avoided risks ask for none; no risk is recorded retired and the List says so; each of the nine risks hangs in the trace tree with the `DependsOn` edges the Traceability table declares (read with `model_query_traces`).
 
 #### Iteration Assessment
 
-**Iteration Assessment#F1** — `contained-defect`, Minor. The accumulated record of the closed Inception phase states a spend, an elapsed time, an invocation count and an artifact count that differ from the measured actual of that phase and from a row of this same artifact: the block reads 14,656,935 tokens, 0:36:46.6272655 of agent time, 13 invocations, 8 artifacts and 0:00:00 of queue time, while the recorded actual is 23,546,362 tokens, 1.1 h of agent time, 18 agent runs, 10 artifacts and 10.0 h of stakeholder queue, and the "Measurement taken this iteration" table cites Inception as 23,546,362 tokens. *Remediation:* restate the Inception measurement block to the recorded actual in every place it appears.
+Iteration Assessment#F1 (Minor) is closed as Resolved: the Inception measurement block now states the recorded actual of the closed phase — 23,546,362 tokens, 1.1 h agent time, 10.0 h stakeholder queue time, 18 agent runs, 10 artifacts — and agrees with the assessment's own "Measurement taken this iteration" row.
 
-All other 7 points Pass: four phase objectives and seven iteration objectives each carry a met/not met verdict with the evidence; E1 – E11 each carry met or not met with the artifact or tool result; V1 – V5 each carry a root cause and an adjustment for Elaboration 2; every metric states the decision it serves; the milestone verdict is left to the review that follows.
+- **Iteration Assessment#F2** (Minor, `contained-defect`) — two places state corrections to other artifacts that those artifacts do not carry. E8's evidence reads "the stale High-risk counts cite the Risk List, the Test Evaluation Summary lists Issue #6 and cites the current CI run", and V3 repeats it — while at this milestone the Software Architecture Document, the Test Evaluation Summary, the Test Case and the Iteration Plan still restate R008 at P4 × I4 = 16 (Software Architecture Document#F5, Test Evaluation Summary#F5, Test Case#F2, Iteration Plan#F7) and the Test Evaluation Summary still cites run 51960603471 at `3bf724b8` while `main` stands at run 51961594495, commit `b36ad169` (Test Evaluation Summary#F3, recorded again). *Remediation:* restate E8's evidence and V3 against what the artifacts hold — name the corrections that did land and state that the R008 exposure is still restated as 16 in four artifacts and the stale CI run is still cited, citing the five findings above.
+
+The rest of the assessment holds: the four phase objectives and the six objectives the Iteration Plan stated each carry met or not met with the evidence that closes it; E1 – E10 each carry met or not met with the artifact or tool result; V1 – V4 each carry a root cause and the adjustment it forces in Elaboration 3; every metric states the goal it answers and the decision it enables, with tokens and agent time in one currency and human queue time reported apart and never added; the assessment declares no milestone verdict of its own.
+
+#### Risk retirement — verified against the IARI scale
+
+The LCA question is binary: have the high-magnitude risks been retired by evidence? At the Elaboration 2 close the answer is no. Every one of the five architecture measures is recorded **not taken** in the Test Evaluation Summary, R008 moved upward a second time and R009 was raised at this close. No risk retired, none moved down.
+
+```plantuml
+@startuml
+title Risk retirement state machine - magnitude transitions from Inception to the Elaboration 2 close
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+state "Inception 1 close" as INCEPT
+state "Elaboration 1 close" as ELAB1
+state "Elaboration 2 close" as ELAB2
+state "LCA - not sanctioned" as LCASTOP
+
+INCEPT : R003 15 High - avoided at design level
+INCEPT : R005 10 Significant - avoided
+INCEPT : R001 9 Significant - accepted, STK-003 grant
+INCEPT : R004 9 Significant - avoided
+INCEPT : R006 9 Significant - avoided
+INCEPT : R007 8 Moderate - accepted
+INCEPT : R002 6 Moderate - accepted
+INCEPT : no measure exists to retire a risk
+
+ELAB1 : R008 16 High - RAISED HERE, avoided
+ELAB1 : R003 15 High - design fixed, MEASURE NOT TAKEN
+ELAB1 : R005 10 Significant - design fixed, MEASURE NOT TAKEN
+ELAB1 : R001 9 Significant - never exercised
+ELAB1 : R004 9 Significant - MEASURE NOT TAKEN
+ELAB1 : R006 9 Significant - MEASURE NOT TAKEN
+ELAB1 : 0 of 5 measures taken - NO RISK MOVED
+
+ELAB2 : R008 20 High - RE-SCORED UPWARD, avoided
+ELAB2 : R003 15 High - measure not taken again
+ELAB2 : R005 10 Significant - unchanged
+ELAB2 : R001, R004, R006 9 Significant - unchanged
+ELAB2 : R009 9 Significant - RAISED HERE, avoided
+ELAB2 : R007 8, R002 6 - unchanged
+ELAB2 : 0 of 5 measures taken - NO RISK RETIRED
+
+INCEPT --> ELAB1 : Elaboration 1 confronts the causes at design level
+ELAB1 --> ELAB2 : the rework that did not land
+ELAB2 --> LCASTOP : 0 of 5 measures, baseline not certified
+
+note right of ELAB2
+  A risk is re-scored on its measure and on nothing else.
+  The Test Evaluation Summary of Elaboration 2 records
+  all five architecture measures NOT TAKEN.
+  PR #1 stands CHANGES_REQUESTED (review 6514958609)
+  on Implementation Model#F8 and #F2.
+end note
+
+note bottom of LCASTOP
+  The LCA exit criterion is unmet: no High or Significant
+  risk has a decreasing trend line, R008 moved upward twice,
+  and the architecture baseline is not certified.
+end note
+@enduml
+```
+
+#### LCA exit criteria — compliance
+
+```plantuml
+@startuml
+title LCA milestone compliance matrix - Management Reviewer lens, Elaboration iteration 2
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Fail - 3" {
+  class "Exit criteria E1 - E10" as X1 <<Fail>> {
+    result = 4 met of 10
+    met = E1, E6, E9, E10
+    not met = E2, E3, E4, E5, E7, E8
+    evidence = Iteration Assessment, Results Relative to Evaluation Criteria
+  }
+  class "Architecture baseline certified" as X2 <<Fail>> {
+    result = not certified
+    evidence = no Architecture Baseline Gate verdict
+    evidence = iteration/E1 carries no CI run, no baseline tagged
+    finding = Implementation Model#F1 Major (Reviewer lens)
+  }
+  class "High-magnitude risks retired" as X3 <<Fail>> {
+    result = 0 of 5 architecture measures taken
+    evidence = Test Evaluation Summary - five measures bound, none taken
+    evidence = Risk List - no risk retired, R008 at P5 x I4 = 20, R009 raised
+  }
+}
+
+package "Pass - 7" {
+  class "Risk magnitude is the band of exposure" as P1 <<Pass>> {
+    evidence = Scoring record - R008 20, R003 15, R005 10,
+               R001/R004/R006/R009 9, R007 8, R002 6
+  }
+  class "Risk List re-scored on the record" as P2 <<Pass>> {
+    evidence = Risk score movement - R008 moved on its second
+               trigger firing, R009 raised, no risk retired
+  }
+  class "Iteration objectives stated met or missed" as P3 <<Pass>> {
+    evidence = Iteration Assessment, Iteration Objectives Reached
+  }
+  class "Variances carry root cause and adjustment" as P4 <<Pass>> {
+    evidence = V1 - V4, each with an adjustment for Elaboration 3
+  }
+  class "Next-iteration boundary grounded in the Risk List" as P5 <<Pass>> {
+    evidence = Iteration Plan, Next iteration plan - R008 first,
+               then R009, then R003 to R005 in stage order
+  }
+  class "Construction schedule restated, no scope cut" as P6 <<Pass>> {
+    evidence = roadmap holds three Elaboration iterations;
+               declared scope neither cut nor deferred
+  }
+  class "No Critical finding open" as P7 <<Pass>> {
+    evidence = read_artifact_findings, every artifact - 0 Critical
+  }
+}
+
+note bottom
+  The 3 Fail hold the LCA sanction, together with the 5 Major findings
+  open across the Reviewer and Code Reviewer lenses. The 7 Pass are the
+  management artifacts' own content.
+end note
+@enduml
+```
+
+| LCA question | Verdict | Evidence |
+|---|---|---|
+| Is the architecture baselined and stable? | Not certified | The Software Architecture Document carries nine components, ten interfaces, six ADRs and the views, and the Design Model the design classes and interface contracts — on the documents the baseline is consistent. It is not certified: no Architecture Baseline Gate verdict exists, no iteration-close PR is merged and no baseline is tagged (Implementation Model#F1, Reviewer lens, Major) |
+| Are the high-magnitude risks retired? | No | 0 of 5 architecture measures taken (Test Evaluation Summary); the Risk List records no risk retired, R008 re-scored to P5 × I4 = 20 and R009 raised |
+| Is Construction viable? | Not yet answerable | Construction is viable when the LCA certifies the architecture proven; that rests on the same measures |
+| Is the iteration's own plan met? | 4 of 10 exit criteria met | E1, E6, E9, E10 met; E2, E3, E4, E5, E7, E8 not met (Iteration Assessment) |
+| Is anything blocking that only the stakeholder can unblock? | No | No Critical finding is open on any artifact; Issue #6 (`severity:blocker`, `priority:critical`) and Issue #10 are the team's own rework — CON-003 keeps the OIDC credentials with the development team and the AD read is read-only (CON-002) |
+| Scope | No cut, no deferral | Eleven declared FRs realised 1:1 by UC-001 – UC-011; sixteen constraints, four NFR thresholds and three business goals carried; no element outside the declared scope; R008's contingency is an added iteration, not a scope cut |
 
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->

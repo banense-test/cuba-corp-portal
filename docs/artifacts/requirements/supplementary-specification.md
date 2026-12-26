@@ -28,10 +28,9 @@ These are mechanisms, not actor goals. None of them is a use case; each is bound
 ```plantuml
 @startuml
 skinparam packageStyle rectangle
+hide empty members
 
 title Cuba Corp Portal - cross-cutting constraints and the use cases they bind
-
-hide empty members
 
 package "Cross-cutting mechanisms - Supplementary Specification, never use cases" {
   class "OIDC session\nCON-003" as C1 <<constraint>>
@@ -39,44 +38,76 @@ package "Cross-cutting mechanisms - Supplementary Specification, never use cases
   class "Audit trail\nNFR-001" as C3 <<constraint>>
   class "Europe/Madrid\ntime handling\nCON-004" as C4 <<constraint>>
   class "Immutable clocking\nCON-010" as C5 <<constraint>>
+  class "Clocking shape\nCON-006" as C15 <<constraint>>
   class "Single-featured invariant\nCON-013" as C6 <<constraint>>
+  class "No delete of news\nCON-012" as C16 <<constraint>>
   class "Read-only AD / LDAP\nCON-002, CON-016" as C7 <<constraint>>
+  class "Closed category list\nCON-001, CON-009, CON-014" as C17 <<constraint>>
 }
 
-package "Declared use cases" {
+package "Use cases, as specified in the Use-Case Model" {
   class "UC-001\nClock in / Clock out" as U1 <<use case>>
   class "UC-002\nView own clockings" as U2 <<use case>>
   class "UC-003\nExport monthly CSV" as U3 <<use case>>
   class "UC-004\nCorrect or insert a clocking" as U4 <<use case>>
-  class "UC-005..UC-009\nNews" as U5 <<use case>>
-  class "UC-010\nSearch directory" as U6 <<use case>>
-  class "UC-011\nAssign / clear category" as U7 <<use case>>
+  class "UC-005\nRead and filter news" as U5 <<use case>>
+  class "UC-006\nPublish news" as U6 <<use case>>
+  class "UC-007\nEdit published news" as U7 <<use case>>
+  class "UC-008\nUnpublish news" as U8 <<use case>>
+  class "UC-009\nFeature or unfeature news" as U9 <<use case>>
+  class "UC-010\nSearch directory" as U10 <<use case>>
+  class "UC-011\nAssign / clear category" as U11 <<use case>>
 }
 
-C1 --> U1 : <<include>> every session
+C1 --> U1 : <<include>>
 C1 --> U2
 C1 --> U3
 C1 --> U4
 C1 --> U5
 C1 --> U6
 C1 --> U7
+C1 --> U8
+C1 --> U9
+C1 --> U10
+C1 --> U11
 
 C2 --> U3 : HR group only
 C2 --> U4
-C2 --> U5
+C2 --> U6
 C2 --> U7
+C2 --> U8
+C2 --> U9
+C2 --> U11
 
 C3 --> U4 : who, when, previous value, reason
-C3 --> U5 : publish, edit, unpublish
-C3 --> U7 : category change
+C3 --> U6 : author + timestamp
+C3 --> U7 : who + when
+C3 --> U8 : author + timestamp
+C3 --> U9 : who + when
+C3 --> U11 : who + when
 
-C4 --> U1 : store UTC, display local
-C4 --> U3 : month boundary + HH:mm
+C4 --> U1 : stored UTC
+C4 --> U2 : month boundary
+C4 --> U3 : month boundary, HH:mm
+C4 --> U4 : the day's date
+
 C5 --> U1
 C5 --> U4
-C6 --> U5 : at most one featured
-C7 --> U6 : six fields read over LDAP
-C7 --> U7 : AD user id -> category link
+C15 --> U1
+C15 --> U4
+C6 --> U5 : the banner
+C6 --> U6
+C6 --> U7
+C6 --> U8
+C6 --> U9
+C16 --> U5
+C16 --> U8
+C7 --> U3 : FullName over LDAP
+C7 --> U10 : six fields over LDAP
+C7 --> U11 : AD user id -> category link
+C17 --> U3 : WorkerCategory column
+C17 --> U10 : filter and column
+C17 --> U11 : the four values
 
 note bottom of C3
   Written directly to the database and read ad hoc.
@@ -91,10 +122,11 @@ end note
 | Two-level authorization (CON-011) | Exactly two levels from AD group membership: HR (publish, edit, unpublish news; manage worker categories) and everybody else (read the directory and the news, plus their own clockings). No role matrix, no permission screen, no per-category rule. An HR member is also an employee. |
 | Immutability (CON-010) | A clocking record is never overwritten in place and never deleted. Only HR corrects or inserts. |
 | Clocking shape (CON-006) | At most one clocking pair per employee per calendar day; a pair never crosses midnight; a clocking still open at midnight is an incomplete day under the missing-clock-out rule. |
-| Single featured item (CON-013) | At most one news item is featured at any moment, wherever the change comes from. Featuring one un-features the previous; unpublishing the featured item leaves no banner; no rule promotes an item by itself. |
+| Single featured item (CON-013) | At most one news item is featured at any moment, wherever the change comes from — including where the flag is set while publishing or editing, and the unpublish of the featured item. Featuring one un-features the previous; unpublishing the featured item leaves no banner; no rule promotes an item by itself. |
 | No delete of news (CON-012) | Unpublishing hides the item and keeps it for the audit trail. |
 | Worker category (CON-001, CON-009, CON-014, CON-016) | A closed list of exactly four values — Full-time, Part-time, Contractor, Intern — not configurable. At most one per worker, and it may be empty; no default invented. Descriptive only: shown and filtered in the directory, a column of the export, nowhere else. Stored as a link — AD user id → category — and nothing else about a person. |
 | Directory read-only (CON-002) | The six identity fields live solely in Active Directory, read over LDAP, read-only in the portal; no edit form, no local copy, no synchronization, no reconciliation, no write-back. |
+| Time handling (CON-004) | Clockings are stored in UTC and displayed in Europe/Madrid; the month boundary of the export is Europe/Madrid. |
 
 ## Usability
 | Aspect | Requirement |

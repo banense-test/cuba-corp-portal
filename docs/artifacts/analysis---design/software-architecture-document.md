@@ -323,6 +323,18 @@ end note
 @enduml
 ```
 
+### Which view each scenario validates
+
+No view exists here without a scenario exercising it.
+
+| Scenario realized below | Logical | Process | Deployment | Implementation |
+|---|---|---|---|---|
+| UC-001 — the retried press records one row | COMP-001, COMP-002, COMP-006, COMP-007, COMP-008 | Two presses in flight serialised by the store key | Portal → application host → database node | `CubaCorpPortal.Clocking` → `CubaCorpPortal.Platform` |
+| UC-010 — the live LDAP read inside the page-load budget | COMP-001, COMP-005, COMP-007, COMP-008 | One read path, no deferred work | Application host → Active Directory over LDAPS | `CubaCorpPortal.Directory` → `CubaCorpPortal.Platform` |
+| UC-003 — the export contract and the month boundary | COMP-003, COMP-005, COMP-009, COMP-008 | One read, one AD query, no transaction | Application host → Active Directory → the CSV to the browser | `CubaCorpPortal.Clocking` → `CubaCorpPortal.Directory` |
+
+The UC-003 realization covers both entry points of the export — the clocking report screen and the `[Export CSV (HR)]` control in the SCR-02 clocking-history card header (UC-003 A4, UC-002 A4) — and the second does not change the view: the same `IMonthReport.exportCsv(month)` on COMP-003 serves both, and the implementation mapping is unchanged.
+
 ## Logical View
 Nine elements — five domain subsystems, two platform mechanisms, one delivery surface (with the browser-held retry buffer) — plus the two external systems the portal reads and never deploys. Each subsystem encapsulates one decision likely to change and every boundary between them is an interface: a caller depends on the interface and never on the implementation.
 

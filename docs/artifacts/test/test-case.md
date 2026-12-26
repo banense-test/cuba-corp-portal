@@ -276,7 +276,7 @@ endlegend
 
 | Risk | Confronted by no test | Why |
 |---|---|---|
-| R008 (P5 × I4 = 20, High, as the Risk List scores it) | — | A schedule risk: the iteration the phase had to add because the five architecture measures were still not taken. No test can confront it — the remedy is the residual rework of the productive branch (Issue #6, `Implementation Model#F8`, `#F2`), the PostgreSQL 18 service in the CI test job (Issue #10) and the merge onto the integration line (Issue #13), then the five measures. Its exposure is re-scored in the Risk List on that rework, never by a test case. |
+| R008 (P5 × I4 = 20, High, as the Risk List scores it) | — | A schedule risk: the iteration the phase had to add because the five architecture measures were still not taken. No test can confront it — the remedy lies outside a test case: the productive branch reaches the integration line (Issue #6, PR #17), the suite runs green (`Issue #16`, `Issue #21`), and the five measures are then taken. Its exposure is re-scored in the Risk List on the measure, never by a test case. |
 | R002 (Moderate, exposure 6) | — | Digital clocking adoption is a behaviour of people after first release. Measured against BG-001 and BG-003 once the portal is in use; no test asserts it. |
 | R007 (Moderate, exposure 8) | — | Human queue time at a gate is measured in the Iteration Assessment, not by a test. |
 

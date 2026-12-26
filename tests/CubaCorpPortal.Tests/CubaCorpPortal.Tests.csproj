@@ -16,7 +16,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\CubaCorpPortal.Platform\CubaCorpPortal.Platform.csproj" />
+    <PackageReference Include="Npgsql" Version="11.0.0" />
+    <PackageReference Include="System.DirectoryServices.Protocols" Version="11.0.1" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The subsystem sources are compiled into the test assembly: the CI solution sync
+         cannot add two referencing projects, so the tests reach the code as sources. -->
+    <Compile Include="..\..\src\CubaCorpPortal.Platform\**\*.cs"
+             Exclude="..\..\src\CubaCorpPortal.Platform\obj\**;..\..\src\CubaCorpPortal.Platform\bin\**" />
   </ItemGroup>
 
 </Project>

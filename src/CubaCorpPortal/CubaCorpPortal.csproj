@@ -17,7 +17,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Migrations\*.sql" />
+    <!-- The subsystem sources live under src/CubaCorpPortal.* and are compiled into this, the
+         one product project: the CI solution sync (dotnet sln add) pulls a referenced project
+         in transitively and then refuses to add it again, so no ProjectReference is used
+         between the projects under src/ and tests/. Every subsystem keeps its own namespace
+         and the interface it offers (SAD Implementation View). -->
+    <Compile Include="..\CubaCorpPortal.Platform\**\*.cs"
+             Exclude="..\CubaCorpPortal.Platform\obj\**;..\CubaCorpPortal.Platform\bin\**" />
+    <EmbeddedResource Include="..\CubaCorpPortal.Platform\Migrations\V001__baseline.sql"
+                      LogicalName="CubaCorpPortal.Migrations.V001__baseline.sql" />
   </ItemGroup>
 
 </Project>

@@ -290,36 +290,35 @@ The next iteration is Elaboration 3 — the iteration R008's contingency holds f
 | Fine plan | Not written here: it is built at the open of Elaboration 3 from Elaboration 2's Iteration Assessment and the Review Record's findings. |
 
 ## Resources
+The roles at work in Elaboration 2, per the Development Case's tailoring of the IARI process. All 26 roles are active in the project; the table records only what each does in this iteration.
 
-The roles at work in Elaboration 1, per the Development Case's tailoring of the IARI process. All 26 roles are active in the project; the table records only what each does in this iteration.
-
-| Role | Discipline | At work in Elaboration 1 | What it produces |
+| Role | Discipline | At work in Elaboration 2 | What it produces |
 |---|---|---|---|
 | System Analyst | Requirements (High) | yes | Use-Case Model, Supplementary Specification, Vision |
 | Requirements Specifier | Requirements (High) | yes | Supplementary Specification, Use-Case Model |
 | User Interface Designer | Requirements (High); Analysis & Design (Critical) | yes | Supplementary Specification, Use-Case Model; Design Model — Boundary Classes and Navigation Map |
 | Process Engineer | Environment (Medium) | yes | Development Case; `docs/CONTRIBUTING.md` |
-| Software Architect | Analysis & Design (Critical); Implementation (Medium) | yes | Software Architecture Document — architecture baseline; the Architecture Baseline Gate verdict |
+| Software Architect | Analysis & Design (Critical); Implementation (Medium) | yes | Software Architecture Document; the Architecture Baseline Gate verdict |
 | Designer | Analysis & Design (Critical) | yes | Design Model — Domain Model, Use-Case Realizations, Design Packages and Classes, Interface Contracts, Traceability |
 | Database Designer | Analysis & Design (Critical) | yes | Design Model — Persistent Data Classes |
-| Implementer | Implementation (Medium) | yes | Implementation Model in the SCM — the executable architecture |
-| Code Reviewer | Implementation (Medium) | yes | Review Record — the code review of the architectural mechanism |
-| Integrator | Implementation (Medium) | yes | Implementation Model in the SCM — the architecture build |
+| Implementer | Implementation (Medium) | yes | Implementation Model in the SCM — the rework of PR #1 under Issue #6: the OIDC client, the six-project layout, the entry points, the tests |
+| Code Reviewer | Implementation (Medium) | yes | Review Record — the code review of the reworked architectural mechanism |
+| Integrator | Implementation (Medium) | yes | `.github/workflows/ci.yml` — the solution sync made idempotent (Issue #2); Implementation Model in the SCM — the architecture build |
 | Project Manager | Project Management (Medium) | yes | Iteration Plan, Risk List, Iteration Assessment |
-| Test Manager | Test (Medium) | yes | Test Evaluation Summary — the Evaluation Mission and the testability verdicts |
+| Test Manager | Test (Medium) | yes | Test Evaluation Summary — the Evaluation Mission, the recorded result per measure and the testability verdicts |
 | Test Designer | Test (Medium) | yes | Test Case |
-| Tester | Test (Medium) | yes | Test Case — the architecture test execution |
+| Tester | Test (Medium) | yes | Test Case — the architecture test execution of the five measures |
 | Test Analyst | Test (Medium) | yes | Test Case — test ideas and coverage analysis |
 | Deployment Manager | Deployment (Low) | yes | Software Architecture Document — Deployment View |
 | Configuration Manager | Configuration & Change Management (Medium) | yes | `docs/BRANCHING_STRATEGY.md` |
-| Change Control Manager | Configuration & Change Management (Medium) | yes | Change Request — once a change request exists |
+| Change Control Manager | Configuration & Change Management (Medium) | yes | Change Request — Issue #2, Issue #4 and Issue #6, each with its executor |
 | Reviewer, Business Reviewer, Management Reviewer, Review Coordinator | LCA milestone review lenses | yes | inspection verdicts, the Review Record |
 | Business Process Analyst | Business Modeling | no — business-process-led = false | — |
 | Capsule Designer | Analysis & Design | no — real-time-system = false | — |
 | Software Archaeologist | Discovery (inactive) | no | — |
 | Technical Writer | Deployment | no — first stage is in Construction | — |
 
-Concurrency is low by design: the discipline order in the critical chain is sequential. The only pairs the process leaves unordered are the Deployment stretch against the Configuration & Change Management stretch, and the Architecture Baseline gate against the Integrator's build. Adding agent roles in parallel would buy clock and cost tokens without changing the gate.
+Concurrency is low by design: the discipline order in the critical chain is sequential. The only pairs the process leaves unordered are the Deployment stretch against the Configuration & Change Management stretch, and the Architecture Baseline gate against the Integrator's build. Adding agent roles in parallel would buy clock and cost tokens without changing the gate — and it is not the remedy for R008: the remedy is this iteration and, if a measure is still not taken, Elaboration 3.
 
 Effort and spend are not quoted in any unit other than the two this project measures: tokens consumed and elapsed agent time, and days of human queue time at the gate — reported apart, never summed.
 

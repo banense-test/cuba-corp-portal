@@ -44,16 +44,18 @@
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
 
+<!-- review: Elaboration I1 -->
+
 - Phase: Elaboration
 - Status: Draft
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
 
-- Moderation round: 2 of at most 3 — one concern of this round awaits the Reviewer lens's answer
-- Lens participation in this review: Technical/Reviewer EXECUTED; Business/BusinessReviewer EXECUTED — nothing to inspect; Management/ManagementReviewer EXECUTED
+- Moderation round: 3 of at most 3 — CLOSED; the review is moderated satisfactory
+- Lens participation in this review: Technical/Reviewer EXECUTED; Business/BusinessReviewer EXECUTED — nothing to inspect (INACTIVE, did not evaluate this review, never a verdict); Management/ManagementReviewer EXECUTED
 - Inspection coverage in this review: Reviewer inspected 11 of 11 of its assigned artifacts; Business Reviewer had nothing to inspect; Management Reviewer inspected 3 of 3 of its assigned artifacts
-- Concerns raised by this moderation: 3 in total — 2 raised in round 1, both upheld; 1 raised in round 2, awaiting an answer
-- Findings open at this milestone: 24 — 0 Critical, 8 Major, 16 Minor
-- Milestone verdict: not achieved — eight open Major findings hold the sanction; no Critical finding is open, so nothing escalates to the stakeholder
+- Concerns raised by this moderation: 3 — 3 upheld, 0 dismissed, 0 left without an answer
+- Findings open at this milestone: 25 records — 0 Critical, 8 Major, 17 Minor
+- Milestone verdict: not achieved — the eight open Major findings hold the LCA sanction; no Critical finding is open, so nothing escalates to the stakeholder
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->

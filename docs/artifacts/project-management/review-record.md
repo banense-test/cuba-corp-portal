@@ -1312,7 +1312,7 @@ end note
 
 #### Disposition — LCA milestone, Elaboration iteration 3, technical lens
 
-**Overall disposition: Rejected for the milestone — two Major findings of this lens stand open (Use-Case Model#F4, Implementation Model#F1) and six Minor; 0 Critical.**
+**Overall disposition: Rejected for the milestone — two Major findings of this lens stand open (Use-Case Model#F4, Implementation Model#F1) and seven Minor; 0 Critical.**
 
 ```plantuml
 @startuml
@@ -1334,7 +1334,7 @@ package "Per-artifact verdict - technical lens" {
     Risk List - #F2
     Iteration Plan - #F8
     Software Architecture Document - #F7
-    Test Evaluation Summary - #F3, #F8
+    Test Evaluation Summary - #F3, #F8, #F9
   }
   class "Not approved on this lens - Major open" as P3 <<Rejected>> {
     Use-Case Model - #F4 trace-gap, 8 SUSPECT links
@@ -1343,10 +1343,10 @@ package "Per-artifact verdict - technical lens" {
   }
 }
 
-class "Overall technical disposition: REJECTED for the milestone\n2 Major, 6 Minor open of this lens, 0 Critical" as OVER <<verdict>> {
+class "Overall technical disposition: REJECTED for the milestone\n2 Major, 7 Minor open of this lens, 0 Critical" as OVER <<verdict>> {
   critical = 0 - nothing escalates to the stakeholder
   major = Use-Case Model#F4, Implementation Model#F1
-  minor = 6 - they hold no milestone
+  minor = 7 - they hold no milestone
   escalation = none
 }
 
@@ -1374,15 +1374,15 @@ end note
 | Test Case | Approved | 14 of 14 points Pass; no finding |
 | Change Request | Approved | 11 Pass, 1 NotApplicable; the ledger now matches the tracker exactly |
 | Software Architecture Document | Approved with Minor | Software Architecture Document#F7. Fifteen of sixteen points Pass; the decomposition, interfaces, ADRs and store-held invariants hold |
-| Test Evaluation Summary | Approved with Minor | Test Evaluation Summary#F3 (recorded again), #F8. The mission verdict holds: 0 of 5 measures taken |
+| Test Evaluation Summary | Approved with Minor | Test Evaluation Summary#F3 (recorded again), #F8, #F9. The mission verdict holds: 0 of 5 measures taken. The IARI-COPY point is Fail on #F9, recorded on the three concerns of the Review Coordinator this lens upheld |
 | Risk List | Approved with Minor | Risk List#F2. Scores, strategies, owners and the retirement record hold |
 | Iteration Plan | Approved with Minor | Iteration Plan#F8. The roadmap, objectives, exit criteria and spend policy hold |
 | Development Case | Approved with Minor | Development Case#F3. Deltas only, triggers audited, ownership untouched |
 | Implementation Model | Rejected — Major open | Implementation Model#F1: PR #17 CHANGES_REQUESTED, `iteration/E3` CI-red (Issue #16, Issue #21), no baseline tagged, no measure runnable |
 
-**What the LCA question answers on this lens.** The architecture is baselined on the documents — nine elements behind ten interfaces, six ADRs, four threads of control, the design that fixes the press key, the audited write and the export contract. It is not proven and not certified: the productive rework is on the iteration integration line (PR #14 merged with review 6516640719 APPROVED) and the first CI run that exercises a store against PostgreSQL 18 fails in its own integration fixture — 10 of 135 cases on `iteration/E3` at run 52007323998 (Issue #21, Issue #16) — so all five architecture measures are recorded not taken and no baseline is tagged. One thing decides the milestone on this lens: `Implementation Model#F1`. The two Major findings stand open; the six Minor findings hold no milestone and their owners fix them in their next turn.
+**What the LCA question answers on this lens.** The architecture is baselined on the documents — nine elements behind ten interfaces, six ADRs, four threads of control, the design that fixes the press key, the audited write and the export contract. It is not proven and not certified: the productive rework is on the iteration integration line (PR #14 merged with review 6516640719 APPROVED) and the first CI run that exercises a store against PostgreSQL 18 fails in its own integration fixture — 10 of 135 cases on `iteration/E3` at run 52007323998 (Issue #21, Issue #16) — so all five architecture measures are recorded not taken and no baseline is tagged. One thing decides the milestone on this lens: `Implementation Model#F1`. The two Major findings stand open; the seven Minor findings hold no milestone and their owners fix them in their next turn.
 
-**No question is put to the stakeholder by this lens.** No Critical finding is open on any artifact, so nothing escalates; every finding of this lens is answerable by an agent role of the project — the System Analyst for Use-Case Model#F4, and the team's own rework for Implementation Model#F1 (CON-003 keeps the OIDC client credentials with the development team and the AD read is read-only, CON-002). The Management Reviewer's sanction question is not this lens's to put; the two Major findings open prevent it being put at this milestone.
+**No question is put to the stakeholder by this lens.** No Critical finding is open on any artifact, so nothing escalates; every finding of this lens is answerable by an agent role of the project — the System Analyst for Use-Case Model#F4, the Test Manager for Test Evaluation Summary#F9, and the team's own rework for Implementation Model#F1 (CON-003 keeps the OIDC client credentials with the development team and the AD read is read-only, CON-002). The Management Reviewer's sanction question is not this lens's to put; the two Major findings open prevent it being put at this milestone.
 
 **Pull requests.** No pull request was created, reviewed or merged by this lens at this milestone, and no review decision was posted. PR #14 (`feature/E3-R003-clocking-press` → `iteration/E3`) is merged with review state APPROVED (Code Reviewer, review 6516640719). PR #17 (`iteration/E3` → `main`) is OPEN and CHANGES_REQUESTED by the Software Architect's Architecture Baseline Gate — the verdict carried in `Implementation Model#F1`. PR #9 and PR #1 stand open with no terminal review decision (Issue #15). No pull request in this repository bypasses the iteration integration line: PR #14 merged onto `iteration/E3`, and PR #17 targets `main` from it as the iteration-close pull request the Branching Strategy prescribes.
 

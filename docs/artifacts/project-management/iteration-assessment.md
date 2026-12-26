@@ -290,6 +290,19 @@ No use case is delivered to an employee in Elaboration 1, as the Iteration Plan 
 
 Eleven declared requirements, eleven use cases, eleven detailed specifications and eleven realizations. None implemented to a reachable state, none dropped. The UI layer is complete in design: six screens, three dialogs, eighteen boundary and controller classes, the navigation topology with every screen reachable from Home, six wireframes, and twenty UI patterns.
 
+### Inception iteration 1 — the closed record of the previous iteration
+
+No use case was implemented in Inception, as the Iteration Plan stated: that iteration delivered the baseline the milestone is judged on, not a working slice of the portal. No use case had executable code or a passing test.
+
+| UC | Name | State at the Inception close |
+|---|---|---|
+| UC-001 | Clock in / Clock out | Detailed with flows A1 (offline retry), A2 (pair complete), A3 (open at midnight); realized on the candidate architecture in the SAD's Use-Case View — the retried press records one row |
+| UC-003 | Export monthly clocking report (CSV) | Detailed; the eight-column contract, the Europe/Madrid boundary and the empty-not-zero rule carried in the specification |
+| UC-010 | Search employee directory | Detailed; realized on the candidate architecture — the live LDAP read inside the page-load budget |
+| UC-002, UC-004 – UC-009, UC-011 | remaining eight | Surveyed in the Use-Case Model (actor, priority, volatility, source FR); detailed in Elaboration |
+
+Eleven declared requirements, eleven use cases, none implemented, none dropped.
+
 ## Results Relative to Evaluation Criteria
 One line per exit criterion the Iteration Plan carried. Seven are met and four are not.
 

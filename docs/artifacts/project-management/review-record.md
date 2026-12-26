@@ -1637,7 +1637,7 @@ DC --> A : assigns nothing to this lens
 A --> EL : nothing to inspect, nothing due
 F --> A : no finding to close or re-record
 UCM --> EL : verified - zero business sections
-UCM --> BUC : verified - no <<business use case>> stereotype
+UCM --> BUC : verified - no business use case stereotype
 CON --> BR : business rules held outside BM
 
 note bottom of A

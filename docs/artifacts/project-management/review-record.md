@@ -1864,7 +1864,7 @@ package "What does not hold the milestone" {
     plan = Iteration Plan#F6
     effect = owner's next turn, after Critical and Major
   }
-  class "Artifacts clean of findings" as CLEAN <<clean>> {
+  class "Clean artifacts" as CLEAN <<clean>> {
     clean = Supplementary Specification, Vision,
     clean = Risk List, Change Request
     scm = PR #1 in-flight, in scope, not flagged

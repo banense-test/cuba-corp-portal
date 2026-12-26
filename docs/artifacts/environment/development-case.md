@@ -344,7 +344,6 @@ stop
 | A Deployment Model artifact | the topology is the Deployment View section of the Software Architecture Document |
 
 ## Artifacts and Templates
-
 Deltas over the baseline's artifact set:
 
 | Item | Tailoring |
@@ -354,8 +353,7 @@ Deltas over the baseline's artifact set:
 | Implementation Model | Written as source in the SCM, never upserted (baseline rule, confirmed for this project). |
 | Repository documents named by the process | `docs/CONTRIBUTING.md` (Process Engineer), `docs/BRANCHING_STRATEGY.md` (Configuration Manager), `docs/DEPLOYMENT_STRATEGY.md` (Deployment Manager) are documents of the repository, read with `scm_get_file_content`. They are not project artifacts and are never upserted. |
 | `docs/inputs/employee-portal-design.html` | A stakeholder design input, authoritative for the UI visual layer. Not an artifact of the CORE + OPTIONAL universe: referenced by the Designer, User Interface Designer and Implementer, never upserted, never superseded by an OPTIONAL artifact. |
-| Version policy | Enterprise version policy recorded for this project: `.NET` framework pin `net10.0`, governing the `nuget` registry (declared in the mandatory design input and constrained by CON-005); `PostgreSQL` pin `18` (NFR-004, major pinned, patch floats). The Software Architect anchors both in the SAD; the pins govern over the registry "latest". |
-
+| Version policy | Enterprise version policy recorded for this project, two framework pins: `.NET` pinned `net10.0` and governing the `nuget` registry (declared in the mandatory design input and constrained by CON-005); `PostgreSQL` pinned `18`, major pinned and patch floating (NFR-004), a platform pin governing no registry. The Software Architect anchors both in the SAD; the pins govern over the registry "latest". |
 ## Optional Artifact Triggers
 Verdicts for the six OPTIONAL artifacts, DC §5.2, re-evaluated at the open of every iteration. **None fires** in any phase. The verdicts recorded here are the ones in force for this iteration: a trigger whose condition does not hold is not fired, and no optional artifact is produced and none is expected by a plan, an exit criterion or a finding.
 

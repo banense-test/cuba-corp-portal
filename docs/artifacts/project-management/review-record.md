@@ -1073,6 +1073,8 @@ No finding is re-recorded under a `findingKey`: the ledger carries no finding wi
 ### Reviewer lens
 <!-- review: Elaboration I2 -->
 
+<!-- review: Elaboration I2 -->
+
 #### Resolutions and Actions — Elaboration iteration 2, technical lens
 
 Fifteen findings of this lens were open at the open of this milestone. Each was disposed in the reconciliation state, before any new defect was recorded, on the artifact's current content: thirteen closed as **Resolved** on the corrected text; two recorded again under their `findingKey` because the defect still stands.
@@ -1095,6 +1097,14 @@ Fifteen findings of this lens were open at the open of this milestone. Each was 
 | Test Evaluation Summary | F3 | Minor | **recorded again** | The summary still cites run 51960603471 at `3bf724b8`; `main` stands at 51961594495, `b36ad169` |
 | Implementation Model | F1 | Major | **recorded again** | `PR #9` (`iteration/E2` → `main`) is OPEN and CHANGES_REQUESTED; the iteration is not delivered |
 
+**Moderation round 1 — three concerns answered, all upheld.** The Review Coordinator questioned the `IARI-DOC` Pass this lens recorded on three artifacts. Each concern was verified against the artifact's own text and upheld, the point re-recorded Fail naming its finding, and the concern answered with that key.
+
+| Artifact | Concern | Quote the concern rests on | Disposition | Finding |
+|---|---|---|---|---|
+| Test Evaluation Summary | IARI-DOC, concern 1 | "No architecture measure has been taken in Elaboration 1 …" (§Test Summary) | Upheld — the body dates the artifact to Elaboration 1: the §Test Summary opening, the "Coverage in Elaboration 1" column header, "Elaboration 2, Tester" as the stage that takes the measures, the diagram partition naming Elaboration 2 | Test Evaluation Summary#F7 |
+| Use-Case Model | IARI-DOC, concern 1 | "title Cuba Corp Portal - Use-Case Diagram (Elaboration, iteration 1)" (§Use-Case Diagram) | Upheld — the diagram caption dates the artifact to Elaboration iteration 1; a diagram title is not Document Control | Use-Case Model#F3 |
+| Development Case | IARI-DOC, concern 1 | "title Organization baseline - roles at work in Elaboration 1, disciplines active, tool references" (§Tailoring Overview) | Upheld — the organization-baseline caption dates the artifact to Elaboration 1 while the tailoring it carries is Elaboration 2's | Development Case#F2 |
+
 **Actions that follow from this milestone.** Each is the owner's work on the artifact it names; no action is a scope cut, a deferral, or a parallel role added.
 
 1. **The one thing that decides the LCA.** `Implementation Model#F1` — the iterative architecture baseline is not on the integration line. `PR #9` is the Software Architect's gate and reads CHANGES_REQUESTED: its diff carries the idempotent solution sync (`Issue #2`, closed `cr:complete`) and the removal of two stray paths (`Issue #4`), and no productive code. Before any merge: move the productive branch onto `iteration/E2` (`Issue #13`), close `Implementation Model#F8` (the client-held `pressId` on the clocking card) and `#F2` (the `NewsStore`, `CategoryLinkRepository` and Pages-layer tests), provision the PostgreSQL 18 service in the CI `test` job (`Issue #10`), have the Code Reviewer approve it and merge with an APPROVED review state recorded (`Issue #11`), then resubmit the iteration-close PR and tag the baseline.
@@ -1104,6 +1114,7 @@ Fifteen findings of this lens were open at the open of this milestone. Each was 
 5. **One order.** `Software Architecture Document#F6` — the confrontation order in "What the next iteration inherits" restated to the order §Use-Case View and the Risk List hold: R003 → R006, R001 → R004 → R005.
 6. **One build.** `Test Evaluation Summary#F3` — the CI evidence restated against run 51961594495, commit `b36ad169`, the build the Test Case records as the build under test.
 7. **Every open defect listed.** `Test Evaluation Summary#F6` — Issue #13 and Issue #12 added to "Defects and Incidents" with their labels and their consequence for the mission.
+8. **No line but Document Control dates the artifact to another iteration.** `Test Evaluation Summary#F7`, `Use-Case Model#F3`, `Development Case#F2` — the iteration-dating lines of each artifact (the §Test Summary opening, the coverage column header, the "Stage that takes it" cells and the diagram partition; the Use-Case Diagram title; the organization-baseline title) are restated to the iteration this review closes, or the iteration qualifier is dropped from the title. Document Control stays the only carrier of phase, status and milestone metadata.
 
 **The five architecture measures remain the LCA exit criterion nothing else substitutes for.** No measure is taken (0 of 5; 57 of 57 test cases Blocked); R003, R005, R004, R006 and R001 stand at the score they held; R008 was re-scored upward to P5 × I4 = 20 and R009 raised at P3 × I3 = 9 by the Risk List at this close.
 

@@ -636,7 +636,6 @@ Clocking Record and Clocking Report are kept apart even though both read the clo
 The boundary classes `CLS-001`–`CLS-011` and the controllers `CLS-012`–`CLS-018` that the Design Model declares live in COMP-001; each controller resolves state and delegates every rule to the subsystem named above. No rule is re-implemented in the web surface.
 
 ## Process View
-
 No background task, no timer, no queue, no message broker exists in this architecture. The only deferred behaviour is the browser-held clocking retry of up to 5 minutes (UC-001 A1); nothing runs after a response. What the Process view therefore fixes is the transaction boundaries under concurrency.
 
 ```plantuml
@@ -652,13 +651,21 @@ partition "Thread of control 1 - a clocking press accepted" {
     :no insert; return the stored row - idempotent replay (R003);
     :commit nothing;
   else (no)
-    if (a pair for that employee and date already complete?) then (yes)
+    if (an employee-recorded pair for that date is already complete?) then (yes)
       :refuse the press - CON-006;
     else (no)
       :insert the clocking row with the server UTC time;
       :commit;
     endif
   endif
+  note right
+    The day-shape check of CON-006 reads the employee-recorded
+    rows only (source = Employee). An HR-appended row of thread 2
+    is unbounded by design and never makes a day look complete to
+    this check: two partial unique indexes - one open, one
+    completed - hold the employee rows, and the effective row of
+    a day is the greatest append order (CON-010).
+  end note
 }
 
 partition "Thread of control 2 - an HR correction or insertion (UC-004)" {
@@ -709,11 +716,12 @@ stop
 
 | Thread of control | Trigger | Transaction | Concurrency outcome |
 |---|---|---|---|
-| Clocking press | UC-001, a button press | One insert keyed by (employee, date, pressId) | A replay returns the stored row; a second press on a complete day is refused |
-| HR correction or insertion | UC-004 | One transaction writing the new clocking row and its audit row | Neither lands without the other |
+| Clocking press | UC-001, a button press | One insert keyed by (employee, date, pressId) | A replay returns the stored row; a second press on a day whose employee-recorded pair is complete is refused |
+| HR correction or insertion | UC-004 | One transaction writing the new clocking row and its audit row | Neither lands without the other; the row appends and never updates the original (CON-010) |
 | Two presses in flight | A retried press overlapping its original | The store serialises them on the key | One row, whichever thread wins |
 | Feature a news item | UC-009 | One transaction unsetting the previous flag, setting the new one and writing the audit row | At most one featured row, at every instant |
 
+**The day-pair key is scoped to the employee-recorded rows.** The CON-006 shape of a day is held by two partial unique indexes over `source = 'Employee'` — at most one open and at most one completed employee row per (adUserId, workDate). HR-appended rows are unbounded by design, because CON-010 requires a correction to append a second row for a day that already holds one; the effective row of a day is the greatest append order. A plain unique key on (adUserId, workDate) would make the correction impossible and is not what this architecture holds.
 ## Deployment View
 ```plantuml
 @startuml

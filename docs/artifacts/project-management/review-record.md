@@ -146,101 +146,43 @@ end note
 | Is the iteration delivered | the SCM state: the iteration-close PR of `iteration/E2` and whether a baseline is tagged |
 
 ### Management Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-#### LCA review scope and criteria
+<!-- review: Elaboration I2 -->
 
-The Management Reviewer lens reviews the Lifecycle Architecture milestone at the close of Elaboration iteration 1. It inspects three project management artifacts against their inspection lists — Risk List, Iteration Plan, Iteration Assessment — and judges the six LCA exit criteria against the artifacts that carry them.
+- Phase: Elaboration
+- Status: Draft
+- Milestone Target: LCA (end of Elaboration) — not yet achieved
 
-```plantuml
-@startuml
-title LCA exit-criteria compliance table - Management Reviewer lens, Elaboration iteration 1
+- Review event: LCA milestone review, Elaboration iteration 2, project management lens (Management Reviewer)
+- Work order date: 2026-12-26
+- Review type: Lifecycle Milestone Review (LCA) — exit-criteria lens, not feasibility and not completion
 
-hide empty members
-skinparam classAttributeIconSize 0
+**Artifacts inspected, each against its own inspection list (`get_inspection_checklist`):**
 
-package "LCA exit criteria - the question the milestone asks" {
+| Artifact | Points | Pass | Fail | NotApplicable |
+|---|---|---|---|---|
+| Risk List | 11 | 10 | 1 (IARI-COPY — Risk List#F2) | 0 |
+| Iteration Plan | 13 | 12 | 1 (IARI-COPY — Iteration Plan#F6) | 1 (ITP-ACCEPTANCE — no AC-NNN declared) |
+| Iteration Assessment | 8 | 7 | 1 (IARI-COPY — Iteration Assessment#F2) | 0 |
 
-  class "LCA-1\nArchitecture baselined" as L1 <<criterion>> {
-    verdict = PARTIAL - on the documents only
-    evidence = SAD: nine components, ten named interfaces, six ADRs, five views
-    evidence = Design Model: 19 ACL, 39 CLS, INT-001..INT-010, TBL-001..TBL-004
-    not met = E3 - no Architecture Baseline Gate verdict,
-    not met = the iteration-close PR iteration/E1 -> main was refused (Issue #5)
-  }
+**Upstream artifacts read to judge them:** the Risk List, the Iteration Plan and the Iteration Assessment in full — the three artifacts this lens owns the inspection of at this milestone — with the Iteration Assessment's exit-criteria record, the Risk List's Scoring record and the Iteration Plan's readiness assessment read against one another, and the trace graph read with `model_query_traces` for R001 – R009.
 
-  class "LCA-2\nHigh-magnitude risks retired" as L2 <<criterion>> {
-    verdict = FAIL
-    evidence = R008 16 High, R003 15 High, R005 10, R001/R004/R006 9
-    evidence = 0 of 5 architecture measures taken (Test Evaluation Summary)
-    not met = a design mechanism named is not a risk retired
-    not met = E8 fails: no recorded result per measure
-  }
+**Criteria applied at this review:**
 
-  class "LCA-3\nExecutable architecture in the SCM" as L3 <<criterion>> {
-    verdict = FAIL
-    evidence = PR #1 CHANGES_REQUESTED, 4 Major of the Code Reviewer lens
-    evidence = Implementation Model#F1 layout, #F2 untested, #F3 no entry point, #F4 no OIDC handler
-    not met = E7 - iteration/E1 identical to main, no CI run, no baseline tagged
-  }
+| Criterion | What it asks at the LCA |
+|---|---|
+| Architecture stability | Is the architecture baselined, certified and stable enough to build on? |
+| Risk retirement | Have the high-magnitude technical risks a decreasing trend line on evidence — a recorded measure, not a design decision that names a mechanism? |
+| Iteration objective traceability | Does the Iteration Assessment evaluate the iteration against the objectives the Iteration Plan stated, not against what happened to be delivered? |
+| Plan feasibility | Is the plan of record sized in the two currencies the system measures, with no token box the project did not declare, and no declared scope cut or deferred against one? |
+| Milestone criteria coverage | Is every LCA exit criterion answered with a pass or fail and the evidence that decides it? |
+| Stakeholder acceptability | Obtained by asking the stakeholder at the sanction, once the review is satisfactory — not recorded as a defect when unasked |
+| Verdict clarity | An unambiguous verdict: Go, No-Go or Conditional with its conditions |
 
-  class "LCA-4\nConstruction plan credible on measured actuals" as L4 <<criterion>> {
-    verdict = PARTIAL
-    evidence = plan carries the closed Inception actual in tokens and elapsed time
-    evidence = forecast tagged [ASSUMPTION - requires validation], basis named
-    not met = the next-iteration boundary omits R008 (Iteration Plan#F4)
-  }
+**Entry state verified before reviewing:** all thirteen artifacts are registered at Elaboration, Draft; the three management artifacts read at this milestone are the current ones — the Iteration Assessment written by the Project Manager at the iteration close, the Risk List re-scored at that close, and the Iteration Plan restated for Elaboration 3. No artifact read at this review was a placeholder.
 
-  class "LCA-5\nPrior milestone conditions closed" as L5 <<criterion>> {
-    verdict = PARTIAL
-    evidence = LCO 2 Major: SAD#F1, Test Evaluation Summary#F1
-    not met = E9 - both corrected in content, neither closed by its lens
-    not met = 5 Minor of this lens at LCO closed this round (Resolved)
-  }
-
-  class "LCA-6\nHealth on four axes" as L6 <<criterion>> {
-    verdict = RED on two axes
-    evidence = scope green, cost amber
-    evidence = schedule red - R008: the phase needs an unplanned iteration
-    evidence = quality red - 4 Major on Implementation Model, 0 of 5 measures
-  }
-
-  class "Sanction gate" as GATE <<gate>> {
-    verdict = NO-GO at this review
-    holds = Implementation Model#F1 - #F4 Major
-    holds = Iteration Plan#F4 Major
-    holds = Software Architecture Document#F1 Major (open)
-    holds = Test Evaluation Summary#F1 Major (open)
-    critical = none - nothing needs a stakeholder decision to unblock
-  }
-}
-
-L1 --> GATE
-L2 --> GATE
-L3 --> GATE
-L4 --> GATE
-L5 --> GATE
-L6 --> GATE
-
-note bottom of GATE
-  Recommendation: the LCA milestone is NOT sanctioned at Elaboration 1.
-  Elaboration iterates (Elaboration 2). The architecture is baselined on
-  the documents and the design holds; it is neither executable nor proven.
-  R008 (P4 x I4 = 16, High) is the reason the phase needs a third iteration
-  its roadmap did not plan, and its avoidance is the stated remedy.
-  No Critical finding is open: no question is put to the stakeholder at
-  this review.
-end note
-@enduml
-```
-
-| Artifact inspected | Inspection list | Verdict |
-|---|---|---|
-| Risk List | 11 points | 11 Pass, 0 Fail |
-| Iteration Plan | 13 points | 11 Pass, 2 Fail (IARI-COPY, ITP-RISKS) |
-| Iteration Assessment | 8 points | 7 Pass, 1 Fail (IARI-COPY) |
-
-The review rests on the artifacts of the phase — Vision, Use-Case Model, Supplementary Specification, Software Architecture Document, Design Model, Test Case, Test Evaluation Summary, Development Case, Change Request — read as the evidence behind each criterion, and on the Risk List, the Iteration Plan and the Iteration Assessment as the artifacts this lens inspects.
+**What this lens did not review:** the technical artifacts carry the technical and code-review lenses' inspections (eleven artifacts, Reviewer; the Implementation Model, Code Reviewer); Business Modeling is INACTIVE (`business-process-led = false`) and was inspected by no lens.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->

@@ -296,6 +296,31 @@ No pass rate, no defect count and no coverage percentage is stated for this iter
 | Risk record | One risk raised — R008 (P4 × I4 = 16, High) — and no risk retired. All seven prior risks stay at the score they held | Elaboration 2 opens with the rework, then the five measures in the confrontation order, R003 first |
 
 ## Rework Required
+Findings open at this assessment: twenty-one records on six artifacts, reducing to sixteen distinct `artifact#key` pairs — five pairs are recorded by two lenses each (`Iteration Plan#F1`, `Iteration Plan#F2`, `Iteration Plan#F3`, `Risk List#F1`, `Vision#F1`). The milestone review that follows re-inspects every one. Each line names the owner role; closure belongs to the lens that recorded the finding.
+
+| Finding | Artifact | Owner | Level |
+|---|---|---|---|
+| Implementation Model#F1 | Implementation Model | Implementer, with the Integrator on the CI path | Major |
+| Implementation Model#F2 | Implementation Model | Implementer | Major |
+| Implementation Model#F3 | Implementation Model | Implementer, with the Designer on the Design Model | Major |
+| Implementation Model#F4 | Implementation Model | Implementer | Major |
+| Implementation Model#F5 | Implementation Model | Implementer | Minor |
+| Implementation Model#F6 | Implementation Model | Implementer | Minor |
+| Implementation Model#F7 | Implementation Model | Implementer, with the Designer on the Design Model | Minor |
+| Software Architecture Document#F1 | Software Architecture Document | Software Architect, with the System Analyst on the volatility rating | Major |
+| Software Architecture Document#F2 | Software Architecture Document | Software Architect | Minor |
+| Test Evaluation Summary#F1 | Test Evaluation Summary | Test Manager | Major |
+| Iteration Plan#F1 | Iteration Plan | Project Manager | Minor |
+| Iteration Plan#F2 | Iteration Plan | Project Manager | Minor |
+| Iteration Plan#F3 | Iteration Plan | Project Manager | Minor |
+| Iteration Plan#F4 | Iteration Plan | Project Manager | Minor |
+| Vision#F1 | Vision | System Analyst | Minor |
+| Risk List#F1 | Risk List | Project Manager | Minor |
+
+No Critical finding is open: nothing this iteration leaves requires the stakeholder to unblock it.
+
+The four Major findings of the Code Reviewer lens against the Implementation Model are the rework that carries the priority order: `#F4` first (no OIDC handler means the product serves no request), then `#F1` (the project layout is the container the remaining rework lands in), then `#F3` (the entry points the Design Model names), then `#F2` (the tests the fixed layout and surface make placeable). The two Major findings the LCO milestone left — `Software Architecture Document#F1` and `Test Evaluation Summary#F1` — are corrected in the artifacts' content and remain open for the Reviewer lens to close.
+
 The Minor findings on the Iteration Plan and the Risk List are corrected in the artifacts read at this close — the plan no longer calls the Test Evaluation Summary unwritten, carries no day duration on any iteration bar, declares the rule its confrontation order follows, and states no status column; the Risk List cites the IARI risk scale directly and drops the anchor that did not hold. Each remains open for the lens that recorded it to close.
 
 ```plantuml

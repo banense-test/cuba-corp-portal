@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CubaCorpPortal.Platform</RootNamespace>
+    <AssemblyName>CubaCorpPortal.Platform</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The only project that references Npgsql: no subsystem opens its own connection
+         (SAD Implementation View, docs/CONTRIBUTING.md part 4). -->
+    <PackageReference Include="Npgsql" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- COMP-007 Access Guard reads the OIDC session from the HTTP context. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations/*.sql" />
+  </ItemGroup>
+
+</Project>

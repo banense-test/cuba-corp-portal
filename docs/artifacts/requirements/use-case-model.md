@@ -1,9 +1,7 @@
 ## Document Control
-
-- Phase: Inception
+- Phase: Elaboration
 - Status: Draft
-- Milestone Target: LCO (end of Inception) — not yet achieved
-
+- Milestone Target: end of Elaboration — not yet achieved
 ## Use-Case Diagram
 ```plantuml
 @startuml

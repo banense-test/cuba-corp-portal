@@ -935,17 +935,64 @@ No throughput, concurrency or resource-usage figure is declared and none is inve
 
 ### Risk-driven validation plan
 
-No Architectural Proof-of-Concept artifact is produced: the Development Case §5.2 optional trigger (`Elaboration phase + at least one technical risk requiring empirical validation`) is recorded as not fired, so no prototype branch is opened and no `record_poc_decision` is made. Every risk below is carried by a named element whose mechanism this baseline fixes; the retirement is the measure the Risk List names, taken by the role and stage it names.
+No Architectural Proof-of-Concept artifact is produced: the Development Case §5.2 optional trigger (`Elaboration phase + at least one technical risk requiring empirical validation`) is recorded NOT FIRED at the Elaboration 1 open, so no prototype branch is opened and no prototype code is written. Each technical risk nevertheless carries a recorded retirement disposition — `record_poc_decision`, mode `analysis-only` — so the Implementer reads a decision rather than silence: the mechanism this baseline fixes removes the cause by design, and the measure that confirms it is the Tester's. No risk is retired by this document.
 
-| Risk | Element it bears on | How the baseline answers it | The stage that closes it |
-|---|---|---|---|
-| R003 (High, P3 × I5 = 15) | COMP-002, COMP-008 | `IClockDay.press(employee, pressId)` against a unique key on (adUserId, workDate, pressId) in the store: a replay returns the stored row, and the recorded time is the server's UTC at the first accepted request | Designer — the Design Model fixes the key before any clocking code exists; then Tester — a replayed press shows one row (UC-001 A1) |
-| R005 (Significant, P2 × I5 = 10) | COMP-006, COMP-008 | `IAuditedWrite.append(entry)` the only way in, running in the caller's open transaction; a correction appends a row carrying the previous value and the reason, the original stands (CON-010) | Designer — the Design Model fixes the one audited-write mechanism; then Tester — each of the five audited writes yields its audit row |
-| R001 (Significant, P3 × I3 = 9) | COMP-005 | One live LDAP read with an explicit projection of the six fields; an empty attribute is shown empty and never filled from a local copy (CON-002). Accepted under the Riskpolicy grant recorded for STK-003 | Tester — the live LDAP read exercised against the three offices (Architecture Test Execution) |
-| R006 (Significant, P3 × I3 = 9) | COMP-005, COMP-001 | The read path fixed in §Size and Performance: one LDAP query per search, server-side filter, projected, paged, category joined in one store query, no per-entry lookup, no cache | Tester — the directory page load measured end to end against NFR-002's 3 s |
-| R004 (Significant, P3 × I3 = 9) | COMP-003, COMP-009 | `IMonthReport` carries the eight-column FR-005 contract, the Europe/Madrid `monthBoundary(month)` and the empty-not-zero rule — realized in the Use-Case View as the UC-003 scenario | Designer — the export contract in the Design Model; then Tester — the month-boundary and empty-not-zero tests |
+```plantuml
+@startuml
+title Architectural risk retirement disposition - DC 5.2 Architectural Proof-of-Concept trigger NOT FIRED at the Elaboration 1 open
 
-None of these risks is retired by this document. The baseline makes each cause addressable in one named element and fixes the shape of the measure that closes it; the Risk List holds the score and the strategy, and the Iteration Assessment records the movement when the measure is taken.
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Disposition recorded per technical risk - mode analysis-only, no prototype branch" {
+  class "R003 - exposure 15, High\nretirement mode: analysis-only" as R003 <<risk>> {
+    element = COMP-002, COMP-008
+    mechanism = IClockDay.press keyed on (adUserId, workDate, pressId)
+    measure = Tester - a replayed press records one row (UC-001 A1)
+  }
+  class "R005 - exposure 10, Significant\nretirement mode: analysis-only" as R005 <<risk>> {
+    element = COMP-006, COMP-008
+    mechanism = IAuditedWrite.append co-written in the caller's transaction
+    measure = Tester - each of the five audited writes yields its audit row
+  }
+  class "R006 - exposure 9, Significant\nretirement mode: analysis-only" as R006 <<risk>> {
+    element = COMP-005, COMP-001
+    mechanism = one projected, paged LDAP query per search; no local copy, no cache
+    measure = Tester - directory page load measured end to end against NFR-002
+  }
+  class "R004 - exposure 9, Significant\nretirement mode: analysis-only" as R004 <<risk>> {
+    element = COMP-003, COMP-009
+    mechanism = IMonthReport - the eight-column contract, monthBoundary, empty-not-zero
+    measure = Tester - the month-boundary and empty-not-zero tests
+  }
+  class "R001 - exposure 9, Significant\nretirement mode: analysis-only" as R001 <<risk>> {
+    element = COMP-005
+    mechanism = one live LDAP read; an attribute AD holds empty is shown empty
+    measure = Tester - the live read exercised across the three offices
+  }
+}
+
+R003 --> R005 : same audited-write transaction boundary
+R006 --> R001 : same live LDAP read path (COMP-005)
+R004 --> R006 : both measured end to end
+
+note bottom
+  No Architectural Proof-of-Concept artifact, no prototype branch and no
+  candidate branch: the Development Case 5.2 trigger was re-evaluated at
+  the Elaboration 1 open and recorded NOT FIRED.
+  Each cause sits in one named element and the measure that closes it
+  belongs to a named role and stage. None is retired here.
+end note
+@enduml
+```
+
+| Risk | Element it bears on | Retirement mode | Mechanism the baseline fixes | Acceptance criterion — the stage that closes it |
+|---|---|---|---|---|
+| R003 (High, P3 × I5 = 15) | COMP-002, COMP-008 | analysis-only | `IClockDay.press(employee, pressId)` against a unique key on (adUserId, workDate, pressId) in the store; the recorded time is the server's UTC at the first accepted request | A press replayed inside the 5-minute window records exactly one row; a press on a complete day is refused — Tester, UC-001 A1 |
+| R005 (Significant, P2 × I5 = 10) | COMP-006, COMP-008 | analysis-only | `IAuditedWrite.append(entry)` the only way in, running in the caller's open transaction; a correction appends a row carrying the previous value and the reason, the original stands (CON-010) | Each of the five audited writes yields its audit row; an audit row that cannot be written rolls the write back — Tester |
+| R006 (Significant, P3 × I3 = 9) | COMP-005, COMP-001 | analysis-only | One LDAP query per search, server-side filter, projected to the six attributes, paged; categories joined in one store query; no per-entry lookup, no cache | The directory page load, measured end to end including the clocking page script, stays under 3 s on the corporate network — Tester (NFR-002) |
+| R004 (Significant, P3 × I3 = 9) | COMP-003, COMP-009 | analysis-only | `IMonthReport` carries the eight-column FR-005 contract, the Europe/Madrid `monthBoundary(month)` and the empty-not-zero rule | The export carries the eight columns in order, the Madrid boundary, empty (never zero) for a missing clock-out, Corrected = Y where HR touched the day — Tester |
+| R001 (Significant, P3 × I3 = 9) | COMP-005 | analysis-only | One live LDAP read with an explicit projection of the six fields; an empty attribute is shown empty and never filled from a local copy (CON-002). Accepted under the Riskpolicy grant recorded for STK-003 | The live LDAP read exercised against the three offices returns the attributes AD actually holds — Tester, Architecture Test Execution |
 
 ### Lifecycle Architecture Milestone readiness — architecture verdict per criterion
 
@@ -955,16 +1002,16 @@ The six LAM criteria from the architectural side. The milestone is not achieved 
 |---|---|---|---|
 | 1 | Is the vision of the product stable? | Yes, on the model | 11 declared FRs realized 1:1 by UC-001 – UC-011 (Use-Case Model); the declared exclusions carried in the Vision; no use case outside declared scope |
 | 2 | Is the architecture stable? | Yes — all 4+1 views baselined | Logical View (nine elements, ten interfaces, volatility per subsystem), Process View (four threads of control), Deployment View, Implementation View, Use-Case View (three High use cases realized); eight ADRs with alternatives; Design Mechanisms mapped |
-| 3 | Does the executable prototype show the major risks are addressed? | Open — no prototype exists | No Architectural Proof-of-Concept: the DC §5.2 trigger is recorded not fired. Each risk's cause sits in one named element and its measure is assigned; R003, R005, R001, R006, R004 stay open until the Designer and Tester stages run |
+| 3 | Does the executable prototype show the major risks are addressed? | Open — no prototype exists | No Architectural Proof-of-Concept artifact: the DC §5.2 trigger is recorded NOT FIRED. Each technical risk nevertheless carries a recorded retirement disposition (`record_poc_decision`, mode `analysis-only`), its cause sits in one named element, and its measure is assigned; R003, R005, R001, R006 and R004 stay open until the Designer and Tester stages run |
 | 4 | Is the construction plan sufficiently detailed and backed? | Outside this document | Owned by the Iteration Plan (Project Manager); this baseline fixes the implementation order — clocking core → news → directory and category → HR correction and export |
 | 5 | Do all stakeholders agree the vision is achievable? | Not assessed here | The milestone review's question; no `[SCOPE_QUESTION]` and no consequential assumption is open against the architecture |
 | 6 | Is actual resource expenditure against plan acceptable? | Outside this document | Measured actuals belong to the Iteration Assessment (Project Manager) |
 
-**Open architecture issues.** The two findings recorded against this artifact at LCO are closed in the text of this baseline: `Software Architecture Document#F1` — the Logical View now names, per subsystem, the use case it rests on and that use case's volatility as the Use-Case Model records it (UC-001, UC-003 and UC-010 at **Volatility: High**; the same set the Use-Case Model names), and clears the three suspect traces that the volatility re-assessment raised; `Software Architecture Document#F2` — the Implementation View names `CubaCorpPortal.sln` as the manifest `.github/workflows/ci.yml` generates, not a fixed file. The three suspect traces against COMP-002 → UC-001, COMP-003 → UC-003 and COMP-005 → UC-010 were cleared with their resolutions recorded.
+**Findings recorded against this artifact, and where the baseline answers them.** `Software Architecture Document#F1` — the Logical View names, per subsystem, the use case it rests on and that use case's volatility as the Use-Case Model records it: UC-001, UC-003 and UC-010 at **Volatility: High**, the same three the Use-Case Survey marks High; the subsystems resting on no High use case name the declared constraint that fixes them. `Software Architecture Document#F2` — the Implementation View names `CubaCorpPortal.sln` as the manifest `.github/workflows/ci.yml` generates at every run, not a fixed file.
 
-**Risk resolution status.** Nothing is retired by this document. R003 (High, 15), R005 (10), R001 (9), R006 (9) and R004 (9) each carry a named mechanism in §Design Mechanisms and §Quality and a stage that closes them; the Risk List holds the score and the strategy. A risk is retired when its measure is taken, and no measure has been taken in this iteration.
+**Risk resolution status.** Nothing is retired by this document. R003 (High, 15), R005 (10), R001 (9), R006 (9) and R004 (9) each carry a named mechanism in §Design Mechanisms and §Quality, a recorded retirement disposition (mode `analysis-only`), and a stage that closes them; the Risk List holds the score and the strategy. A risk is retired when its measure is taken, and no measure has been taken in this iteration.
 
-**What the next iteration inherits.** The three High use cases realized below, the ten interface contracts, the store-enforced invariants and the design mechanisms are the baseline the Designer refines into design classes. The Designer's Design Model must fix the press key (R003), the audited-write mechanism (R005) and the export contract (R004) before any code exists; the Tester measures R006 and exercises R001 against the three offices.
+**What the next iteration inherits.** The three High use cases realized in §Use-Case View, the ten interface contracts, the store-enforced invariants and the design mechanisms are the baseline the Designer refines into design classes. The Designer's Design Model must fix the press key (R003), the audited-write mechanism (R005) and the export contract (R004) before any code exists; the Tester measures R006 and exercises R001 against the three offices.
 
 ## Traceability
 | Element | Traces From | Link Type | Traces To |

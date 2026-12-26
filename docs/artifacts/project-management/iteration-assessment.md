@@ -583,3 +583,31 @@ partition "LCA milestone review - not yet run" {
 stop
 @enduml
 ```
+
+### Adjustments for Elaboration 2
+
+| # | Adjustment | Owner |
+|---|---|---|
+| A1 | Elaboration 2 opens with the rework, not with the measures: the Implementer wires the OIDC client CON-003 already provides and exposes the entry points the Design Model names (Issue #6), and the Integrator makes the solution sync idempotent (Issue #2). The Architecture Baseline Gate runs on Elaboration 2's iteration-close PR | Implementer, Integrator, then Software Architect |
+| A2 | The five measures then run in the confrontation order this plan sets — R003 → R006, R001 → R004 → R005 — against the Test Cases already bound to them. No clocking write, directory read, export or audited write is implemented ahead of the measure that confirms its decision | Tester |
+| A3 | R008 is carried into Elaboration 2 at P4 × I4 = 16, High, avoided by the rework. Its contingency is a further Elaboration iteration if Elaboration 2 closes with the measures still not taken. Adding agent roles in parallel is not the remedy: the discipline order is sequential and an iteration ends when its exit criteria pass | Project Manager |
+| A4 | The LCA milestone slips: the phase now needs an iteration its roadmap did not plan. Elaboration 2's plan restates the coarse roadmap to three Elaboration iterations and moves the Construction schedule it baselines by one — the roadmap is restated at that stage, not here. Declared scope is neither cut nor deferred | Project Manager |
+| A5 | The Iteration Plan's Elaboration forecast is replaced by the measured actual — 64,100,372 tokens, 3:22:40.6582481 of agent time, 13 artifacts and 707,677 characters. The Construction forecast is built on it; no per-iteration velocity is derived from a phase figure; no token budget is declared | Project Manager |
+| A6 | Both Major findings the LCO milestone left — `Software Architecture Document#F1` and `Test Evaluation Summary#F1` — go to the Reviewer lens for closure in Elaboration 2's review round; a Major finding holds the milestone while it stands | Reviewer, then the owning roles |
+| A7 | The artifact surface is reported at every iteration close: 707,677 characters across 13 artifacts, the Design Model the largest at 160,809. No threshold is set from one iteration; the Process Engineer reviews the tailoring against the trend | Project Manager, Process Engineer |
+
+### Inception iteration 1 — the closed record of the previous iteration
+
+Findings open against the artifacts of that iteration at the Inception assessment: **none**. The LCO milestone review that followed re-inspected every artifact and recorded its own findings; the two Major findings it left — `Software Architecture Document#F1` and `Test Evaluation Summary#F1` — and the Minor findings on the Iteration Plan, the Risk List and the Vision were carried into Elaboration under the stakeholder's direction that they be fixed and closed there.
+
+#### Adjustments Inception set for Elaboration 1
+
+| # | Adjustment | Owner |
+|---|---|---|
+| A1 | The Iteration Plan's work-item list names the Test Evaluation Summary — the Evaluation Mission — as an expected deliverable of the Test Manager's stage at every iteration close; exit criterion E8 is rewritten to say that an artifact whose condition is unmet is absent, and the summary is no longer named as unwritten | Project Manager |
+| A2 | Elaboration 1 opens with the idempotency decision of R003 in the Design Model, on the SAD's ADR as input and not as answer: the key is fixed in the design and a test shows one row for a replayed press, before any clocking code exists | Designer, then Tester |
+| A3 | Elaboration 1's fine plan carries the confrontation order the SAD's Use-Case View states — R003 (UC-001), the directory read path (UC-010, R001 and R006), the export contract (UC-003, R004), the audited write (UC-004, R005) | Software Architect, Project Manager |
+| A4 | The Process Engineer re-evaluates the six OPTIONAL triggers at the open of Elaboration 1; the Architectural Proof-of-Concept condition is the one that can newly hold, with R001 as its candidate | Process Engineer |
+| A5 | The artifact surface is reported at every iteration close: ten artifacts and 180,018 characters at the Inception close, with the SAD the largest. Elaboration adds the Design Model, the detailed use cases and the test cases to that surface. No threshold is set from one iteration | Project Manager, Process Engineer |
+| A6 | The measurement of R007 starts at the LCO milestone review that followed: the queue time of the stakeholder's single confirmation is reported in the Elaboration 1 assessment, apart from agent time | Project Manager |
+

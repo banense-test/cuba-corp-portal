@@ -226,6 +226,96 @@ stop
 @enduml
 ```
 
+### Elaboration iteration as this project runs it
+
+```plantuml
+@startuml
+title Elaboration iteration as this project runs it - the stages the phase puts at work, and the ones this project's tailoring removes
+
+start
+partition "Requirements (High)" {
+  :System Analyst - Use-Case Specification;
+  :Requirements Specifier - Use-Case Detail and NFR Thresholds;
+  :User Interface Designer - Use-Case Storyboard;
+  note right
+    Glossary and User-Interface Prototype NOT TRIGGERED
+  end note
+}
+partition "Environment (Medium)" {
+  :Process Engineer - Development Case;
+  note right
+    the same stage brings docs/CONTRIBUTING.md up to the
+    conventions the architecture fixes
+  end note
+}
+partition "Analysis & Design (Critical)" {
+  :Software Architect - Architecture Baseline;
+  :Designer - Analysis Classes, Design Model;
+  :Database Designer - Design Model, persistent data classes;
+  :User Interface Designer - Boundary Classes and Navigation Map;
+  note right
+    Capsule Designer takes no stage - real-time-system = false
+    Architectural Proof-of-Concept NOT TRIGGERED - no candidate
+    Data Model NOT TRIGGERED - persistence is a Design Model section
+    Deployment Model NOT TRIGGERED - deployment is a SAD section
+  end note
+}
+partition "Implementation (Medium)" {
+  :Implementer - Executable Architecture;
+  :Code Reviewer - Code Review;
+  :Software Architect - Architecture Baseline Gate;
+  :Integrator - Architecture Build;
+}
+partition "Project Management (Medium)" {
+  :Project Manager - Elaboration Planning - Iteration Plan, Risk List;
+}
+partition "Test (Medium)" {
+  :Test Manager - Test Evaluation Summary;
+  :Test Designer - Test Cases;
+  :Tester - Architecture Test Execution;
+  :Test Analyst - Test Ideas and Coverage Analysis;
+  note right
+    Test Plan NOT TRIGGERED - the Iteration Plan sets the
+    per-iteration test scope
+  end note
+}
+partition "Deployment (Low)" {
+  :Deployment Manager - Deployment Topology;
+  note right
+    Deployment Model NOT TRIGGERED - the topology is the
+    Deployment View of the Software Architecture Document
+  end note
+}
+partition "Configuration & Change Management (Medium)" {
+  :Configuration Manager - Baseline Identification Scheme;
+  :Change Control Manager - Change Control;
+  note right
+    Change Request is written once a change request exists
+  end note
+}
+partition "Milestone review - LCA" {
+  :Reviewer;
+  :Business Reviewer;
+  :Management Reviewer;
+  :Review Coordinator;
+  note right
+    Business Modeling INACTIVE - the Business Process Analyst takes
+    no stage (business-process-led = false); the Business Reviewer
+    lens keeps its place in this sequence
+  end note
+}
+stop
+@enduml
+```
+
+| Stage or artifact the diagram removes | Reason |
+|---|---|
+| Architectural Proof-of-Concept, Deployment Model, Data Model, Test Plan, Glossary, User-Interface Prototype | §5.2 trigger NOT FIRED at the Elaboration 1 open — see **Optional Artifact Triggers** |
+| Capsule Designer — every stage | real-time-system = false |
+| Business Process Analyst — every stage | business-process-led = false |
+| A Data Model artifact | the four stored records are refined into persistent data classes in the Design Model by the Database Designer |
+| A Deployment Model artifact | the topology is the Deployment View section of the Software Architecture Document |
+
 ## Artifacts and Templates
 
 Deltas over the baseline's artifact set:

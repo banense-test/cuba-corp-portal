@@ -166,7 +166,7 @@ Computed from the issue tracker by label filter on 2026-12-26.
 | By priority, open | critical 3, high 3, low 2 | `priority:*` |
 | By severity, open | blocker 2, major 1, minor 5 | `severity:*` |
 | By nature, open | defect 8 | `nature:*` |
-| By impact, open | local 8 | `impact:*` |
+| By impact, open | local 7, cross-cutting 1 | `impact:*` |
 | Parked for the Architect | 0 | `needs-architect-review` |
 | Deferred | 0 | `cr:deferred-next-iteration` |
 | Rejected | 0 | `cr:rejected` |

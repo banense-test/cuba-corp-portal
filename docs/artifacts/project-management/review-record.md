@@ -212,38 +212,6 @@ end note
 
 Moderation round 2 of at most 3 of the LCA milestone review. This block records the moderation of the lenses' inspections: every artifact an executed lens inspected is read against every verdict recorded on it, and against the artifact that declares each element it cites. No finding is recorded here, no inspection is recorded here, no question is put to the stakeholder here.
 
-```plantuml
-@startuml
-title Moderation round 2 of at most 3 - LCA milestone review, Elaboration iteration 2
-
-start
-
-partition "Read what round 1 left" {
-  :read_artifact_inspections - the four concerns of round 1, each with its lens's answer;
-  :read_artifact_findings - 21 records open: 0 Critical, 6 Major, 14 Minor, 1 Info on 10 artifacts;
-}
-
-partition "Verify the re-inspections against the artifacts" {
-  :read the Test Evaluation Summary, the Iteration Assessment, the Change Request status and the trace chain;
-  if (does the artifact's own text defeat a verdict the lens gave?) then (yes)
-    :raise_inspection_concern on that lens;
-  else (no)
-    :no concern raised this round;
-  endif
-  :each of the four upheld concerns carries the finding recorded for it;
-}
-
-partition "Close the round" {
-  :the review is satisfactory - 4 of 4 concerns answered and upheld, none without an answer;
-  :no Critical finding open - nothing escalates to the stakeholder, no question is put by this lens;
-  :six Major findings hold the LCA milestone - not achieved;
-  :record_milestone_auto_iterate, requiresIteration false;
-}
-
-stop
-@enduml
-```
-
 #### Lens participation and inspection coverage — as the Work Order states them
 
 | Lens | Participation | Coverage |

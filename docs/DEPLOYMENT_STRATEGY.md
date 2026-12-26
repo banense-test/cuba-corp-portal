@@ -2,13 +2,13 @@
 
 ## Document Control
 
-- Phase: Inception
+- Phase: Elaboration
 - Status: Draft
-- Milestone Target: LCO (end of Inception) — not yet achieved
+- Milestone Target: LCA (end of Elaboration) — not yet achieved
 - Owner: Deployment Manager
 - Governs: how a build leaves the repository and reaches the internal Windows Server estate Infrastructure operates (CON-005)
 
-This is the repository document the Development Case names as the Deployment Manager's (`docs/DEPLOYMENT_STRATEGY.md`). It states the deployment mode, the target environments, the initial topology, the constraints and risks the deployment carries, and the two acceptance gates. It is refined against the Software Architecture Document's Deployment View in Elaboration. Release Notes, packaging and the release itself enter at Transition (DC §5.1).
+This is the repository document the Development Case names as the Deployment Manager's (`docs/DEPLOYMENT_STRATEGY.md`). It states the deployment mode, the target environments, the deployment topology refined against the Software Architecture Document's Deployment View, the deployment unit, the constraints and risks the deployment carries, the install order and the two acceptance gates. Release Notes, packaging and the release itself enter at Transition (DC §5.1).
 
 ## Deployment Mode
 
@@ -26,7 +26,7 @@ What the mode decides for everything below:
 |---|---|
 | One install site | No installer framework, no version-migration chain between customer installs, no per-customer configuration matrix. |
 | Infrastructure installs and operates | The release is a versioned build output with an install checklist; Infrastructure holds host, service account and access to the estate (STK-004). |
-| Scope is fixed by the declared constraints | No feature flags, no tenant configuration, no deployment switches beyond the three configuration values named in the Bill of Materials. |
+| Scope is fixed by the declared constraints | No feature flags, no tenant configuration, no deployment switches beyond the three configuration values named in the deployment unit. |
 | No distribution and no update service | No auto-update, no telemetry, no remote management endpoint is designed (CON-007 keeps the portal inside the corporate network). |
 
 ## Target Environments
@@ -35,92 +35,258 @@ No per-office environment exists: the three offices are network locations on the
 
 | Environment | What it is | Operated by | Role in the deployment |
 |---|---|---|---|
-| Build environment | The Integrator's CI, `.github/workflows/ci.yml`, on Windows runners — the build and test jobs | Integrator | Produces the build of a tagged baseline; nothing is deployed here. Evidence of the build for the current baseline: run 51852932669 on `main`. |
+| Build environment | The Integrator's CI, `.github/workflows/ci.yml`, on Windows runners — the build job and the test job | Integrator | Produces the build of a tagged baseline; nothing is deployed here. CI state is read from the tools, never from this document. |
 | Development site | A portal instance (application + database) on the estate | Infrastructure (STK-004) | Where the install and the acceptance checks are proven first — **Gate 1**. |
 | Install site | The portal instance the employees use, on the same estate | Infrastructure (STK-004) | Where the acceptance checks are re-run as formalities — **Gate 2**; the user community is switched on here. |
 
 Host assignment for the development site (which server, which database name, which service account) is Infrastructure's, confirmed at the Gate 1 install; it does not change this strategy.
 
-## Deployment Unit and Packaging
+## Deployment Topology
 
-The deployment unit is the **SCM release**: the release baseline tag (per `docs/BRANCHING_STRATEGY.md`) together with the Release build produced from it — versioned, tagged, traceable. Its notes are the Release Notes, drafted at Transition.
-
-Bill of materials of one release:
-
-| Item | Content | Built or owned by |
-|---|---|---|
-| Application build | The `net10.0` Release build of the solution under `src/` | Integrator's CI |
-| Portal schema | The PostgreSQL 18 schema script (clocking, audit, news, worker-category link) | Database Designer, in Elaboration / Construction |
-| Portal configuration | Three values and no more: the PostgreSQL 18 connection string, the LDAP endpoint for the read-only directory query, the already-registered Keycloak OIDC client credential (CON-003) | Infrastructure supplies; the OIDC credential is with the development team |
-| Installation checklist | The Gate 1 and Gate 2 checks of this document | Deployment Manager |
-| Release Notes | Features delivered, known issues, acceptance verdict | Deployment Manager, at Transition |
-| Operations guide | How the running portal is operated and watched | Technical Writer, at Construction |
-
-Nothing else is in the release. Not packaged, not shipped, not installed: a realm or client provisioning for Keycloak, any change to Active Directory, any local copy of employee data (CON-002, CON-016), any service worker or PWA asset (the offline behaviour is the browser-held clocking retry only), and any audit view screen (NFR-001 — the trail is read directly from the database).
-
-**No data migration is designed.** There is nothing to migrate into the portal: the portal records clockings from first use, the directory is read live from Active Directory (CON-002), the worker category starts empty (CON-009), and BG-003 asks only that Excel stops being used for *new* clockings. No import path, no Excel conversion and no back-fill is in the release.
-
-## Initial Deployment Topology
+The topology refined against the Software Architecture Document's Deployment View, the Design Model's persistent data classes and the Implementation View's version stack: every node, every artifact placed on it and every path between them is named. No Deployment Model artifact is produced — the Development Case §5.2 trigger (`Elaboration phase + distributed / multi-node topology, or non-trivial multi-environment`) is recorded as not fired, and the topology lives in this document and in the Software Architecture Document's Deployment View.
 
 ```plantuml
 @startuml
 skinparam componentStyle rectangle
-title Deployment strategy - initial topology: what the deployment places on each node, and the paths between them
 
-node "Corporate network - the only reachable surface (CON-007)" as NET {
+title Cuba Corp Portal - deployment topology refined against the Software Architecture Document: nodes, artifacts placed on each, and the named paths between them
 
-  node "Employee workstation - 3 offices (STK-002)" as WS {
-    artifact "Portal pages\nRazor Pages, current Chrome / Edge (CON-015)" as PAGES
-    artifact "Retry buffer\nbrowser-held failed press, up to 5 minutes" as RBUF
+node "Corporate network (CON-007) - the only surface the portal is reachable from" as NET {
+
+  node "Employee workstation - 3 offices (STK-002)\ncurrent Chrome / Edge (CON-015)" as WS {
+    artifact "Portal pages\nRazor Pages, server-rendered, no SPA" as PAGE
+    artifact "Retry buffer\nbrowser-held failed press, 5-minute window" as RBUF
   }
 
   node "Internal Windows Server estate - operated by Infrastructure (STK-004)" as ESTATE {
-    node "Application host - Windows Server (CON-005)" as APPHOST {
-      artifact "Cuba Corp Portal\nnet10.0 Release build" as APP
-      artifact "Portal configuration\nPostgreSQL connection, LDAP endpoint, OIDC credential" as CFG
+
+    node "Windows Server - application host (CON-005)" as APPHOST {
+      artifact "CubaCorpPortal\nnet10.0 Release build, one process, one instance" as APP
+      artifact "Portal configuration\n3 values - PostgreSQL connection string,\nLDAP endpoint, OIDC client credential" as CFG
+      artifact "Installation checklist\nGate 1 and Gate 2 checks" as CHK
+      artifact "Operations Guide\nwritten at Construction" as OPS
     }
-    node "Database node - same estate (NFR-004)" as DBHOST {
-      database "PostgreSQL 18\nmajor pinned, patch floats" as DB
-      artifact "Portal schema\nclocking, audit, news, category link" as SCHEMA
+
+    node "Windows Server - database node (NFR-004)" as DBNODE {
+      database "PostgreSQL 18\nmajor pinned, patch floats" as PG
+      artifact "Portal schema\nV001__baseline.sql - TBL-001 .. TBL-004" as SCH
     }
   }
 }
 
-cloud "Keycloak - OIDC provider (CON-003)\noperated by Infrastructure, not deployed here" as KC
-cloud "Active Directory - LDAP (CON-002)\noperated by Infrastructure, not deployed here" as AD
+node "External - operated by Infrastructure, not placed here by this project" as EXT {
+  node "Keycloak\nOIDC provider, federated to AD (CON-003)" as KC
+  node "Active Directory\nLDAP, read-only for the portal (CON-002)" as AD
+}
 
-WS --> APPHOST : HTTPS, corporate network\npage load, clocking press, CSV export
-APP --> DB : Npgsql 11.0.0, inside the estate\nno second hop to AD on the press path
-APP --> KC : OIDC authorization code
-APP --> AD : LDAPS read-only\nno write-back
+PAGE --> APPHOST : HTTPS over the corporate network\npage load, clocking press, CSV download
+RBUF ..> APPHOST : HTTPS - replays the same pressId\ninside the 5-minute window
+APP --> PG : Npgsql 11.0.0 over TCP, inside the estate\nendpoint = configuration value 1
+APP --> KC : HTTPS, OIDC authorization code\nendpoint = configuration value 3
+APP --> AD : LDAPS, read-only, no write-back\nendpoint = configuration value 2
 CFG ..> APP : read at start-up
-SCHEMA ..> DB : created at install
-RBUF ..> APP : replays the same pressId
+SCH ..> PG : applied once by Infrastructure,\none transaction
+CHK ..> APPHOST : executed at Gate 1 and Gate 2
+OPS ..> APPHOST : read in operation
 
-note right of KC
-  Not part of this deployment: no realm, no client
-  provisioning, no hosting (CON-003). The client is
-  already registered and its credential is with the
-  development team, so sign-in is testable from day one.
+note bottom of KC
+  Nothing is deployed, configured or hosted on this node by
+  this project (CON-003): the OIDC client is already registered
+  and its credentials are with the development team.
 end note
+
+note bottom of PG
+  One instance, one node. No replica, no cluster, no failover
+  role, no partition: availability is the business window
+  Monday-Friday 07:00-19:00 (NFR-003).
+end note
+
+note bottom of WS
+  Nothing is installed. No service worker, no PWA, no installable
+  app, no client cache of the directory or the news - the browser
+  holds only a failed clocking press, for up to 5 minutes (UC-001 A1).
+end note
+
 note bottom of APPHOST
-  One application instance. No cluster, no replica,
-  no second node: availability is the business window
-  Monday-Friday 07:00-19:00 (NFR-003). The three offices
-  are network locations, not deployment nodes (CON-004).
+  One application process carries all nine elements of the Logical
+  View: COMP-001 Portal Web Surface, COMP-002 Clocking Record,
+  COMP-003 Clocking Report, COMP-004 News Publishing, COMP-005
+  Directory and Person Identity, COMP-006 Audit Trail, COMP-007
+  Access Guard, COMP-008 Portal Data Store, COMP-009 Corporate Clock.
+  No message broker, no background service, no queue, no per-office
+  instance is deployed.
 end note
 @enduml
 ```
 
-| Node | What is deployed on it | Operated by | Constraint |
+| Node | What is placed on it | Operated by | Constraint |
 |---|---|---|---|
-| Employee workstation | Nothing is installed: the portal is served as pages to current Chrome or Edge; the browser holds only a failed clocking press for up to 5 minutes | The employee | CON-015, CON-007 |
-| Application host | The single Cuba Corp Portal application instance and its configuration | Infrastructure (STK-004) | CON-005 |
-| Database node | PostgreSQL 18 and the portal schema; installed by Infrastructure on the same estate | Infrastructure (STK-004) | NFR-004 |
-| Keycloak | Existing OIDC provider, federated to Active Directory, already in place | Infrastructure — outside this deployment | CON-003 |
-| Active Directory | The directory the portal reads over LDAP; read-only | Infrastructure — outside this deployment | CON-002 |
+| Employee workstation (3 offices) | Nothing is installed: current Chrome or Edge runs the served pages; the browser holds only a failed clocking press for up to 5 minutes | The employee | CON-015, CON-007 |
+| Application host | The single `net10.0` Release build, its three configuration values, the installation checklist, the Operations Guide | Infrastructure (STK-004) | CON-005 |
+| Database node | PostgreSQL 18 and the portal schema `V001__baseline.sql` (`TBL-001`–`TBL-004`) | Infrastructure (STK-004) | NFR-004; major pinned, patch floats |
+| Keycloak | Nothing — the existing OIDC provider, federated to AD | Infrastructure — outside this deployment | CON-003 |
+| Active Directory | Nothing — read over LDAP, never written | Infrastructure — outside this deployment | CON-002 |
 
-Node count is fixed by the architecture: one application node, one database node, both on the estate, both inside the corporate network. No message broker, no background service, no queue and no per-office instance is deployed — none is declared.
+| Path | Between | Protocol | Carries |
+|---|---|---|---|
+| Page and action path | Workstation → application host | HTTPS over the corporate network | Page loads, the clocking press and its replayed `pressId`, the CSV download |
+| Store path | Application → database node | Npgsql 11.0.0 over TCP inside the estate | The four stored records through `IPortalStore` |
+| Sign-in path | Application → Keycloak | HTTPS, OIDC authorization code | `ISessionIdentity` resolved once at sign-in (COMP-007) |
+| Directory path | Application → Active Directory | LDAPS, read-only | The six identity fields and the AD user id (COMP-005) — never a write |
+
+The three endpoints are configuration values and nothing else: one connection string, one LDAP endpoint, one OIDC client credential. No port, host name or service account is fixed in this document — that assignment is Infrastructure's, confirmed at the Gate 1 install, and it changes no part of this topology.
+
+The three offices are network locations on the corporate network, not deployment nodes: no per-office instance and no replication between offices (CON-004 — one timezone, no normalization to design).
+
+### The deployment unit and what each node receives
+
+The deployment unit is the **SCM release**: the release baseline tag the Integrator writes at the iteration's end (`docs/BRANCHING_STRATEGY.md` §4) together with the Release build produced from it — versioned, tagged, traceable. Its notes are the Release Notes, drafted at Transition.
+
+```plantuml
+@startuml
+skinparam componentStyle rectangle
+hide empty members
+
+title Deployment unit - what each artifact of the release contains, and on which node it is placed
+
+package "Release unit - the build of one baseline tag (docs/BRANCHING_STRATEGY.md 4)" {
+  artifact "A1 - CubaCorpPortal net10.0 Release build" as A1 {
+    component "COMP-001 Portal Web Surface\nRazor Pages host, OIDC handler, session" as W
+    component "COMP-002 Clocking Record\nCOMP-003 Clocking Report" as CLK
+    component "COMP-004 News Publishing" as NEWS
+    component "COMP-005 Directory and Person Identity\nLDAP read-only, category link" as DIR
+    component "COMP-006 Audit Trail" as AUD
+    component "COMP-007 Access Guard" as GUARD
+    component "COMP-008 Portal Data Store\nNpgsql 11.0.0, explicit SQL" as STORE
+    component "COMP-009 Corporate Clock" as CLOCK
+  }
+  artifact "A2 - V001__baseline.sql\nportal schema, one transaction" as A2 {
+    component "TBL-001 clocking_record" as T1 <<table>>
+    component "TBL-002 audit_record" as T2 <<table>>
+    component "TBL-003 news_item" as T3 <<table>>
+    component "TBL-004 worker_category_link" as T4 <<table>>
+  }
+  artifact "A3 - portal configuration\nconnection string, LDAP endpoint, OIDC client credential" as A3
+  artifact "A4 - installation checklist\nGate 1 and Gate 2 checks" as A4
+  artifact "A5 - Release Notes\nwritten at Transition" as A5
+  artifact "A6 - Operations Guide\nwritten at Construction" as A6
+}
+
+node "Application host - Windows Server (CON-005)" as APPHOST
+node "Database node - PostgreSQL 18 (NFR-004)" as DBNODE
+node "Employee workstation - Chrome / Edge (CON-015)" as WS
+
+A1 --> APPHOST : placed on
+A3 --> APPHOST : placed on
+A2 --> DBNODE : applied to
+A4 --> APPHOST : checklist used by Infrastructure
+A5 --> WS : read by the user community
+A6 --> APPHOST : read by Infrastructure in operation
+
+note bottom of A1
+  One process, one instance, no message broker, no background
+  service, no queue, no per-office instance: none is declared.
+  The six projects under src/ compile into this one build; the
+  deployment places no per-subsystem node.
+end note
+
+note bottom of A3
+  Three values and no more. No worker-category configuration
+  (CON-001), no permission configuration (CON-011), no feature
+  flag (CON-013): none exists.
+end note
+
+note bottom of A6
+  No training deliverable is planned: no Technical Writer stage
+  precedes Construction in the Iteration Plan's phase profile.
+  A request for one is a Change Request.
+end note
+@enduml
+```
+
+| Artifact | Content | Built or owned by | Placed on |
+|---|---|---|---|
+| Application build | The `net10.0` Release build of the solution under `src/` — the six projects compiled into one process | Integrator's CI (`.github/workflows/ci.yml`, build job) | Application host |
+| Portal schema | `V001__baseline.sql` — `TBL-001`–`TBL-004`, one transaction, guarded statements, re-runnable | Database Designer (Design Model, Persistent Data Classes) | Database node |
+| Portal configuration | Three values: PostgreSQL connection string, LDAP endpoint, OIDC client credential | Infrastructure supplies; the OIDC credential is with the development team (CON-003) | Application host |
+| Installation checklist | The Gate 1 and Gate 2 checks below | Deployment Manager (this document) | Application host |
+| Operations Guide | How the running portal is operated | Technical Writer, at Construction | Application host |
+| Release Notes | Features delivered, known issues, migration notes, acceptance verdict | Deployment Manager, at Transition | Read by the user community |
+
+Not in the release: a realm or client provisioning for Keycloak, any change to Active Directory, any local copy of employee data (CON-002, CON-016), any service worker or PWA asset, and any audit view screen (NFR-001). **No data migration is designed**: the portal records clockings from first use, the directory is read live from Active Directory (CON-002), the worker-category link starts empty (CON-009), and BG-003 asks only that Excel stops being used for *new* clockings.
+
+The design contract the schema fixes is what the install checks read: `ux_clocking_press` holds the press key of R003; `ux_clocking_day_open` and `ux_clocking_day_complete` hold CON-006; `ux_news_featured` holds CON-013; and an HR correction appends to `TBL-001` with its `TBL-002` row in the same transaction (CON-010, NFR-001).
+
+### Install order and the two acceptance gates
+
+```plantuml
+@startuml
+title Install on the estate - the order Infrastructure executes, and the check that closes each step
+
+start
+partition "Gate 1 - development site (proved once, where a failure costs nothing)" {
+  :Release baseline tagged by the Integrator;
+  :CI build and test of that baseline green\n(.github/workflows/ci.yml, build job and test job);
+  if (build and tests green?) then (no)
+    :release is not cut; the defect returns as a Change Request or a finding;
+    stop
+  else (yes)
+  endif
+  :PostgreSQL 18 present on the database node (NFR-004, major 18);
+  :apply V001__baseline.sql - one transaction,\nfour tables or none (TBL-001 .. TBL-004);
+  :verify the schema: ux_clocking_press,\nux_clocking_day_open, ux_clocking_day_complete,\nux_news_featured present;
+  :place the net10.0 Release build on the application host;
+  :supply the three configuration values -\nPostgreSQL connection, LDAP endpoint,\nOIDC client credential (CON-003);
+  :start the single application process;
+  :sign in through Keycloak - an AD-authenticated session\nwith the HR level from AD group membership (CON-011);
+  :search the directory - the live LDAP read returns entries (R001);
+  :press Clock In - one row in TBL-001;
+  :replay the same pressId - no second row (R003);
+  :export one calendar month - the eight FR-005 columns in order,\nEurope/Madrid boundary, empty-not-zero;
+  :HR corrects a clocking - one appended row and one\nTBL-002 row in the same transaction (NFR-001);
+  :measure page load under 3 s and clocking under 1 s\nend to end on the corporate network (NFR-002);
+  if (every Gate 1 check passed?) then (no)
+    :remedy at the owning artifact; the release is not cut;
+    stop
+  else (yes)
+  endif
+}
+
+partition "Gate 2 - install site (the same checks re-run as formalities)" {
+  :the same install on the instance the employees use;
+  :re-run every Gate 1 check as a formality;
+  :confirm availability inside Monday-Friday 07:00-19:00;
+  :render the three views in current Chrome and Edge (CON-015);
+  if (any check failed?) then (yes)
+    :remedy inside the same environment, then re-run the check;
+    stop
+  else (no)
+  endif
+  :record the acceptance verdict in the Release Notes;
+  :pilot cohort, then rollout to the user community (R002, BG-001);
+}
+stop
+@enduml
+```
+
+| Gate | Where | Checks | Failure handling |
+|---|---|---|---|
+| **Gate 1 — development site** | The development-site instance on the estate | The checks below, in the order the diagram gives them | The defect goes back as a Change Request or a finding against the artifact that owns it; the release is not cut while a Gate 1 check fails. |
+| **Gate 2 — install site** | The install-site instance on the estate | The same checks re-run on the instance employees will use, as formalities | Remedy inside the same environment and re-run; the Release Notes carry the verdict. |
+
+| Check | What is verified | Contract it reads |
+|---|---|---|
+| Build of the baseline | CI build and test jobs green on the tagged baseline | `.github/workflows/ci.yml` |
+| Schema applied | `V001__baseline.sql` applied in one transaction; the four tables present, or none | Design Model, Persistent Data Classes |
+| Invariants present | `ux_clocking_press`, `ux_clocking_day_open`, `ux_clocking_day_complete`, `ux_news_featured` present in the database | R003, CON-006, CON-013 |
+| Sign-in | OIDC sign-in through the existing Keycloak returns an AD-authenticated session carrying the HR group level | CON-003, CON-011 |
+| Directory read | The live LDAP read returns entries for a search across the three offices | R001, CON-002 |
+| Clocking press and replay | One press writes one row in `TBL-001`; the same `pressId` replayed writes no second row | R003 |
+| Monthly export | One calendar month exports the eight FR-005 columns in order, Europe/Madrid boundary, empty (never zero) for a missing clock-out | FR-005, R004 |
+| Audited correction | An HR correction appends to `TBL-001` and writes its `TBL-002` row in the same transaction | NFR-001, CON-010 |
+| Performance | Page load under 3 s and clocking under 1 s, measured end to end on the corporate network | NFR-002 |
+
+The two gates are distinct: Gate 1 proves the install and the behaviour on a site where a failure costs nothing; Gate 2 is the formal confirmation on the live site. The install on the estate is Infrastructure's operation (CON-005); the Deployment Manager supplies the checklist above and records the verdict in the Release Notes.
 
 ## Deployment Constraints
 
@@ -148,47 +314,6 @@ Every exposure below is scored in the Risk List; this strategy raises no new ris
 | R007 (Moderate) | The milestone and acceptance confirmations queue on the stakeholder, ceiling 14 days. | Gate 2's acceptance verdict is recorded in the Release Notes; queue time is measured apart from agent time. No calendar date is projected from an estimate. |
 | Riskpolicy exclusions | Availability, configuration and ownership of Keycloak and Active Directory; delay of their human validation. | Not registered as risks: those systems are operated by Infrastructure, and the remedy if validation delays a milestone is another iteration. |
 
-## Release Path and the Two Acceptance Gates
-
-```plantuml
-@startuml
-title Release path - from the release baseline to the install site, two acceptance gates
-
-start
-:Configuration Manager cuts the release
-on the release baseline tag;
-:Integrator's CI builds and tests that baseline
-(.github/workflows/ci.yml, build job and test job);
-if (Gate 1 - development-site gate:\nCI build and every test project green?) then (no)
-  :the release is not cut; the defect goes back
-  as a Change Request or a finding;
-  stop
-else (yes)
-  :package the Release build of the application
-  and the portal schema;
-endif
-:Infrastructure installs PostgreSQL 18 on the estate (NFR-004)
-and creates the portal database;
-:Infrastructure installs the application build on the
-application host and supplies its configuration;
-if (Gate 2 - install-site gate:\nthe install checks of this document pass?) then (no)
-  :remedy inside the same environment, then the check is re-run;
-  stop
-else (yes)
-  :Release Notes record the acceptance verdict;
-  :pilot cohort, then rollout to the user community (R002, BG-001);
-endif
-stop
-@enduml
-```
-
-| Gate | Where | Checks | Failure handling |
-|---|---|---|---|
-| **Gate 1 — development site** | The development-site instance on the estate | The release baseline builds and every test project is green in `.github/workflows/ci.yml`; the application starts against PostgreSQL 18 with the supplied configuration; sign-in through the existing Keycloak returns an AD-authenticated session with its AD group level (CON-003, CON-011); the directory search returns entries over LDAP (R001); a clocking press records once and its replay records no second row (R003); the monthly CSV export of a calendar month carries FR-005's columns in order; an HR correction leaves its audit row (NFR-001); page load under 3 s and clocking under 1 s as measured end-to-end on the corporate network (NFR-002). | The defect goes back as a Change Request or a finding against the artifact that owns it; the release is not cut while a Gate 1 check fails. |
-| **Gate 2 — install site** | The install-site instance on the estate | The same install checks re-run on the instance employees will use, as formalities: start-up, sign-in, directory read, one clocking recorded and its export row, the three views rendered in Chrome and Edge, availability inside the 07:00–19:00 window. | Remedy inside the same environment and re-run; the Release Notes carry the verdict. |
-
-The two gates are distinct: Gate 1 proves the install and the behaviour on a site where a failure costs nothing; Gate 2 is the formal confirmation on the live site. The install on the estate is Infrastructure's operation (CON-005); the Deployment Manager supplies the checklist of the table above and records the verdict in the Release Notes.
-
 ## Beta Test Programme and Rollout
 
 No feedback screen exists in the declared scope and none is invented: the beta programme uses the channels the organisation already has.
@@ -206,8 +331,8 @@ No feedback screen exists in the declared scope and none is invented: the beta p
 
 | Phase | Deployment Manager at work | What happens |
 |---|---|---|
-| Inception | Yes | This document: mode, environments, initial topology, constraints, risks, gates. |
-| Elaboration | Yes | The topology is refined against the SAD Deployment View; the two gate checklists are updated with the contract the Design Model fixes (FR-005 columns, R003 press key). No deployment is executed. |
+| Inception | Yes | Mode, environments, topology sketch, constraints, risks, gates. |
+| Elaboration | Yes | The topology is refined against the Software Architecture Document's Deployment View; the deployment unit and both gate checklists carry the contract the Design Model fixes (the four tables, the press key of R003, the FR-005 columns). No deployment is executed. |
 | Construction | No — not at work this phase per the Iteration Plan | No deployment activity; the release baseline is built and tested by the Integrator's CI. |
 | Transition | Yes | Packaging, the two gates, the beta programme, the Release Notes and their acceptance verdict. |
 

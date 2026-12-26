@@ -1697,62 +1697,17 @@ end note
 
 The technical lens and the management lens both reach the same conclusion from different directions: the architecture baseline is complete and consistent on the documents — nine components behind ten interfaces, six ADRs, nineteen analysis classes and thirty-nine design classes, ten interface contracts, four stored records, every declared alternative and exception flow carried — and it is **not proven**. No architecture measure has a recorded result; `PR #9` (`iteration/E2` → `main`) is open and CHANGES_REQUESTED by the Architecture Baseline Gate; no baseline is tagged.
 
-The five open Major findings name the work: the iteration-close PR integrates no productive code (Implementation Model#F1), `NewsStore`, `CategoryLinkRepository` and the Razor Pages layer are untested (Implementation Model#F2), R003's press key is not on the product path (Implementation Model#F8), two Realizes edges into the Use-Case Model stand `SUSPECT` (Use-Case Model#F2), and the ledger every role reads omits `Issue #13` (Change Request#F1).
+The six open Major findings name the work: the iteration-close PR integrates no productive code (Implementation Model#F1), `NewsStore`, `CategoryLinkRepository` and the Razor Pages layer are untested (Implementation Model#F2), R003's press key is not on the product path (Implementation Model#F8), two Realizes edges into the Use-Case Model stand `SUSPECT` (Use-Case Model#F2), the ledger every role reads omits `Issue #13` (Change Request#F1), and the Iteration Assessment's row 6 states a closure the ledger contradicts (Iteration Assessment#F3).
 
 #### What this round leaves
 
-The Reviewer lens is called to answer concerns 1, 2 and 3 and the Management Reviewer lens concern 4 — each upheld, with the finding it records for it, or dismissed, with its reason. Until they answer, the round stays open; a concern still without an answer after the second call leaves the review unsatisfactory, and the phase iterates without asking the stakeholder.
+Nothing awaits an answer: the four concerns of round 1 were all upheld, each point re-recorded Fail naming the finding its lens recorded, and moderation round 2 raised none.
 
-No question is put to the stakeholder by this lens: no Critical finding is open. The sanction question is the Management Reviewer's and it is not put while a Major finding stands.
-
-**Nothing in this record marks the milestone, the iteration or the phase as achieved.**
+No question is put to the stakeholder by this lens: no Critical finding is open. The sanction question is the Management Reviewer's, and no Major finding standing permits it.
 
 #### Disposition — moderation, Elaboration iteration 2
 
 **Moderation round 2 of at most 3: CLOSED — the review is satisfactory. Milestone: NOT ACHIEVED.**
-
-| Question the moderation answers | Verdict |
-|---|---|
-| Did each executed lens conduct its inspection to the standard the process sets? | Yes — Reviewer 11 of 11 assigned artifacts, Management Reviewer 3 of 3, every point of every list answered with a verdict and its evidence; Business Modeling INACTIVE, nothing to inspect |
-| Does every Pass verdict hold against the artifact's own text? | Yes — four Pass verdicts were defeated in round 1 and each lens re-recorded the point Fail naming the finding it recorded; no verdict is defeated in round 2 |
-| Does every open finding hold against the artifact it was recorded on? | Yes — 21 open records (0 Critical, 6 Major, 14 Minor, 1 Info); the two checked against their sources in this round hold |
-| Is the review satisfactory? | Yes — four concerns raised, four answered and upheld, none without an answer |
-| Is the LCA milestone achieved? | No — six open Major findings stand, 0 of the 5 architecture measures were taken, and the iteration-close PR integrates no productive code |
-| Is anything escalated to the stakeholder? | No — no Critical finding is open |
-
-```plantuml
-@startuml
-title Moderation round 2 of at most 3 - LCA milestone review, Elaboration iteration 2
-
-start
-
-partition "Read what round 1 left" {
-  :read_artifact_inspections - the four concerns of round 1, each with its lens's answer;
-  :read_artifact_findings - 21 records open: 0 Critical, 6 Major, 14 Minor, 1 Info on 10 artifacts;
-}
-
-partition "Verify the re-inspections against the artifacts" {
-  :read the Test Evaluation Summary, the Iteration Assessment, the Change Request status and the trace chain;
-  if (does the artifact's own text defeat a verdict the lens gave?) then (yes)
-    :raise_inspection_concern on that lens;
-  else (no)
-    :no concern raised this round;
-  endif
-  :each of the four upheld concerns carries the finding recorded for it;
-}
-
-partition "Close the round" {
-  :the review is satisfactory - 4 of 4 concerns answered and upheld, none without an answer;
-  :no Critical finding open - nothing escalates to the stakeholder, no question is put by this lens;
-  :six Major findings hold the LCA milestone - not achieved;
-  :record_milestone_auto_iterate, requiresIteration false;
-}
-
-stop
-@enduml
-```
-
-**Nothing in this record marks the milestone, the iteration or the phase as achieved.**
 
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->

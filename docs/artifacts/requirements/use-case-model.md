@@ -66,14 +66,14 @@ legend bottom right
   Volatility High - the areas of change the
   architecture is decomposed on:
   UC-001 -> COMP-002 Clocking Record
-  UC003 -> COMP-003 Clocking Report
+  UC-003 -> COMP-003 Clocking Report
   UC-010 -> COMP-005 Directory and Person Identity
   Every other use case: Volatility Low.
 end legend
 @enduml
 ```
 
-The system boundary is the rectangle. Inside it: eleven use cases in the three declared areas — clocking (UC01), news (UC02), directory (UC03). Outside it: four actors on the boundary line. `Active Directory` is read over LDAP and never written. `Keycloak` authenticates every session; it is not a use case (a cross-cutting mechanism), and its constraint lives in the Supplementary Specification. Volatility is carried per use case in the Use-Case Survey — the three High use cases are the ones the candidate architecture is decomposed on, and every use case is identified by its `UC-NNN` label.
+The system boundary is the rectangle. Inside it: eleven use cases in the three declared areas — clocking (UC01), news (UC02), directory (UC03). Outside it: four actors on the boundary line. `Active Directory` is read over LDAP and never written. `Keycloak` authenticates every session; it is not a use case (a cross-cutting mechanism), and its constraint lives in the Supplementary Specification. Volatility is carried per use case in the Use-Case Survey — the three High use cases are the ones the candidate architecture is decomposed on.
 ## Actors
 | Actor | Type | Who / what | How it uses the portal | Declared in |
 |---|---|---|---|---|

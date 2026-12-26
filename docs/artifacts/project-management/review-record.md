@@ -2425,31 +2425,78 @@ No question is put to the stakeholder by this lens. The sanction question is the
 **Nothing in this record marks the milestone, the iteration or the phase as achieved.**
 
 ### Code Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
-
-**CHANGES REQUESTED — PR #1.** One ready-for-review branch, one pull request opened and disposed; 4 Major and 3 Minor findings recorded against the Implementation Model.
+**CHANGES REQUESTED — PR #1; APPROVED — PR #3.** Two open pull requests disposed; 2 Major, 1 Minor and 1 Info finding stand on the Implementation Model.
 
 | Question the code review asks | Verdict |
 |---|---|
-| Does the PR trace to a declared use case? | Yes — `Implements: UC-001` in the PR body; every element traces to FR-001, FR-003, FR-004, FR-005, FR-006, FR-009, FR-010 or FR-011 |
-| Is the CI build green? | Yes — run 51932306918, commit `bed695cc7f76c34df8d816396883e11e322b97ad` |
-| Do the changed files land inside the build tree? | Yes — 71 files, all under `src/` and `tests/` |
-| Does the code follow `docs/CONTRIBUTING.md` §4? | No on the project layout (F1); yes on the version stack, the closed category list, UTC storage with Europe/Madrid display, the read-only AD fields and the sAMAccountName identifier |
-| Is the delivery covered black-box and white-box? | No — the service layer is covered on both; the store, the surface and one clock method are not (F2) |
-| Does the code match the SAD and the Design Model? | No — the compile-time boundary (F1), the web surface (F3) and the OIDC handler (F4) diverge, with no Design Model update and no `[DEFERRED]` marker in the PR chain |
-| Are the declared invariants held by the store, not by a caller? | Yes — `ux_clocking_press`, the two day-pair partial indexes and `ux_news_featured` in `V001__baseline.sql`; no update or delete on a clocking row, no delete path on a news item |
-| Is every audited write co-written in the caller's transaction? | Yes in the code — `IAuditedWrite.append` inside an open `IPortalStore` transaction on every audited path; not yet proven by a test (F2) |
-| Is the PR approved? | No — four Major findings stand, so the verdict is `request_changes` |
+| Does the PR trace to a declared use case? | Yes — `Implements: UC-001` in the PR body |
+| Is the CI build green? | Yes — run 51958848751, commit `25c7307ce4964247f50f08c0d703f85278ddf137` |
+| Do the changed files land inside the build tree? | Yes — 105 files, all under `src/` and `tests/` |
+| Does the code follow `docs/CONTRIBUTING.md` §4? | Yes on the version stack, the closed category list, UTC storage with Europe/Madrid display, the read-only AD fields, the sAMAccountName identifier, the mechanism entry points; the project layout is Deferred under Issue #2 (`#F1` closed) |
+| Is the delivery covered black-box and white-box? | No — `NewsStore`, `CategoryLinkRepository` and the whole Razor Pages layer are untested (`#F2`) |
+| Does the code match the SAD and the Design Model? | Yes on the OIDC handler, the entry points and the controller/boundary surface; the SCR-06 correction panel departs from the Design Model and the mandatory design input (`#F9`) |
+| Is the R003 mechanism on the product's clocking path? | No — `OnPostPressAsync` mints `Guid.NewGuid()` per press; no screen carries a `pressId` (`#F8`) |
+| Are the declared invariants held by the store, not by a caller? | Yes — `ux_clocking_press`, the two day-pair partial indexes and `ux_news_featured`; no update or delete on a clocking row, no delete path on a news item |
+| Is every audited write co-written in the caller's transaction? | Yes in the code; the rollback is asserted against PostgreSQL |
+| Is the PR approved? | No on PR #1 — two Major findings stand; yes on PR #3 |
 
 | Disposition this turn | Count |
 |---|---|
-| PRs created by this lens | 1 — PR #1, base `iteration/E1` |
-| PRs approved | 0 |
-| PRs with changes requested | 1 |
+| PRs in the queue | 2 — PR #1 (reworked mechanism), PR #3 (repository maintenance) |
+| PRs approved | 1 — PR #3 |
+| PRs with changes requested | 1 — PR #1 |
 | PRs left without a terminal decision | 0 |
-| Findings recorded on `Implementation Model` | 7 — 0 Critical, 4 Major, 3 Minor |
-| Prior findings of this lens closed | 0 |
+| Findings recorded on `Implementation Model` this iteration | 4 — 0 Critical, 2 Major, 1 Minor, 1 Info |
+| Prior findings of this lens closed | 6 — Resolved |
 
-PR #1 is terminal and the Integrator may not merge it: `scm_get_pull_request_review_state(1)` reads NONE before this verdict and CHANGES_REQUESTED after it. **Nothing in this block marks the iteration, the milestone or the phase as achieved.**
+```plantuml
+@startuml
+title Code review disposition - Elaboration iteration 2, two PRs, both terminal
+
+hide empty members
+
+package "PR #1 feature/E1-R003-clocking-press -> iteration/E1" {
+  class "CHANGES REQUESTED" as P1 <<verdict>> {
+    review = 6514958609
+    ci = green, run 51958848751, 25c7307c
+    modules = 9 of 9 inspected
+    major = F8 design-divergence, F2 untested-delivery
+    minor = F9 contained-defect
+    info = F10 observation
+    resolved = F1, F3, F4, F5, F6, F7
+  }
+}
+
+package "PR #3 chore/remove-stray-paths -> main" {
+  class "APPROVED" as P3 <<verdict>> {
+    review = 6514958701
+    diff = 2 stray paths removed, Issue #4
+    productCode = none
+    findings = none
+  }
+}
+
+P1 --> P3 : both terminal, none left open
+P1 --> "Integrator" as I : may not merge PR #1 while CHANGES_REQUESTED
+P3 --> I : may merge PR #3 in its scheduled stage
+
+note bottom of P1
+  PR #1 is terminal and the Integrator may not merge it:
+  scm_get_pull_request_review_state(1) reads CHANGES_REQUESTED.
+  Implementation Model#F8 is the R003 mechanism absent from the
+  product path; #F2 is the same untested-delivery defect recorded
+  at the previous hand-off, re-recorded under its findingKey.
+end note
+
+note bottom
+  Nothing in this block marks the iteration, the milestone or the
+  phase as achieved.
+end note
+@enduml
+```
+
+**What re-opens the gate on PR #1.** Implementation Model#F8: the clocking card generates and posts the `pressId` once per press, carried unchanged across a retry until confirmed or five minutes elapse, and `IndexModel.OnPostPressAsync` passes that pressId to `IClockDay.PressAsync` rather than minting one — or a `[DEFERRED — …]` marker in the Design Model naming the branch that carries the client-held retry. Implementation Model#F2: integration tests for `NewsStore` and `CategoryLinkRepository`, the Pages sources compiled into the test project with page-handler tests for the HR guard, and the FR-005 export contract asserted against PostgreSQL.
+
+**The one thing that decides the next hand-off.** The evolutionary prototype now serves requests: the OIDC client is wired, the entry points of the Design Model exist, the audited write commits or rolls back in one transaction, and the baseline schema holds every declared invariant. What is not yet true is that R003's press key reaches the product's clocking path rather than an unattached JSON route — `Implementation Model#F8` is the defect that records it. The measures the Risk List needs for R003, R005 and R004 must also run in CI rather than skip (`#F10`).

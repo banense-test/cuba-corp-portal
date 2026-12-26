@@ -357,6 +357,7 @@ Deltas over the baseline's artifact set:
 | Version policy | Enterprise version policy recorded for this project, two framework pins: `.NET` pinned `net10.0` and governing the `nuget` registry (declared in the mandatory design input and constrained by CON-005); `PostgreSQL` pinned `18`, major pinned and patch floating (NFR-004), a platform pin governing no registry. The Software Architect anchors both in the SAD; the pins govern over the registry "latest". |
 
 ## Optional Artifact Triggers
+
 Verdicts for the six OPTIONAL artifacts, DC §5.2, re-evaluated at the open of every iteration. **None fires** in any phase. The verdicts recorded here are the ones in force for this iteration: a trigger whose condition does not hold is not fired, and no optional artifact is produced and none is expected by a plan, an exit criterion or a finding.
 
 ```plantuml
@@ -450,6 +451,7 @@ end note
 | Deployment Model | NOT TRIGGERED | Elaboration phase condition MET; one application node and one PostgreSQL 18 node inside the corporate network (CON-005, NFR-004, CON-007) | Software Architecture Document §Deployment View |
 | User-Interface Prototype | NOT TRIGGERED | The visual layer is fixed by the mandatory stakeholder input `docs/inputs/employee-portal-design.html` | Design Model §Boundary Classes and Navigation Map, following that input |
 | Test Plan | NOT TRIGGERED | No formal delivery, no regulatory audit, no contractual test reporting (NFR-001) | Iteration Plan — per-iteration test scope; Test Evaluation Summary — Evaluation Mission |
+
 ## Roles and Ownership
 No artifact primary ownership is reassigned, no role is merged, and no role is added.
 

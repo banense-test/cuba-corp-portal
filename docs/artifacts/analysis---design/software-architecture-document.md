@@ -379,6 +379,166 @@ end note
 
 No subsystem holds a reference to another's implementation: each dependency in the diagram runs to an interface. Clocking Record and Clocking Report are kept separate even though both read the same table, because they encapsulate different decisions — one writes the day under the immutability rule, the other reads a month under a column contract HR owns. Directory and Person Identity hold the live LDAP read and the category link in one subsystem because both answer the same question: what the portal knows about a person.
 
+### The decomposition and the use case each subsystem rests on
+
+The Use-Case Model assesses volatility per use case; three carry **Volatility: High** — UC-001, UC-003 and UC-010 — and the architecture is decomposed on exactly those three. Each subsystem below names the use case it rests on and that use case's volatility as the Use-Case Model records it. The subsystems that rest on no High use case rest instead on a declared constraint that fixes them, and the name of that constraint is given.
+
+| Subsystem | Use case it rests on | Volatility of that UC | The decision it encapsulates | Interface it offers |
+|---|---|---|---|---|
+| COMP-002 Clocking Record | UC-001 | **High** | The shape of a clocking day and the semantics of a retried press (R003, R002) | `IClockDay` — status, press, correction, own month |
+| COMP-003 Clocking Report | UC-003 | **High** | The eight-column export contract, the Europe/Madrid month boundary, empty-not-zero (R004) | `IMonthReport` — month view, CSV export |
+| COMP-005 Directory and Person Identity | UC-010 | **High** | The live read-only LDAP boundary and the AD user id → category link (R001, R006, CON-002, CON-016) | `IPersonLookup` (search, detail, resolve names), `ICategoryLink` (assign, clear, resolve) |
+| COMP-004 News Publishing | UC-005 – UC-009 | Low | The news lifecycle and the featured flag — fixed by CON-012 (no delete) and CON-013 (at most one featured) | `INewsFeed` (read), `INewsEditorial` (publish, edit, unpublish, feature) |
+| COMP-006 Audit Trail | — (NFR-001, CON-010) | — | How an audited write is made: one way in, co-written in the caller's transaction (R005) | `IAuditedWrite` |
+| COMP-007 Access Guard | — (CON-003, CON-011) | — | Who the caller is and which of the two authorization levels they hold | `ISessionIdentity` |
+| COMP-008 Portal Data Store | — (NFR-004) | — | The persistence mechanism and the invariants it holds | `IPortalStore` |
+| COMP-009 Corporate Clock | — (CON-004) | — | The timezone boundary between storage and display | `ICorporateClock` |
+| COMP-001 Portal Web Surface | — (NFR-002, NFR-003) | — | The rendering of the six screens and the HR actions — fixed by the mandatory design input, so a departure is a Change Request | consumer of the interfaces above |
+
+Three subsystems rest on a **Volatility: High** use case and carry the five technical risks: COMP-002 on UC-001 (R003, R002), COMP-003 on UC-003 (R004), COMP-005 on UC-010 (R001, R006). The remaining elements rest on a declared constraint rather than on a volatile use case; each names it in the table and in the diagram note.
+
+```plantuml
+@startuml
+skinparam componentStyle rectangle
+hide empty members
+
+title Cuba Corp Portal - Logical view, Elaboration baseline: nine elements, every boundary an interface, each subsystem named on the use case it rests on
+
+package "Web surface - the visual layer fixed by docs/inputs/employee-portal-design.html" {
+  component "Portal Web Surface\nRazor Pages, no SPA\nholds CLS-001 .. CLS-011" as COMP001 <<COMP-001>>
+  component "Retry Buffer\nbrowser-held, 5-minute window" as RETRY <<COMP-001>>
+}
+
+package "Subsystems - one per area of change" {
+  component "Clocking Record\nrests on UC-001 - Volatility High" as COMP002 <<COMP-002>>
+  component "Clocking Report\nrests on UC-003 - Volatility High" as COMP003 <<COMP-003>>
+  component "News Publishing\nrests on UC-005..UC-009 - Volatility Low" as COMP004 <<COMP-004>>
+  component "Directory and Person Identity\nrests on UC-010 - Volatility High" as COMP005 <<COMP-005>>
+  component "Audit Trail\nrests on NFR-001, CON-010" as COMP006 <<COMP-006>>
+  component "Access Guard\nrests on CON-003, CON-011" as COMP007 <<COMP-007>>
+}
+
+package "Platform mechanisms" {
+  component "Portal Data Store\nPostgreSQL 18, NFR-004" as COMP008 <<COMP-008>>
+  component "Corporate Clock\nUTC stored, Europe/Madrid shown, CON-004" as COMP009 <<COMP-009>>
+}
+
+package "External - operated by Infrastructure, never deployed by this project" {
+  component "Active Directory\nLDAP, read-only" as AD <<external>>
+  component "Keycloak\nOIDC provider" as KC <<external>>
+}
+
+() "IClockDay\nstatus, press, correction, own month" as I1
+() "IMonthReport\nmonth view, CSV export" as I2
+() "INewsFeed\nread, filter, featured" as I3
+() "INewsEditorial\npublish, edit, unpublish, feature" as I4
+() "IPersonLookup\nsearch, detail, resolve names" as I5
+() "ICategoryLink\nassign, clear, resolve" as I6
+() "IAuditedWrite\nappend in the caller's transaction" as I7
+() "ISessionIdentity\nuser, sAMAccountName, HR level" as I8
+() "IPortalStore\ntransactional persistence" as I9
+() "ICorporateClock\nUTC now, month boundary" as I10
+
+COMP001 ..> I1
+COMP001 ..> I2
+COMP001 ..> I3
+COMP001 ..> I4
+COMP001 ..> I5
+COMP001 ..> I6
+COMP001 ..> I8
+RETRY ..> I1 : replays the same pressId
+
+COMP002 -up- I1
+COMP003 -up- I2
+COMP004 -up- I3
+COMP004 -up- I4
+COMP005 -up- I5
+COMP005 -up- I6
+COMP006 -up- I7
+COMP007 -up- I8
+COMP008 -up- I9
+COMP009 -up- I10
+
+COMP002 ..> I9
+COMP002 ..> I10
+COMP002 ..> I5
+COMP003 ..> I9
+COMP003 ..> I10
+COMP003 ..> I5
+COMP004 ..> I9
+COMP004 ..> I7
+COMP004 ..> I10
+COMP005 ..> I9
+COMP005 ..> I7
+COMP006 ..> I9
+COMP007 ..> I5
+COMP007 ..> KC : OIDC sign-in
+COMP005 ..> AD : LDAP read-only
+
+note right of COMP002
+  VOLATILITY HIGH - UC-001.
+  The retry semantics of the press and the shape of a
+  clocking day are the decision this subsystem encapsulates
+  (R003, R002). CON-006 one pair per calendar date;
+  CON-010 the row is never rewritten, never deleted.
+end note
+
+note right of COMP003
+  VOLATILITY HIGH - UC-003.
+  The eight-column FR-005 contract, the Europe/Madrid month
+  boundary and empty-not-zero are the decision this subsystem
+  encapsulates (R004). It serves the HR month view and the
+  CSV export from the same read.
+end note
+
+note right of COMP005
+  VOLATILITY HIGH - UC-010.
+  The live read-only LDAP boundary and the AD user id to
+  category link are the decision this subsystem encapsulates
+  (R001, R006). CON-002 no local copy, no cache.
+  CON-016 two columns and nothing else.
+end note
+
+note right of COMP004
+  VOLATILITY LOW - UC-005..UC-009.
+  The boundary rests on two declared constraints, not on a
+  volatile use case: CON-012 no delete, CON-013 at most one
+  featured item. One owner for the news lifecycle, so no
+  clocking or directory change can reach it.
+end note
+
+note bottom of COMP008
+  Holds the invariants that survive a race: the unique key on
+  (adUserId, workDate, pressId), the unique key for the day's
+  pair, and the partial unique index allowing at most one
+  featured news row.
+end note
+@enduml
+```
+
+### Subsystem contracts
+
+The interfaces are the compile-time seams the projects of the Implementation View are built on.
+
+| Interface | Offered by | Operations the architecture fixes | Depends on |
+|---|---|---|---|
+| `IClockDay` | COMP-002 | `status(employee, date)`; `press(employee, pressId)` — idempotent by pressId; `correct(day, times, reason)` — appends, never updates; `ownMonth(employee, month)` — the employee's own month, keyed by the session identity | `IPersonLookup` (names), `IPortalStore`, `ICorporateClock` |
+| `IMonthReport` | COMP-003 | `month(month)` — one line per employee per day that has a clocking; `exportCsv(month)` — the eight columns in the FR-005 order | `IPersonLookup` (FullName), `IPortalStore`, `ICorporateClock` |
+| `INewsFeed` | COMP-004 | `list(category)` — published only, newest first; `featured()` — zero or one item; `read(id)` | `IPortalStore`, `ICorporateClock` |
+| `INewsEditorial` | COMP-004 | `publish(item, featured)`; `edit(id, item, featured)`; `unpublish(id)`; `setFeatured(id, flag)` — each in one transaction with its audit row | `IAuditedWrite`, `IPortalStore`, `ICorporateClock` |
+| `IPersonLookup` | COMP-005 | `search(term, department, office, category)` — one live LDAP query, projected, paged; `detail(adUserId)`; `resolveNames(adUserIds)` — for the export, one query | Active Directory over LDAP |
+| `ICategoryLink` | COMP-005 | `forUserIds(adUserIds)` — the category per id, blank when absent; `assign(adUserId, category)`; `clear(adUserId)` — each in one transaction with its audit row | `IPortalStore`, `IAuditedWrite` |
+| `IAuditedWrite` | COMP-006 | `append(entry)` — the only way an audit row is written; it runs in the caller's open transaction so both rows commit or neither does | `IPortalStore` |
+| `ISessionIdentity` | COMP-007 | `current()` — the authenticated user, the `sAMAccountName` and the HR-group membership; never read from a request parameter | `IPersonLookup`, Keycloak OIDC |
+| `IPortalStore` | COMP-008 | one transactional handle over the four stored records; holds the unique keys and the partial unique index | — (Npgsql, PostgreSQL 18) |
+| `ICorporateClock` | COMP-009 | `utcNow()`; `monthBoundary(month)` — 00:00 first day to 23:59:59 last day, Europe/Madrid | — |
+
+Two interfaces belong to one subsystem rather than straddling a boundary — `IPersonLookup` and `ICategoryLink` are both offered by COMP-005 — because both answer one question: what the portal knows about a person. Splitting the live LDAP read from the category link would put the CON-016 link on the other side of a boundary from the AD user id it is keyed on.
+
+Clocking Record and Clocking Report are kept apart even though both read the clocking table, because they encapsulate different decisions: one writes the day under the immutability rule of CON-010, the other reads a month under the column contract HR owns (FR-005). No subsystem holds a reference to another's implementation: every dependency in the diagram runs to an interface.
+
+The boundary classes `CLS-001`–`CLS-011` and the controllers `CLS-012`–`CLS-018` that the Design Model declares live in COMP-001; each controller resolves state and delegates every rule to the subsystem named above. No rule is re-implemented in the web surface.
+
 ## Process View
 
 No background task, no timer, no queue, no message broker exists in this architecture. The only deferred behaviour is the browser-held clocking retry of up to 5 minutes (UC-001 A1); nothing runs after a response. What the Process view therefore fixes is the transaction boundaries under concurrency.

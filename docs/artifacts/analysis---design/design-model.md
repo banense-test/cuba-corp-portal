@@ -140,7 +140,6 @@ Where a test reaches each class without going through a screen, and what state i
 | CLS-039 PortalDataStore | the connection | That a duplicate press key is refused, that a second featured row is refused, and that a failed audit row rolls a write back |
 
 ## Domain Model
-
 ### Analysis classes
 
 One analysis class per responsibility the architecturally significant use cases force — UC-001, UC-003 and UC-010, the three the Use-Case Survey marks **Volatility: High** — plus the five shared classes (session, the external directory source, the corporate clock, the actor, the audit entry). `ACL-001`–`ACL-019`. The boundary and controller classes `CLS-001`–`CLS-018` are the User Interface Designer's and are referenced here, not restated; the design classes these analysis classes become continue at `CLS-019`.
@@ -400,7 +399,7 @@ Each capability an analysis class needs, carried through the three-level chain: 
 | ACL-019 | Audited write | Single append path — a gateway, not a decorator; the audit row is inserted in the caller's open unit of work so a failure rolls both back; no interceptor, no asynchronous path | the PostgreSQL transaction of the audited write | NFR-001, CON-010 |
 | ACL-015, ACL-018 | Identity and session | Claims-carrying session established by an OIDC authorization-code sign-in; the HR level is one claim resolved at sign-in; no identity accepted from a request parameter | Keycloak as the existing provider (CON-003); `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.16 | CON-003, CON-011 |
 | ACL-016 | Live read of a read-only external directory | Port and adapter: the port projects exactly the attributes the screens show, filters server-side and pages; the adapter is stateless and offers no write; no cache sits in front of it | `System.DirectoryServices.Protocols` 11.0.1 over LDAPS against Active Directory | CON-002, CON-016, NFR-002 |
-| ACL-013 | The one local link about a person | Two-column repository keyed by the AD user id; absent is a valid state; the write path co-writes its audit row through ACL-019 | one table in PostgreSQL 18 | CON-016, CON-016, CON-001 |
+| ACL-013 | The one local link about a person | Two-column repository keyed by the AD user id; absent is a valid state; the write path co-writes its audit row through ACL-019 | one table in PostgreSQL 18 | CON-016, CON-009, CON-001 |
 | ACL-014 | A closed value set | Enumeration type mirrored by a store-level constraint — not a lookup table, not configuration | the `net10.0` type and the store constraint | CON-001 |
 | ACL-017 | Corporate time | Clock abstraction: one owner of UTC-now and of the Madrid month boundary, injected into every class that needs a date | `net10.0` time-zone data for Europe/Madrid; no library added | CON-004 |
 | ACL-007 | The export contract | Assembler that builds each row from the recorded times and formats the eight columns; the formatting lives in the row type, so the contract changes in one class | `net10.0` culture-invariant formatting | FR-005, R004 |

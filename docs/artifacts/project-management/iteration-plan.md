@@ -59,8 +59,9 @@ Each marker is one ordinal tick of the iteration sequence - no
 duration in days, weeks or person-anything is claimed, because an
 iteration ends when its exit criteria pass.
 Seven iterations: Inception 1, Elaboration 1 - 3, Construction 1 - 2,
-Transition 1. Elaboration 3 is the iteration R008 (P4 x I4 = 16, High)
-adds to the phase.
+Transition 1. Elaboration 3 is the iteration R008 adds to the phase,
+at the High magnitude the Risk List scores it - the Risk List owns
+the exposure and is cited here, not restated.
 Measured actual of the one closed phase - Inception: 1.1 h agent time,
 10.0 h stakeholder queue time, 23546362 tokens, 18 agent runs,
 10 artifacts. No per-iteration velocity is derived from it.
@@ -71,7 +72,7 @@ end note
 @endgantt
 ```
 
-**Why the iteration count is distributed this way.** Elaboration carries three iterations because every risk the team can retire by a design decision is retired there and nowhere else, and because the measure that confirms each decision needs a running product to run against. R003 (idempotent retry, the one High risk of the mechanism series), R005 (audited-write mechanism), R004 (export contract) and R006 (LDAP read against NFR-002) are avoided at an Elaboration stage, and R001 (attribute completeness) is confronted by a measure there. Elaboration 1 fixed the decisions and measured nothing: no request is served and no entry point exposed, so the rework R008's avoidance names owns Elaboration 2's Implementation stretch and the five measures follow it in the same iteration; Elaboration 3 is the iteration the phase holds for the measure that does not land. Construction takes two iterations and not three: the declared scope is 11 use cases on one .NET application with the visual layer already fixed by the mandatory design input, so its artifact surface stays bounded. Transition takes one iteration: an internal deployment to an estate Infrastructure already operates, no user training deliverable, no migration. Total 7 iterations sits inside the 6 ± 3 rule; fewer than three would leave the architectural risks unexposed, more than nine would be process overhead.
+**Why the iteration count is distributed this way.** Elaboration carries three iterations because every risk the team can retire by a design decision is retired there and nowhere else, and because the measure that confirms each decision needs a running product to run against. R003 (idempotent retry, the one High risk of the mechanism series), R005 (audited-write mechanism), R004 (export contract) and R006 (LDAP read against NFR-002) are avoided at an Elaboration stage, and R001 (attribute completeness) is confronted by a measure there. Elaboration 1 fixed the decisions and measured nothing: no request is served and no entry point exposed, so the rework R008's avoidance names owns Elaboration 2's Implementation stretch and the five measures follow it in the same iteration; Elaboration 2's rework did not merge either, so Elaboration 3 carries the residual rework and the measures. Construction takes two iterations and not three: the declared scope is 11 use cases on one .NET application with the visual layer already fixed by the mandatory design input, so its artifact surface stays bounded. Transition takes one iteration: an internal deployment to an estate Infrastructure already operates, no user training deliverable, no migration. Total 7 iterations sits inside the 6 ± 3 rule; fewer than three would leave the architectural risks unexposed, more than nine would be process overhead.
 
 **Agent role profile per phase** — the roles the IARI process runs in each phase, per the Development Case's tailoring:
 
@@ -99,11 +100,11 @@ end note
 | CapsuleDesigner | takes no stage — real-time-system = false | | | |
 | BusinessProcessAnalyst | takes no stage — business-process-led = false | | | |
 | SoftwareArchaeologist | takes no stage — Discovery inactive | | | |
-| Reviewer, BusinessReviewer, ManagementReviewer, ReviewCoordinator | LCO lenses | LCA lenses | IOC lenses | PR lenses |
+| Reviewer, BusinessReviewer, ManagementReviewer, ReviewCoordinator | LCO lenses | LCA lenses | IOC lenses | PL lenses |
 
 Working roles per phase: Inception 9, Elaboration 18, Construction 17, Transition 16. The role count is a measure of coordination surface, not of speed — adding a role that the process does not run in a phase buys nothing and costs tokens.
 
-**Boundaries that constrain the sequence.** A subsystem cannot be planned before its architectural dependency is resolved. The Design Model places each cause inside a named element and fixes the decision the architecture left to design level — the appended clocking record (CON-010), the press key that makes a replay record one row (R003), the single audited-write mechanism (NFR-001, R005), the eight-column export contract (FR-005, R004), the live read-only directory read (CON-002, R001, R006), the two-column link (CON-016), the two authorization levels (CON-011), and the invariants the store holds (CON-006, CON-013). Two boundaries hold before any measure: the solution the CI generates must accept the six-project layout the Software Architecture Document's Implementation View fixes (Issue #2), and the product must serve a request through the OIDC client CON-003 already provides (Issue #6). No Construction iteration implements a clocking write, the directory read, the export or any audited write ahead of the measure that confirms its decision. Implementation order in Construction therefore follows: clocking core (UC-001, UC-002) → news (UC-005 – UC-009) → directory and category (UC-010, UC-011) → HR correction and export (UC-003, UC-004).
+**Boundaries that constrain the sequence.** A subsystem cannot be planned before its architectural dependency is resolved. The Design Model places each cause inside a named element and fixes the decision the architecture left to design level — the appended clocking record (CON-010), the press key that makes a replay record one row (R003), the single audited-write mechanism (NFR-001, R005), the eight-column export contract (FR-005, R004), the live read-only directory read (CON-002, R001, R006), the two-column link (CON-016), the two authorization levels (CON-011), and the invariants the store holds (CON-006, CON-013). Two boundaries hold before any measure: the productive branch must sit on the iteration's integration line (Issue #13), and the product must serve a request through the OIDC client CON-003 already provides (Issue #6) with the store tests executing in the pipeline (Issue #10). No Construction iteration implements a clocking write, the directory read, the export or any audited write ahead of the measure that confirms its decision. Implementation order in Construction therefore follows: clocking core (UC-001, UC-002) → news (UC-005 – UC-009) → directory and category (UC-010, UC-011) → HR correction and export (UC-003, UC-004).
 
 The mandatory design input `docs/inputs/employee-portal-design.html` is authoritative for the UI visual layer and the target stack: the storyboards and the boundary classes follow it, and a departure from it is a Change Request with `impact:architectural`.
 
@@ -122,23 +123,23 @@ The mandatory design input `docs/inputs/employee-portal-design.html` is authorit
 
 ### Current iteration plan
 
-Elaboration 2. Its critical chain is the sequential agent stretches from the iteration start to the LCA gate, as the discipline order of the phase runs them. The Implementation stretch carries the work R008's avoidance names; the Test stretch carries the five measures.
+Elaboration 3. Its critical chain is the sequential agent stretches from the iteration start to the LCA gate, as the discipline order of the phase runs them. The Implementation stretch carries the residual rework R008's avoidance names and the CI PostgreSQL service R009's avoidance names; the Test stretch carries the five measures.
 
 ```plantuml
 @startuml
-title Iteration Plan - Elaboration iteration 2 critical chain: R008 first, then the five measures, then the LCA gate
+title Iteration Plan - Elaboration iteration 3 critical chain: the residual rework, then the five measures, then the LCA gate
 
 start
 partition "Stretch 1 - Requirements (High)" {
   :System Analyst - Use-Case Specification
   Use-Case Model, Supplementary Specification, Vision;
-  :Requirements Specifier - Use-Case Detail and NFR Thresholds
-  Supplementary Specification, Use-Case Model;
-  :User Interface Designer - Use-Case Storyboard
-  Supplementary Specification, Use-Case Model;
+  :Requirements Specifier - Use-Case Detail and NFR Thresholds;
+  :User Interface Designer - Use-Case Storyboard;
   note right
-    The SCR-02 row names UC-003 as the second use case rendering
-    there. Glossary and User-Interface Prototype: trigger NOT FIRED.
+    The eleven use-case specifications hold. The System Analyst
+    reviews SEQ-002 against UC-003 and SEQ-008 against UC-002 and
+    clears the two SUSPECT trace links (Use-Case Model#F2).
+    Glossary and User-Interface Prototype: trigger NOT FIRED.
     Business Process Analyst takes no stage
     (business-process-led = false).
   end note
@@ -147,15 +148,13 @@ partition "Stretch 2 - Environment (Medium)" {
   :Process Engineer - Development Case
   Development Case, docs/CONTRIBUTING.md;
   note right
-    The six OPTIONAL triggers are re-evaluated at this iteration open
-    and the Risk profile row cites the Risk List for its scores.
+    The six OPTIONAL triggers are re-evaluated at this iteration open.
   end note
 }
 partition "Stretch 3 - Analysis & Design (Critical)" {
   :Software Architect - Architecture Baseline
   Software Architecture Document;
-  :Designer - Design Model
-  the Realizes edges of CLS-001 to CLS-017 registered;
+  :Designer - Design Model;
   :Database Designer - Design Model, Persistent Data Classes;
   :User Interface Designer - Design Model, Boundary Classes and Navigation Map;
   note right
@@ -164,19 +163,25 @@ partition "Stretch 3 - Analysis & Design (Critical)" {
     (real-time-system = false).
   end note
 }
-partition "Stretch 4 - Implementation (Medium): the work R008 avoidance names" {
-  :Integrator - Issue #2, the solution sync made idempotent;
-  :Implementer - Issue #6 rework
-  the OIDC client CON-003 already provides, Implementer#F4
-  the six-project layout, Implementer#F1
-  the entry points the Design Model names, Implementer#F3
-  the store and entry-point tests, Implementer#F2;
-  :Code Reviewer - Code Review of the reworked architectural mechanism;
-  :Software Architect - Architecture Baseline Gate;
+partition "Stretch 4 - Implementation (Medium): the residual rework R008 avoidance names" {
+  :Integrator - Issue #13: move the productive branch onto the
+  iteration's integration line;
+  :Implementer - Issue #6 residual rework
+  the client-held pressId on the clocking card, Implementation Model#F8
+  the NewsStore, CategoryLinkRepository and Pages-layer tests and the
+  FR-005 export contract asserted against PostgreSQL, Implementation Model#F2
+  the six-project layout restored now the idempotent sync admits it, Implementation Model#F1;
+  :Integrator - Issue #10: a PostgreSQL 18 service in the CI test job
+  and CUBA_PORTAL_TEST_POSTGRES exported;
+  :Code Reviewer - Code Review of PR #1, re-review;
+  :Integrator - merge PR #1 with an APPROVED review state recorded (Issue #11);
+  :Software Architect - Architecture Baseline Gate on the iteration-close PR;
   :Integrator - Architecture Build, the baseline tagged;
   note right
-    R008 (P4 x I4 = 16, High) is avoided here. No mechanism measure
-    has a subject until a request is served and an entry point exposed.
+    R008 is avoided here, at the exposure the Risk List scores it -
+    the Risk List owns the score. No mechanism measure has a subject
+    until the product path carries the mechanism and the store tests
+    execute in the pipeline.
   end note
 }
 partition "Stretch 5 - Project Management (Medium)" {
@@ -231,14 +236,13 @@ partition "LCA milestone review - human gate" {
 stop
 
 legend right
-Forecast spend of Elaboration 2 - ASSUMPTION, requires validation.
+Forecast spend of Elaboration 3 - ASSUMPTION, requires validation.
 No phase after Inception has closed, so the only closed-phase actual
 is Inception: 23546362 tokens, 1.1 h agent time, 18 agent runs,
-10 artifacts. The Iteration Assessment records 64100372 tokens and
-3:22:40.6582481 of agent time for Elaboration 1 - what that iteration
-cost, not a velocity, and no figure for Elaboration 2 is derived
-from it. No token budget is declared for this project - no box,
-no cut, no deferred scope.
+10 artifacts. Elaboration has not closed: no phase actual is quoted
+as a forecast, no per-iteration velocity is derived, and no figure
+for this iteration is invented. No token budget is declared for this
+project - no box, no cut, no deferred scope.
 endlegend
 @enduml
 ```
@@ -247,48 +251,50 @@ endlegend
 
 | # | Work item | Owner | Produces | Exit criterion |
 |---|---|---|---|---|
-| 1 | Use-case specification | System Analyst | Use-Case Model, Supplementary Specification, Vision | Every screen-owning use case names the screens that render it; UC-003 is named on SCR-02 alongside UC-002 |
+| 1 | Use-case specification | System Analyst | Use-Case Model, Supplementary Specification, Vision | The two «SUSPECT» links into UC-002 and UC-003 are reviewed against the flows the model declares and cleared |
 | 2 | Use-case detail and NFR thresholds | Requirements Specifier | Supplementary Specification, Use-Case Model | Every NFR threshold carries its unit of measure and the behaviour it rules out |
 | 3 | Use-case storyboard | User Interface Designer | Supplementary Specification, Use-Case Model | The interaction flow of each architecturally significant use case is stated against the mandatory design input |
-| 4 | Development Case re-confirmation | Process Engineer | Development Case; `docs/CONTRIBUTING.md` | The six OPTIONAL triggers are recorded against this iteration's facts; the Risk profile row cites the Risk List and restates none of its scores |
-| 5 | Architecture baseline | Software Architect | Software Architecture Document | The views, the architecture decisions and the nine components hold, restated where an Elaboration 1 finding named them |
-| 6 | Analysis classes and design model | Designer | Design Model | The declared `Realizes` rows of CLS-001 – CLS-017 are in the trace tree, and the state machine, the flow branches and the interface operations state one set |
+| 4 | Development Case re-confirmation | Process Engineer | Development Case; `docs/CONTRIBUTING.md` | The six OPTIONAL triggers are recorded against this iteration's facts; no line but Document Control dates the artifact to another iteration |
+| 5 | Architecture baseline | Software Architect | Software Architecture Document | The document states one exposure per risk as the Risk List scores it, and one confrontation order |
+| 6 | Analysis classes and design model | Designer | Design Model | The design classes, the interface contracts and the stored records state one set with the architecture |
 | 7 | Persistent data classes | Database Designer | Design Model — Persistent Data Classes | Four stored records with their constraints and indexes, and no table for an employee (CON-002, CON-016) |
 | 8 | Boundary classes and navigation map | User Interface Designer | Design Model — Boundary Classes and Navigation Map | The six screens, the navigation topology, the UI patterns, following `docs/inputs/employee-portal-design.html` |
-| 9 | Solution sync made idempotent — Issue #2 | Integrator | `.github/workflows/ci.yml` | A project already in the solution is skipped; a refusal is tolerated only when the project is present afterwards; the job fails when it is still absent |
-| 10 | Executable architecture rework — Issue #6 | Implementer | Implementation Model in the SCM | The six-project layout builds with `ProjectReference` between the projects; the OIDC client CON-003 provides is registered and a request is served; the entry points the Design Model names are exposed; the store and entry-point tests exist against PostgreSQL 18 |
-| 11 | Code review of the architectural mechanism | Code Reviewer | Review Record | The reworked PR carries no mechanism the architecture forbids and no path the architecture does not name |
-| 12 | Architecture baseline gate | Software Architect | a gate verdict on the iteration-close PR | The architecture baseline holds against the executable architecture |
-| 13 | Architecture build | Integrator | Implementation Model in the SCM | The build is green on the integration line and the baseline is tagged |
-| 14 | Elaboration planning | Project Manager | Iteration Plan, Risk List | Every risk scored with its magnitude, a strategy, a mitigation and a contingency; this iteration's plan and the next; the roadmap restated to the iteration count R008 adds |
-| 15 | Test cases | Test Designer | Test Case | A test case per measure the five risks need, and the cases the reworked entry points make runnable |
-| 16 | Architecture test execution | Tester | Test Case | Each of the five measures is executed against a product that serves its declared function and its result recorded |
-| 17 | Test ideas and coverage analysis | Test Analyst | Test Case | The coverage of the declared requirements by the tests is stated, with the risk each test leaves unaddressed |
-| 18 | Test evaluation summary | Test Manager | Test Evaluation Summary | The Evaluation Mission and a testability verdict per declared requirement, with the recorded result of each measure |
-| 19 | Deployment topology | Deployment Manager | Software Architecture Document — Deployment View | The topology places the application and the database inside the corporate network (CON-005, CON-007, NFR-004) and deploys no Keycloak |
-| 20 | Baseline identification scheme | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | Branch naming, the integration line and the baseline tag scheme carry the iteration close, including the stray path of Issue #4 |
-| 21 | Change control | Change Control Manager | Change Request, once a change request exists | Every change request raised in this iteration is classified, priority-assigned and decided; Issue #2, Issue #4 and Issue #6 carry an executor |
-| 22 | Iteration close | Integrator; Project Manager | Iteration Assessment | The iteration-close PR is merged and its baseline tagged, then the Iteration Assessment is written before the milestone review reads it |
-| 23 | LCA milestone review | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | inspection verdicts, Review Record | Every LCA lens inspects its artifacts against its checklist; the Review Coordinator verifies; the Management Reviewer asks the stakeholder once |
+| 9 | Productive branch onto the integration line — Issue #13 | Integrator | the branch the iteration-close PR sits on | No merge targets the superseded workspace `iteration/E1`; the rework reaches this iteration's integration line |
+| 10 | Executable architecture residual rework — Issue #6 | Implementer | Implementation Model in the SCM | The clocking card generates the `pressId` once per press and posts it unchanged to `PressAsync` (`Implementation Model#F8`); `NewsStore`, `CategoryLinkRepository` and the Pages layer carry tests, and the FR-005 export contract is asserted against PostgreSQL (`Implementation Model#F2`); the six-project layout builds with `ProjectReference` between the projects (`Implementation Model#F1`) |
+| 11 | PostgreSQL 18 in the CI test job — Issue #10 | Integrator | `.github/workflows/ci.yml` test job | A PostgreSQL 18 service is provisioned, `CUBA_PORTAL_TEST_POSTGRES` is exported, and one CI run reports the seven integration cases executed with none Skipped |
+| 12 | Code review of PR #1 | Code Reviewer | Review Record | The reworked PR carries its review verdict; no Major finding of the lens stands open |
+| 13 | Iteration merge | Integrator | the integration line | PR #1 is merged with an APPROVED review state recorded (Issue #11) |
+| 14 | Architecture baseline gate | Software Architect | a gate verdict on the iteration-close PR | The architecture baseline holds against the executable architecture |
+| 15 | Architecture build | Integrator | Implementation Model in the SCM | The build is green on the integration line and the baseline is tagged |
+| 16 | Elaboration planning | Project Manager | Iteration Plan, Risk List | Every risk scored with its magnitude, a strategy, a mitigation and a contingency; this iteration's plan and the next; the Construction schedule restated on the measured actuals |
+| 17 | Test cases | Test Designer | Test Case | A test case per measure the five risks need, and the cases the reworked entry points make runnable |
+| 18 | Architecture test execution | Tester | Test Case | Each of the five measures is executed against a product that serves its declared function and its result recorded |
+| 19 | Test ideas and coverage analysis | Test Analyst | Test Case | The coverage of the declared requirements by the tests is stated, with the risk each test leaves unaddressed |
+| 20 | Test evaluation summary | Test Manager | Test Evaluation Summary | The Evaluation Mission and a testability verdict per declared requirement, with the recorded result of each measure |
+| 21 | Deployment topology | Deployment Manager | Software Architecture Document — Deployment View | The topology places the application and the database inside the corporate network (CON-005, CON-007, NFR-004) and deploys no Keycloak |
+| 22 | Baseline identification scheme | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | Branch naming, the integration line and the baseline tag scheme carry the iteration close, including the inert path of Issue #12 |
+| 23 | Change control | Change Control Manager | Change Request, once a change request exists | Every change request raised in this iteration is classified, priority-assigned and decided; Issue #6, #10, #11, #12 and #13 carry an executor |
+| 24 | Iteration close | Integrator; Project Manager | Iteration Assessment | The iteration-close PR is merged and its baseline tagged, then the Iteration Assessment is written before the milestone review reads it |
+| 25 | LCA milestone review | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | inspection verdicts, Review Record | Every LCA lens inspects its artifacts against its checklist; the Review Coordinator verifies; the Management Reviewer asks the stakeholder once |
 
 **Risk confrontation order and the rule it follows.** The order of the mechanism measures is the architectural stage sequence the Software Architecture Document's Use-Case View states — the risk carried by the use case the architecture realizes first is confronted first: **R003** (UC-001, COMP-002 Clocking Record) → **R006, R001** (UC-010, COMP-005 Directory and Person Identity) → **R004** (UC-003, COMP-003 Clocking Report) → **R005** (UC-004, COMP-006 Audit Trail). It is not exposure order: R005 is confronted after R004 and after the directory read path.
 
-**R008 precedes that order and opens this iteration.** It is not a mechanism measure: it is the reason no mechanism measure could run in Elaboration 1. The work its avoidance names comes first — the Integrator's solution sync (Issue #2) and the Implementer's rework of PR #1 (Issue #6) — because until a request is served and an entry point exposed there is no running product for a measure to run against. R007 and R002 are measured where the Risk List says: R007 at the milestone review this iteration reaches, R002 after the first release.
+**R008 precedes that order and opens this iteration.** It is not a mechanism measure: it is the reason no mechanism measure could run in Elaboration 1 or Elaboration 2. The work its avoidance names comes first — the residual rework of PR #1 (Issue #6, on the branch Issue #13 moves onto the integration line) — because until the product path carries the mechanism there is no running product for a measure to run against. **R009 is the same shape**: the CI PostgreSQL service (Issue #10) gates the three store measures and is avoided in the same Implementation stretch. R007 and R002 are measured where the Risk List says: R007 at the milestone review this iteration reaches, R002 after the first release.
 
 **Not run in this iteration, and named by no exit criterion above:** any Business Modeling stage (business-process-led = false), any Capsule Designer stage (real-time-system = false), any Software Archaeologist stage (Discovery inactive), and any OPTIONAL artifact — none of the six triggers is recorded fired at this iteration's open.
 
 ### Next iteration plan
 
-The next iteration is Elaboration 3 — the iteration R008's contingency holds for the phase. Its fine plan is built at its open, from what Elaboration 2's Iteration Assessment and the Review Record actually leave open. Nothing beyond the boundary below is planned.
+The next iteration is Construction 1 — the first Construction iteration, opened once the LCA gate is sanctioned. Its fine plan is built at its open, from what Elaboration 3's Iteration Assessment and the Review Record actually leave open. Nothing beyond the boundary below is planned.
 
 | Entry | Boundary fixed now |
 |---|---|
-| When it runs | Elaboration 3 is the iteration the roadmap holds for the phase's contingency: it is planned at Elaboration 2's close against what Elaboration 2 recorded. Elaboration 2 recorded no measure: the rework did not land, PR #1 stands CHANGES_REQUESTED on `Implementation Model#F8` and `#F2`, and the PostgreSQL integration cases report Skipped in CI (`Issue #10`, `Implementation Model#F10`). Elaboration 3 is therefore the iteration that carries the residual rework and the five measures. Declared scope is neither cut nor deferred. |
-| Risk confronted first | **R008** first, at the exposure the Risk List gives it — its trigger fired a second time at the Elaboration 2 close. Its avoidance names the work: the residual rework of PR #1 (`Issue #6`) — the client-held pressId (`Implementation Model#F8`) and the repository, Pages-layer and export tests (`Implementation Model#F2`) — then the re-review and the merge. **R009** follows in the same Implementation stretch: the PostgreSQL 18 service in the CI test job and `CUBA_PORTAL_TEST_POSTGRES` exported (`Issue #10`), because the three store measures cannot execute in CI without it. Then the mechanism measures in the confrontation order this plan sets: R003 → R006, R001 → R004 → R005. A risk whose measure passed is re-scored and not re-opened. |
-| What it inherits | The proven-on-documents architecture baseline and the design decisions the Design Model fixes, the Test Cases bound to the measures, the Review Record's findings, and the Risk List's re-score on what Elaboration 2 recorded — R008 at P5 × I4 = 20, R009 raised at P3 × I3 = 9, and no risk retired. |
-| What it must add | The residual rework of PR #1 that R008's avoidance names — the client-held pressId (`Implementation Model#F8`), the `NewsStore`, `CategoryLinkRepository` and Pages-layer tests and the FR-005 export contract asserted against PostgreSQL (`Implementation Model#F2`), the Code Reviewer's re-review and the Integrator's merge; the PostgreSQL 18 service and `CUBA_PORTAL_TEST_POSTGRES` in the CI test job (`Issue #10`, R009); the six-project layout `Issue #2` defers (`Implementation Model#F1`); then each of the five architecture measures Elaboration 2 did not take, with the result recorded against its Test Case; the Architecture Baseline Gate on its own iteration-close PR; the Test Evaluation Summary for the phase; the Iteration Assessment written before the LCA review reads it. |
-| Process Engineer re-evaluates | The six OPTIONAL triggers at the open of the iteration, against the phase's facts as the iteration finds them. |
-| Fine plan | Not written here: it is built at the open of Elaboration 3 from Elaboration 2's Iteration Assessment and the Review Record's findings. |
+| When it runs | Construction 1 opens at the LCA milestone review of Elaboration 3, and only on that review's sanction. Construction carries two iterations for the eleven use cases the Use-Case Model specifies, at the intensity the Development Case sets for Construction — Implementation and Test Critical, Analysis & Design High, Project Management High. |
+| Risk confronted first | No architecture risk survives this boundary open: R003, R005, R004, R006 and R001 are measured in Elaboration 3, and a risk whose measure passed is re-scored and not re-opened. What Construction 1 confronts is what remains: **R002** (adoption) — measured after the first release against BG-001's 80 % of 200 employees within 3 months, and the mitigation it names is a portal usable at first release for the three declared areas — and **R007** (human gate queue time), bounded at the 14-day ceiling at every milestone review. Any risk that Elaboration 3's measures leave unretired is carried at the score the Risk List then holds, first, and is named here at Construction 1's open. |
+| What it inherits | The certified architecture baseline and the design decisions the Design Model fixes, the proven measures of the five architecture risks, the Test Cases bound to them, the Review Record's findings and the Risk List as Elaboration 3's close re-scores it. |
+| What it must add | The first working slice of the portal behind the decisions Elaboration measured — the clocking core (UC-001, UC-002) and the news flows (UC-005 – UC-009), the HR correction and the export following in Construction 2, and the directory and category link; the Test (Critical) discipline's test design, execution and analysis at Construction coverage; the Technical Writer's User Documentation stage, which first runs in Construction; the IOC exit point — all eleven use cases implemented and tested. |
+| Process Engineer re-evaluates | The six OPTIONAL triggers at the open of Construction 1, against the phase's facts as the iteration finds them. |
+| Fine plan | Not written here: it is built at the open of Construction 1 from Elaboration 3's Iteration Assessment and the Review Record's findings. |
 
 ## Resources
 The roles at work in Elaboration 2, per the Development Case's tailoring of the IARI process. All 26 roles are active in the project; the table records only what each does in this iteration.

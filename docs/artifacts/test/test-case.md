@@ -946,6 +946,76 @@ end note
 | Measures of the Evaluation Mission taken | 0 of 5 |
 | Risks re-scored | 0 — R003, R005, R004, R006, R001 carry no new score |
 
+### Verdict per test case
+
+Elaboration iteration 1, build `db667416`, CI run 51941776330. Every case is Blocked at the smoke gate; none is Scripted against the running product and none has executed. A blocked case is not a failed measure: it carries its threshold and the blocker that re-opens it (Issue #6).
+
+| TC | UC | Verdict | Blocker |
+|---|---|---|---|
+| TC-001 | UC-001 | Blocked | `INT-001 press` reached by no route (`Implementation Model#F3`); no OIDC handler (`Implementation Model#F4`) |
+| TC-002 | UC-001 | Blocked | `INT-001 press` reached by no route; no OIDC handler |
+| TC-003 | UC-001 | Blocked | `INT-001 press` reached by no route; no OIDC handler |
+| TC-004 | UC-001 | Blocked | `INT-001 press` reached by no route; no OIDC handler |
+| TC-005 | UC-001 | Blocked | `INT-001 press` reached by no route; no OIDC handler |
+| TC-006 | UC-001 | Blocked | no clocking screen exists on the integration line; no OIDC handler |
+| TC-007 | UC-004 | Blocked | `IClockDay.CorrectAsync` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-008 | UC-004 | Blocked | `IClockDay.CorrectAsync` reached by no route; no OIDC handler |
+| TC-009 | UC-004 | Blocked | `IClockDay.CorrectAsync` reached by no route; no OIDC handler |
+| TC-010 | UC-004 | Blocked | `IClockDay.CorrectAsync` reached by no route; no OIDC handler |
+| TC-011 | UC-004 | Blocked | no audit table exists on the integration line — no baseline schema, no store |
+| TC-012 | UC-004 | Blocked | no HR screen exists; no OIDC handler to establish either authorization level |
+| TC-013 | UC-003 | Blocked | `IMonthReport` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-014 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-015 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-016 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-017 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-018 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-019 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-020 | UC-003 | Blocked | `IMonthReport` reached by no route; no OIDC handler |
+| TC-021 | UC-010 | Blocked | `INT-005 search` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-022 | UC-010 | Blocked | `INT-005 search` reached by no route; no OIDC handler; the live directory read is exercised by no running path |
+| TC-023 | UC-010 | Blocked | `INT-006 forUserIds` reached by no route; no OIDC handler |
+| TC-024 | UC-010 | Blocked | no directory screen exists on the integration line; no OIDC handler |
+| TC-025 | UC-010 | Blocked | `INT-005 search` reached by no route; no OIDC handler |
+| TC-026 | UC-010 | Blocked | no directory page exists to measure; no OIDC handler |
+| TC-027 | UC-011 | Blocked | `INT-006 assign` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-028 | UC-011 | Blocked | `INT-006 clear` reached by no route; no OIDC handler |
+| TC-029 | UC-011 | Blocked | `INT-006 assign` reached by no route; no OIDC handler |
+| TC-030 | UC-011 | Blocked | `INT-006 assign` reached by no route; no OIDC handler |
+| TC-031 | UC-011 | Blocked | no directory screen exists; no OIDC handler to establish either authorization level |
+| TC-032 | UC-006 | Blocked | `INewsEditorial` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-033 | UC-006 | Blocked | `INewsEditorial` reached by no route; no OIDC handler |
+| TC-034 | UC-007 | Blocked | `INewsEditorial` reached by no route; no OIDC handler |
+| TC-035 | UC-008 | Blocked | `INewsEditorial` reached by no route; no OIDC handler |
+| TC-036 | UC-008 | Blocked | `INewsEditorial` reached by no route; no OIDC handler |
+| TC-037 | UC-009 | Blocked | `INT-004 setFeatured` reached by no route; no OIDC handler |
+| TC-038 | UC-009 | Blocked | `INT-004 setFeatured` reached by no route; no OIDC handler |
+| TC-039 | UC-009 | Blocked | `INT-004 setFeatured` reached by no route; no OIDC handler |
+| TC-040 | UC-009 | Blocked | `INT-004 setFeatured` reached by no route; no OIDC handler |
+| TC-041 | UC-009 | Blocked | `INT-004 setFeatured` reached by no route; no OIDC handler |
+| TC-042 | UC-005 | Blocked | `INT-003 list` reached by no route; no OIDC handler |
+| TC-043 | UC-005 | Blocked | `INT-003 list` reached by no route; no OIDC handler |
+| TC-044 | UC-005 | Blocked | no news screen exists on the integration line; no OIDC handler |
+| TC-045 | UC-002 | Blocked | `IClockDay.OwnMonthAsync` reached by no route (`Implementation Model#F3`); no OIDC handler |
+| TC-046 | UC-002 | Blocked | `IClockDay.OwnMonthAsync` reached by no route; no OIDC handler |
+| TC-047 | UC-002 | Blocked | `IClockDay.OwnMonthAsync` reached by no route; no OIDC handler |
+| TC-048 | CON-003 | Blocked | no declared route exists to request without a session; no OIDC client is registered (`Implementation Model#F4`) |
+| TC-049 | CON-011 | Blocked | no declared route and no OIDC handler to establish either authorization level |
+| TC-050 | CON-014 | Blocked | no declared screen or route exists to diff across two sessions |
+| TC-051 | NFR-002 | Blocked | no clocking page exists to measure; no OIDC handler |
+| TC-052 | NFR-001 | Blocked | no audit table exists on the integration line — no baseline schema, no store |
+| TC-053 | NFR-004 | Blocked | the product references no store and the integration line reaches no PostgreSQL 18 instance to query |
+| TC-054 | NFR-003 | Blocked | no use case is served by the product, so no probe of the window can be answered |
+| TC-055 | CON-015 | Blocked | the six screens do not exist; `Index.cshtml` is a bootstrap heading |
+| TC-056 | UC-003 | Blocked | no clocking-history card exists on the integration line, so the `[Export CSV (HR)]` control renders nowhere; `IMonthReport` reached by no route (`Implementation Model#F3`); no OIDC handler (`Implementation Model#F4`) |
+| TC-057 | UC-002 | Blocked | no clocking-history card exists on the integration line; no OIDC handler to establish either authorization level |
+
+**Verdict tally, Elaboration iteration 1:** Pass 0 — Fail 0 — Scripted 0 — Blocked 57. Every case keeps its threshold and the element it measures; Issue #6 and `Implementation Model#F3`, `Implementation Model#F4` name what re-opens them. The cases are re-run unchanged as regression cases from the iteration that first scripts them.
+
+### Regression status
+
+No test has executed, so nothing was re-run and no regression is observable this iteration. The CI job Test runs every project under `tests/` on every push and pull request on all five branch families; the set it holds on the integration line is the placeholder fact of `SkeletonTests.cs`, which is not a test case of this artifact. Every one of the 57 cases is recorded to be re-run unchanged once a product path reaches the element it measures.
+
 ## Test Data
 No test data holds private personal information: the seeded directory carries the six corporate fields only (FR-006). Every integration case seeds its own data and rolls back or truncates, so a case never depends on another case's leftovers.
 

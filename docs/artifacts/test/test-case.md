@@ -325,7 +325,8 @@ note bottom of CG
   CON-008, CON-009, CON-010, CON-012, CON-013, CON-016 carry
   no Tests edge in the trace graph.
   All but CON-005 and CON-007 are asserted inside a use-case
-  TC that cites them; those two stand in Coverage Gaps.
+  TC that cites them; those two stand in Coverage Gaps
+  (ranks 45 and 46).
 end note
 
 note right of X2
@@ -347,28 +348,28 @@ end note
 
 | Element | Kind | Volatility | Registered TC-NNN | Tests edge | What the registered cases do not yet assert |
 |---|---|---|---|---|---|
-| UC-001 | Use case | High | TC-001 – TC-006 | yes | A2 at screen level: no clocking button when a pair is already complete — the store refusal is TC-003, the rendered card is not asserted (gap rank 29) |
-| UC-002 | Use case | Low | TC-045 – TC-047, TC-057 | yes | EX3: a day holding more than one pair is shown as recorded, never silently dropped (gap rank 23) |
+| UC-001 | Use case | High | TC-001 – TC-006 | yes | The screen path of the press key — the card mints a fresh key per request (gap rank 1); the browser-held retry is not built (gap rank 4); A2 at screen level: no clocking button when a pair is already complete — the store refusal is TC-003, the rendered card is not asserted (gap rank 34) |
+| UC-002 | Use case | Low | TC-045 – TC-047, TC-057 | yes | EX3: a day holding more than one pair is shown as recorded, never silently dropped (gap rank 28) |
 | UC-003 | Use case | High | TC-013 – TC-020, TC-056 | yes | — |
-| UC-004 | Use case | Low | TC-007 – TC-012 | yes | A4: two HR members correcting the same day at once, both rows appended, none lost (gap rank 5); EX3: the store unavailable during a correction (gap rank 24) |
-| UC-005 | Use case | Low | TC-042 – TC-044 | yes | EX2: the news cannot be read, no list and nothing from a client cache (gap rank 25); EX3: the featured item unpublished between the list and the banner (gap rank 30) |
-| UC-006 | Use case | Low | TC-032, TC-033 | yes | EX4: two HR members publishing with the featured flag at once — the publish path, not only the setFeatured path (gap rank 21) |
-| UC-007 | Use case | Low | TC-034 | yes | EX3: the item unpublished between the open and the save (gap rank 27) |
-| UC-008 | Use case | Low | TC-035, TC-036 | yes | A1: unpublishing the featured item clears the banner and promotes nothing (gap rank 18); EX4: unpublish of the featured item concurrent with another HR featuring it (gap rank 22) |
+| UC-004 | Use case | Low | TC-007 – TC-012 | yes | The correction panel is keyed by a free-typed AD user id and prefilled from nothing (gap rank 5); A4: two HR members correcting the same day at once, both rows appended, none lost (gap rank 8); EX3: the store unavailable during a correction (gap rank 29) |
+| UC-005 | Use case | Low | TC-042 – TC-044 | yes | EX2: the news cannot be read, no list and nothing from a client cache (gap rank 30); EX3: the featured item unpublished between the list and the banner (gap rank 35) |
+| UC-006 | Use case | Low | TC-032, TC-033 | yes | EX4: two HR members publishing with the featured flag at once — the publish path, not only the setFeatured path (gap rank 26) |
+| UC-007 | Use case | Low | TC-034 | yes | EX3: the item unpublished between the open and the save (gap rank 32) |
+| UC-008 | Use case | Low | TC-035, TC-036 | yes | A1: unpublishing the featured item clears the banner and promotes nothing (gap rank 23); EX4: unpublish of the featured item concurrent with another HR featuring it (gap rank 27) |
 | UC-009 | Use case | Low | TC-037 – TC-041 | yes | — |
 | UC-010 | Use case | High | TC-021 – TC-026 | yes | — |
-| UC-011 | Use case | Low | TC-027 – TC-031 | yes | EX2: the AD user id unresolved — the assign is refused (gap rank 28); EX4: two HR members setting a category for the same worker at once (gap rank 34) |
-| NFR-001 | Non-functional | — | TC-010, TC-011, TC-030, TC-032, TC-034, TC-035, TC-037, TC-052 | yes | No case asserts that no audit row covers an employee field — the read-only side of CON-002 (gap rank 19) |
-| NFR-002 | Non-functional | — | TC-026, TC-051 | yes | Page load under 3 s is measured on the directory page only; the home, clocking-history and news views are not measured (gap rank 20) |
+| UC-011 | Use case | Low | TC-027 – TC-031 | yes | EX2: the AD user id unresolved — the assign is refused (gap rank 33); EX4: two HR members setting a category for the same worker at once (gap rank 39) |
+| NFR-001 | Non-functional | — | TC-010, TC-011, TC-030, TC-032, TC-034, TC-035, TC-037, TC-052 | yes | No case asserts that no audit row covers an employee field — the read-only side of CON-002 (gap rank 24) |
+| NFR-002 | Non-functional | — | TC-026, TC-051 | yes | Page load under 3 s is measured on the directory page only; the home, clocking-history and news views are not measured (gap rank 25) |
 | NFR-003 | Non-functional | — | TC-054 | yes | — |
-| NFR-004 | Non-functional | — | TC-053 | yes | — |
+| NFR-004 | Non-functional | — | TC-053 | yes | No case asserts that a skipped store-backed measure fails the CI run instead of reporting green (gap rank 10) |
 | CON-001 | Constraint | — | asserted inside TC-029 | no | — |
 | CON-002 | Constraint | — | asserted inside TC-024, TC-031 | no | — |
 | CON-003 | Constraint | — | TC-048 | yes | — |
 | CON-004 | Constraint | — | asserted inside TC-005, TC-014, TC-016 | no | — |
-| CON-005 | Constraint | — | none | no | The product runs as a .NET application on the internal Windows Server estate (gap rank 40) |
+| CON-005 | Constraint | — | none | no | The product runs as a .NET application on the internal Windows Server estate (gap rank 45) |
 | CON-006 | Constraint | — | asserted inside TC-003, TC-005, TC-009 | no | — |
-| CON-007 | Constraint | — | none | no | The portal answers only from the internal corporate network (gap rank 41) |
+| CON-007 | Constraint | — | none | no | The portal answers only from the internal corporate network (gap rank 46) |
 | CON-008 | Constraint | — | asserted inside TC-018, TC-045 | no | — |
 | CON-009 | Constraint | — | asserted inside TC-018, TC-023, TC-028 | no | — |
 | CON-010 | Constraint | — | asserted inside TC-007, TC-011, TC-035 | no | — |

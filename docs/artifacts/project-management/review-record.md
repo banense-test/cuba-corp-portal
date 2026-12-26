@@ -630,7 +630,7 @@ IMF1 : identical to main, no CI run, no baseline tagged
 
 DMF1 : criterion = trace-gap
 DMF1 : CLS-001..CLS-017 declared Realizes rows,
-DMF1 : no link in the trace tree - the whole
+DMF1 : no link in the trace tree — the whole
 DMF1 : boundary/controller layer hangs under no UC
 
 ITPF5 : criterion = consumed-defect
@@ -652,7 +652,7 @@ DMF4 : use-case realization
 
 SADF3 : contained-defect
 SADF3 : day-pair key stated as a plain unique key
-SADF3 : on (adUserId, workDate) - forbids the HR
+SADF3 : on (adUserId, workDate) — forbids the HR
 SADF3 : correction row CON-010 requires
 
 SADF4 : contained-defect
@@ -734,8 +734,8 @@ package "iteration/E1 integration line" {
 }
 
 B --> C : delegates every rule
-C ..> U : Realizes - DECLARED, NOT IN TREE
-D ..> U : Realizes - registered
+C ..> U : Realizes — DECLARED, NOT IN TREE
+D ..> U : Realizes — registered
 
 note right of B
   Design Model#F1 - trace-gap, Major.
@@ -747,7 +747,7 @@ note right of B
 end note
 
 note bottom of LINE
-  Implementation Model#F1 Major (Code Reviewer lens) +
+  Implementation Model#F2 Major (Code Reviewer lens) +
   Issue #6 severity:blocker: no entry point serves a
   declared function; no OIDC handler. PR #1 is
   CHANGES_REQUESTED and was never merged, so

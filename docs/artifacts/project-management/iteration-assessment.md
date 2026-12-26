@@ -4,75 +4,83 @@
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
 
 ## Iteration Objectives Reached
-
-Inception iteration 1 is the project's first iteration and the only one Inception plans. The four objectives the phase planned and the evidence that closes each:
+Elaboration iteration 1 is the first of the two iterations the phase plans. It confronts the architectural risks the Inception baseline named and produces the architecture baseline, the design and the executable architecture the Construction iterations build against. Two of the phase's four objectives are met and two are not.
 
 ```plantuml
 @startuml
-title Iteration objectives reached - Inception iteration 1: each objective and the evidence that closes it
+title Iteration objectives reached - Elaboration iteration 1: each objective and the evidence that closes it
 
 hide empty members
 skinparam classAttributeIconSize 0
 
 package "Objectives the phase planned" {
-  class "Define Project Scope\nmet" as O1 <<objective>>
-  class "Identify Critical Risks\nmet" as O2 <<objective>>
-  class "Tailor Development Process\nmet" as O3 <<objective>>
-  class "Establish Feasibility\nmet" as O4 <<objective>>
+  class "Establish Architecture Baseline\nnot met" as O1 <<objective>>
+  class "Address High-Risk Elements\nnot met" as O2 <<objective>>
+  class "Refine Requirements\nmet" as O3 <<objective>>
+  class "Develop Detailed Plan\nmet" as O4 <<objective>>
 }
 
 package "Evidence delivered in the iteration" {
-  class "Use-Case Model\nUC-001 - UC-011, one per FR-001 - FR-011" as E_UCM <<artifact>>
-  class "Vision\nscope and the declared exclusions" as E_VIS <<artifact>>
-  class "Supplementary Specification\nCON-001 - CON-016, NFR-001 - NFR-004" as E_SS <<artifact>>
-  class "Risk List\nR001 - R007, scored and treated" as E_RL <<artifact>>
-  class "Development Case\ntailoring, triggers, measurement policy" as E_DC <<artifact>>
-  class "Software Architecture Document\nnine components, six ADRs, the views" as E_SAD <<artifact>>
-  class "Build pipeline\n.github/workflows/ci.yml, run 51853637796" as E_CI <<artifact>>
-  class "Test Evaluation Summary\nEvaluation Mission, testability per requirement" as E_TES <<artifact>>
+  class "Software Architecture Document\nnine elements, ten named interfaces, ADRs, views" as E_SAD <<artifact>>
+  class "Design Model\nCLS, INT-001 - INT-010, TBL-001 - TBL-004" as E_DM <<artifact>>
+  class "Use-Case Model\nUC-001 - UC-011 specified, one per declared FR" as E_UCM <<artifact>>
+  class "Supplementary Specification\nNFR thresholds with their unit of measure" as E_SS <<artifact>>
+  class "Test Case\none bound to each of the five measures" as E_TC <<artifact>>
+  class "Implementation Model\nPR #1 - under change request, Issue #6" as E_IM <<artifact>>
+  class "Test Evaluation Summary\nfive measures bound, none taken" as E_TES <<artifact>>
+  class "Iteration Plan\nroadmap, fine plan, exit criteria E1 - E11" as E_IP <<artifact>>
+  class "Risk List\nre-scored at this close, R008 raised" as E_RL <<artifact>>
+  class "Review Record\nImplementation Model#F1 - #F7" as E_RR <<artifact>>
 }
 
-O1 --> E_UCM
-O1 --> E_VIS
-O1 --> E_SS
+O1 --> E_SAD
+O1 --> E_DM
+O1 --> E_IM
+O2 --> E_TC
+O2 --> E_TES
 O2 --> E_RL
-O3 --> E_DC
-O4 --> E_SAD
-O4 --> E_CI
-O4 --> E_TES
+O3 --> E_UCM
+O3 --> E_SS
+O4 --> E_IP
+O4 --> E_RL
+E_IM --> E_RR
 
-note bottom of O4
-  Feasibility is established on a candidate architecture, not on a
-  working slice: no use case is implemented and no test has run.
-  Elaboration 1 validates the six architectural decisions.
+note bottom of O1
+  Baselined on the documents only. The executable architecture did
+  not reach the integration line: PR #1 is under change request,
+  the iteration-close PR iteration/E1 -> main was refused (Issue #5),
+  and no baseline is tagged. Exit criteria E3 and E7 are not met.
 end note
 
-note bottom of E_RL
-  Re-scored at this close and the re-score recorded: no risk is
-  retired, because no artifact removes a cause. Each cause now sits
-  inside a named element and a named stage of Elaboration 1.
+note bottom of O2
+  Every one of the five architecture measures is recorded NOT TAKEN
+  in the Test Evaluation Summary. A design mechanism named is not
+  a risk retired: R003, R005, R004, R006 and R001 stay at the score
+  they held, and R008 is raised at this close.
 end note
 @enduml
 ```
 
 | Objective | Verdict | Evidence |
 |---|---|---|
-| Define Project Scope | Met | Use-Case Model — UC-001 – UC-011, one per declared FR, none outside the declared scope; Vision — the product position, the features, the declared exclusions; Supplementary Specification — CON-001 – CON-016 and NFR-001 – NFR-004 with their thresholds. |
-| Identify Critical Risks | Met | Risk List — R001 – R007, each scored on the IARI scale with magnitude = its exposure's band, a strategy each, mitigation and contingency each; R003 (P3 × I5 = 15, High) identified as the one High risk and put first. |
-| Tailor Development Process | Met | Development Case — Business Modeling inactive, six OPTIONAL triggers recorded not fired, version policy recorded, tool references named by path and owner with their owning role, measurement policy stated. |
-| Establish Feasibility | Met | Software Architecture Document — nine components behind interfaces, six architecture decisions (ADRs), the 4+1 views plus a Data View, the store-level invariants of CON-006, CON-010, CON-013; build pipeline `.github/workflows/ci.yml` green (run 51853637796, `main`, success); Test Evaluation Summary — one testability verdict per declared requirement, all 15 testable. |
+| Establish Architecture Baseline | Not met | The Software Architecture Document carries nine elements behind ten named interfaces, the architecture decisions and the five views, and the Design Model carries the design classes, the interface contracts and the four stored records. The criterion the plan set closes this objective on the Architecture Baseline Gate verdict on the iteration-close PR; that PR was refused, `iteration/E1` carries no commit ahead of `main` (Issue #5), and no verdict exists. The build of this project is green on `main` (run 51941776330, commit `db667416066f23d71161a748e0a7b2cebdc4865b`) against a host that serves no declared function. |
+| Address High-Risk Elements | Not met | Every one of the five architecture measures is recorded not taken in the Test Evaluation Summary: no product path reaches the mechanism under test (`Implementation Model#F3`, `#F4`), and the store and the entry points carry no test of their own (`Implementation Model#F2`). R003, R005, R004, R006 and R001 stay at the score they held; the iteration retired no risk, and R008 is raised at this close. |
+| Refine Requirements | Met | Use-Case Model — all eleven use cases specified: trigger, precondition, postcondition, numbered main flow, the alternative and exception path tables, the rules the flow carries and the acceptance criteria, each tracing to its declared FR; the screen inventory and the eleven UI interaction flows. Supplementary Specification — the NFR-002 thresholds stated end to end with their unit of measure, the availability window of NFR-003 bounded to its declared hours, the NFR-004 pin bounded to the major version. |
+| Develop Detailed Plan | Met | Iteration Plan — the coarse roadmap with the milestone sequence, the agent role profile and the Construction schedule baselined; this iteration's fine plan with the critical chain, twenty-two work items with owners and exit criteria, the confrontation order and the rule it follows; the next iteration's entry boundary. Risk List — re-scored at this close, with R008 raised and its mitigation, contingency and trigger. |
 
 ### The seven objectives the Iteration Plan stated
 
 | # | Objective the plan stated | Verdict | Evidence |
 |---|---|---|---|
-| 1 | Establish the process that governs the work | Met | Development Case; `docs/CONTRIBUTING.md` named as the Process Engineer's document in the Development Case's tool reference table |
-| 2 | Fix the scope in a model the rest of the project traces to | Met | Use-Case Model traceability (UC-001 → FR-007 … UC-011 → FR-002), Supplementary Specification, Vision |
-| 3 | Put the project under active risk management | Met | Risk List — R001 – R007 scored and treated, the Re-score recorded at this close |
-| 4 | Fix a candidate architecture good enough to start Elaboration | Met | SAD: ADR on the idempotent press, on the audited-write mechanism, on the person boundary, on store-held invariants, on `net10.0` + PostgreSQL 18 |
-| 5 | Leave a working build environment behind | Met | `.github/workflows/ci.yml`, run 51853637796 on `main`, build status success |
-| 6 | Declare how the portal reaches the estate Infrastructure operates | Met | The Deployment Manager's strategy document is registered in the Development Case's tool reference table (`docs/DEPLOYMENT_STRATEGY.md`, owner Deployment Manager) and the SAD's Deployment View fixes the topology |
-| 7 | Declare the branching and baseline scheme | Met | The Configuration Manager's branching strategy document is registered in the same table (`docs/BRANCHING_STRATEGY.md`, owner Configuration Manager) |
+| 1 | Confront the one High risk at design level (R003) | Met | Design Model — the press key `CLS-022`, the store unique index `ux_clocking_press`, `INT-001 press` returning the stored row; a Test Case bound to UC-001 A1. The measure itself is not taken (see objective 2). |
+| 2 | Confront the four Significant technical risks by a design decision and a measure | Not met | The decision per risk is in the Design Model (D3, D4, D5) and a Test Case is bound to each; the measure is not taken for any of the four. |
+| 3 | Detail all eleven declared use cases to the depth a Construction team builds from | Met | Use-Case Model — the eleven use-case specifications; Supplementary Specification — the NFR thresholds |
+| 4 | Baseline the architecture | Not met | The Architecture Baseline Gate on the iteration-close PR did not run; the iteration-close PR was refused (Issue #5) |
+| 5 | Put the executable architecture in the SCM | Not met | PR #1 is under change request (Issue #6) with four Major findings of the Code Reviewer lens open against it (`Implementation Model#F1` – `#F4`); `iteration/E1` is identical to `main` |
+| 6 | Close what the LCO milestone left | Not met | `Software Architecture Document#F1` and `Test Evaluation Summary#F1` are corrected in the artifacts' content and remain open: closure is the Reviewer lens's act and no resolution is recorded |
+| 7 | Keep this plan and the risk record current against what the iteration proves | Met | Risk List — Risk score movement and the R008 entry; Iteration Plan — Evaluation Criteria and the confrontation order restated by the rule it follows |
+
+No use case is delivered to an employee in this iteration: Elaboration produces the architecture baseline, the design and the executable architecture, not a released slice of the portal.
 
 ## Adherence to Plan
 

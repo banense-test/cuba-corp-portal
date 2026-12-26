@@ -1090,7 +1090,7 @@ end note
 
 ### Use-case realization — UC-002 View own clocking history (SEQ-008)
 
-The employee's own month, read from the session identity only. `CLS-013` is the controller; the design class is `CLS-019` on `INT-001`'s `ownMonth`.
+The employee's own month, read from the session identity only. `CLS-013` is the controller; the design class is `CLS-019` on `INT-001`'s `ownMonth`. Three declared paths of the Use-Case Model are carried here as branches: EX1 (the store cannot be read), EX3 (a day holding more than one pair is shown as recorded), and the display conversion `toLocal` of INT-010 that turns the stored UTC instant into the Europe/Madrid wall-clock time the row renders.
 
 ```plantuml
 @startuml
@@ -1121,16 +1121,35 @@ CLK --> SVC : today (Europe/Madrid, CON-004)
 SVC -> CLK : monthBoundary(currentMonth) : DateRange
 CLK --> SVC : 00:00 first day to 23:59:59 last day, converted to UTC
 SVC -> DB : select the clocking records of this employee in [fromUtc, toUtc]
-DB --> SVC : the records, or none
-SVC -> DAY : group per workDate - the effective record per day
-DAY --> SVC : ClockingDay list (None | Open | Complete | Corrected)
-SVC --> CTRL : ClockingDay list
-CTRL --> PAGE : one line per calendar day of the month
 
-alt the month has no clocking - UC-002 A1
-  PAGE --> EMP : "the month has no clockings" - no rows, no zero row invented
-else clockings exist
-  PAGE --> EMP : Date, Clock In, Clock Out (a dash when missing), Hours, Status
+alt the store cannot be read - UC-002 EX1
+  DB --> SVC : StoreUnavailable
+  SVC --> CTRL : StoreUnavailable
+  CTRL --> PAGE : "the history cannot be read now"
+  PAGE --> EMP : the message and no lines - a partial month is never presented as the month
+else the store answers
+  DB --> SVC : the records, or none
+  SVC -> DAY : group per workDate - the effective record per day
+  DAY --> SVC : ClockingDay list - DayState None | Open | Complete,\neach carrying IsCorrected true or false
+  SVC -> CLK : toLocal(clockInUtc), toLocal(clockOutUtc)\nfor each day that holds a clocking
+  CLK --> SVC : the recorded instants in Europe/Madrid wall-clock time (CON-004)
+  SVC --> CTRL : ClockingDay list with the display times
+  CTRL --> PAGE : one line per calendar day of the month
+
+  alt the month has no clocking - UC-002 A1
+    PAGE --> EMP : "the month has no clockings" - no rows, no zero row invented
+  else clockings exist
+    PAGE --> EMP : Date, Clock In, Clock Out (a dash when missing), Hours, Status
+    alt a calendar day holds more than one pair - UC-002 EX3
+      SVC -> SVC : the day's records are all kept - the last appended is the effective one
+      PAGE --> EMP : the day is shown as recorded, never silently dropped
+      note right of PAGE
+        UC-002 EX3: a day with more than one pair is a state CON-006
+        forbids. Dropping it would hide a data defect from the employee
+        it concerns, so the day renders as recorded and the flag shows.
+      end note
+    end
+  end
 end
 
 note over PAGE
@@ -1144,6 +1163,8 @@ note over DAY
   clock-out renders as a dash, never 0 and never 00:00. A day the
   portal holds no clocking for produces no line - the portal
   records clockings, not absences.
+  DayState is None | Open | Complete only: a corrected day keeps
+  its DayState and carries IsCorrected = true.
 end note
 
 note over DB

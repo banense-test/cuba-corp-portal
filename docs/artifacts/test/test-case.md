@@ -532,6 +532,149 @@ note bottom of R3
 end note
 @enduml
 ```
+
+### Execution findings
+
+Build under test: `iteration/E3` — the mechanisms reached the integration line with PR #14 (review 6516640719 APPROVED). CI run 52006393640 at `b83e3182` (recorded in the Test Evaluation Summary) executes 135 cases with 0 Skipped and fails 12 at the integration fixture before their assertions — `PostgresTestDatabase.PrepareAsync` schema apply and `TRUNCATE`, and `PostgresClockingStoreTests` (`Issue #16`, `severity:blocker`, `integration-regression`; the iteration-close PR #17 is open). `main` stands at run 51961594495, `b36ad169`, over a host that serves no declared function (`Issue #6`).
+
+```plantuml
+@startuml
+title Architecture Test Execution - Elaboration 3, the sequence as executed against build b83e3182
+
+start
+:Read the Test Case baseline, the Review Record findings and the issue tracker;
+:Smoke gate - read the CI build of the iteration integration line;
+note right
+  iteration/E3 at b83e3182, run 52006393640 - failure.
+  135 cases executed, 12 failed, 0 Skipped (Issue #16).
+  PR #14 APPROVED (review 6516640719); PR #17 open.
+end note
+if (does the built product serve a declared entry point?) then (yes)
+  :Observed - the OIDC client is wired and the entry points the
+  Design Model names are mapped on iteration/E3 (PR #14);
+  :Smoke gate Pass - the question the gate asks is answered yes;
+  :Detailed execution begins at the integration fixture;
+  if (do the store-backed cases reach their assertion?) then (no)
+    :Issue #16 - 12 cases fail in PostgresTestDatabase.PrepareAsync
+    before any assertion; the invariants are never exercised;
+    :STOP detailed execution - the measure is not taken;
+    :Record all 60 test cases Blocked, blocker named per case;
+    :Re-score no risk - a measure not taken is not a measure passed;
+  else (yes)
+    :Run the five measures - R003, R005, R004, R006, R001;
+  endif
+else (no)
+  :main at b36ad169 still maps /healthz only (Issue #6);
+endif
+stop
+
+note right
+  A measure taken on a branch is not a measure on the product:
+  the mechanisms sit on iteration/E3 awaiting the merge (PR #17,
+  Issue #16), and the store cases stop at their own fixture.
+end note
+@enduml
+```
+
+**Smoke gate: Pass on the integration line; the measure stops at the fixture.** PR #14 carries the OIDC client (CON-003), the entry points the Design Model names, the clocking card that generates the press key once per press and posts it unchanged on a retry (`Implementation Model#F8` closed), the `[Correct day]` panel prefilled from the selected row (`#F9` closed), and the store, Pages-layer and export-contract tests against PostgreSQL (`#F2` closed). The CI test job provisions a `postgres:18` service container and exports `CUBA_PORTAL_TEST_POSTGRES` (`Issue #10`, `Issue #19`), so the integration cases execute with 0 Skipped. Twelve of the 135 fail at `PostgresTestDatabase.PrepareAsync` before they reach an assertion: **Issue #16**. Detailed execution stops there — no invariant is exercised by a case that dies in its own fixture.
+
+| What the gate rests on | Observed on `iteration/E3` (`b83e3182`, CI run 52006393640) |
+|---|---|
+| CI build of this project | run 52006393640 — failure: 135 executed, 12 failed, 0 skipped |
+| PostgreSQL 18 in the CI test job | `postgres:18` service container provisioned, `CUBA_PORTAL_TEST_POSTGRES` exported (`Issue #10`, `Issue #19`) |
+| Routes the product maps | every entry point the Design Model names — clocking press, own month, export, directory search, news editorial path |
+| Authentication registered | OIDC client wired against the registered Keycloak client (CON-003) |
+| Press key on the screen path | `clocking-press.js` generates the `pressId` once per press, holds it in `sessionStorage` and posts it unchanged across a retry (`Implementation Model#F8` closed) |
+| HR correction panel | `[Correct day]` opens the panel prefilled from the selected row (`Implementation Model#F9` closed) |
+| Integration fixture | **fails before the assertion** — `PostgresTestDatabase.PrepareAsync` schema apply and `TRUNCATE` (`Issue #16`) |
+| Measures of the Evaluation Mission taken | 0 of 5 |
+| Risks re-scored | 0 — R003, R005, R004, R006, R001 carry no new score |
+
+#### Why each measure is still not taken
+
+| Measure (TC) | Risk | What the build carries | Why the measure is still not taken |
+|---|---|---|---|
+| TC-001 – TC-006, TC-058, TC-059 — the replayed press records one row | R003 | `ClockingDay`, `PressKey`, `ClockingService`, the press key index `ux_clocking_press`; `clocking-press.js` holds one key per press across a retry; `PostgresClockingStoreTests`, `ClockingServiceTests` | the store cases fail at the fixture before their assertion (`Issue #16`); the browser cases TC-058 and TC-059 have not run |
+| TC-007 – TC-012, TC-060 — the audited write and its rollback | R005 | `AuditedWriteService`, `AuditStore`, `RecordingAuditedWrite` with its Fail switch; `AuditedWriteServiceTests`, `NoDeletePathTests`, `SchemaInvariantTests` | `Issue #16` — 12 cases fail at the fixture before their assertion |
+| TC-013 – TC-020, TC-056 — the FR-005 export contract and the Madrid month boundary | R004 | `MonthReportService`, `YearMonth`, `DateRange`, `CorporateClock`; `PostgresExportContractTests` now asserts the contract against PostgreSQL (`Implementation Model#F2` closed) | `Issue #16` — the contract cases fail at the fixture |
+| TC-021 – TC-026 — the directory read and the page load | R006 | `DirectoryQueryService`, `LdapPersonDirectory`, `UnavailablePersonDirectory` | no end-to-end measurement has run: it needs Chrome or Edge on the corporate network against a running portal (CON-015), and PR #17 is not merged (`Issue #16`) |
+| TC-021, TC-022, TC-025 — the live LDAP read across the three offices | R001 | `LdapPersonDirectory` — projected, paged, read-only, uncached (CON-002) | the live read has not been exercised against the three offices, which is where R001 is confronted |
+
+No risk is re-scored: a measure not taken against the product is not a measure passed.
+
+#### Verdict per test case
+
+Elaboration iteration 3, build `iteration/E3` at `b83e3182`, CI run 52006393640. No case carries a recorded Pass or Fail. A store-backed case stops in its own fixture before its assertion (`Issue #16`) — that is a measure not taken, not a verdict on the invariant; a browser or end-to-end case has not run yet.
+
+| TC | UC | Verdict | Blocker |
+|---|---|---|---|
+| TC-001 | UC-001 | Blocked | the store case fails at the fixture before its assertion (`Issue #16`) |
+| TC-002 | UC-001 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-003 | UC-001 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-004 | UC-001 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-005 | UC-001 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-006 | UC-001 | Blocked | no end-to-end run against a served clocking card; PR #17 open (`Issue #16`) |
+| TC-007 | UC-004 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-008 | UC-004 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-009 | UC-004 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-010 | UC-004 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-011 | UC-004 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-012 | UC-004 | Blocked | no end-to-end run against a served HR screen; PR #17 open (`Issue #16`) |
+| TC-013 | UC-003 | Blocked | the export-contract case fails at the fixture (`Issue #16`) |
+| TC-014 | UC-003 | Blocked | the export-contract case fails at the fixture (`Issue #16`) |
+| TC-015 | UC-003 | Blocked | the export-contract case fails at the fixture (`Issue #16`) |
+| TC-016 | UC-003 | Blocked | the export-contract case fails at the fixture (`Issue #16`) |
+| TC-017 | UC-003 | Blocked | the export-contract case fails at the fixture (`Issue #16`) |
+| TC-018 | UC-003 | Blocked | the export-contract case fails at the fixture (`Issue #16`) |
+| TC-019 | UC-003 | Blocked | the export-contract case fails at the fixture (`Issue #16`) |
+| TC-020 | UC-003 | Blocked | no end-to-end run against a served HR screen; PR #17 open (`Issue #16`) |
+| TC-021 | UC-010 | Blocked | the live LDAP read has not been exercised against the three offices |
+| TC-022 | UC-010 | Blocked | the live LDAP read has not been exercised against the three offices |
+| TC-023 | UC-010 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-024 | UC-010 | Blocked | no end-to-end run against a served directory screen; PR #17 open (`Issue #16`) |
+| TC-025 | UC-010 | Blocked | the live LDAP read has not been exercised against the three offices |
+| TC-026 | UC-010 | Blocked | no page measure has run in Chrome or Edge on the corporate network (NFR-002) |
+| TC-027 | UC-011 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-028 | UC-011 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-029 | UC-011 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-030 | UC-011 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-031 | UC-011 | Blocked | no end-to-end run against a served directory screen; PR #17 open (`Issue #16`) |
+| TC-032 | UC-006 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-033 | UC-006 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-034 | UC-007 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-035 | UC-008 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-036 | UC-008 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-037 | UC-009 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-038 | UC-009 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-039 | UC-009 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-040 | UC-009 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-041 | UC-009 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-042 | UC-005 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-043 | UC-005 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-044 | UC-005 | Blocked | no end-to-end run against a served news screen; PR #17 open (`Issue #16`) |
+| TC-045 | UC-002 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-046 | UC-002 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-047 | UC-002 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-048 | CON-003 | Blocked | no unauthenticated request has been made against a served route; PR #17 open (`Issue #16`) |
+| TC-049 | CON-011 | Blocked | no end-to-end enumeration of the reachable surface across two sessions; PR #17 open (`Issue #16`) |
+| TC-050 | CON-014 | Blocked | no end-to-end diff of the reachable surface across two categories; PR #17 open (`Issue #16`) |
+| TC-051 | NFR-002 | Blocked | no clocking-press measure has run in Chrome or Edge on the corporate network |
+| TC-052 | NFR-001 | Blocked | the store case fails at the fixture (`Issue #16`) |
+| TC-053 | NFR-004 | Blocked | no measure has queried the deployed server's version |
+| TC-054 | NFR-003 | Blocked | no availability probe inside the declared window has run |
+| TC-055 | CON-015 | Blocked | no usability walk of the six screens has run in Chrome or Edge |
+| TC-056 | UC-003 | Blocked | the export-contract case fails at the fixture (`Issue #16`) |
+| TC-057 | UC-002 | Blocked | no end-to-end run of the SCR-02 card in either session; PR #17 open (`Issue #16`) |
+| TC-058 | UC-001 | Blocked | no end-to-end run of the clocking card path; PR #17 open (`Issue #16`) |
+| TC-059 | UC-001 | Blocked | no end-to-end run of the browser-held retry; PR #17 open (`Issue #16`) |
+| TC-060 | UC-004 | Blocked | the store case fails at the fixture (`Issue #16`) |
+
+**Verdict tally, Elaboration iteration 3:** Pass 0 — Fail 0 — Blocked 60. Every case keeps its threshold and the element it measures; `Issue #16` and the named measurement that has not run say what re-opens each one. The cases are re-run unchanged as regression cases from the iteration that first scripts them.
+
+#### Regression status
+
+No case has reached its assertion on the integration line in any Elaboration iteration, so nothing was re-run and no regression is observable. The CI job Test discovers every `tests/**/*.csproj` by name and runs it with `dotnet run` against a provisioned PostgreSQL 18 service container; on `iteration/E3` 135 cases execute with 0 Skipped and 12 fail at the fixture (`Issue #16`). Every one of the 60 cases is recorded to be re-run unchanged once the fixture is repaired.
+
 ## Test Data
 No test data holds private personal information: the seeded directory carries the six corporate fields only (FR-006). Every integration case seeds its own data and rolls back or truncates, so a case never depends on another case's leftovers.
 

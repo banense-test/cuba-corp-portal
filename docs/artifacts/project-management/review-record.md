@@ -69,125 +69,179 @@
 
 ## Review Scope and Criteria
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-Review point: Lifecycle Milestone (LCO) — the question is exit criteria: whether the artifacts of Inception collectively satisfy the conditions for phase transition. Inception depth applies: feasibility and acceptability, not Elaboration completeness. The two Elaboration-on points of the inspection lists (SSP-VERIFIABLE, SAD-PROCESS) and the nine BIZ- points of the Use-Case Model (Business Modeling INACTIVE, business-process-led = false) are recorded NotApplicable.
+<!-- review: Elaboration I1 -->
 
-Each of the eight artifacts was inspected against the list `get_inspection_checklist` returns for it, every point answered from the artifact, from the artifacts that declare the elements it cites, and from the SCM tools. No point of a list is left without a verdict.
+Review point: Lifecycle Milestone (LCA) — exit criteria. Whether the artifacts of Elaboration collectively satisfy the conditions for phase transition. Elaboration depth applies: both the Architecture Review and the Design Review are active, and the LCA review is the project's highest-stakes gate.
+
+Each of the eleven artifacts was inspected against the list `get_inspection_checklist` returns for it, every point answered from the artifact, from the artifacts that declare the elements it cites, and from the SCM tools. No point of a list is left without a verdict.
 
 | Input consulted | What it settled |
 |---|---|
-| The eight artifacts registered for Inception (list_artifacts) | The universe of this review |
-| `get_trace_chain(rootLevel=Business)` — 48 roots, 143 nodes | Traceability of every element declared by the Use-Case Model, the Software Architecture Document and the Risk List |
-| `scm_list_pull_requests`, `scm_list_branches_with_label(ready-for-review)` | No open pull request and no branch awaiting review — nothing to dispose in S1B |
-| `scm_get_build_status` | Build of this project green on `main` (run 51853637796, commit 887ec5ac88822f5bf0d02f8e3131fe39ae803696) |
-| `scm_list_issues` (all states) | No issue in the tracker — no open defect, no change request carried into this milestone |
-| `scm_get_file_content .github/workflows/ci.yml`, `docs/CONTRIBUTING.md` | The manifests and conventions the artifacts cite: job Test, xunit.v3 executable discovery, solution regeneration, label vocabulary |
-| `read_artifact_findings(projectId)` | Empty — no prior finding of this lens to reconcile at this milestone |
+| Eleven artifacts registered for Elaboration (`list_artifacts`) | The universe of this review |
+| `get_trace_chain(rootLevel=Business)` — 44 roots, 500 nodes, TRUNCATED | Traceability of every element declared by the Use-Case Model, the Software Architecture Document, the Design Model, the Risk List and the Test Case; no «NO TRACE», no «SUSPECT», no «UNKNOWN LABEL» |
+| `read_artifact_findings(projectId)` and per artifact | The ledger: 9 prior findings of this lens, all open before this milestone; all 9 closed as Resolved |
+| `model_get_upstream` CLS-001, CLS-006, CLS-012, CLS-018, CLS-035; `model_query_traces` CLS-006 | The one trace gap — a declared Realizes row with no edge: the boundary/controller layer of the Design Model |
+| `scm_list_pull_requests(state=all)` | PR #1 (`feature/E1-R003-clocking-press` → `iteration/E1`), open; PR #3 (`chore/remove-stray-paths` → `main`), open |
+| `scm_get_pull_request_review_state` PR #1, PR #3 | PR #1 CHANGES_REQUESTED (Code Reviewer lens, 4 Major, 3 Minor); PR #3 NONE |
+| `scm_get_pull_request_diff` PR #3 | Two stray paths on `main`, no product code — repository maintenance under Issue #4 |
+| `scm_get_build_status` on `main` and on `iteration/E1` | `main` green — run 51941776330, commit db667416066f23d71161a748e0a7b2cebdc4865b; `iteration/E1` has no CI run of its own |
+| `scm_list_issues(state=all)` | Issues #6 (severity:blocker, priority:critical, cr:approved, assigned:implementer), #2 (severity:major, priority:high), #4 (severity:minor, priority:low), #5 (iteration-close) |
+| `read_artifact` on all eleven artifacts and on the Review Record | The text every verdict rests on |
+| Milestone Facts (Work Order) | Declared requirements nothing traces to: none. Trace links awaiting review: none. |
 
 ```plantuml
 @startuml
-title Traceability check - declared rows against the trace tree, LCO technical lens
+title Compliance matrix - inspection list points by verdict, LCA technical lens, Elaboration iteration 1
 
-object "Trace tree, Business level" as TREE
-object "Use-Case Model" as UCM
+hide empty members
+
 object "Software Architecture Document" as SAD
+object "Design Model" as DM
+object "Use-Case Model" as UCM
+object "Development Case" as DC
+object "Supplementary Specification" as SSP
+object "Vision" as VIS
 object "Risk List" as RSK
+object "Iteration Plan" as ITP
+object "Test Evaluation Summary" as TES
+object "Test Case" as TC
+object "Change Request" as CRQ
 
-TREE : 48 roots, 143 nodes (get_trace_chain)
-TREE : FR-001..FR-011 each refined by one UC
-TREE : UC-001..UC-011 each realized by a COMP
-TREE : R001..R007 registered, each DependsOn
-TREE : no NO TRACE on a FR, NFR or UC
-TREE : no SUSPECT edge
-TREE : no UNKNOWN LABEL
+SAD : points = 16
+SAD : Pass = 15
+SAD : Fail = 1  SAD-MECHANISMS -> F3
+SAD : NotApplicable = 0
 
-UCM : 11 rows, Refines, Traces From = FR-NNN
-UCM : all 11 carried by the tree - PASS
-UCM : no Traces To on any row
+DM : points = 21
+DM : Pass = 15
+DM : Fail = 4
+DM :   IARI-TRACE -> F1 (Major)
+DM :   DSM-STATES -> F2
+DM :   DSM-REALIZED -> F3
+DM :   DSM-USED -> F4
+DM : NotApplicable = 2  DSM-CAPSULES, DSM-CAPSULE-BEHAVIOUR
 
-SAD : 47 rows, Derives / Realizes / DependsOn
-SAD : COMP-001..COMP-009 all in the tree - PASS
-SAD : every COMP leaf is a component - not a finding
-SAD : one partition defect - see SAD#F1
+UCM : points = 29
+UCM : Pass = 19
+UCM : Fail = 1  IARI-COPY -> F1
+UCM : NotApplicable = 9  the BIZ- points
 
-RSK : 23 rows, DependsOn only
-RSK : R001..R007 all in the tree - PASS
-RSK : every R traces to a UC, a COMP or a BG
+DC : points = 13
+DC : Pass = 12
+DC : Fail = 1  IARI-COPY -> F1
+DC : NotApplicable = 0
 
-note bottom of SAD
-  Traceability of labels passes: the tree carries every element
-  the Software Architecture Document declares. SAD#F1 is a
-  partition defect (SAD-PARTITION), not a trace defect: the
-  subsystems map to no Volatility High use case because no
-  use case is marked High in the Use-Case Model.
+SSP : points = 10
+SSP : Pass = 10
+SSP : Fail = 0
+SSP : NotApplicable = 0
+
+VIS : points = 12
+VIS : Pass = 12
+VIS : Fail = 0
+VIS : NotApplicable = 0
+
+RSK : points = 11
+RSK : Pass = 10
+RSK : Fail = 0
+RSK : NotApplicable = 1  RSK-RETIRED
+
+ITP : points = 13
+ITP : Pass = 10
+ITP : Fail = 2
+ITP :   IARI-COPY -> F5 (Major)
+ITP :   ITP-RISKS -> F5
+ITP : NotApplicable = 1  ITP-ACCEPTANCE
+
+TES : points = 9
+TES : Pass = 7
+TES : Fail = 2
+TES :   TES-DEFECTS -> F2
+TES :   IARI-SCM -> F3
+TES : NotApplicable = 0
+
+TC : points = 14
+TC : Pass = 14
+TC : Fail = 0
+TC : NotApplicable = 0
+
+CRQ : points = 12
+CRQ : Pass = 9
+CRQ : Fail = 0
+CRQ : NotApplicable = 3  CRQ-STAKEHOLDER, CRQ-VERIFIED, CRQ-RELEASE
+
+note bottom
+  TOTAL 160 points inspected across 11 artifacts
+  Pass 133 - Fail 11 - NotApplicable 16
+  Failing points: SAD SAD-MECHANISMS; Design Model IARI-TRACE, DSM-STATES,
+  DSM-REALIZED, DSM-USED; Use-Case Model IARI-COPY; Development Case
+  IARI-COPY; Iteration Plan IARI-COPY and ITP-RISKS;
+  Test Evaluation Summary TES-DEFECTS and IARI-SCM.
+  NotApplicable: 9 BIZ- points of the Use-Case Model (Business Modeling
+  INACTIVE), 2 capsule points (real-time-system = false),
+  RSK-RETIRED (no risk retired), ITP-ACCEPTANCE (no AC-NNN declared),
+  CRQ-STAKEHOLDER / CRQ-VERIFIED / CRQ-RELEASE (none applies yet).
 end note
 @enduml
 ```
 
+#### SCM state disposed at this milestone
+
 ```plantuml
 @startuml
-title Compliance matrix - inspection list points by verdict, LCO technical lens
+title SCM state and its disposition - LCA technical lens, Elaboration iteration 1
 
-object "Development Case" as DC
-object "Vision" as VIS
-object "Use-Case Model" as UCM
-object "Supplementary Specification" as SSP
-object "Risk List" as RSK
-object "Iteration Plan" as ITP
-object "Software Architecture Document" as SAD
-object "Test Evaluation Summary" as TES
+hide empty members
+skinparam classAttributeIconSize 0
 
-DC : points = 13
-DC : Pass = 13
-DC : Fail = 0
-DC : NotApplicable = 0
+object "PR #1\nfeature/E1-R003-clocking-press -> iteration/E1" as P1
+object "PR #3\nchore/remove-stray-paths -> main" as P3
+object "iteration-close PR\niteration/E1 -> main" as CLOSE
+object "Issue #6\nseverity:blocker, priority:critical" as I6
 
-VIS : points = 12
-VIS : Pass = 11
-VIS : Fail = 1
-VIS : NotApplicable = 0
+P1 : state = OPEN, CHANGES_REQUESTED
+P1 : owner = Code Reviewer lens (4 Major, 3 Minor)
+P1 : DISPOSITION = in-flight, in scope, NOT flagged
+P1 : base is iteration/E1 - the evolutionary mechanism
 
-UCM : points = 29
-UCM : Pass = 20
-UCM : Fail = 0
-UCM : NotApplicable = 9
+P3 : state = OPEN, review state NONE
+P3 : two stray paths on main, no product code
+P3 : DISPOSITION = left open; repository maintenance
+P3 : scheduled to Elaboration 2 by Issue #4 CCB decision
 
-SSP : points = 10
-SSP : Pass = 9
-SSP : Fail = 0
-SSP : NotApplicable = 1
+CLOSE : state = DOES NOT EXIST (Issue #5)
+CLOSE : repository refused: no commits between main and iteration/E1
+CLOSE : DISPOSITION = Major finding Implementation Model#F1
+CLOSE : criterion exit-criterion-unmet
 
-RSK : points = 11
-RSK : Pass = 10
-RSK : Fail = 1
-RSK : NotApplicable = 0
+I6 : raised by the Tester's Architecture Test Execution
+I6 : the product serves no declared function
+I6 : 0 of 5 architecture measures taken; 55 of 55 TC Blocked
 
-ITP : points = 13
-ITP : Pass = 10
-ITP : Fail = 3
-ITP : NotApplicable = 0
+P1 --> CLOSE : never merged, so iteration/E1 carries no commit
+P3 --> I6 : unrelated
+I6 --> CLOSE : blocks the architecture measures the phase binds
 
-SAD : points = 16
-SAD : Pass = 13
-SAD : Fail = 2
-SAD : NotApplicable = 1
+note bottom of P1
+  scm_get_pull_request_review_state(1) = CHANGES_REQUESTED.
+  The evolutionary architectural mechanism is legitimate Elaboration work:
+  a PR based on iteration/E1 is IN-SCOPE and the CodeReviewer lens
+  already holds it. Not flagged by this lens, and not merged.
+end note
 
-TES : points = 9
-TES : Pass = 8
-TES : Fail = 1
-TES : NotApplicable = 0
+note bottom of CLOSE
+  No iteration-close PR was opened for iteration/E1: iteration/E1 is
+  identical to main, has no CI run of its own, no baseline is tagged.
+  Recorded as a Major finding against the Implementation Model,
+  criterion exit-criterion-unmet.
+end note
 
-note bottom
-  TOTAL 113 points inspected across 8 artifacts
-  Pass 94 - Fail 8 - NotApplicable 11
-  Failing points: Vision IARI-COPY (F1); Risk List RSK-SCALE (F1);
-  Iteration Plan IARI-COPY (F1, F4), ITP-UNITS (F2), ITP-RISKS (F3);
-  SAD IARI-COPY (F2), SAD-PARTITION (F1);
-  Test Evaluation Summary TES-EVIDENCE (F1).
-  NotApplicable: the 9 BIZ- points of the Use-Case Model
-  (Business Modeling INACTIVE, business-process-led = false),
-  SSP-VERIFIABLE and SAD-PROCESS (both Elaboration-on points).
+note bottom of P3
+  No scm-phase-discipline issue: no product code, no Construction-scope
+  work, no bypass of the integration line. Left open to its scheduled
+  stage; a comment recording the inspection is posted on the PR.
 end note
 @enduml
 ```

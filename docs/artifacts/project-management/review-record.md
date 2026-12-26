@@ -902,62 +902,112 @@ All other 7 points Pass: four phase objectives and seven iteration objectives ea
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
 
-<!-- review: Elaboration I1 -->
-
-The consolidated ledger of every finding open at this milestone, copied from `read_artifact_findings` — which lens recorded it, on which artifact, at which severity. No finding is added, closed or re-worded here: a finding is closed only by the lens that recorded it, and this round closes none.
+The consolidated ledger of every finding open at this milestone, copied from `read_artifact_findings`. No finding is added, closed or re-worded here: a finding is closed only by the lens that recorded it, and this round closes none.
 
 ```plantuml
 @startuml
-title LCA milestone review, Elaboration iteration 1 - inspection verdicts and the open findings they leave
+title LCA milestone review, Elaboration iteration 1 - the open findings by lens and severity
 
 hide empty members
 skinparam classAttributeIconSize 0
 
-package "Reviewer lens - 11 of 11 artifacts inspected" {
-  class "Software Architecture Document\n16 points - 1 Fail\nopen: F3 Minor" as SAD
-  class "Design Model\n21 points - 4 Fail - 2 NA\nopen: F1 Major, F2 F3 F4 Minor" as DM
-  class "Use-Case Model\n29 points - 1 Fail - 9 NA\nopen: F1 Minor" as UCM
-  class "Development Case\n13 points - 1 Fail\nopen: F1 Minor" as DC
-  class "Iteration Plan\n13 points - 2 Fail - 1 NA\nopen: F5 Major, F6 Minor" as ITP
-  class "Test Evaluation Summary\n9 points - 2 Fail\nopen: F2 F3 Minor" as TES
-  class "Vision, Supplementary Specification,\nRisk List, Test Case, Change Request\n0 Fail each" as CLEAN
+package "Reviewer lens - 16 open" {
+  class "Major - 3" as RM <<major>> {
+    one = Design Model#F1 trace-gap
+    two = Iteration Plan#F5 consumed-defect
+    three = Implementation Model#F1 exit-criterion-unmet
+  }
+  class "Minor - 13" as Rm <<minor>> {
+    dm = Design Model#F2, #F3, #F4
+    sad = Software Architecture Document#F3, #F4
+    tc = Test Case#F1
+    tes = Test Evaluation Summary#F2, #F3
+    dc = Development Case#F1
+    ucm = Use-Case Model#F1
+    plan = Iteration Plan#F6
+  }
 }
 
-package "Management Reviewer lens - 3 of 3 artifacts inspected" {
-  class "Risk List\n11 points - 0 Fail\nno finding" as MRSK
-  class "Iteration Plan\n13 points - 2 Fail\nopen: F4 Major, F5 Minor" as MITP
-  class "Iteration Assessment\n8 points - 1 Fail\nopen: F1 Minor" as MIA
+package "Management Reviewer lens - 3 open" {
+  class "Major - 1" as MM <<major>> {
+    one = Iteration Plan#F4 consumed-defect
+  }
+  class "Minor - 2" as Mm <<minor>> {
+    plan = Iteration Plan#F5
+    ia = Iteration Assessment#F1
+  }
 }
 
-package "Code Reviewer lens - the evolutionary architectural prototype" {
-  class "Implementation Model\nPR #1 CHANGES_REQUESTED\nopen: F1 F2 F3 F4 Major, F5 F6 F7 Minor" as IM
+package "Code Reviewer lens - 7 open" {
+  class "Major - 4" as CM <<major>> {
+    one = Implementation Model#F1 design-divergence
+    two = Implementation Model#F2 untested-delivery
+    three = Implementation Model#F3 design-divergence
+    four = Implementation Model#F4 design-divergence
+  }
+  class "Minor - 3" as Cm <<minor>> {
+    im = Implementation Model#F5, #F6, #F7
+  }
 }
 
-package "Business Reviewer lens" {
-  class "Business Modeling INACTIVE\nnothing to inspect\n0 findings" as BR
+package "Business Reviewer lens - 0" {
+  class "none" as BR <<none>> {
+    Business Modeling INACTIVE
+    nothing to inspect, nothing recorded
+  }
 }
 
-note bottom of IM
-  Implementation Model#F1 answers to two lenses - exit-criterion-unmet
-  (Reviewer) and design-divergence (Code Reviewer).
-  Iteration Plan#F4 and #F5 of the Management Reviewer lens carry the
-  same defects the Reviewer lens recorded as F5 and F6.
+package "Critical - 0, by any lens" {
+  class "No Critical finding open" as CRIT <<none>> {
+    escalation to the stakeholder = none
+    the sanction question = not put
+  }
+}
+
+RM --> CRIT : no Critical of this lens
+MM --> CRIT : no Critical of this lens
+CM --> CRIT : no Critical of this lens
+BR --> CRIT : no finding to record
+
+note bottom
+  24 records open - 0 Critical, 8 Major, 16 Minor.
+  Two findings of round 1 are in the Minor set above:
+  Software Architecture Document#F4 and Test Case#F1,
+  both upheld by the Reviewer lens.
 end note
-
-note bottom of SAD
-  Two Pass verdicts on IARI-COPY do not hold against the text: the
-  Software Architecture Document and the Test Case each repeat the count
-  of High risks as one, where the Risk List carries two. Two concerns
-  raised on the Reviewer lens in this round.
-end note
-
-CLEAN --> BR : no finding to reconcile
 @enduml
 ```
 
+| Artifact | findingKey | Lens | Severity | Criterion |
+|---|---|---|---|---|
+| Implementation Model | F1 | Reviewer | Major | `exit-criterion-unmet` |
+| Implementation Model | F1 | Code Reviewer | Major | `design-divergence` |
+| Implementation Model | F2 | Code Reviewer | Major | `untested-delivery` |
+| Implementation Model | F3 | Code Reviewer | Major | `design-divergence` |
+| Implementation Model | F4 | Code Reviewer | Major | `design-divergence` |
+| Design Model | F1 | Reviewer | Major | `trace-gap` |
+| Iteration Plan | F5 | Reviewer | Major | `consumed-defect` |
+| Iteration Plan | F4 | Management Reviewer | Major | `consumed-defect` |
+| Implementation Model | F5 | Code Reviewer | Minor | `contained-defect` |
+| Implementation Model | F6 | Code Reviewer | Minor | `contained-defect` |
+| Implementation Model | F7 | Code Reviewer | Minor | `contained-defect` |
+| Design Model | F2 | Reviewer | Minor | `contained-defect` |
+| Design Model | F3 | Reviewer | Minor | `contained-defect` |
+| Design Model | F4 | Reviewer | Minor | `contained-defect` |
+| Software Architecture Document | F3 | Reviewer | Minor | `contained-defect` |
+| Software Architecture Document | F4 | Reviewer | Minor | `contained-defect` |
+| Test Case | F1 | Reviewer | Minor | `contained-defect` |
+| Test Evaluation Summary | F2 | Reviewer | Minor | `contained-defect` |
+| Test Evaluation Summary | F3 | Reviewer | Minor | `contained-defect` |
+| Development Case | F1 | Reviewer | Minor | `contained-defect` |
+| Use-Case Model | F1 | Reviewer | Minor | `contained-defect` |
+| Iteration Plan | F6 | Reviewer | Minor | `contained-defect` |
+| Iteration Plan | F5 | Management Reviewer | Minor | `contained-defect` |
+| Iteration Assessment | F1 | Management Reviewer | Minor | `contained-defect` |
+
 #### Open Critical findings — CONFIRMED
 
-None. `read_artifact_findings` returns no Critical finding on any artifact at this milestone. No question escalates to the stakeholder from this review.
+None. No Critical finding stands open on any artifact at this milestone.
 
 #### Open findings — the consolidated ledger
 
@@ -1005,7 +1055,15 @@ Every one of the eight holds against the artifact text: `read_artifact_findings`
 
 #### Artifacts with no finding
 
-Vision, Supplementary Specification, Risk List, Test Case and Change Request — inspected by the Reviewer lens, no finding recorded on any of them. The Risk List was also inspected by the Management Reviewer lens with 11 of 11 points Pass and no finding.
+Vision, Supplementary Specification, Risk List and Change Request — inspected by the Reviewer lens with no finding recorded on any of them. The Risk List was also inspected by the Management Reviewer lens with no finding.
+
+#### The findings the moderation round produced
+
+`Software Architecture Document#F4` and `Test Case#F1`, both Minor of the `contained-defect` criterion, recorded by the Reviewer lens in answer to concerns 1 and 2 of round 1. Both repeat the count of High risks as one where the Risk List — which owns the score — carries two: R008 (P4 × I4 = 16) and R003 (P3 × I5 = 15). Concern 3 of this round raises the same defect on the Test Evaluation Summary; the finding is the Reviewer lens's to record if it upholds.
+
+#### What the open findings hold
+
+The eight Major findings hold the LCA sanction; the sixteen Minor findings hold no milestone:
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->

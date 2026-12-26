@@ -3191,10 +3191,10 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 |---|---|---|---|
 | CLS-001 | UC-001, FR-007 | Realizes | — |
 | CLS-002 | UC-002, UC-003, FR-004 | Realizes | — |
-| CLS-003 | UC-005, FR-008 | Realizes | — |
-| CLS-004 | UC-010, FR-006 | Realizes | — |
+| CLS-003 | UC-005, UC-009, FR-008 | Realizes | — |
+| CLS-004 | UC-010, UC-011, FR-006 | Realizes | — |
 | CLS-005 | UC-006, FR-011 | Realizes | — |
-| CLS-006 | UC-003, FR-005 | Realizes | — |
+| CLS-006 | UC-003, UC-004, FR-005 | Realizes | — |
 | CLS-007 | UC-001, CON-011 | Realizes | — |
 | CLS-008 | UC-004, FR-009 | Realizes | — |
 | CLS-009 | UC-008, FR-001 | Realizes | — |

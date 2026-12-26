@@ -402,6 +402,7 @@ No percentile, no concurrency and no throughput figure is declared, so none is s
 | Data location | The portal holds Active Directory user id → worker category and nothing else about a person (CON-016); the directory data has one home, AD (CON-002). |
 
 ## Design Constraints
+
 | ID | Constraint |
 |---|---|
 | NFR-004 | PostgreSQL 18 — major version pinned, patch level floats; installed by Infrastructure on the same Windows Server estate. |
@@ -411,50 +412,6 @@ No percentile, no concurrency and no throughput figure is declared, so none is s
 | CON-016 | Worker category is stored as an AD user id → category link; the local table holds two columns and nothing else. |
 | CON-007 | Internal corporate network access only. |
 | — | No service worker, no PWA, no client cache of directory or news is permitted (declared exclusions). |
-
-### NFR-004 — PostgreSQL 18: the pinned major version and the boundary of the pin
-
-```plantuml
-@startuml
-title NFR-004 - the pinned major version and the boundary of the pin
-
-hide empty members
-
-package "NFR-004 - PostgreSQL 18" {
-  class "Major version 18" as M <<pinned>> {
-    verified = the running server reports
-               major version 18
-    change = a new major is a Change Request
-  }
-  class "Patch level" as P <<floats>> {
-    verified = not checked against the pin
-    change = a patch upgrade is not a deviation
-  }
-  class "Installation" as I <<owner>> {
-    who = Infrastructure, STK-004
-    where = the same Windows Server estate
-            they already operate
-  }
-}
-
-M --> P : pins the major, not the patch
-M --> I : installed and operated by Infrastructure
-
-note bottom of M
-  No figure beyond the major version is declared:
-  no configuration parameter, no storage size,
-  no backup interval and no replication topology.
-  None is invented.
-end note
-@enduml
-```
-
-| Criterion | How it is verified |
-|---|---|
-| The running server is PostgreSQL major version 18 | Query the server's version and read the major number: 18. |
-| The patch level is not held to the pin | A patch-level upgrade is not a deviation; the check reads the major number only. |
-| A new major version is a Change Request | Any move off major 18 is a change to this constraint, not a routine upgrade. |
-| Installation is Infrastructure's | PostgreSQL runs on the Windows Server estate STK-004 already operates (CON-005, STK-004). |
 
 ## Interfaces
 ```plantuml

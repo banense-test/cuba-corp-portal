@@ -653,16 +653,6 @@ Each row is a departure the discipline that owns the work put to this Developmen
 
 This Development Case is cited by section name (for example `Development Case, Optional Artifact Triggers`). It carries no numbered paragraphs, and it restates none of the baseline it inherits: the intensity matrix, the optional-trigger conditions and the risk scale are the IARI baseline's, cited where the process uses them.
 
-### Process observations carried into Elaboration 1
-
-Each observation is a defect another role's finding exposed in what this process instructs, and the tailoring consequence taken here.
-
-| Observation | Evidence | The change to this Development Case |
-|---|---|---|
-| A rule cited an anchor of this Development Case that does not exist. | `Risk List#F1`, both lenses — the Risk List cited a numbered section this document never had. | This document is cited by section name and carries no numbered paragraphs. A rule cites the IARI baseline directly where the baseline is what holds it. |
-| A gate document stated the state of another role's artifact, and the state went stale before the milestone read it. | `Iteration Plan#F1` and `Iteration Plan#F4`, both lenses; the stale wording produced a "Not met" verdict in the Iteration Assessment although nothing was missing. | A plan, an assessment or this document names a role, a stage and an artifact — never whether that artifact is written, drafted or approved. The artifact's own status is the registry's. |
-| An ordering was given with no rule declared, and two records gave two orders. | `Iteration Plan#F2` and `Iteration Plan#F3`, both lenses. | Where the process puts risks in an order it names the rule that orders them, and the rule is the same one in the Iteration Plan, the Risk List and the Software Architecture Document. |
-
 ### Process observations carried into the next iteration
 
 Each observation is a defect the milestone review exposed in what this process instructs, and the tailoring consequence taken here.

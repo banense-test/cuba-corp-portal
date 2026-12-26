@@ -862,6 +862,10 @@ end note
 
 No coding convention is invented in this document: the conventions that the architecture fixes are the ones `docs/CONTRIBUTING.md` §4 already carries (UTC storage with Europe/Madrid display, the closed worker-category list, the read-only AD fields, `sAMAccountName` as EmployeeId); the rest comes from `.editorconfig`, owned by the Integrator.
 
+### The committed solution file
+
+The repository carries a `CubaCorpPortal.sln` file listing the two projects that exist today. It is inert: the CI deletes and regenerates it from every `*.csproj` under `src/` and `tests/` at every run (`rm -f CubaCorpPortal.sln CubaCorpPortal.slnx`, then `dotnet new sln -n CubaCorpPortal`). No project has to be registered in the committed file, and a stale copy cannot fail the build — the solution `dotnet restore` and `dotnet build` run against is the one regenerated in the same run.
+
 ## Data View
 Everything the portal stores. A person contributes two columns and nothing else (CON-016); the directory fields have no table because they have no local home (CON-002).
 

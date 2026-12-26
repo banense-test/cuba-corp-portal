@@ -511,6 +511,7 @@ COMP009 -up- I10
 COMP002 ..> I9
 COMP002 ..> I10
 COMP002 ..> I5
+COMP002 ..> I7 : the correction appends its audit row in the same transaction
 COMP003 ..> I9
 COMP003 ..> I10
 COMP003 ..> I5
@@ -576,8 +577,8 @@ The interfaces are the compile-time seams the projects of the Implementation Vie
 
 | Interface | Offered by | Operations the architecture fixes | Depends on |
 |---|---|---|---|
-| `IClockDay` | COMP-002 | `status(employee, date)`; `press(employee, pressId)` — idempotent by pressId; `correct(day, times, reason)` — appends, never updates; `ownMonth(employee, month)` — the employee's own month, keyed by the session identity | `IPersonLookup` (names), `IPortalStore`, `ICorporateClock` |
-| `IMonthReport` | COMP-003 | `month(month)` — one line per employee per day that has a clocking; `exportCsv(month)` — the eight columns in the FR-005 order | `IPersonLookup` (FullName), `IPortalStore`, `ICorporateClock` |
+| `IClockDay` | COMP-002 | `status(employee, date)`; `press(employee, pressId)` — idempotent by pressId; `correct(day, times, reason)` — appends, never updates, and appends its audit row in the same transaction; `ownMonth(employee, month)` — the employee's own month, keyed by the session identity | `IPersonLookup` (names), `IAuditedWrite` (the correction), `IPortalStore`, `ICorporateClock` |
+| `IMonthReport` | COMP-003 | `month(month)` — one line per employee per day that has a clocking; `exportCsv(month)` — the eight columns in the FR-005 order | `IPersonLookup` (FullName), `ICategoryLink` (the category column), `IPortalStore`, `ICorporateClock` |
 | `INewsFeed` | COMP-004 | `list(category)` — published only, newest first; `featured()` — zero or one item; `read(id)` | `IPortalStore`, `ICorporateClock` |
 | `INewsEditorial` | COMP-004 | `publish(item, featured)`; `edit(id, item, featured)`; `unpublish(id)`; `setFeatured(id, flag)` — each in one transaction with its audit row | `IAuditedWrite`, `IPortalStore`, `ICorporateClock` |
 | `IPersonLookup` | COMP-005 | `search(term, department, office, category)` — one live LDAP query, projected, paged; `detail(adUserId)`; `resolveNames(adUserIds)` — for the export, one query | Active Directory over LDAP |

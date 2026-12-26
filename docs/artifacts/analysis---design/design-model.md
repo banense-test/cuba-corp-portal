@@ -1847,11 +1847,6 @@ end note
 No design class exists that is not reachable from an analysis class above, and every analysis class above has at least one design class. Package dependencies run from the web surface inward and never the reverse; every one crosses an interface.
 
 ## Interface Contracts
-
-The ten subsystem-boundary interfaces the architecture baselined, restated at the design level: each operation's signature, its precondition and what it guarantees afterwards. An interface here is a compile-time contract — a caller outside the offering subsystem may reach it and no other member of that subsystem.
-
-`INT-001` – `INT-010` number the ten contracts; they are the interfaces the Software Architecture Document named as `IClockDay`, `IMonthReport`, `INewsFeed`, `INewsEditorial`, `IPersonLookup`, `ICategoryLink`, `IAuditedWrite`, `ISessionIdentity`, `IPortalStore` and `ICorporateClock`.
-
 ```plantuml
 @startuml
 title Interface contracts - the ten subsystem boundary interfaces and the class of each subsystem that implements one
@@ -1909,6 +1904,8 @@ S23 ..> I5
 S23 ..> I6
 S23 ..> I9
 S23 ..> I10
+S36 ..> I9
+S36 ..> I10
 S26 ..> I6
 S28 ..> I7
 S28 ..> I9
@@ -1919,8 +1916,25 @@ note bottom of I7
   INT-007 is implemented by CLS-035 and called only inside a
   transaction the caller opened on I9 (NFR-001, R005).
 end note
+
+note bottom of I9
+  One unit of work per audited write: the transaction opens,
+  commits and rolls back inside inTransaction(work). No caller
+  holds a commit or a rollback of its own.
+end note
+
+note bottom of I10
+  toLocal is the display conversion every rendering path reaches:
+  CLS-023 in SEQ-002 (the ClockIn and ClockOut export cells),
+  CLS-036 in SEQ-007 (the news date each entry renders) and
+  CLS-019 in SEQ-008 (the employee's own month).
+end note
 @enduml
 ```
+
+The ten subsystem-boundary interfaces the architecture baselined, restated at the design level: each operation's signature, its precondition and what it guarantees afterwards. An interface here is a compile-time contract — a caller outside the offering subsystem may reach it and no other member of that subsystem.
+
+`INT-001` – `INT-010` number the ten contracts; they are the interfaces the Software Architecture Document named as `IClockDay`, `IMonthReport`, `INewsFeed`, `INewsEditorial`, `IPersonLookup`, `ICategoryLink`, `IAuditedWrite`, `ISessionIdentity`, `IPortalStore` and `ICorporateClock`.
 
 ### Interface contracts — operations, preconditions, postconditions
 
@@ -1929,9 +1943,9 @@ end note
 | INT-001 `IClockDay` | `status(adUserId) : ClockingDayStatus` | `adUserId` is the session actor's (INT-008); the caller is authenticated | Returns the day state for the actor's Europe/Madrid calendar date: `None`, `Open` or `Complete`; read only |
 | INT-001 `IClockDay` | `press(adUserId, pressId : Guid) : ClockingDayStatus` | `pressId` is client-generated, one per press; `adUserId` is the session actor's | Exactly one `ClockingRecord` exists for (adUserId, workDate, pressId). A repeat returns the stored row and creates none. The recorded time is server UTC at the first accepted request. A press on a complete day is refused — CON-006 |
 | INT-001 `IClockDay` | `correct(adUserId, workDate, times, reason, actorAdUserId) : ClockingDayStatus` | `actorAdUserId` is a member of the HR AD group (CON-011); `reason` is non-blank; `times` are in Europe/Madrid and break no day shape (CON-006) | One `ClockingRecord` with `Source = HrCorrection` is appended and one `AuditEntry` written in the same transaction, or neither. The earlier record is untouched — CON-010 |
-| INT-001 `IClockDay` | `ownMonth(adUserId, month) : ClockingDay list` | `adUserId` is the session actor's | One `ClockingDay` per calendar date of the month that holds at least one clocking; no row for a day with none |
+| INT-001 `IClockDay` | `ownMonth(adUserId, month) : ClockingDay list` | `adUserId` is the session actor's | One `ClockingDay` per calendar date of the month that holds at least one clocking; no row for a day with none. Each day carries its `DayState` (`None` / `Open` / `Complete`) and `IsCorrected` |
 | INT-002 `IMonthReport` | `month(month : YearMonth) : MonthReport` | caller is in the HR AD group (CON-011) | One row per employee per day that holds at least one clocking within the Europe/Madrid month bound from INT-010; read only |
-| INT-002 `IMonthReport` | `exportCsv(month) : string` | as above; Active Directory is reachable for the `FullName` resolution | Exactly eight columns in the FR-005 order; `ClockOut` and `HoursWorked` empty — never zero — when the clock-out is missing; `Corrected = Y` where HR touched the day, `N` otherwise; the month boundary is Europe/Madrid (CON-004) |
+| INT-002 `IMonthReport` | `exportCsv(month) : string` | as above; Active Directory is reachable for the `FullName` resolution | Exactly eight columns in the FR-005 order; `ClockOut` and `HoursWorked` empty — never zero — when the clock-out is missing; `Corrected = Y` where HR touched the day, `N` otherwise; the month boundary is Europe/Madrid (CON-004) and the `ClockIn` and `ClockOut` cells come from INT-010 `toLocal` |
 | INT-003 `INewsFeed` | `list(category) : NewsItem list` | caller is authenticated | Published items only, newest-first by `PublishedOn`, optionally narrowed to one category; an unpublished item is never returned (CON-012) |
 | INT-003 `INewsFeed` | `featured() : NewsItem` | caller is authenticated | Zero or one item — never two (CON-013) |
 | INT-003 `INewsFeed` | `read(newsItemId) : NewsItem` | caller is authenticated | The published item, or nothing when it is unpublished or unknown |
@@ -1947,8 +1961,8 @@ end note
 | INT-006 `ICategoryLink` | `clear(adUserId, actorAdUserId) : void` | `actorAdUserId` in the HR AD group | The link row is removed and one audit row is written in the same transaction; no default value is substituted (CON-009) |
 | INT-007 `IAuditedWrite` | `append(entry : AuditEntry) : AuditEntry` | the caller holds an open `IPortalStore` transaction | Exactly one audit row is inserted in that transaction; on failure the caller's transaction rolls back — the audited write does not land. The only way an audit row is written (NFR-001, R005) |
 | INT-008 `ISessionIdentity` | `current() : SessionIdentity` | an authenticated OIDC session exists (CON-003) | Returns `AdUserId`, `sAMAccountName` and `IsHr` as resolved at sign-in from AD group membership; the identity is never read from a request parameter (CON-008, CON-011) |
-| INT-009 `IPortalStore` | `inTransaction(work) : void`, `commit() : void`, `rollback() : void` | — | One transactional handle over the four stored records. The invariants are indexes in the store: the unique key on (AdUserId, WorkDate, PressId), the day-pair key, and the partial unique index over `IsFeatured`. A violation is refused, not repaired (CON-006, CON-013, R003) |
-| INT-010 `ICorporateClock` | `utcNow() : DateTimeOffset`, `todayInMadrid() : DateOnly`, `monthBoundary(month) : DateRange`, `toUtc(local, date) : DateTimeOffset`, `toLocal(instant) : DateTime` | — | Every date and instant the portal stores or displays comes through this contract: UTC at the store, the Europe/Madrid calendar date and month boundary at the edges (CON-004). No class calls a date function or a timezone conversion directly |
+| INT-009 `IPortalStore` | `inTransaction(work) : TResult` — the work receives the open session | — | One unit of work over the four stored records: the transaction opens on entry, commits when the work returns and rolls back when it throws, so no caller commits or rolls back by hand and an audited write and its audit row commit or neither does (NFR-001, R005). The invariants are indexes in the store: the unique key on (AdUserId, WorkDate, PressId), the day-pair key, and the partial unique index over `IsFeatured`. A violation is refused, not repaired (CON-006, CON-013, R003) |
+| INT-010 `ICorporateClock` | `utcNow() : DateTimeOffset`, `todayInMadrid() : DateOnly`, `monthBoundary(month) : DateRange`, `toUtc(local, date) : DateTimeOffset`, `toLocal(instant) : DateTime` | — | Every date and instant the portal stores or displays comes through this contract: UTC at the store, the Europe/Madrid calendar date and month boundary at the edges (CON-004). `toLocal` is the display conversion — the UTC instant turned into the Europe/Madrid wall-clock time a screen or an export cell renders, reached by SEQ-002, SEQ-007 and SEQ-008. No class calls a date function or a timezone conversion directly |
 
 ### Where each interface is called from
 
@@ -1957,11 +1971,11 @@ end note
 | INT-001 `IClockDay` | CLS-012 ClockingController, CLS-013 ClockingHistoryController, CLS-017 ClockingReportController | CLS-001, CLS-006 itself — the boundary class holds no rule |
 | INT-002 `IMonthReport` | CLS-017 ClockingReportController | a class outside COMP-001 |
 | INT-003 `INewsFeed`, INT-004 `INewsEditorial` | CLS-014 NewsController, CLS-016 PublishNewsController | CLS-003, CLS-005, CLS-010 directly |
-| INT-005 `IPersonLookup`, INT-006 `ICategoryLink` | CLS-015 DirectoryController; INT-005 also from CLS-023, INT-006 from CLS-023 | CLS-031 directly — the adapter is reached through its port only |
+| INT-005 `IPersonLookup`, INT-006 `ICategoryLink` | CLS-015 DirectoryController; INT-005 also from CLS-019, CLS-023 and CLS-026, INT-006 from CLS-023 and CLS-026 | CLS-031 directly — the adapter is reached through its port only |
 | INT-007 `IAuditedWrite` | CLS-019, CLS-028, CLS-037 | the web surface — no controller writes an audit row itself |
 | INT-008 `ISessionIdentity` | every controller | no class reads an identity from a request parameter |
-| INT-009 `IPortalStore` | CLS-028, CLS-035, CLS-037, CLS-039's own stores | the web surface — no controller opens a transaction |
-| INT-010 `ICorporateClock` | CLS-019, CLS-023, CLS-028, CLS-037 | any class that calls `DateTime.Now` or a timezone conversion directly |
+| INT-009 `IPortalStore` | CLS-019, CLS-023, CLS-028, CLS-035, CLS-036, CLS-037, and the store adapters CLS-039 owns (`IClockingDayStore`, `INewsStore`, `IAuditStore`, `ICategoryLinkStore`) | the web surface — no controller opens a transaction |
+| INT-010 `ICorporateClock` | CLS-019, CLS-023, CLS-028, CLS-036, CLS-037 — `toLocal` from CLS-023 (SEQ-002, the `ClockIn` and `ClockOut` export cells), CLS-036 (SEQ-007, the news date an entry renders) and CLS-019 (SEQ-008, the employee's own month) | any class that calls `DateTime.Now` or a timezone conversion directly |
 
 ## Persistent Data Classes
 

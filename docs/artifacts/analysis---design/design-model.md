@@ -446,7 +446,7 @@ Two boundaries are deliberately not crossed: ACL-012 has no operation that chang
 ## Use-Case Realizations
 ### Use-case realization — UC-001 Clock in / Clock out (SEQ-001)
 
-The design-class collaboration that realizes the High-volatility UC-001, including alternative flow A1 — the browser-held press. `CLS-019`, `CLS-020`, `CLS-021` and `CLS-032` are the design classes `ACL-002`, `ACL-003`, `ACL-004` and `ACL-017` become.
+The design-class collaboration that realizes the High-volatility UC-001, including alternative flow A1 — the browser-held press. `CLS-019`, `CLS-020`, `CLS-021` and `CLS-032` are the design classes `ACL-002`, `ACL-003`, `ACL-004` and `ACL-017` become. The press key of R003 is minted by the boundary class `CLS-001`, posted as a field of the clocking form, and passed unchanged by `CLS-012` into `IClockDay.press` — no server class mints one.
 
 ```plantuml
 @startuml
@@ -483,11 +483,20 @@ PAGE --> EMP : [Clock In] or [Clock Out]; no button when Complete
 
 == the press ==
 EMP -> PAGE : presses the button
-PAGE -> PAGE : pressId := newGuid() - one per press
-PAGE -> CTRL : press(actor.adUserId, pressId)
+PAGE -> PAGE : pressId := newGuid() - one per press, minted HERE in the browser
+PAGE -> CTRL : press(actor.adUserId, pressId) - pressId is a field of the form
+note over PAGE, CTRL
+  R003 - THE PRESS KEY TRAVELS WITH THE PRESS.
+  CLS-001 mints pressId once, when the button is pressed, and posts it
+  as a field of the clocking form. CLS-012 passes the value it received
+  through to IClockDay.press unchanged. NO server class mints a pressId:
+  a Guid.NewGuid() taken in the controller or the service is a different
+  key on every request, so a replayed press reads as a new press and the
+  keyed insert protects nothing.
+end note
 
 alt the request reaches the portal
-  CTRL -> SVC : press(adUserId, pressId)
+  CTRL -> SVC : press(adUserId, pressId) - the value CLS-001 minted
   SVC -> CLK : utcNow() : Instant
   CLK --> SVC : instant - the server's time, never the browser's
   SVC -> DAY : appendEntry(adUserId, workDate, instant, pressId)
@@ -495,10 +504,10 @@ alt the request reaches the portal
   DAY -> DB : insert keyed by (adUserId, workDate, pressId) - CON-006
   alt key not present
     DB --> DAY : inserted
-    DAY --> SVC : ClockingDay state = Open
+    DAY -> SVC : ClockingDay state = Open
   else key already present - a replayed press (R003)
     DB --> DAY : the stored record, no second row
-    DAY --> SVC : ClockingDay unchanged
+    DAY -> SVC : ClockingDay unchanged
   end
   SVC --> CTRL : ClockingDayStatus
   CTRL --> PAGE : confirmation + new state

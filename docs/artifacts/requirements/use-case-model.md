@@ -1016,7 +1016,7 @@ stop
 **Primary actor:** HR staff. **Source:** FR-002. **Priority:** Must. **Volatility:** Low.
 
 **Trigger:** HR opens an employee entry in the directory and assigns or clears the category.
-**Precondition:** the actor is a member of the HR AD group (CON-011).
+**Precondition:** the actor is a member of the HR AD group (CON-011); the employee's AD user id has been resolved from the directory entry (CON-016).
 **Postcondition:** the link AD user id → category holds the chosen category or holds none; an audit entry records who and when (NFR-001); nothing in Active Directory has changed (CON-002).
 
 **Main flow**
@@ -1024,43 +1024,89 @@ stop
 1. HR opens an employee entry in the directory screen (UC-010).
 2. The system shows the employee's current category, or nothing where none is assigned (CON-009).
 3. HR picks one of the four categories — Full-time, Part-time, Contractor, Intern — or clears it (CON-001).
-4. The system writes the link AD user id → category, and nothing else about the person (CON-016).
-5. The system writes the audit entry — who and when (NFR-001).
+4. The system writes the link AD user id → category, and nothing else about the person — two columns, no duplicate of the employee (CON-016).
+5. The system writes the audit entry in the same database transaction — who and when (NFR-001).
 6. The system shows the directory entry with the new category.
 
-**A1 — HR clears the category:** the link is cleared; the employee remains listed with the column blank in the directory and in the CSV export, and no default is invented (CON-009).
+**Alternatives and exception paths**
 
-**A2 — HR asks for a fifth category:** the list is closed and is not configurable — no screen creates or renames a category; a fifth value needs a Change Request (CON-001).
+| Path | Condition | Outcome |
+|---|---|---|
+| A1 | HR clears the category | The link is cleared; the employee remains listed with the column blank in the directory and in the CSV export, and no default is invented (CON-009) |
+| A2 | A category outside the four is submitted | Refused. The list is closed and not configurable — no screen creates or renames a category; a fifth value needs a Change Request (CON-001) |
+| EX1 | The actor is not a member of the HR AD group | The category action is not offered (CON-011) |
+| EX2 | The AD user id could not be resolved for the entry | Refused: the link is keyed by the AD user id (CON-016) |
+| EX3 | The audit row cannot be written | The transaction rolls back; the category is unchanged (R005) |
+| EX4 | Two HR members set a category for the same worker at the same moment | The last write wins; the trail holds both changes with who and when (CON-009) |
 
-**The only write the portal makes about a person:** the table holds the AD user id and the category, two columns and nothing else (CON-016). A wrong job title is fixed in Active Directory, not here (CON-002). The category is descriptive only — shown and filtered in the directory, a column of the CSV export, nowhere else; it never drives access control (CON-014). **Risk:** R005 (an audited write path that bypasses the audit entry).
+**Rules the flow carries**
+
+- The only write the portal makes about a person: the table holds the AD user id and the category, two columns and nothing else (CON-016). A wrong job title is fixed in Active Directory, not here (CON-002).
+- The category is descriptive only — shown and filtered in the directory and a column of the CSV export, nowhere else; it never drives access control (CON-014).
+- At most one category per worker, and it may be empty; no default value is invented (CON-009).
+- The four values are fixed: Full-time, Part-time, Contractor, Intern (CON-001).
+
+**Acceptance criteria**
+
+- Given an employee with no category, when HR assigns Contractor, then the directory entry shows Contractor, the CSV export carries Contractor in the WorkerCategory column, and an audit row carries who and when.
+- Given an employee with a category, when HR clears it, then the entry remains listed with the column blank and the CSV export carries the field blank — no default value appears.
+- Given HR submits a value outside the four categories, then the request is refused and the link is unchanged.
+- Given HR assigns a category, when Active Directory is inspected, then nothing in Active Directory has changed.
+- Given an employee (not in the HR AD group) opens a directory entry, then no category action is offered.
+
+**Risk carried:** R005 — an audited write path that bypasses the audit row; the mitigation is the single transaction of step 5.
 
 ```plantuml
 @startuml
 title FCU-011 - Assign or clear worker category (UC-011)
 
+|HR staff|
 start
-:HR opens an employee entry in the directory (UC-010);
-if (the actor is in the HR AD group?) then (no)
-  :the category action is not offered (CON-011);
+:Open an employee entry in the directory (UC-010);
+
+|Portal|
+if (actor in the HR AD group? CON-011) then (no)
+  :EX1 - the category action is not offered;
+  stop
+else (yes)
+endif
+if (the directory entry was resolved from AD?) then (no)
+  :EX2 - refuse. The link is keyed by the AD user id,\nwhich could not be resolved (CON-016);
   stop
 else (yes)
 endif
 :show the employee's current category, or nothing\nwhen none is assigned (CON-009);
-:HR picks one of the four categories or clears it -\nFull-time, Part-time, Contractor, Intern (CON-001);
+
+|HR staff|
+:pick one of the four categories - Full-time,\nPart-time, Contractor, Intern - or clear it;
+
+|Portal|
 if (the choice is one of the four, or clear?) then (no)
-  :refuse - the list is closed and is extended\nonly by a Change Request (CON-001);
+  :A2 - refuse. The list is closed and not configurable;\na fifth value needs a Change Request (CON-001);
   stop
 else (yes)
 endif
-:write the link AD user id to category, and nothing\nelse about the person (CON-016);
-:write the audit entry - who and when (NFR-001);
+:open one database transaction;
+:write the link AD user id to category, and nothing\nelse about the person - two columns, no duplicate\nof the employee (CON-016);
+:insert the audit row in the SAME transaction -\nwho and when (NFR-001);
+if (both rows written?) then (no)
+  :EX3 - roll back. The category is unchanged;\nthe write never lands without its audit row (R005);
+  stop
+else (yes)
+endif
+:commit;
+
+|Portal|
 :show the directory entry with the new category;
 note right
-  The category is descriptive only: shown and filtered
-  in the directory, a column of the CSV export,
-  nowhere else - it never drives access control (CON-014).
-  Clearing leaves the employee listed with the column
-  blank; no default is invented (CON-009).
+  A1 - HR clears the category: the link is cleared; the employee
+  stays listed with the column blank in the directory and in the
+  CSV export; no default is invented (CON-009).
+  EX4 - two HR members set a category for the same worker at once:
+  the last write wins and the trail holds both (CON-009).
+  The category is descriptive only - shown and filtered in the
+  directory, a column of the CSV export, nowhere else; it never
+  drives access control (CON-014).
   Active Directory is not modified (CON-002).
 end note
 stop

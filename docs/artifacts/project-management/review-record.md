@@ -1069,7 +1069,7 @@ Each is the owner's work on the artifact or the record it names. No action cuts 
 | Restate both lines that keep R009 open — the Organization assessment "Risk profile" row and the Proof-of-Concept trigger note — against the Risk List, which retired it | Process Engineer | Development Case#F3 |
 | Cite the Risk List for R009's status, name Issue #16 and Issue #21 as the live block, and stop resting the untaken measures on the closed `Implementation Model#F2`, `#F3`, `#F4` | Software Architect | Software Architecture Document#F7 |
 | Restate the LCA readiness rows: the gate verdict exists and is REQUEST CHANGES on PR #17; the blockers are Issue #16 and Issue #21 on `iteration/E3` CI, with Issue #6 for `main` and Issue #15 for the terminal decisions; Issue #10 is executed with 0 Skipped | Project Manager | Iteration Plan#F8 |
-| Cite `main` at run 52011246058 / `9022f6c3` and `iteration/E3` at run 52007323998 / `30386a52` with 10 failed; add Issue #21 to "Defects and Incidents" with its labels and consequence | Test Manager | Test Evaluation Summary#F3, #8 |
+| Cite `main` at run 52011246058 / `9022f6c3` and `iteration/E3` at run 52007323998 / `30386a52` with 10 failed; add Issue #21 to "Defects and Incidents" with its labels and consequence | Test Manager | Test Evaluation Summary#F3, #F8 |
 | Restate every row of "Defects and Incidents" from `scm_list_issues(state=open)`: carry only the issues the tracker reports open, reduce Issue #13, #19, #11 and #20 to a one-line closed record each, quote the full label set of every row kept, and add the Issue #21 row | Test Manager | Test Evaluation Summary#F9 |
 | Cite the current run and count for R008's cause and attribute the 12-failed figure to Issue #16's record | Project Manager | Risk List#F2 |
 

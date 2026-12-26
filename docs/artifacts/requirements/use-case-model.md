@@ -530,7 +530,7 @@ stop
 **Primary actor:** Employee. **Source:** FR-008. **Priority:** Must. **Volatility:** Low.
 
 **Trigger:** the employee opens the news view or picks a category.
-**Precondition:** an authenticated OIDC session (CON-003).
+**Precondition:** an authenticated OIDC session (CON-003); the corporate network is reachable (CON-007).
 **Postcondition:** the employee has read the published news; nothing is written.
 
 **Main flow**
@@ -541,42 +541,82 @@ stop
 4. The employee filters by category — General, HR, IT, Events — and the list narrows to that category, still newest first.
 5. The employee opens an item and reads its body.
 
-**A1 — no item matches the filter:** the system states that no news matches; no other list is offered.
+**Alternatives and exception paths**
 
-**A2 — the item is unpublished:** it never appears. Unpublishing hides the item and keeps the record (CON-012, UC-008) — there is no archive screen, so newest-first plus the category filter is the whole navigation.
+| Path | Condition | Outcome |
+|---|---|---|
+| A1 | No item is featured | No banner is rendered. The list is unaffected (CON-013) |
+| A2 | No item matches the applied category filter | The system states that no news matches the filter. No other list and no archive screen is offered |
+| A3 | An item is unpublished | It never appears in the list. Unpublishing hides it and keeps the record (CON-012, UC-008). There is no archive screen, so newest-first plus the category filter is the whole navigation |
+| EX1 | The session is absent or expired | The system rejects the request and returns to the Keycloak sign-in (CON-003) |
+| EX2 | The news cannot be read | The system states that the news cannot be read now and shows no list. Nothing is served from a client cache — no client cache exists (declared exclusion) |
+| EX3 | The featured item is unpublished between the list and the banner | The banner is not rendered for it; no other item is promoted in its place (CON-013) |
 
-**Read-only:** for an employee the news has no comments and no reactions (FR-008). The featured banner is set by HR alone and never by a rule — no most-recent, no most-read, no expiry date (CON-013).
+**Rules the flow carries**
+
+- Read-only for employees: no comments, no reactions (FR-008).
+- The featured banner is set by HR alone and never by a rule — no most-recent, no most-read, no expiry date (CON-013, FR-010).
+- The sort is by date, newest first. No other sort order, no archive screen, no paging of an archive is in scope.
+
+**Acceptance criteria**
+
+- Given published items in several categories, when the employee opens the news view, then the items appear newest first and the featured item appears in a banner at the top.
+- Given no featured item, when the employee opens the news view, then no banner is rendered.
+- Given the employee filters by HR, when the filter is applied, then only published HR items appear, still newest first.
+- Given an unpublished item, when the list is rendered, then that item does not appear.
+- Given the employee opens an item, when it is rendered, then there is no comment box and no reaction control.
 
 ```plantuml
 @startuml
 title FCU-005 - Read and filter news (UC-005)
 
+|Employee|
 start
-:Employee opens the news view;
+:Open the news view;
+
+|Portal|
+if (session valid? CON-003) then (no)
+  :EX1 - reject the request and return to the\nKeycloak sign-in. Nothing is read;
+  stop
+else (yes)
+endif
+if (the news can be read?) then (no)
+  :EX2 - state that the news cannot be read now;\nshow no list. Nothing is cached client-side;
+  stop
+else (yes)
+endif
 if (a news item is featured?) then (yes)
-  :show the featured item in a banner\nat the top of the page;
+  :show the featured item in a banner at the top\nof the page (CON-013);
 else (no)
-  :no banner is shown (CON-013);
+  :A1 - no banner is shown;
 endif
 :list the published items newest first -\ntitle, date, category, body;
 if (the employee picks a category?) then (yes)
-  :narrow the list to that category -\nGeneral, HR, IT, Events - newest first;
+  :narrow the list to General, HR, IT or Events -\nstill newest first;
   if (any item matches?) then (no)
-    :show that no news matches the filter;
+    :A2 - state that no news matches the filter.
+    No other list and no archive is offered;
+    stop
   else (yes)
   endif
 else (no - no filter)
 endif
-if (the employee opens an item?) then (yes)
-  :show the item body;
-else (no)
-endif
+
+|Employee|
+:optionally open an item;
+
+|Portal|
+:show the item body;
 note right
-  Read-only for employees: no comments, no reactions.
-  No archive screen exists - newest-first plus the
-  category filter is the whole navigation.
-  An unpublished item never appears: unpublishing
-  hides it and keeps the record (CON-012, UC-008).
+  A3 - an unpublished item never appears: unpublishing
+  hides it and keeps the record (CON-012, UC-008). There is
+  no archive screen, so newest-first plus the category filter
+  is the whole navigation.
+  EX3 - the featured item is unpublished between the list and
+  the banner: the banner is not rendered for it.
+  Read-only for employees: no comments, no reactions (FR-008).
+  The banner is set by HR alone - no most-recent, no most-read,
+  no expiry date (CON-013).
 end note
 stop
 @enduml

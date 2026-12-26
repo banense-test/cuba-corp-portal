@@ -834,6 +834,8 @@ SCM state at this milestone: no open pull request, no branch carrying `ready-for
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
+<!-- review: Inception I1 -->
+
 `read_artifact_findings(projectId)` returns no finding carrying `reviewerRole == ManagementReviewer`: this is the first milestone review of the cycle, so this lens closes no prior finding and re-records none under a `findingKey`. The five findings above are new and all open. No finding of the Reviewer or Business Reviewer lens is touched — each is closed only by the lens that raised it.
 
 ```plantuml
@@ -878,7 +880,7 @@ I3 : ITP-UNITS
 note bottom
   Critical 0 - Major 0 - Minor 5 - Info 0 (this lens)
   Artifacts inspected 3 of 3, points 36, Pass 31, Fail 5, NotApplicable 1
-  Findings that hold this milestone are the Reviewer lens's two Major
+  Findings open at the sanction are the Reviewer lens's two Major
   findings: Software Architecture Document#F1, Test Evaluation Summary#F1
 end note
 @enduml
@@ -892,9 +894,9 @@ end note
 | Vision#F1 | Minor | System Analyst | In the owner's next turn |
 | Risk List#F1 | Minor | Project Manager | In the owner's next turn |
 
-Two conditions stand between this review and the sanction question, neither of them a finding of this lens:
+The two Major findings of the Reviewer lens were named verbatim inside the sanction question put to STK-003, and the stakeholder sanctioned advancing past the Lifecycle Objectives milestone with both open, directing that they be fixed and closed in Elaboration. Neither is waived, closed or re-worded here.
 
-| Condition | Owner | What closes it |
+| Open finding carried into Elaboration | Owner | What closes it |
 |---|---|---|
 | Software Architecture Document#F1 — the subsystem partition rests on a volatility the Use-Case Model does not carry | Software Architect, with the System Analyst on the volatility rating | The finding closed by the Reviewer lens, or the System Analyst re-assessing UC-001, UC-003 and UC-010 to Volatility High and the architect naming the UC-NNN per subsystem |
 | Test Evaluation Summary#F1 — a test-effort figure with no stakeholder source and no marker | Test Manager | The figure dropped, or marked `[ASSUMPTION — requires validation]` with the reference it comes from, and the finding closed by the Reviewer lens |

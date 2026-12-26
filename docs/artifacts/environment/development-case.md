@@ -20,9 +20,10 @@ package "IARI DC baseline" {
 package "Cuba Corp Portal Development Case - thin plug-in" {
   component "Disciplines\nBusiness Modeling INACTIVE" as DELTA1
   component "Roles\nBusinessProcessAnalyst, CapsuleDesigner take no stage" as DELTA2
-  component "Optional artifacts\nnone of the six fired" as DELTA3
+  component "Optional artifacts\nnone of the six triggered" as DELTA3
   component "Measurement policy" as DELTA4
   component "Tool references, by path and owner" as DELTA5
+  component "Entry and exit checkpoint per iteration" as DELTA6
 }
 
 package "References - owned by other roles" {
@@ -32,6 +33,8 @@ package "References - owned by other roles" {
   component ".github/workflows/\nIntegrator" as REF_CI
   component ".editorconfig\nIntegrator" as REF_LINT
   component "docs/inputs/employee-portal-design.html\nstakeholder design input, mandatory" as REF_DESIGN
+  component "Software Architecture Document\nImplementation View, Design Mechanisms, Data View" as REF_SAD
+  component "Design Model\nPersistent Data Classes, Boundary Classes, Interface Contracts" as REF_DM
 }
 
 RUPLIB --> BASE : inherited unchanged
@@ -40,11 +43,15 @@ BASE --> DELTA2
 BASE --> DELTA3
 BASE --> DELTA4
 BASE --> DELTA5
+BASE --> DELTA6
 DELTA5 ..> REF_CON : references
 DELTA5 ..> REF_BR : references
 DELTA5 ..> REF_DEP : references
 DELTA5 ..> REF_CI : references
 DELTA5 ..> REF_LINT : references
+DELTA5 ..> REF_SAD : references
+DELTA5 ..> REF_DM : references
+DELTA5 ..> REF_DESIGN : references
 
 note bottom of BASE
   No baseline element is redefined by the project Development Case:
@@ -57,7 +64,7 @@ The Development Case is a **thin plug-in**: it adds no role, no discipline and n
 
 ```plantuml
 @startuml
-title Organization baseline - roles at work, disciplines active, tool references
+title Organization baseline - roles at work in Elaboration 1, disciplines active, tool references
 
 skinparam classAttributeIconSize 0
 hide empty members
@@ -78,19 +85,28 @@ package "Disciplines INACTIVE on this project" {
   class "Discovery" as D_DSC <<discipline>>
 }
 
-package "Roles at work in Inception" {
+package "Roles at work in Elaboration" {
   class "ProcessEngineer" as R_PE <<role>>
   class "SystemAnalyst" as R_SAN <<role>>
-  class "ProjectManager" as R_PM <<role>>
+  class "RequirementsSpecifier" as R_RS <<role>>
+  class "UserInterfaceDesigner" as R_UID <<role>>
   class "SoftwareArchitect" as R_SWA <<role>>
+  class "Designer" as R_DES <<role>>
+  class "DatabaseDesigner" as R_DBD <<role>>
+  class "Implementer" as R_IMP <<role>>
+  class "CodeReviewer" as R_CRV <<role>>
   class "Integrator" as R_INT <<role>>
   class "TestManager" as R_TM <<role>>
+  class "TestDesigner" as R_TD <<role>>
+  class "Tester" as R_TSR <<role>>
+  class "TestAnalyst" as R_TA <<role>>
   class "DeploymentManager" as R_DM <<role>>
   class "ConfigurationManager" as R_CFG <<role>>
   class "ChangeControlManager" as R_CCM <<role>>
+  class "ProjectManager" as R_PM <<role>>
 }
 
-package "Milestone review lenses - LCO" {
+package "Milestone review lenses - LCA" {
   class "Reviewer" as R_REV <<lens>>
   class "BusinessReviewer" as R_BRV <<lens>>
   class "ManagementReviewer" as R_MRV <<lens>>
@@ -107,13 +123,23 @@ package "Tool and document references - path, owner" {
 
 R_PE --> D_ENV
 R_SAN --> D_REQ
-R_PM --> D_PM
+R_RS --> D_REQ
+R_UID --> D_REQ
+R_UID --> D_AD
 R_SWA --> D_AD
+R_DES --> D_AD
+R_DBD --> D_AD
+R_IMP --> D_IMP
+R_CRV --> D_IMP
 R_INT --> D_IMP
 R_TM --> D_TST
+R_TD --> D_TST
+R_TSR --> D_TST
+R_TA --> D_TST
 R_DM --> D_DEP
 R_CFG --> D_CCM
 R_CCM --> D_CCM
+R_PM --> D_PM
 
 T_CI --> R_INT : owner
 T_LINT --> R_INT : owner
@@ -122,7 +148,7 @@ T_BR --> R_CFG : owner
 T_DS --> R_DM : owner
 
 note bottom of D_BM
-  business-process-led = false (DC 4)
+  business-process-led = false
   BusinessProcessAnalyst takes no stage
 end note
 note bottom of D_DSC
@@ -130,24 +156,11 @@ note bottom of D_DSC
   SoftwareArchaeologist takes no stage - no override recorded
 end note
 note right of D_AD
-  real-time-system = false (DC 10)
+  real-time-system = false
   Capsule Designer takes no stage
 end note
 @enduml
 ```
-
-### Organization assessment findings
-
-| Finding | Fact the tailoring rests on | Consequence |
-|---|---|---|
-| Process maturity | No artifacts and no process document exist at Inception open; one repository, no prior iteration to measure. | The process is configured in one pass from the baseline; there is no assessment backlog to replay and no inherited deviation to honour. |
-| Active roles per iteration | 9 working roles in Inception plus 4 review lenses, each role taking its stage for the discipline the phase puts at work. | No coordination structure is added: the Change Control Manager alone decides on change requests, and no standing board is constituted. |
-| Architectural complexity | One .NET application on the estate Infrastructure runs (CON-005), one PostgreSQL 18 instance on that same estate (NFR-004), one corporate network (CON-007), three offices that are network locations and not deployment nodes. | Analysis & Design at the canonical level is sufficient; no deployment-topology artefact, no proof-of-concept in Inception. |
-| External dependencies | Keycloak and Active Directory are operated by Infrastructure (STK-004); the OIDC client is already registered and its credentials are with the development team (CON-003). | No human gate is opened by the process for authentication: login is testable from the first iteration, and no queue-time risk is registered for it. |
-| Risk profile | R001 (P=3, I=3, Significant) — LDAP attributes inconsistently filled across the three offices; R002 (P=3, I=2, Moderate) — adoption. | Neither risk is retired by ceremony. R001 is retired by early validation of the AD read, R002 by the portal being usable at first release; the treatment of each stays in the Risk List. The process adds no review gate for either. |
-| Tooling | CI and code style are not authored by this document: `.github/workflows/` and `.editorconfig` are the Integrator's, and the Development Case names the path and its owner only. | No project-specific lint, build or test tool is configured here. A tooling need is a change request to the role that owns the path. |
-| Domain vocabulary | Fixed by the declared constraints — the four worker categories (CON-001), the clocking pair (CON-006), EmployeeId as sAMAccountName (CON-008). | No stakeholder-validated glossary: terms are defined where they are used, in the Supplementary Specification. |
-| Design input | `docs/inputs/employee-portal-design.html` is a mandatory stakeholder input to the UI visual layer and to the target stack (.NET 10, Razor Pages, Chrome and Edge). | It is a stakeholder input, not a project artifact: it is never upserted and never replaced by an OPTIONAL artifact; Designer, User Interface Designer and Implementer work from it, and a change to it is a Change Request. |
 
 ## Disciplines and Intensity
 Intensity per discipline and phase: **per canonical matrix**. No deviation is requested, none is granted.

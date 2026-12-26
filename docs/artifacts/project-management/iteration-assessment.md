@@ -325,92 +325,67 @@ No use case was implemented in Inception, as the Iteration Plan stated: that ite
 Eleven declared requirements, eleven use cases, none implemented, none dropped.
 
 ## Results Relative to Evaluation Criteria
-One line per exit criterion the Iteration Plan carried. Seven are met and four are not.
+One line per exit criterion the Iteration Plan carried. Four are met and six are not.
 
 ```plantuml
 @startuml
-title Results relative to the evaluation criteria - Elaboration iteration 1, exit criteria E1 to E11
+title Results relative to the evaluation criteria - Elaboration iteration 2, exit criteria E1 to E10
 
 hide empty members
 skinparam classAttributeIconSize 0
 
-package "Met - 7" {
-  class "E1\nuse cases specified" as E1 <<met>>
-  class "E2\nNFR thresholds stated" as E2 <<met>>
-  class "E4\ndesign decisions fixed" as E4 <<met>>
-  class "E5\npersistence design" as E5 <<met>>
-  class "E6\nUI against design input" as E6 <<met>>
-  class "E10\nno unfired optional made" as E10 <<met>>
-  class "E11\niteration has its own record" as E11 <<met>>
+package "Met - 4" {
+  class "E1\nsolution sync accepts the layout" as E1 <<met>>
+  class "E6\nRisk List re-scored" as E6 <<met>>
+  class "E9\nno unfired optional made" as E9 <<met>>
+  class "E10\niteration has its own record" as E10 <<met>>
 }
 
-package "Not met - 4" {
-  class "E3\narchitecture baseline holds" as E3 <<not met>>
-  class "E7\nexecutable architecture in SCM" as E7 <<not met>>
-  class "E8\nrisks measured" as E8 <<not met>>
-  class "E9\nLCO findings closed" as E9 <<not met>>
+package "Not met - 6" {
+  class "E2\nserves a declared function" as E2 <<not met>>
+  class "E3\nsix-project layout" as E3 <<not met>>
+  class "E4\nstore, entry points, clock tested" as E4 <<not met>>
+  class "E5\nfive measures taken" as E5 <<not met>>
+  class "E7\nbaseline certified and tagged" as E7 <<not met>>
+  class "E8\nprior findings closed" as E8 <<not met>>
 }
 
-package "What blocks each of the four" {
-  class "No Architecture Baseline Gate verdict:\nthe iteration-close PR iteration/E1 -> main\nwas refused (Issue #5)" as B3 <<cause>>
-  class "PR #1 under change request (Issue #6);\nImplementation Model#F1 - two projects\nwhere the SAD fixes six, Npgsql\nreferenced by both" as B7 <<cause>>
-  class "Implementation Model#F2, #F3, #F4 -\nno product path reaches any mechanism,\nso no measure has a subject" as B8 <<cause>>
-  class "Software Architecture Document#F1,\nTest Evaluation Summary#F1 corrected in\nthe artifacts and open: closure is the\nReviewer lens's act" as B9 <<cause>>
+package "What blocks each" {
+  class "Issue #6 severity:blocker open;\nPR #1 CHANGES_REQUESTED\n(review 6514958609)" as B2 <<cause>>
+  class "the six-project layout deferred\n(Implementation Model#F1);\nno ProjectReference layout built" as B3 <<cause>>
+  class "Implementation Model#F2 persists;\nIssue #10 - the PostgreSQL cases\nreport Skipped in CI" as B4 <<cause>>
+  class "Test Evaluation Summary:\n0 of 5 measures taken" as B5 <<cause>>
+  class "No Architecture Baseline Gate\nverdict; iteration/E1 carries no\nCI run; no baseline tagged" as B7 <<cause>>
+  class "finding records open at this\nassessment, listed in Rework\nRequired" as B8 <<cause>>
 }
 
+E2 --> B2
 E3 --> B3
+E4 --> B4
+E5 --> B5
 E7 --> B7
 E8 --> B8
-E9 --> B9
 
-note bottom of E3
-  The Software Architecture Document and the Design Model
-  carry the baseline on the documents: nine elements, ten
-  named interfaces, the architecture decisions, the five
-  views, the four stored records. The gate that certifies it
-  did not run.
-end note
-
-note bottom of E8
-  Every one of the five measures is recorded NOT TAKEN in the
-  Test Evaluation Summary. The second branch of the criterion
-  holds - the measure is named and each risk stays open in the
-  Risk List with the stage that takes it, and no risk is retired -
-  but the check that decides it, a recorded result per measure,
-  finds nothing.
+note bottom of E1
+  The solution sync is idempotent on main at 744b1e1 and Issue #2
+  is closed in the ledger. The layout the sync must accept is
+  still not built - that is E3.
 end note
 @enduml
 ```
 
 | Criterion | Result | Evidence |
 |---|---|---|
-| E1 — All eleven declared use cases specified to the depth a Construction team builds from, each tracing to its FR | Met | Use-Case Model — eleven specifications, each with trigger, precondition, postcondition, numbered main flow, alternative and exception paths, the rules the flow carries and Given-When-Then acceptance criteria, each sourced to FR-001 – FR-011; no use case and no requirement outside the declared scope |
-| E2 — Every NFR threshold stated with its unit of measure and the behaviour it rules out | Met | Supplementary Specification — NFR-002's two thresholds stated end to end with their unit and what is excluded from each measurement; NFR-003 bounded to Monday–Friday 07:00–19:00 with the explicit absence of an uptime percentage or RTO; NFR-004 pin bounded to the major version with the patch floating; NFR-001's five audited operations each with its verification criterion |
-| E3 — The architecture baseline holds: nine components behind ten named interfaces, the architecture decisions, the views, the invariants the store holds | Not met | The Logical View carries the nine elements, ten named interfaces and their contracts; the Design Model's Persistent Data Classes carries the invariants as four tables, eleven indexes and the partial unique keys. The criterion is judged on the Architecture Baseline Gate verdict on the iteration-close PR: the PR `iteration/E1 → main` was refused (Issue #5), `iteration/E1` carries no commit ahead of `main`, and no verdict exists |
-| E4 — The design fixes the decisions the architecture left to design level | Met | Design Model — the press key `CLS-022` and `ux_clocking_press` (R003); the single audited-write mechanism `CLS-035` behind `INT-007` and the append-only `TBL-001`/`TBL-002` (CON-010, R005); `CLS-025 ReportRow` with the eight-column contract and `INT-010 ICorporateClock` (FR-005, R004); `CLS-031` reading LDAP live with no cache behind `IPersonLookup` (CON-002, R006); `TBL-004` two columns keyed by the AD user id (CON-016); the two authorization levels behind `ISessionIdentity` (CON-011); the store-held invariants of CON-006 and CON-013 |
-| E5 — The persistence design carries the four stored records, their constraints and indexes, and no table for an employee | Met | Design Model — Persistent Data Classes: `TBL-001` – `TBL-004` with their CHECK constraints and eleven named indexes, `ux_clocking_press` (R003), `ux_clocking_day_open` and `ux_clocking_day_complete` (CON-006), `ux_news_featured` (CON-013); no table maps an employee, and the mapping section states so explicitly (CON-002, CON-016) |
-| E6 — The user interface is realized against the mandatory design input | Met | Design Model — Boundary Classes and Navigation Map: six screens and three dialogs, eighteen boundary and controller classes (`CLS-001` – `CLS-018`), the navigation topology with every screen reachable from SCR-01 Home in one sidebar transition, six wireframes, twenty UI patterns, twelve usability criteria, and the table of controls the interface does not have — each tied to the constraint that forbids it |
-| E7 — The executable architecture is in the SCM and builds through the declared pipeline | Not met | PR #1 is under change request (Issue #6) and carries four Major findings of the Code Reviewer lens. `Implementation Model#F1` records that only two projects exist under `src/` where the Software Architecture Document's Implementation View fixes six, that `Npgsql` and `System.DirectoryServices.Protocols` are referenced by two assemblies against the rule that `CubaCorpPortal.Platform` alone references them, and that the same types compile into two assemblies. The build of this project is green on `main` (run 51941776330, commit `db667416066f23d71161a748e0a7b2cebdc4865b`) against a host that serves no declared function: `Implementation Model#F4` records that no OIDC handler is registered |
-| E8 — Each risk this iteration confronts is measured, or its measure is named and the risk stays open with the stage that takes it; no risk is retired without the measure | Not met | The second branch holds: the Risk List names the measure and the stage for each of R003, R005, R004, R006 and R001, all five stay open at the score they held, and none was retired. The check the plan set as deciding it — each risk carrying a test case that measures it **and a recorded result** — finds no recorded result: the Test Evaluation Summary records all five measures not taken, blocked by `Implementation Model#F2`, `#F3` and `#F4` |
-| E9 — Every finding recorded at the LCO milestone is closed by the lens that raised it, or re-recorded under its finding key | Not met | `Software Architecture Document#F1` and `Test Evaluation Summary#F1` are open. The defects themselves are corrected in the artifacts read this close — the Use-Case Model assesses UC-001, UC-003 and UC-010 at Volatility High and the partition rests on those three, and the Test Evaluation Summary carries no test-effort percentage — and no resolution is recorded against either: closure is the Reviewer lens's act and no round has closed them |
-| E10 — No optional artifact is produced whose trigger is recorded NOT FIRED, and the Development Case's exit checkpoint holds | Met | `get_optional_artifact_triggers` returns `fired: false` for all six — Glossary, Architectural Proof-of-Concept, Data Model, Deployment Model, User-Interface Prototype, Test Plan — and no such artifact is registered among the thirteen; each discipline of the phase ran its stages at the canonical intensity |
-| E11 — The iteration closes with its own record, written before the milestone review reads it | Met | This Iteration Assessment, written after the Integrator's iteration close and before the LCA milestone review that reads it |
-
-### Inception iteration 1 — the closed record of the previous iteration
-
-One line per exit criterion the Inception Iteration Plan carried.
-
-| Criterion | Result | Evidence |
-|---|---|---|
-| E1 — Stakeholders agree the scope: every declared FR realised by a use case, nothing in the model outside the declared scope | Met | Use-Case Model survey (UC-001 – UC-011, each sourced to FR-001 – FR-011) and its traceability table; Vision "Not in scope" carrying the declared exclusions |
-| E2 — The project is viable: a candidate architecture exists that satisfies CON-002, CON-003, CON-005, CON-016, NFR-002 and NFR-004 | Met | SAD — the ADR on the person boundary (CON-002, CON-016), on OIDC delegation to the existing Keycloak (CON-003), on one .NET application on the estate (CON-005), on PostgreSQL 18 read through Npgsql (NFR-004), and the Size and Performance section on NFR-002; the Logical View's nine components |
-| E3 — Initial risks are identified and classified: every registered risk scored on the IARI scale, its magnitude its exposure's band, strategy, mitigation and contingency recorded | Met | Risk List — Scoring record (R001 – R007), Risk Mitigation and Contingency |
-| E4 — Every accepted Significant risk carries the stakeholder's grant | Met | Risk List — R001, accepted under the Riskpolicy grant recorded for STK-003; R003 – R006 are avoided and need no grant |
-| E5 — Every declared constraint and NFR threshold is captured with its identifier | Met | Supplementary Specification — Functionality and Design Constraints; Vision constraints table (CON-001 – CON-016, NFR-001 – NFR-004) |
-| E6 — The process that governs the work is recorded, and the tool references are named with their owners | Met | Development Case — Tailoring Overview, Disciplines and Intensity, Optional Artifact Triggers, Guidelines and Procedures; the tool reference table names each path with its owner |
-| E7 — The iteration closed with its own record, written before the milestone review reads it | Met | The Inception Iteration Assessment, written after the Integrator's build and before the LCO milestone review |
-| E8 — Every plan item with no work to record is absent because its condition is unmet, not missing | Not met | The Change Request item held — no change request existed at that close. The Test Evaluation Summary was delivered (variance V1): the plan's statement that it would not be written was overturned by the delivery; correction recorded as A1 |
-
+| E1 — The solution sync the CI generates accepts the six-project layout the Software Architecture Document's Implementation View fixes | Met | The solution sync is idempotent on `main` at `744b1e1`: `dotnet sln add` no longer refuses the six-project `ProjectReference` layout, and `Issue #2` is closed in the change request ledger. The criterion judges the sync, not the layout — no six-project layout is built (E3) |
+| E2 — The executable architecture serves a declared function: a request is served through the OIDC client CON-003 provides, and an entry point reaches each mechanism a measure needs | Not met | `Issue #6` (`severity:blocker`, `priority:critical`) is open: on the integration line the product serves no declared function. `PR #1` stands CHANGES_REQUESTED (review 6514958609) with `Implementation Model#F8` — the press key is minted per request and no screen carries the `pressId` — and `#F2` open against it. The build of this project is green on `main` at run 51961594495, commit `b36ad169c0eea6864f05ba83baf6c4228110a6a1`, against a host that serves no declared function |
+| E3 — The project layout under `src/` and `tests/` is the one the Software Architecture Document's Implementation View fixes | Not met | The six-project layout is deferred: `Implementation Model#F1` records the deferral under `Issue #2` in both `csproj` files, and the layout is not built. No `ProjectReference` chain between six projects exists on the integration line |
+| E4 — The store, the entry points and the corporate clock carry tests of their own against PostgreSQL 18 | Not met | `Implementation Model#F2` persists: no test constructs `NewsStore` or `CategoryLinkRepository`, the Razor Pages layer is not compiled into the test project, and the FR-005 export contract is asserted against the in-memory fake only. The PostgreSQL integration suite that does exist reports Skipped on every run (`Issue #10`, `Implementation Model#F10`) — a case that reports Skipped is a measure not taken |
+| E5 — Each of the five architecture measures is taken and its result recorded | Not met | Test Evaluation Summary — all five measures bound with their acceptance thresholds and all five recorded **not taken**, each naming what blocks it (`Issue #6`, `Implementation Model#F2`, `#F8`, `Issue #10`). No measure is recorded as passed or as failed |
+| E6 — The Risk List is re-scored on the recorded measure and on nothing else, with R008 re-scored on what the iteration proved | Met | Risk List — Risk score movement: R008 re-scored from P4 × I4 = 16 to P5 × I4 = 20 because its trigger fired a second time; R009 raised at P3 × I3 = 9; R003, R005, R004, R006, R001, R007 and R002 hold the score they held; no risk retired, because no measure exists to retire one |
+| E7 — The architecture baseline is certified: the Architecture Baseline Gate verdict on the iteration-close PR, and the baseline tagged | Not met | No Architecture Baseline Gate verdict exists; `iteration/E1` carries no CI run; no baseline tag is written. The build of the integration line is not a quality signal for the mission |
+| E8 — The findings of the Elaboration 1 LCA review are corrected in the artifact each names, and closed by the lens that recorded it | Not met | The corrections are in the artifacts — the declared `Realizes` edges of `CLS-001` – `CLS-017` are in the trace tree, the Iteration Plan's next-iteration boundary opens on R008 and its blocking row names `Issue #6`, the stale High-risk counts cite the Risk List, the Test Evaluation Summary lists `Issue #6` and cites the current CI run, the SCR-02 row names UC-003 — and the closure is not recorded: 22 finding records stand open at this assessment (6 Major, 15 Minor, 1 Info), each listed in Rework Required. `Implementation Model#F2` and `#F8` are rework and not closure |
+| E9 — No optional artifact is produced whose trigger is recorded NOT FIRED | Met | `get_optional_artifact_triggers` returns `fired: false` for all six — Glossary, Architectural Proof-of-Concept, Data Model, Deployment Model, User-Interface Prototype, Test Plan — and none is registered among the thirteen artifacts; each discipline ran its stages at the canonical intensity |
+| E10 — The iteration closes with its own record, written before the milestone review reads it | Met | This Iteration Assessment, written before the LCA milestone review that reads it |
 ## Test Results
 No architecture measure has been taken in this iteration and no defect has been raised by a failing test. The Test Evaluation Summary records why, per measure, and what blocks each.
 

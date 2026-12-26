@@ -7,6 +7,25 @@ namespace CubaCorpPortal.Tests;
 /// <summary>CON-004: UTC at the store, Europe/Madrid at display and at the month boundary.</summary>
 public class CorporateClockTests
 {
+    private static TimeZoneInfo Madrid()
+    {
+        foreach (var id in new[] { "Europe/Madrid", "Romance Standard Time" })
+        {
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById(id);
+            }
+            catch (TimeZoneNotFoundException)
+            {
+            }
+            catch (InvalidTimeZoneException)
+            {
+            }
+        }
+
+        throw new InvalidOperationException("The Europe/Madrid time zone is not available on this host (CON-004).");
+    }
+
     [Fact]
     public void The_month_boundary_is_midnight_to_last_second_in_Madrid()
     {
@@ -47,11 +66,25 @@ public class CorporateClockTests
     }
 
     [Fact]
-    public void Today_is_the_Madrid_calendar_date_of_the_instant()
+    public void A_fixed_clock_today_in_Madrid_is_the_Madrid_calendar_date_of_its_instant()
     {
         // 22:30 UTC on 22 June is 00:30 on 23 June in Madrid.
         var clock = new FixedClock(new DateTimeOffset(2026, 6, 22, 22, 30, 0, TimeSpan.Zero));
 
         Assert.Equal(new DateOnly(2026, 6, 23), clock.TodayInMadrid());
+    }
+
+    [Fact]
+    public void The_production_clock_today_in_Madrid_is_the_Madrid_calendar_date_of_now()
+    {
+        // The product calls CorporateClock.TodayInMadrid (CLS-032): this exercises that method,
+        // not the test double.
+        var clock = new CorporateClock();
+        var before = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Madrid()));
+
+        var actual = clock.TodayInMadrid();
+
+        var after = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Madrid()));
+        Assert.InRange(actual, before, after);
     }
 }

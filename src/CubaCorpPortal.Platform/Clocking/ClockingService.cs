@@ -44,7 +44,7 @@ public sealed class ClockingService : IClockDay
 
         var workDate = _clock.TodayInMadrid();
 
-        return _portal.InTransactionAsync(async token =>
+        return _portal.InTransactionAsync(async (_, token) =>
         {
             var day = await LoadDayAsync(adUserId, workDate, token).ConfigureAwait(false);
 
@@ -114,7 +114,7 @@ public sealed class ClockingService : IClockDay
             ? (DateTimeOffset?)null
             : _clock.ToUtc(workDate.ToDateTime(times.ClockOut.Value), workDate);
 
-        return _portal.InTransactionAsync(async token =>
+        return _portal.InTransactionAsync(async (_, token) =>
         {
             var day = await LoadDayAsync(adUserId, workDate, token).ConfigureAwait(false);
             var effective = day.Effective;
@@ -168,7 +168,7 @@ public sealed class ClockingService : IClockDay
         return records
             .Where(r => string.Equals(r.AdUserId, adUserId, StringComparison.Ordinal))
             .GroupBy(r => r.WorkDate)
-            .OrderBy(g => g.Key)
+            .OrderByDescending(g => g.Key)
             .Select(g =>
             {
                 var day = new ClockingDay(adUserId, g.Key);

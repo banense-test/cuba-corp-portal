@@ -37,7 +37,7 @@ public sealed class CategoryLinkStore : ICategoryLink
         if (string.IsNullOrWhiteSpace(adUserId))
             throw new ArgumentException("An AD user id is required (CON-016).", nameof(adUserId));
 
-        return _portal.InTransactionAsync(async token =>
+        return _portal.InTransactionAsync(async (_, token) =>
         {
             await _store.UpsertAsync(adUserId, category, token).ConfigureAwait(false);
 
@@ -59,7 +59,7 @@ public sealed class CategoryLinkStore : ICategoryLink
         if (string.IsNullOrWhiteSpace(adUserId))
             throw new ArgumentException("An AD user id is required (CON-016).", nameof(adUserId));
 
-        return _portal.InTransactionAsync(async token =>
+        return _portal.InTransactionAsync(async (_, token) =>
         {
             await _store.DeleteAsync(adUserId, token).ConfigureAwait(false);
 

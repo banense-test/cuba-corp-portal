@@ -9,13 +9,22 @@ namespace CubaCorpPortal.Platform;
 public interface IPortalStore
 {
     /// <summary>
-    /// Runs <paramref name="work"/> inside one database transaction. A call made while a
-    /// transaction is already open joins it, so IAuditedWrite.append runs inside the
-    /// caller's transaction and both rows commit or neither does (NFR-001, R005).
+    /// One unit of work: the transaction opens when this is entered, commits when the work
+    /// returns and rolls back when it throws. The work is handed the open IPortalSession and
+    /// reaches the store through it; no caller holds a connection, a commit or a rollback of
+    /// its own. A call made while a transaction is already open joins it, so
+    /// IAuditedWrite.append runs inside the caller's transaction and both rows commit or
+    /// neither does (NFR-001, R005).
     /// </summary>
-    Task<T> InTransactionAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken ct = default);
+    Task<T> InTransactionAsync<T>(
+        Func<IPortalSession, CancellationToken, Task<T>> work,
+        CancellationToken ct = default);
 
-    /// <summary>Explicit parameterised SQL inside the open transaction.</summary>
+    /// <summary>
+    /// The read surface a repository uses: a read joins the open transaction when there is
+    /// one and otherwise runs on its own, so a page read needs no explicit transaction. A
+    /// write through it outside a transaction is refused (R005).
+    /// </summary>
     IPortalSession Session { get; }
 }
 

@@ -76,6 +76,24 @@ public class NewsEditorialServiceTests
     }
 
     [Fact]
+    public async Task An_unpublished_item_cannot_be_edited_and_writes_no_audit_row()
+    {
+        // INT-004 precondition: the item is published (Implementation Model#F5, CON-012).
+        var (service, store, audit) = Build();
+        var published = await service.PublishAsync(Draft(), featured: false, "l.gomez");
+        await service.UnpublishAsync(published.NewsItemId, "l.gomez");
+        var auditRowsBefore = audit.Entries.Count;
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.EditAsync(published.NewsItemId, Draft("Edited after unpublish"), false, "l.gomez"));
+
+        var stored = store.Items.Single(i => i.NewsItemId == published.NewsItemId);
+        Assert.Equal(NewsState.Unpublished, stored.State);
+        Assert.Equal(published.Title, stored.Title);
+        Assert.Equal(auditRowsBefore, audit.Entries.Count);
+    }
+
+    [Fact]
     public async Task An_unpublish_hides_the_item_and_keeps_the_record()
     {
         var (service, store, audit) = Build();

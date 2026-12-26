@@ -32,7 +32,7 @@ public sealed class NewsEditorialService : INewsEditorial
     {
         ValidateDraft(draft);
 
-        return _portal.InTransactionAsync(async token =>
+        return _portal.InTransactionAsync(async (_, token) =>
         {
             // CON-013: featuring one un-features the previous one, in the same transaction.
             if (featured)
@@ -69,10 +69,13 @@ public sealed class NewsEditorialService : INewsEditorial
     {
         ValidateDraft(draft);
 
-        return _portal.InTransactionAsync(async token =>
+        return _portal.InTransactionAsync(async (_, token) =>
         {
-            var existing = await _store.ReadAsync(newsItemId, token).ConfigureAwait(false)
-                ?? throw new InvalidOperationException($"News item {newsItemId} was not found.");
+            // INT-004 precondition: the item is published. An unpublished item is not editable;
+            // it stays hidden and keeps the audit trail it already holds (CON-012, FR-003).
+            var existing = await _store.ReadPublishedAsync(newsItemId, token).ConfigureAwait(false)
+                ?? throw new InvalidOperationException(
+                    $"News item {newsItemId} is not published and cannot be edited (INT-004, CON-012).");
 
             if (featured)
                 await _store.ClearFeaturedAsync(token).ConfigureAwait(false);
@@ -101,7 +104,7 @@ public sealed class NewsEditorialService : INewsEditorial
     }
 
     public Task<NewsItem> UnpublishAsync(Guid newsItemId, string actorAdUserId, CancellationToken ct = default)
-        => _portal.InTransactionAsync(async token =>
+        => _portal.InTransactionAsync(async (_, token) =>
         {
             var existing = await _store.ReadAsync(newsItemId, token).ConfigureAwait(false)
                 ?? throw new InvalidOperationException($"News item {newsItemId} was not found.");
@@ -129,7 +132,7 @@ public sealed class NewsEditorialService : INewsEditorial
         }, ct);
 
     public Task<NewsItem> SetFeaturedAsync(Guid newsItemId, bool flag, string actorAdUserId, CancellationToken ct = default)
-        => _portal.InTransactionAsync(async token =>
+        => _portal.InTransactionAsync(async (_, token) =>
         {
             var existing = await _store.ReadAsync(newsItemId, token).ConfigureAwait(false)
                 ?? throw new InvalidOperationException($"News item {newsItemId} was not found.");

@@ -32,14 +32,16 @@ public sealed class PortalDataStore : IPortalStore
                "No open transaction: a write runs inside IPortalStore.InTransactionAsync so the audited write and " +
                "its audit row commit or neither does (NFR-001, R005).");
 
-    public async Task<T> InTransactionAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken ct = default)
+    public async Task<T> InTransactionAsync<T>(
+        Func<IPortalSession, CancellationToken, Task<T>> work,
+        CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(work);
 
         // Already inside a transaction: join it. This is what makes the audit row land in
         // the caller's transaction rather than in a second one (R005).
         if (_ambient.Value is not null)
-            return await work(ct).ConfigureAwait(false);
+            return await work(Session, ct).ConfigureAwait(false);
 
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync(ct).ConfigureAwait(false);
@@ -48,7 +50,7 @@ public sealed class PortalDataStore : IPortalStore
         _ambient.Value = transaction;
         try
         {
-            var result = await work(ct).ConfigureAwait(false);
+            var result = await work(Session, ct).ConfigureAwait(false);
             await transaction.CommitAsync(ct).ConfigureAwait(false);
             return result;
         }

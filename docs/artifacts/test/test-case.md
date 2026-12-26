@@ -830,6 +830,50 @@ stop
 | TC-040 | Two HR members feature different items at the same instant | Integration, concurrency | Two concurrent transactions each set the flag on a different item | Exactly one featured row after both commit; the partial unique index preserves the invariant. Fail if two rows are featured | `Task.WhenAll`; count = 1; CON-013 EX4 |
 | TC-041 | An unpublished item is featured, or a rule promotes one by itself | Integration, injected clock | HR attempts to feature an `Unpublished` item; then observe the feed across advanced injected clock values with no HR action | The flag is refused; and with no HR action no row becomes featured — no most-recent, no most-read, no date-based promotion. Fail if a flag is set or a row self-features | `ck_news_featured_published`; repeated reads under `FixedClock`; FR-010, CON-013 |
 
+### UC-003 A4 and UC-002 A4 — the second entry point on the SCR-02 clocking-history card (TC-056, TC-057)
+
+The `[Export CSV (HR)]` control in the header of the SCR-02 clocking-history card is a second way into the same FR-005 export: one calendar month, all employees, the same eight columns, over the month the card names. The card's own table is unchanged — own clockings, current month only (FR-004). Both directions fail differently and both are tested: the control can serve the wrong report, and the control can appear where it must not.
+
+```plantuml
+@startuml
+title Adversarial test workflow - the SCR-02 clocking-history card header control, the second entry point to the export (TC-056, TC-057)
+
+|Test harness|
+start
+:seed clockings for two employees inside M-JUN with an injected clock;
+:open a session as an HR group member (data set D6);
+
+|Clocking history card|
+:TC-057 - open SCR-02 as the HR member, then as a non-HR employee (D7);
+if (the [Export CSV (HR)] control renders for D6 only, and the\ncard's table stays the session employee's own rows of the\ncurrent month?) then (yes)
+  :PASS - CON-011 at the screen; FR-004 unchanged;
+else (no)
+  :FAIL - an employee holds an HR control, or the table widened;
+  stop
+endif
+:TC-056 - press [Export CSV (HR)] in the card header;
+if (the CSV carries the eight FR-005 columns in order, over the month\nthe card names, for ALL employees?) then (yes)
+  :PASS - the same contract as the SCR-06 export;
+else (no)
+  :FAIL - own rows only, another month, or another column set;
+  stop
+endif
+:TC-056 - compare with the CSV the SCR-06 export produces for the same month;
+if (the two files carry the same rows and the same cells?) then (yes)
+  :PASS - one export, two entry points, one contract;
+else (no)
+  :FAIL - the two entry points serve different reports;
+  stop
+endif
+stop
+@enduml
+```
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-056 | The export entered from the clocking-history card serves a different report than the SCR-06 export — the session employee's own rows, another month than the card names, or another column set | Contract, injected clock | Session D6 (HR) on SCR-02 over M-JUN; two employees hold clockings in that month; press `[Export CSV (HR)]` in the card header; then produce the same month's export from SCR-06 | The file carries the eight FR-005 columns in the declared order, covers the whole month the card names, and carries a row for every employee who clocked in it — byte for byte the same rows and cells the SCR-06 export produces for that month. Fail if it carries only the session employee's rows, another month, or another column set | Both entry points called in the same fixture; compare the two CSV bodies; INT-002 `exportCsv`; UC-003 A4; FR-005 |
+| TC-057 | The `[Export CSV (HR)]` control renders for an employee outside the HR AD group, or the card's own table widens to other employees' rows on the HR path | System | Session D6 (HR) and session D7 (not HR) on SCR-02; two employees hold clockings in the current month | For D7 the control is not rendered and no export is reachable from that screen; for D6 the control renders and the table beneath it still shows the session employee's own rows of the current month only. Fail if the control renders for D7, or the table shows another employee's row | Rendered-control absence check per session; INT-001 `ownMonth`; UC-002 A4; CON-011, FR-004 |
+
 ## Test Data
 No test data holds private personal information: the seeded directory carries the six corporate fields only (FR-006). Every integration case seeds its own data and rolls back or truncates, so a case never depends on another case's leftovers.
 

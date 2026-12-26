@@ -1,5 +1,3 @@
-using System.Reflection;
-
 namespace CubaCorpPortal.Platform;
 
 /// <summary>
@@ -8,7 +6,7 @@ namespace CubaCorpPortal.Platform;
 /// </summary>
 public static class BaselineSchema
 {
-    public const string ResourceName = "CubaCorpPortal.Platform.Migrations.V001__baseline.sql";
+    public const string ResourceName = "CubaCorpPortal.Migrations.V001__baseline.sql";
 
     public static string Load()
     {

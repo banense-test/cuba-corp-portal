@@ -303,6 +303,73 @@ Stated so that no later role reads an absence as an oversight and invents a numb
 | Test-effort or coverage percentage | — | None. No figure exists in the declared scope and none is derived here |
 | Service-level agreement, penalty or escalation | — | None declared |
 
+### NFR-002 — verification criterion
+
+```plantuml
+@startuml
+title NFR-002 - the two declared thresholds, their unit, and the criterion that verifies each
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "NFR-002 Performance - figures copied, none created" {
+  class "Page load" as P1 <<threshold>> {
+    threshold = under 3 seconds
+    unit = second, end to end
+    measured = browser request -> page displayed
+               and usable, corporate network,
+               including the clocking page's script
+    applies to = every page the portal serves
+  }
+  class "Clocking press" as P2 <<threshold>> {
+    threshold = under 1 second
+    unit = second, end to end
+    measured = press of Clock In / Clock Out
+               -> confirmation shown
+    applies to = UC-001 main flow only
+    excluded = a retried press (UC-001 A1)
+  }
+  class "Server response time" as S <<engineering target>> {
+    role = the target that makes the two
+           thresholds achievable
+    rule = never a substitute for the check
+  }
+}
+
+P1 --> S : engineering target inside it
+P2 --> S : engineering target inside it
+
+note bottom of P1
+  No percentile, no concurrency and no throughput figure is
+  declared. The declared population is 200 employees in
+  3 offices (STK-002); no scaling figure beyond it is stated
+  and none is invented here.
+end note
+
+note bottom of P2
+  A press held and retried by the browser (UC-001 A1) is the
+  offline behaviour, not the normal path, and is not measured
+  against the 1 second.
+end note
+@enduml
+```
+
+| Threshold | Unit | Verification criterion | What is excluded from the measurement |
+|---|---|---|---|
+| Page load under 3 seconds | second, end to end | One measurement per page the portal serves — the main screen, the clocking view, the news view, the directory — taken on the corporate network from the browser's request to the page displayed and usable, including the clocking page's script. | Nothing is excluded; the directory page is included, which is where R006 bears (a live LDAP read per search, no cache, CON-002). |
+| Clock in / out under 1 second | second, end to end | Measured from the press of the Clock In / Clock Out button to the confirmation shown. | A press held and retried by the browser (UC-001 A1, up to 5 minutes) is the offline behaviour, not the normal path, and is not measured against the 1 second. |
+
+No percentile, no concurrency and no throughput figure is declared, so none is stated.
+
+### Figures the declared scope does not give — performance
+
+| Quantity | Not declared | What the scope says instead |
+|---|---|---|
+| Response percentile (p95, p99) | — | Two thresholds, end to end, as the employee experiences them (NFR-002). A percentile distribution is not stated and none is invented |
+| Concurrent-user count | — | The declared population is 200 employees in 3 offices (STK-002). No concurrency figure is stated |
+| Throughput (requests per second) | — | None stated |
+| Resource usage (CPU, memory) | — | None stated |
+
 ## Supportability
 
 | Aspect | Requirement |

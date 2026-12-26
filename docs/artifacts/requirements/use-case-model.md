@@ -205,8 +205,8 @@ stop
 
 **Primary actor:** HR staff. **Source:** FR-005. **Priority:** Must. **Volatility:** High.
 
-**Trigger:** HR opens the clocking report (SCR-06) for a calendar month and requests the export; or HR presses the HR-only `[Export CSV (HR)]` control on the header of the SCR-02 clocking-history card, which exports the month that card names.
-**Precondition:** the actor is a member of the HR AD group (CON-011).
+**Trigger:** HR opens the clocking report (SCR-06) for a calendar month and requests the export; or HR presses the HR-only `[Export CSV (HR)]` control on the header of the SCR-02 clocking-history card, which exports the month that card names (A4).
+**Precondition:** the actor is a member of the HR AD group (CON-011) — checked on the export request itself, not only by hiding the control, at both entry points.
 **Postcondition:** a CSV covering one calendar month has been produced with the declared columns; no clocking and no employee data has been changed.
 
 **Main flow**
@@ -214,7 +214,7 @@ stop
 1. HR opens the clocking report for a calendar month and sees the month's clockings across all employees — one line per employee per day that has at least one clocking.
 2. HR requests the export of that month.
 3. The system bounds the month — 00:00 on the first day to 23:59:59 on the last day, Europe/Madrid (CON-004).
-4. The system resolves each employee's FullName from Active Directory over LDAP (CON-002) and groups the clockings by employee and calendar date.
+4. The system resolves each employee's FullName from Active Directory over LDAP (CON-002), reads the worker category from the AD user id → category link — blank where none is set (CON-016, CON-009) — and groups the clockings by employee and calendar date.
 5. Per group it builds one row: ClockIn and ClockOut as 24-hour `HH:mm`; HoursWorked as decimal hours with two decimals computed from the recorded clocking times, not from the minute-rounded display values; Corrected = Y when HR corrected or inserted any clocking of that day, N otherwise.
 6. A day whose clock-out is missing exports ClockOut and HoursWorked **empty** — a zero would state the employee worked no hours, which is false — and the row is still exported (CON-006).
 7. The system writes the columns in this order: EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected.
@@ -226,8 +226,9 @@ stop
 |---|---|---|
 | A1 | A day with no clocking | No row is produced — weekends, holidays, sick days and days before the employee joined produce nothing. The portal records clockings, not absences |
 | A2 | The employee has no worker category | WorkerCategory is blank on every row of that employee; no default is invented (CON-009) |
-| A3 | Active Directory cannot be read | The export is not produced. FullName is AD data and the portal holds no local copy to fall back on (CON-002) |
-| A4 | The export is entered from SCR-02 Clocking history instead of SCR-06 | The HR-only `[Export CSV (HR)]` control in the clocking-history card header runs this same export over the month the card names — one calendar month, all employees, the same eight columns. SCR-06 remains the primary screen because it is the one showing the cross-employee month table the export comes from |
+| A3 | Active Directory cannot be read | The export is not produced. FullName is AD data and the portal holds no local copy to fall back on (CON-002). The same refusal reaches both entry points |
+| A4 | The export is entered from SCR-02 Clocking history instead of SCR-06 | The HR-only `[Export CSV (HR)]` control in the clocking-history card header runs this same export over the month the card names — one calendar month, all employees, the same eight columns, the same Europe/Madrid month boundary. The HR AD group check is made on the press and not only by hiding the control (CON-011). SCR-06 remains the primary screen because it is the one showing the cross-employee month table the export comes from |
+| EX1 | The actor is not a member of the HR AD group | The export is refused at either entry point (CON-011); nothing is produced |
 
 **Column contract:** EmployeeId is the AD `sAMAccountName` read from the authenticated session and written as-is — no mapping table (CON-008). Date is ISO 8601 (`2026-06-22`). The eight columns and their order are verbatim FR-005 and are not re-orderable by the implementation. **Risk:** R004 (the export contract is the artefact HR's habit will want changed first).
 
@@ -250,7 +251,7 @@ if (Active Directory answers the name lookup?) then (no)
   stop
 else (yes)
 endif
-:resolve FullName per employee from AD over LDAP;\ngroup the clockings by employee and calendar date;
+:resolve FullName per employee from AD over LDAP;\nread the category link AD user id to category,\nblank where none is set (CON-016, CON-009);\ngroup the clockings by employee and calendar date;
 partition "one row per employee per day that has at least one clocking" {
   if (the day has at least one clocking?) then (no)
     :no row - weekends, holidays, sick days and days\nbefore joining produce nothing\n(the portal records clockings, not absences);

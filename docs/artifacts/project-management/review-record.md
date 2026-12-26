@@ -952,102 +952,112 @@ No finding. 11 of 11 points Pass. Eight risks are scored on the IARI scale with 
 All other 7 points Pass: four phase objectives and seven iteration objectives each carry a met/not met verdict with the evidence; E1 – E11 each carry met or not met with the artifact or tool result; V1 – V5 each carry a root cause and an adjustment for Elaboration 2; every metric states the decision it serves; the milestone verdict is left to the review that follows.
 
 ### Review Coordinator lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-The consolidated ledger of every finding open at this milestone, copied from `read_artifact_findings` — which lens recorded it, on which artifact, at which severity. No finding is added, closed, or re-worded here: a finding is closed only by the lens that recorded it, and this round closes none.
+The consolidated ledger of every finding open at this milestone, copied from `read_artifact_findings` — which lens recorded it, on which artifact, at which severity. No finding is added, closed or re-worded here: a finding is closed only by the lens that recorded it, and this round closes none.
 
 ```plantuml
 @startuml
-title LCO review record - the eight inspected artifacts, their verdicts and the findings open on them
+title LCA milestone review, Elaboration iteration 1 - inspection verdicts and the open findings they leave
 
 hide empty members
 skinparam classAttributeIconSize 0
 
-package "Reviewed - Reviewer lens: 8 of 8 artifacts inspected" {
-  class "Development Case\n13 points - Pass 13 - Fail 0\nopen findings 0" as DC
-  class "Use-Case Model\n29 points - Pass 20 - NA 9\nopen findings 0" as UCM
-  class "Supplementary Specification\n10 points - Pass 9 - NA 1\nopen findings 0" as SSP
-  class "Vision\n12 points - Pass 11 - Fail 1\nopen findings 1 Minor (two lenses)" as VIS
-  class "Risk List\n11 points - Pass 10 - Fail 1\nopen findings 1 Minor (two lenses)" as RSK
-  class "Iteration Plan\n13 points - Pass 10 - Fail 3\nopen findings 4 Minor (two lenses)" as ITP
-  class "Software Architecture Document\n16 points - Pass 13 - Fail 2 - NA 1\nopen findings 1 Major + 1 Minor" as SAD
-  class "Test Evaluation Summary\n9 points - Pass 8 - Fail 1\nopen findings 1 Major" as TES
+package "Reviewer lens - 11 of 11 artifacts inspected" {
+  class "Software Architecture Document\n16 points - 1 Fail\nopen: F3 Minor" as SAD
+  class "Design Model\n21 points - 4 Fail - 2 NA\nopen: F1 Major, F2 F3 F4 Minor" as DM
+  class "Use-Case Model\n29 points - 1 Fail - 9 NA\nopen: F1 Minor" as UCM
+  class "Development Case\n13 points - 1 Fail\nopen: F1 Minor" as DC
+  class "Iteration Plan\n13 points - 2 Fail - 1 NA\nopen: F5 Major, F6 Minor" as ITP
+  class "Test Evaluation Summary\n9 points - 2 Fail\nopen: F2 F3 Minor" as TES
+  class "Vision, Supplementary Specification,\nRisk List, Test Case, Change Request\n0 Fail each" as CLEAN
 }
 
-package "Management Reviewer lens: 3 of 3 artifacts inspected" {
-  class "Vision - 12 points, 1 Fail" as M_VIS
-  class "Risk List - 11 points, 1 Fail" as M_RSK
-  class "Iteration Plan - 13 points, 3 Fail, 1 NA" as M_ITP
+package "Management Reviewer lens - 3 of 3 artifacts inspected" {
+  class "Risk List\n11 points - 0 Fail\nno finding" as MRSK
+  class "Iteration Plan\n13 points - 2 Fail\nopen: F4 Major, F5 Minor" as MITP
+  class "Iteration Assessment\n8 points - 1 Fail\nopen: F1 Minor" as MIA
 }
+
+package "Code Reviewer lens - the evolutionary architectural prototype" {
+  class "Implementation Model\nPR #1 CHANGES_REQUESTED\nopen: F1 F2 F3 F4 Major, F5 F6 F7 Minor" as IM
+}
+
+package "Business Reviewer lens" {
+  class "Business Modeling INACTIVE\nnothing to inspect\n0 findings" as BR
+}
+
+note bottom of IM
+  Implementation Model#F1 answers to two lenses - exit-criterion-unmet
+  (Reviewer) and design-divergence (Code Reviewer).
+  Iteration Plan#F4 and #F5 of the Management Reviewer lens carry the
+  same defects the Reviewer lens recorded as F5 and F6.
+end note
 
 note bottom of SAD
-  Software Architecture Document#F1 - Major, criterion subsystem-partition.
-  The four domain subsystems rest on an area of change, but no use case
-  carries Volatility High (UC-001, UC-003, UC-010 Medium; the rest Low).
-  Open - holds the LCO sanction.
+  Two Pass verdicts on IARI-COPY do not hold against the text: the
+  Software Architecture Document and the Test Case each repeat the count
+  of High risks as one, where the Risk List carries two. Two concerns
+  raised on the Reviewer lens in this round.
 end note
 
-note bottom of TES
-  Test Evaluation Summary#F1 - Major, criterion unsourced-figure.
-  A 30-50 % test-effort share attributed to a guideline with no citation
-  and no marker; no phase closed, so no measured actual exists.
-  Open - holds the LCO sanction.
-end note
-
-note bottom of UCM
-  Business Reviewer lens: nothing to inspect -
-  Business Modeling INACTIVE (business-process-led = false).
-  Recorded as INACTIVE, not as a verdict.
-end note
-
-VIS --> M_VIS : inspected by both lenses
-RSK --> M_RSK : inspected by both lenses
-ITP --> M_ITP : inspected by both lenses
-
-note bottom of ITP
-  Four Minor findings of the Reviewer lens and three of the
-  Management Reviewer lens: the two lenses found the same three
-  defects in the plan (status column, confrontation order,
-  duration label). Minor holds no milestone.
-end note
+CLEAN --> BR : no finding to reconcile
 @enduml
 ```
 
 #### Open Critical findings — CONFIRMED
 
-None. No lens recorded a Critical finding at this review, and `read_artifact_findings` returns none.
+None. `read_artifact_findings` returns no Critical finding on any artifact at this milestone. No question escalates to the stakeholder from this review.
 
-#### Open Major findings — CONFIRMED
+#### Open findings — the consolidated ledger
 
-| Artifact | findingKey | Lens | Criterion | Finding (verbatim) |
+| Artifact | findingKey | Lens | Severity | Criterion |
 |---|---|---|---|---|
-| Software Architecture Document | F1 | Reviewer | `subsystem-partition` | The subsystem partition rests on a volatility the Use-Case Model does not record. The four domain subsystems — COMP-002 Clocking Record, COMP-003 Clocking Report, COMP-004 News Publishing, COMP-005 Directory and Person Identity — are drawn on the areas of change the ADR names, but no use case of the Use-Case Model is marked «Volatility: High»: the three the Use-Case View and the ADRs turn on (UC-001, UC-003, UC-010) are Medium and the rest Low. As recorded, the partition cannot be checked against the model it is required to map to, and the three UCs that carry R003, R004, R001 and R006 are exactly the ones whose change exposure the architecture treats as the reason to partition. |
-| Test Evaluation Summary | F1 | Reviewer | `unsourced-figure` | A quantitative claim is stated with no stakeholder source and no [ASSUMPTION] marker: test effort is planned at the upper band of a 30–50 % share of project effort, attributed to "the RUP guideline" with no citation. No figure of this kind exists in the declared scope, no phase has closed so no measured actual exists, and the project measures only tokens and elapsed time. The following sentence disclaiming the band as a planning constraint does not supply the source or the marker. |
+| Implementation Model | F1 | Reviewer | Major | `exit-criterion-unmet` |
+| Implementation Model | F1 | Code Reviewer | Major | `design-divergence` |
+| Implementation Model | F2 | Code Reviewer | Major | `untested-delivery` |
+| Implementation Model | F3 | Code Reviewer | Major | `design-divergence` |
+| Implementation Model | F4 | Code Reviewer | Major | `design-divergence` |
+| Design Model | F1 | Reviewer | Major | `trace-gap` |
+| Iteration Plan | F5 | Reviewer | Major | `consumed-defect` |
+| Iteration Plan | F4 | Management Reviewer | Major | `consumed-defect` |
+| Implementation Model | F5 | Code Reviewer | Minor | `contained-defect` |
+| Implementation Model | F6 | Code Reviewer | Minor | `contained-defect` |
+| Implementation Model | F7 | Code Reviewer | Minor | `contained-defect` |
+| Design Model | F2 | Reviewer | Minor | `contained-defect` |
+| Design Model | F3 | Reviewer | Minor | `contained-defect` |
+| Design Model | F4 | Reviewer | Minor | `contained-defect` |
+| Software Architecture Document | F3 | Reviewer | Minor | `contained-defect` |
+| Test Evaluation Summary | F2 | Reviewer | Minor | `contained-defect` |
+| Test Evaluation Summary | F3 | Reviewer | Minor | `contained-defect` |
+| Development Case | F1 | Reviewer | Minor | `contained-defect` |
+| Use-Case Model | F1 | Reviewer | Minor | `contained-defect` |
+| Iteration Plan | F6 | Reviewer | Minor | `contained-defect` |
+| Iteration Plan | F5 | Management Reviewer | Minor | `contained-defect` |
+| Iteration Assessment | F1 | Management Reviewer | Minor | `contained-defect` |
 
-Both hold on the artifact text: `read_artifact_findings` returns them with `"resolution": null`, the Use-Case Model's Use-Case Survey carries no use case at Volatility High, and the Test Evaluation Summary states the percentage with no citation and no marker. Neither is contradicted by any artifact, and neither is withdrawn by its lens.
+Totals: 22 records — 0 Critical, 8 Major, 14 Minor. Sixteen distinct artifact and finding-key pairs: two pairs are recorded by two lenses (`Implementation Model#F1`, `Iteration Plan#F5`) and one artifact carries two keys that state one defect under two lenses (`Iteration Plan#F4` and `#F5` of the Management Reviewer lens against `#F5` and `#F6` of the Reviewer lens).
 
-#### Open Minor findings
+The eight Major findings, verbatim as recorded:
 
 | Artifact | findingKey | Lens | Finding (verbatim) |
 |---|---|---|---|
-| Vision | F1 | Reviewer | The Features table repeats a volatility the Use-Case Model owns and gives it a different value: the feature "Clock in / clock out", realized by UC-001, is marked Volatility Low, while UC-001 carries Volatility Medium in the Use-Case Survey. The companion row "Offline clocking retry" is Medium, so the two artifacts rank the same area of change in two different ways. |
-| Vision | F1 | Management Reviewer | The Features table restates a value the Use-Case Model owns and gives it a different one: the feature "Clock in / clock out", realized by UC-001, carries Volatility Low, while UC-001 is Medium in the Use-Case Survey. The companion row "Offline clocking retry" is Medium, so the plan of record ranks the same area of change two ways. |
-| Risk List | F1 | Reviewer | Risk Classification cites the risk scale to a place that does not hold: "the IARI risk scale the Development Case cites (DC §9.10)". The Development Case has no §9.10 and cites no risk scale. The probability, impact and magnitude tables reproduced in this List match the IARI baseline and are correct in themselves — the pointer is what fails. |
-| Risk List | F1 | Management Reviewer | Risk Classification anchors its scale to a place that does not hold: "the IARI risk scale the Development Case cites (DC §9.10)". The Development Case has no §9.10 and cites no risk scale. The probability, impact and magnitude tables in this List match the IARI baseline scale and define no scale of their own, so only the pointer fails — but it fails where a reader would go to verify the scale. |
-| Iteration Plan | F1 | Reviewer | The plan states a status of another artifact that the registry contradicts: work item 6, the Resources row for the Test Manager and exit criterion E8 all say the Test Evaluation Summary is not written this iteration because nothing is to record, while the Test Evaluation Summary is registered at this LCO milestone and carries the Evaluation Mission, a testability verdict per declared requirement and the risk-to-test binding. |
-| Iteration Plan | F2 | Reviewer | The iteration-sequence diagram gives every iteration a duration in days ("[Inception 1] lasts 1 day", and the same for the other five), while the note of that diagram says no duration in days is claimed and the plan elsewhere states that an iteration ends when its exit criteria pass. No measurement supports a one-day duration: no phase has closed, so the plan holds no elapsed-time actual. |
-| Iteration Plan | F3 | Reviewer | The confrontation order the plan gives for Elaboration 1 is not magnitude order: after R003 (exposure 15) the plan lists R006 (9) and R004 (9) before R005 (10), and R001 (9) last. The same stage-driven order is used in the Risk List's scoring record and in the Software Architecture Document's Use-Case View without any of the three saying the order follows the architectural stage sequence rather than increasing magnitude. |
-| Iteration Plan | F4 | Reviewer | The exit-criterion statuses and the readiness assessment state a status the registry contradicts: E2 reports the Software Architect's stage as still to run and the viability question as withheld on that ground, while the Software Architecture Document is registered and carries the candidate architecture, the ADRs answering R003, R004, R005 and R006 and the Implementation View. The plan states a superseded state of the iteration at the milestone that reads it. |
-| Iteration Plan | F1 | Management Reviewer | The plan states a status of the iteration that the artifacts contradict at the moment the milestone reads it. E2 declares the Software Architect's stage still to run and the viability question withheld on that ground; E6 calls the tool references partly evidenced; work item 6, the Test Manager's Resources row and exit criterion E8 declare the Test Evaluation Summary unwritten. The Software Architecture Document and the Test Evaluation Summary are both registered and carry the candidate architecture and the Evaluation Mission. A gate document read at the milestone states a superseded state of the iteration, and the stale wording of E8 has already produced a "Not met" verdict on it in the Iteration Assessment although nothing is missing. |
-| Iteration Plan | F2 | Management Reviewer | The confrontation order the plan sets for Elaboration 1 is not magnitude order and is not declared to be anything else. After R003 (exposure 15) the row places R006 (9) and R004 (9) ahead of R005 (10), and R001 (9) last. The Iteration Assessment's adjustment A3 repeats the same order. The Risk List's own scoring record orders by exposure (R003 15, R005 10, then R001, R004, R006 at 9), so the plan of record and the risk record give two orders and neither says which rule it follows. |
-| Iteration Plan | F3 | Management Reviewer | The iteration-sequence diagram claims a duration for every iteration — "lasts 1 day" on all six bars — while its own note states that no duration in days is claimed and the plan elsewhere states that an iteration ends when its exit criteria pass. No phase has closed, so no elapsed-time actual exists to support a duration; a reader of the roadmap takes a schedule claim from a diagram that disclaims one. |
-| Software Architecture Document | F2 | Reviewer | Implementation View names the solution file "CubaCorp.Portal.sln", while the Integrator's CI regenerates the solution on every run as "CubaCorpPortal.sln". The manifest the architecture names is not the manifest the declared build produces. |
+| Implementation Model | F1 | Reviewer | No iteration-close PR was opened for iteration/E1, so the iteration is not delivered. The repository refused it — "No commits between main and iteration/E1" (Issue #5) — because the one mechanism PR #1 (feature/E1-R003-clocking-press → iteration/E1) is CHANGES_REQUESTED with four Major findings of the Code Reviewer lens (Implementation Model#F1, #F2, #F3, #F4) and was never merged. iteration/E1 is therefore identical to main, carries no CI run of its own, no baseline is tagged, and no architecture measure could run against a product that serves a declared function (Test Evaluation Summary: 0 of 5 measures taken; Test Case: 55 of 55 Blocked). |
+| Implementation Model | F1 | Code Reviewer | PR #1: the six-project layout the Software Architecture Document §Implementation View and docs/CONTRIBUTING.md §4 fix is not the layout this PR builds. Only two projects exist under src/ — src/CubaCorpPortal/ and src/CubaCorpPortal.Platform/ — where the SAD maps CubaCorpPortal (COMP-001), CubaCorpPortal.Clocking, CubaCorpPortal.News, CubaCorpPortal.Directory, CubaCorpPortal.Audit and CubaCorpPortal.Platform; the COMP-002, COMP-003, COMP-004, COMP-005 and COMP-006 sources are folded into CubaCorpPortal.Platform under the namespaces CubaCorpPortal.Audit / .Clocking / .Directory / .News. |
+| Implementation Model | F2 | Code Reviewer | PR #1: the persistence layer and the web entry points ship with no test of their own. No test constructs ClockingDayStore, PortalDataStore, NewsStore, AuditStore or CategoryLinkRepository; PassThroughPortalStore answers Session with throw new NotSupportedException(\"the tests do not reach SQL.\"). |
+| Implementation Model | F3 | Code Reviewer | PR #1: the web surface built is not the one the Design Model names, and three areas have no entry point at all. The Design Model declares boundary classes CLS-001–CLS-011 and controllers CLS-012 ClockingController, CLS-013 ClockingHistoryController, CLS-014 NewsController, CLS-015 DirectoryController, CLS-016 PublishNewsController and CLS-017 ClockingReportController in COMP-001; the PR adds seven minimal-API JSON routes in src/CubaCorpPortal/Program.cs and implements neither the controllers nor the boundary classes. |
+| Implementation Model | F4 | Code Reviewer | PR #1: the Access Guard has no OIDC handler behind it, so the product cannot serve a single request. CON-003 makes the portal an OpenID Connect client of the existing Keycloak, and the SAD §Implementation View fixes Microsoft.AspNetCore.Authentication.OpenIdConnect 10.0.16 for it; docs/CONTRIBUTING.md §4 Identity records that the actor and the HR level are resolved once at OIDC sign-in. src/CubaCorpPortal/Program.cs registers no authentication — no AddAuthentication / AddOpenIdConnect and no UseAuthentication — and neither CubaCorpPortal.csproj nor the test project references the package. |
+| Design Model | F1 | Reviewer | The Traceability table declares a Realizes row for each of CLS-001 – CLS-017 (the boundary and controller classes of COMP-001: CLS-001 HomePage … CLS-011 RefusalMessage, CLS-012 ClockingController … CLS-017 ClockingReportController), but the trace tree carries no link for any of them — CLS-001, CLS-006 and CLS-012 return no trace links, while CLS-018 and CLS-019 onwards hang correctly. |
+| Iteration Plan | F5 | Reviewer | The boundary the plan fixes for Elaboration 2 does not name the highest-exposure risk the Risk List carries. The "Risk confronted first" row of "Next iteration plan" opens with R003 and lists R006, R001, R004, R005 then R007 and R002 — R008 (P4 x I4 = 16, High, raised at the Elaboration 1 close) is absent, while the Risk List states "R008 precedes that order and opens Elaboration 2". |
+| Iteration Plan | F4 | Management Reviewer | The boundary the plan fixes for Elaboration 2 does not name the highest-exposure risk the Risk List carries. "Next iteration plan" → "Risk confronted first" opens on R003 and lists R006, R001, R004, R005, then R007 and R002 — R008 (P4 × I4 = 16, High, raised at the Elaboration 1 close and highest in the Scoring record) is absent. |
+
+Every one of the eight holds against the artifact text: `read_artifact_findings` returns each with no resolution object, `model_get_upstream(CLS-001)` and `model_get_upstream(CLS-012)` return no trace links while `model_get_upstream(COMP-009)` returns five, the Risk List's Scoring record carries R008 at 16, High and first, and the Iteration Plan's "Next iteration plan" row opens on R003.
 
 #### Artifacts with no finding
 
-Development Case, Use-Case Model, Supplementary Specification — inspected by the Reviewer lens, no finding recorded on any of the three. Fourteen inspection lists carry no finding at all.
+Vision, Supplementary Specification, Risk List, Test Case and Change Request — inspected by the Reviewer lens, no finding recorded on any of them. The Risk List was also inspected by the Management Reviewer lens with 11 of 11 points Pass and no finding.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->

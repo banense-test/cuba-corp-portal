@@ -1419,80 +1419,191 @@ end note
 ```
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I1 -->
+#### Risk retirement — verified against the IARI scale
 
-`read_artifact_findings(projectId)` returns no finding carrying `reviewerRole == ManagementReviewer`: this is the first milestone review of the cycle, so this lens closes no prior finding and re-records none under a `findingKey`. The five findings above are new and all open. No finding of the Reviewer or Business Reviewer lens is touched — each is closed only by the lens that raised it.
+The risk-retirement question at LCA is binary: have the high-magnitude risks been retired by evidence? The answer at Elaboration 1 is no. Every one of the five architecture measures is recorded **not taken** in the Test Evaluation Summary, and the Risk List raises R008 (P4 × I4 = 16, High) at this close. No risk moved down; one was added above all others.
 
 ```plantuml
 @startuml
-title Defect distribution - Management Reviewer lens findings at LCO, by severity x artifact
+title Risk retirement state machine - magnitude transitions from Inception to Elaboration 1 close
 
-object "Vision#F1" as V1
-object "Risk List#F1" as R1
-object "Iteration Plan#F1" as I1
-object "Iteration Plan#F2" as I2
-object "Iteration Plan#F3" as I3
+hide empty members
+skinparam classAttributeIconSize 0
 
-package "Major - none recorded by this lens" {
-  object "none" as MAJ
-}
+state "Inception 1 close" as INCEPT
+state "Elaboration 1 close" as ELAB1
+state "Elaboration 2 - the remedy" as ELAB2
 
-package "Critical - none recorded by this lens" {
-  object "none" as CRIT
-}
+INCEPT : R003 15 High - avoid, Designer, Design Model
+INCEPT : R005 10 Significant - avoid, Designer
+INCEPT : R001 9 Significant - accept, STK-003 grant
+INCEPT : R004 9 Significant - avoid, Designer
+INCEPT : R006 9 Significant - avoid, Software Architect
+INCEPT : R007 8 Moderate - accept, human gate
+INCEPT : R002 6 Moderate - accept, STK-003 grant
+INCEPT : no measure exists to retire a risk
 
-V1 : contained-defect, Minor
-V1 : feature volatility Low vs UC-001 Medium
-V1 : IARI-COPY
+ELAB1 : R008 16 High - RAISED HERE, avoid
+ELAB1 : R003 15 High - design fixed, MEASURE NOT TAKEN
+ELAB1 : R005 10 Significant - design fixed, MEASURE NOT TAKEN
+ELAB1 : R001 9 Significant - design fixed, MEASURE NOT TAKEN
+ELAB1 : R004 9 Significant - design fixed, MEASURE NOT TAKEN
+ELAB1 : R006 9 Significant - design fixed, MEASURE NOT TAKEN
+ELAB1 : R007 8 Moderate - LCO gate answered, LCA not reached
+ELAB1 : R002 6 Moderate - no release, not measurable
+ELAB1 : 0 of 5 measures taken - NO RISK MOVED
 
-R1 : contained-defect, Minor
-R1 : scale cited to DC 9.10, which does not exist
-R1 : RSK-SCALE
+ELAB2 : R008 avoided first - Issue #6 (Implementer),
+ELAB2 : Issue #2 (Integrator), then the five measures
+ELAB2 : R003, R006, R001, R004, R005 re-scored on
+ELAB2 : the recorded measure and on nothing else
 
-I1 : contained-defect, Minor
-I1 : E2/E6/E8 and work item 6 state a superseded
-I1 : iteration state; TES called unwritten
-I1 : IARI-COPY
+INCEPT --> ELAB1 : Elaboration 1 confronts the causes at design level
+ELAB1 --> ELAB2 : the rework and the measure it re-opens
+ELAB1 --> ELAB1 : a mechanism named is not a risk retired
 
-I2 : contained-defect, Minor
-I2 : confrontation order not exposure order
-I2 : ITP-RISKS
+note right of ELAB1
+  A risk is re-scored on its measure and on nothing else.
+  Every one of the five architecture measures is recorded
+  NOT TAKEN in the Test Evaluation Summary: no product
+  path reaches the mechanism under test
+  (Implementation Model#F3, #F4) and the store and the
+  entry points carry no test (#F2).
+  R008 is the only movement: raised at this close at
+  P4 x I4 = 16, High, highest exposure in the List.
+end note
 
-I3 : contained-defect, Minor
-I3 : gantt says 'lasts 1 day' against its own note
-I3 : ITP-UNITS
-
-note bottom
-  Critical 0 - Major 0 - Minor 5 - Info 0 (this lens)
-  Artifacts inspected 3 of 3, points 36, Pass 31, Fail 5, NotApplicable 1
-  Findings open at the sanction are the Reviewer lens's two Major
-  findings: Software Architecture Document#F1, Test Evaluation Summary#F1
+note bottom of ELAB2
+  The LCA gate turns on this transition. A Risk List whose
+  top risks have not moved since Inception is the signal this
+  review is required to act on: no sanction while 0 of 5
+  measures are taken.
 end note
 @enduml
 ```
 
-| Finding | Level | Owner to act | Order |
-|---|---|---|---|
-| Iteration Plan#F1 | Minor | Project Manager | In the owner's next turn, after the phase's Critical and Major findings |
-| Iteration Plan#F2 | Minor | Project Manager | Same turn |
-| Iteration Plan#F3 | Minor | Project Manager | Same turn |
-| Vision#F1 | Minor | System Analyst | In the owner's next turn |
-| Risk List#F1 | Minor | Project Manager | In the owner's next turn |
+| Risk | Exposure | Magnitude | Trend since Inception | Evidence |
+|---|---|---|---|---|
+| R008 | P4 × I4 = 16 | High | raised at this close | 0 of 5 measures taken; the rework consumes Elaboration 2 |
+| R003 | P3 × I5 = 15 | High | unchanged | design fixed (CLS-022, `ux_clocking_press`); measure not taken (Implementation Model#F3, #F4) |
+| R005 | P2 × I5 = 10 | Significant | unchanged | audited-write mechanism fixed (CLS-035, INT-007); measure not taken (#F2, #F3) |
+| R001 | P3 × I3 = 9 | Significant | unchanged | live read path designed (CLS-031); never exercised against the three offices |
+| R004 | P3 × I3 = 9 | Significant | unchanged | export contract fixed (CLS-025, INT-010); measure not taken (#F3) |
+| R006 | P3 × I3 = 9 | Significant | unchanged | read path designed; path never measured |
+| R007 | P2 × I4 = 8 | Moderate | LCO gate answered | LCA gate not reached; ceiling stays 14 days |
+| R002 | P3 × I2 = 6 | Moderate | not measurable | no release exists |
 
-The two Major findings of the Reviewer lens were named verbatim inside the sanction question put to STK-003, and the stakeholder sanctioned advancing past the Lifecycle Objectives milestone with both open, directing that they be fixed and closed in Elaboration. Neither is waived, closed or re-worded here.
+No High or Significant risk was accepted without a grant: R001 and R002 cite the Riskpolicy grant recorded for STK-003; R008 and R003 are avoided, so no grant is asked.
 
-| Open finding carried into Elaboration | Owner | What closes it |
+#### Project health — four axes
+
+```plantuml
+@startuml
+title Project health scorecard - four axes, Management Reviewer lens, LCA milestone, Elaboration iteration 1
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Scope - GREEN" {
+  class "Scope" as SCOPE <<axis>> {
+    status = Green
+    evidence = 11 declared FR realised 1:1 by UC-001..UC-011
+    evidence = 16 CON, 4 NFR, 3 BG carried; no element outside declared scope
+    evidence = no scope cut or deferred against a box
+    finding = none
+  }
+}
+
+package "Schedule - RED" {
+  class "Schedule" as SCHED <<axis>> {
+    status = Red
+    evidence = R008 P4 x I4 = 16 High raised at this close
+    evidence = LCA slips to an iteration the phase did not plan
+    evidence = 0 of 5 architecture measures taken; no baseline tagged
+    finding = Iteration Plan#F4 Major (next-iteration boundary omits R008)
+  }
+}
+
+package "Cost - AMBER" {
+  class "Cost" as COST <<axis>> {
+    status = Amber
+    evidence = no token budget declared - no box, no cut
+    evidence = measured actual 64,100,372 tokens, 3:22:40 agent time
+    evidence = 2.7x the forecast floor of 23,546,362 tokens
+    finding = Iteration Assessment#F1 Minor (Inception actual restated wrongly)
+  }
+}
+
+package "Quality - RED" {
+  class "Quality" as QUAL <<axis>> {
+    status = Red
+    evidence = 0 of 5 architecture measures taken; 55 TC Blocked
+    evidence = PR #1 CHANGES_REQUESTED - 4 Major, 3 Minor (Code Reviewer lens)
+    evidence = no OIDC handler - the product serves no request
+    finding = 4 Major on Implementation Model, 2 Major of the Reviewer lens
+  }
+}
+
+package "The verdict these four axes force" {
+  class "Recommendation" as RECO <<verdict>> {
+    verdict = NO-GO - the LCA is not sanctioned at Elaboration 1
+    path = Elaboration iterates (Elaboration 2)
+    remedy = the rework (Issue #6, Issue #2), then the five measures
+    sanction = none asked of the stakeholder at this review
+  }
+}
+
+SCOPE --> RECO : one of four green - not a green project
+SCHED --> RECO : red
+COST --> RECO : amber
+QUAL --> RECO : red
+
+note bottom
+  A project green on three axes and red on one is not a green project;
+  here it is green on one, amber on one and red on two. The two red axes
+  are the milestone's own exit criteria: the architecture is baselined on
+  the documents and is neither executable nor proven.
+  No Critical finding is open, so nothing is put to the stakeholder at
+  this review; the Review Coordinator moderates first.
+end note
+@enduml
+```
+
+| Axis | Verdict | Evidence |
 |---|---|---|
-| Software Architecture Document#F1 — the subsystem partition rests on a volatility the Use-Case Model does not carry | Software Architect, with the System Analyst on the volatility rating | The finding closed by the Reviewer lens, or the System Analyst re-assessing UC-001, UC-003 and UC-010 to Volatility High and the architect naming the UC-NNN per subsystem |
-| Test Evaluation Summary#F1 — a test-effort figure with no stakeholder source and no marker | Test Manager | The figure dropped, or marked `[ASSUMPTION — requires validation]` with the reference it comes from, and the finding closed by the Reviewer lens |
+| Scope | Green | Eleven declared FRs realised 1:1 by UC-001 – UC-011; sixteen constraints, four NFR thresholds and three business goals carried; no element outside the declared scope; no scope cut or deferred against a box |
+| Schedule | Red | R008 (P4 × I4 = 16, High) raised at this close: the LCA slips to an iteration the phase did not plan. 0 of 5 architecture measures taken; no baseline tagged; Iteration Plan#F4 Major open |
+| Cost | Amber | No token budget declared — no box, no cut. Measured actual 64,100,372 tokens and 3:22:40 of agent time against the 23,546,362-token forecast floor; the Iteration Assessment's Inception figure is wrong (Iteration Assessment#F1) |
+| Quality | Red | 0 of 5 architecture measures taken, 55 test cases Blocked, PR #1 CHANGES_REQUESTED with four Major findings of the Code Reviewer lens, no OIDC handler in the running product; two Major findings of the Reviewer lens open (SAD#F1, Test Evaluation Summary#F1) |
 
-The five Minor findings of this lens hold no milestone: each stays inside its artifact, no other role builds on the wrong part and no exit criterion depends on it. They are fixed by their owner in its next turn after the Critical and Major findings.
+Cost is amber, not red: the spend rose without a declared budget being exceeded, because none is declared. Schedule and quality are red, and they are the two axes the LCA milestone turns on.
 
-What the Project Manager must settle in Elaboration 1's plan, from this review: the risk confrontation order declared by the rule it follows (Iteration Plan#F2) — the order the Iteration Assessment's adjustment A3 repeats is the same one — and the plan's status column restated so the next milestone does not read a plan-time snapshot as the state of the iteration (Iteration Plan#F1).
+#### Resolutions and actions — findings of this lens closed this round
 
-The Riskpolicy grant stands and is not re-asked: R001, R002 and R007 are accepted under the paragraph recorded for STK-003, and R003, the one High risk, is avoided so no grant is required of it. Treatment cuts and defers no declared scope, which is the condition that paragraph sets.
+Five findings of this lens carried from the LCO milestone were closed as **Resolved** through `resolve_artifact_finding`, each against the artifact content as it now stands.
+
+| Artifact | Finding | Resolution | Where the correction was verified |
+|---|---|---|---|
+| Vision | #F1 (Minor) | Resolved | "## Features" opens "Volatility is not restated here: the Use-Case Model owns that value"; no Volatility column in the table or the wbs |
+| Risk List | #F1 (Minor) | Resolved | "## Risk Classification" cites the IARI risk scale directly; the DC §9.10 anchor is gone from prose and diagram |
+| Iteration Plan | #F1 (Minor) | Resolved | Evaluation Criteria states no column states another role's artifact status; work item 17 and the Resources row name the Test Evaluation Summary as produced; E8 is the risk-measures criterion |
+| Iteration Plan | #F2 (Minor) | Resolved | Current iteration plan declares the confrontation order follows the architectural stage sequence; Risk List gives the same rule and sequence |
+| Iteration Plan | #F3 (Minor) | Resolved | The gantt carries ordinal markers only; its note states no duration in days, weeks or person-anything is claimed |
+
+#### Actions this review places on the owners
+
+| Action | Owner | Finding it answers |
+|---|---|---|
+| Restate "Next iteration plan" so R008 opens Elaboration 2 with Issue #6 and Issue #2, then the five measures in the confrontation order | Project Manager | Iteration Plan#F4 |
+| Restate the "Is anything blocking?" row of the LCA readiness assessment against Issue #6, the smoke gate Fail and the Test Evaluation Summary | Project Manager | Iteration Plan#F5 |
+| Restate the Inception measurement block to the recorded actual (23,546,362 tokens, 1.1 h, 18 agent runs, 10 artifacts, 10.0 h queue) | Project Manager | Iteration Assessment#F1 |
+| Close the two Major findings this milestone leaves open — Software Architecture Document#F1 and Test Evaluation Summary#F1 — by the Reviewer lens that recorded them; the defects are corrected in the artifacts' content | Reviewer | E9 |
+| Rework PR #1 against Implementation Model#F1 – #F4 — wire the OIDC client CON-003 provides, expose the entry points the Design Model names, restore the six-project layout, ship the store and entry-point tests | Implementer, Integrator | Implementation Model#F1 – #F4 |
+| Merge the iteration-close PR and tag the baseline once PR #1 is approved, then run the Architecture Baseline Gate and the five measures | Integrator, Software Architect, Tester | E3, E7, E8 |
+
+No action cuts or defers declared scope. The remedy for R008 is Elaboration 2, and a third Elaboration iteration if the measures are still not taken — never agent parallelism and never a scope cut.
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->

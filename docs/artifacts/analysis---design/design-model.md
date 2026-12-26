@@ -504,10 +504,10 @@ alt the request reaches the portal
   DAY -> DB : insert keyed by (adUserId, workDate, pressId) - CON-006
   alt key not present
     DB --> DAY : inserted
-    DAY -> SVC : ClockingDay state = Open
+    DAY --> SVC : ClockingDay state = Open
   else key already present - a replayed press (R003)
     DB --> DAY : the stored record, no second row
-    DAY -> SVC : ClockingDay unchanged
+    DAY --> SVC : ClockingDay unchanged
   end
   SVC --> CTRL : ClockingDayStatus
   CTRL --> PAGE : confirmation + new state

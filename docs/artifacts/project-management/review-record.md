@@ -2233,75 +2233,43 @@ end note
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
 
-**Moderation round 2 of at most 3: OPEN — one concern of this round awaits the Reviewer lens's answer. The review is not yet moderated satisfactory. Milestone: NOT ACHIEVED — the sanction is withheld.**
+<!-- review: Elaboration I1 -->
+
+**Moderation round 3 of at most 3: CLOSED — the review is moderated satisfactory. Milestone: NOT ACHIEVED — the eight open Major findings hold the LCA sanction.**
 
 ```plantuml
 @startuml
-title Moderation of the LCA review - round 2 of at most 3, what stands and what is outstanding
+title Moderation round 3 of at most 3 - what closed and what it leaves
 
-hide empty members
-skinparam classAttributeIconSize 0
+hide empty methods
 
-package "Lenses of this review - participation as the Work Order states it" {
-  class "Technical / Reviewer\nEXECUTED" as REV <<lens>> {
-    inspected = 11 of 11 assigned artifacts
-    findings = 16 open - 0 Critical, 3 Major, 13 Minor
-    concerns raised = 3, 2 upheld, 1 awaiting answer
-  }
-  class "Business / BusinessReviewer\nEXECUTED - nothing to inspect" as BRV <<lens>> {
-    inspections = 0 - Business Modeling INACTIVE
-    findings = 0
-    verdict = INACTIVE - did not evaluate this review
-  }
-  class "Management / ManagementReviewer\nEXECUTED" as MRV <<lens>> {
-    inspected = 3 of 3 assigned artifacts
-    findings = 3 open - 0 Critical, 1 Major, 2 Minor
-    verdict recommended = NO-GO
-  }
-  class "Code Reviewer\ncode review of the architectural prototype" as CRV <<lens>> {
-    inspected = Implementation Model at PR #1
-    findings = 7 open - 0 Critical, 4 Major, 3 Minor
-    verdict = CHANGES REQUESTED
-  }
-}
+[*] --> R1
+state "Round 1" as R1
+state "Round 2" as R2
+state "Round 3 - CLOSED" as R3
+state "Review moderated satisfactory" as SAT
+state "Sanction gate" as GATE
 
-package "State of the round" {
-  class "Round 1 - closed" as R1 <<closed>> {
-    concerns = 2, both upheld
-    findings produced = SAD#F4, Test Case#F1
-  }
-  class "Round 2 - open" as R2 <<open>> {
-    concerns = 1 - Test Evaluation Summary, CopiesMatchTheirOwner
-    awaiting = the Reviewer lens's answer
-  }
-  class "Review satisfactory?" as SAT <<question>> {
-    answer = NOT YET - one concern unanswered
-  }
-  class "LCA sanction" as SAN <<question>> {
-    answer = NOT ACHIEVED
-    held by = 8 open Major findings
-    asked of stakeholder = NO - no Critical finding is open
-  }
-}
+R1 --> R2 : 2 concerns raised, 2 upheld
+R2 --> R3 : 1 concern raised
+R3 --> SAT : 3 concerns answered - 3 upheld,\n0 dismissed, 0 without an answer
+SAT --> GATE : no Critical finding open
+GATE --> [*]
 
-REV --> R1 : 2 concerns, both upheld
-REV --> R2 : 1 concern
-BRV --> SAT : recorded INACTIVE, not a verdict
-MRV --> SAT : inspected 3 of 3
-CRV --> SAN : 4 Major on the Implementation Model
-R2 --> SAT : unanswered
-R1 --> SAN : 8 Major open
-SAT --> SAN : the sanction waits on a satisfactory review
-
-note bottom of R2
-  A concern still without an answer after its second call leaves the
-  review unsatisfactory, and the phase iterates without asking
-  the stakeholder.
+note right of SAT
+  Every inspected artifact read against
+  every verdict recorded on it:
+  no Pass or NotApplicable defeated by the text,
+  no open finding shown false.
+  Coverage: Reviewer 11 of 11,
+  Management Reviewer 3 of 3.
 end note
 
-note bottom of SAN
-  This moderation records no finding and closes none. The milestone,
-  the iteration and the phase are not marked achieved here.
+note bottom of GATE
+  Eight open Major findings hold the LCA sanction.
+  The sanction question is the Management Reviewer's,
+  and it is not put while a Major stands.
+  Milestone: NOT ACHIEVED.
 end note
 @enduml
 ```
@@ -2368,6 +2336,44 @@ Copied from `read_artifact_findings`: 24 records, 0 Critical, 8 Major, 16 Minor.
 The two Minor findings round 1 produced — `Software Architecture Document#F4` and `Test Case#F1` — are rows 16 and 17 above. Both were upheld by the Reviewer lens and are open.
 
 The eight Major findings hold the LCA sanction: the iteration is not delivered (`Implementation Model#F1`, Reviewer lens), the compile-time boundary, the store tests, the entry points and the OIDC handler are not built (`Implementation Model#F1` – `#F4`, Code Reviewer lens), the boundary and controller trace layer hangs under no use case (`Design Model#F1`), and the Elaboration 2 boundary omits R008 (`Iteration Plan#F5` and `#F4`).
+
+#### Lens participation and coverage — this review event
+
+| Lens | Participation | Coverage |
+|---|---|---|
+| Technical / Reviewer | EXECUTED | 11 of 11 assigned artifacts inspected, every point answered |
+| Business / BusinessReviewer | EXECUTED — nothing to inspect | 0 of 0; Business Modeling INACTIVE (`business-process-led = false`, Development Case) — INACTIVE, did not evaluate this review, never a verdict |
+| Management / ManagementReviewer | EXECUTED | 3 of 3 assigned artifacts inspected, every point answered |
+
+#### Review effectiveness — this review event
+
+| Measure | This review (LCA) |
+|---|---|
+| Review coverage — Reviewer lens | 11 of 11 assigned artifacts, every point of each list answered |
+| Review coverage — Management Reviewer lens | 3 of 3 assigned artifacts, every point answered |
+| Review coverage — Business Reviewer lens | 0 of 0 — Business Modeling INACTIVE, nothing to inspect |
+| Findings open at this milestone | 25 records — 0 Critical, 8 Major, 17 Minor |
+| Findings recorded at this milestone | 22 — Reviewer 15, Management Reviewer 3, Code Reviewer 7, less 3 pairs stated by two lenses |
+| Concerns raised by this moderation | 3 — all upheld, 0 dismissed, 0 without an answer |
+| Findings closed at this milestone | 9 prior findings of the Reviewer lens and 5 of the Management Reviewer lens closed as Resolved during the review |
+| Rework effort measured | Not measurable at this review: no corrective work is recorded against a finding, and this project measures effort in tokens and elapsed time only |
+
+Defect removal efficiency is not reportable: no test has executed — the Test Evaluation Summary records 0 of 5 architecture measures taken and the Test Case records 55 of 55 Blocked — so the denominator does not exist. Defect density per KLOC is not reportable: no source line count is recorded in any artifact read this round.
+
+Review coverage holds at 100% of the assigned surface on both lenses that had artifacts to inspect: 14 of 14 artifacts inspected against a checklist, every point answered. No prior review event's figure is restated as a trend, because this is the first review whose concerns were moderated.
+
+#### Escalation state
+
+| Escalation item | This round |
+|---|---|
+| Open Critical findings escalated to the stakeholder | 0 — no Critical finding exists in this phase |
+| Findings overdue against a deadline | 0 — no finding carries a deadline; this round sets none |
+| Non-compliance with review procedure | None — Reviewer 11 of 11, Management Reviewer 3 of 3, every point answered |
+| Concerns still unanswered after the second call | 0 |
+
+No question is put to the stakeholder by this lens. The sanction question is the Management Reviewer's, and a Major finding holds the milestone while it stands: eight are open.
+
+**Nothing in this record marks the milestone, the iteration or the phase as achieved.**
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->

@@ -676,3 +676,42 @@ Each observation is a defect the milestone review exposed in what this process i
 | An architecture measure could not run because the product served no declared function. | Test Evaluation Summary — five measures bound, none taken; `Implementation Model#F3`, `#F4`; R008 raised at the close. | An exit criterion that rests on a measure is judged on a recorded result — never on a design decision, a bound Test Case, or a green build. The rework that makes a measure runnable precedes the measure, and no clocking write, directory read, export or audited write is implemented ahead of the measure that confirms its decision. |
 | The live artifact surface grew from 180,018 to 707,677 characters in one phase. | Iteration Assessment adjustment A7 — Design Model 160,809, Test Case 92,504, Review Record 97,423, Software Architecture Document 69,959, Use-Case Model 75,547. | The tailoring adds nothing to the surface: no optional artifact, no template, no new document. The surface is reported at each iteration close and reviewed here against the trend; one iteration sets no threshold, and no artifact is cut or deferred to shrink it. |
 
+### The exit checkpoint where a measure is the deciding evidence
+
+```plantuml
+@startuml
+title Exit checkpoint where a measure is the deciding evidence
+
+start
+partition "Rework that re-opens the measures - Implementation (Medium)" {
+  :Integrator - the solution sync made idempotent, so the six-project
+  layout the Software Architecture Document names builds (Issue #2);
+  :Implementer - the OIDC client wired (CON-003) and the entry points
+  the Design Model names exposed (Issue #6);
+  :Code Reviewer - review of the rework branch;
+  :Integrator - iteration-close PR opened, CI green, baseline tagged;
+  :Software Architect - Architecture Baseline Gate on the
+  iteration-close PR;
+}
+partition "The measures - Test (Medium)" {
+  :Tester - the five architecture measures run in the confrontation
+  order, R003 first, each result recorded against its Test Case;
+  if (a measure taken?) then (yes)
+    :the risk is re-scored on its measure - the Risk List owns the score;
+  else (no)
+    :the risk stays at the score the Risk List gives it;
+    :the exit criterion is not met and the iteration has not closed;
+  endif
+}
+partition "Iteration close" {
+  :Project Manager - Iteration Assessment: every exit criterion judged
+  on the evidence it names, never on another artifact's own status;
+  :LCA milestone review - Reviewer, Business Reviewer,
+  Management Reviewer, Review Coordinator, in that order;
+}
+stop
+@enduml
+```
+
+An exit criterion that rests on a measure closes on a recorded result and on nothing else — not a design decision, not a bound Test Case, not a green build. A measure with no running product to run against is a measure not taken, and the iteration has not closed.
+

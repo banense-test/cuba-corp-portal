@@ -1007,7 +1007,7 @@ end note
 
 #### Open Critical findings — CONFIRMED
 
-None. No Critical finding stands open on any artifact at this milestone.
+None. `read_artifact_findings` returns no Critical finding on any artifact at this milestone, so no finding is listed as confirmed and nothing escalates to the stakeholder.
 
 #### Open findings — the consolidated ledger
 
@@ -1063,7 +1063,20 @@ Vision, Supplementary Specification, Risk List and Change Request — inspected 
 
 #### What the open findings hold
 
-The eight Major findings hold the LCA sanction; the sixteen Minor findings hold no milestone:
+The eight Major findings hold the LCA sanction; the sixteen Minor findings hold no milestone.
+
+#### The eight open Major findings, verbatim as recorded
+
+| Artifact | findingKey | Lens | Finding (verbatim) |
+|---|---|---|---|
+| Implementation Model | F1 | Reviewer | No iteration-close PR was opened for iteration/E1, so the iteration is not delivered. The repository refused it — "No commits between main and iteration/E1" (Issue #5) — because the one mechanism PR #1 (feature/E1-R003-clocking-press → iteration/E1) is CHANGES_REQUESTED with four Major findings of the Code Reviewer lens (Implementation Model#F1, #F2, #F3, #F4) and was never merged. iteration/E1 is therefore identical to main, carries no CI run of its own, no baseline is tagged, and no architecture measure could run against a product that serves a declared function (Test Evaluation Summary: 0 of 5 measures taken; Test Case: 55 of 55 Blocked). |
+| Implementation Model | F1 | Code Reviewer | PR #1: the six-project layout the Software Architecture Document §Implementation View and docs/CONTRIBUTING.md §4 fix is not the layout this PR builds. Only two projects exist under src/ — src/CubaCorpPortal/ and src/CubaCorpPortal.Platform/ — where the SAD maps CubaCorpPortal (COMP-001), CubaCorpPortal.Clocking, CubaCorpPortal.News, CubaCorpPortal.Directory, CubaCorpPortal.Audit and CubaCorpPortal.Platform; the COMP-002, COMP-003, COMP-004, COMP-005 and COMP-006 sources are folded into CubaCorpPortal.Platform under the namespaces CubaCorpPortal.Audit / .Clocking / .Directory / .News. |
+| Implementation Model | F2 | Code Reviewer | PR #1: the persistence layer and the web entry points ship with no test of their own. No test constructs ClockingDayStore, PortalDataStore, NewsStore, AuditStore or CategoryLinkRepository; PassThroughPortalStore answers Session with throw new NotSupportedException("the tests do not reach SQL."). |
+| Implementation Model | F3 | Code Reviewer | PR #1: the web surface built is not the one the Design Model names, and three areas have no entry point at all. The Design Model declares boundary classes CLS-001–CLS-011 and controllers CLS-012 ClockingController, CLS-013 ClockingHistoryController, CLS-014 NewsController, CLS-015 DirectoryController, CLS-016 PublishNewsController and CLS-017 ClockingReportController in COMP-001; the PR adds seven minimal-API JSON routes in src/CubaCorpPortal/Program.cs and implements neither the controllers nor the boundary classes. |
+| Implementation Model | F4 | Code Reviewer | PR #1: the Access Guard has no OIDC handler behind it, so the product cannot serve a single request. CON-003 makes the portal an OpenID Connect client of the existing Keycloak, and the SAD §Implementation View fixes Microsoft.AspNetCore.Authentication.OpenIdConnect 10.0.16 for it; docs/CONTRIBUTING.md §4 Identity records that the actor and the HR level are resolved once at OIDC sign-in. src/CubaCorpPortal/Program.cs registers no authentication — no AddAuthentication / AddOpenIdConnect and no UseAuthentication — and neither CubaCorpPortal.csproj nor the test project references the package. |
+| Design Model | F1 | Reviewer | The Traceability table declares a Realizes row for each of CLS-001 – CLS-017 (the boundary and controller classes of COMP-001: CLS-001 HomePage … CLS-011 RefusalMessage, CLS-012 ClockingController … CLS-017 ClockingReportController), but the trace tree carries no link for any of them — CLS-001, CLS-006 and CLS-012 return no trace links, while CLS-018 and CLS-019 onwards hang correctly. |
+| Iteration Plan | F5 | Reviewer | The boundary the plan fixes for Elaboration 2 does not name the highest-exposure risk the Risk List carries. The "Risk confronted first" row of "Next iteration plan" opens with R003 and lists R006, R001, R004, R005 then R007 and R002 — R008 (P4 x I4 = 16, High, raised at the Elaboration 1 close) is absent, while the Risk List states "R008 precedes that order and opens Elaboration 2". |
+| Iteration Plan | F4 | Management Reviewer | The boundary the plan fixes for Elaboration 2 does not name the highest-exposure risk the Risk List carries. "Next iteration plan" → "Risk confronted first" opens on R003 and lists R006, R001, R004, R005, then R007 and R002 — R008 (P4 × I4 = 16, High, raised at the Elaboration 1 close and highest in the Scoring record) is absent. |
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->

@@ -1,0 +1,75 @@
+@page
+@model CubaCorpPortal.Pages.ReportModel
+@{
+    ViewData["Title"] = "Clocking report";
+}
+<h3>Clocking report - @Model.MonthLabel</h3>
+@if (Model.Message is not null)
+{
+    <p class="refusal">@Model.Message</p>
+}
+<form method="get" class="search">
+    <input type="number" name="year" value="@Model.Month.Year" aria-label="Year" />
+    <input type="number" name="month" value="@Model.Month.Month" aria-label="Month" />
+    <button type="submit" class="btn btn-primary">Show</button>
+    <a class="btn btn-ghost" asp-page="/Report" asp-page-handler="Export" asp-route-year="@Model.Month.Year" asp-route-month="@Model.Month.Month">Export CSV</a>
+</form>
+@if (Model.Unreadable)
+{
+    <p class="refusal">The report cannot be read now.</p>
+}
+else
+{
+    <div class="card"><div class="bd" style="padding:0">
+        <table>
+            <thead>
+                <tr><th>Employee</th><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Hours</th><th>Corrected</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row.EmployeeId</td>
+                        <td>@row.Date</td>
+                        <td>@row.ClockIn</td>
+                        <td>@Model.Dash(row.ClockOut)</td>
+                        <td>@Model.ScreenHoursOrDash(row.HoursWorked)</td>
+                        <td>@row.Corrected</td>
+                        <td><a class="btn btn-ghost" asp-page="/Report" asp-route-year="@Model.Month.Year" asp-route-month="@Model.Month.Month" asp-route-correct="@row.EmployeeId" asp-route-date="@row.Date">Correct day</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div></div>
+    <p class="muted">One line per employee per day that has at least one clocking. A missing clock-out exports ClockOut and HoursWorked EMPTY - never a zero.</p>
+}
+@if (Model.Panel is not null)
+{
+    <section class="card">
+        <div class="hd"><h2>Correct or insert a clocking - @Model.Panel.EmployeeName - @Model.Panel.WorkDate.ToString("ddd MMM d")</h2></div>
+        <div class="bd">
+            <div class="grid-2">
+                <div class="field">
+                    <span class="k">Recorded as it stands</span>
+                    <p class="muted">Date: @Model.Panel.WorkDate.ToString("yyyy-MM-dd")</p>
+                    <p class="muted">Clock In: @Model.Dash(Model.Panel.RecordedClockIn)</p>
+                    <p class="muted">Clock Out: @Model.Dash(Model.Panel.RecordedClockOut)</p>
+                </div>
+                <div class="field">
+                    <span class="k">Corrected or inserted values</span>
+                    <form method="post" asp-page-handler="Correct">
+                        <input type="hidden" asp-for="AdUserId" />
+                        <input type="hidden" asp-for="WorkDate" />
+                        <div class="field"><span class="k">Clock In</span><input type="time" asp-for="ClockIn" required /></div>
+                        <div class="field"><span class="k">Clock Out</span><input type="time" asp-for="ClockOut" /></div>
+                        <div class="field"><span class="k">Reason</span><input type="text" asp-for="Reason" required /></div>
+                        <p class="muted">Required. Free text.</p>
+                        <a class="btn btn-ghost" asp-page="/Report" asp-route-year="@Model.Month.Year" asp-route-month="@Model.Month.Month">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save correction</button>
+                    </form>
+                </div>
+            </div>
+            <p class="muted">The original record is never overwritten and never deleted - the correction appends.</p>
+        </div>
+    </section>
+}

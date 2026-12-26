@@ -1,0 +1,32 @@
+@page
+@model CubaCorpPortal.Pages.PublishNewsModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit news" : "Publish news";
+}
+<h1 class="page">@(Model.IsEdit ? "Edit news" : "Publish news")</h1>
+@if (Model.Message is not null)
+{
+    <p class="refusal">@Model.Message</p>
+}
+<form method="post" class="card"><div class="bd">
+    <div class="field"><span class="k">Title</span>
+        <input type="text" asp-for="Title" required /></div>
+    <div class="field"><span class="k">Date</span>
+        <input type="date" asp-for="PublishedOn" required /></div>
+    <div class="field"><span class="k">Category</span>
+        <select class="select" asp-for="Category">
+            @foreach (var category in Enum.GetValues<NewsCategory>())
+            {
+                <option value="@category">@category</option>
+            }
+        </select></div>
+    <div class="field"><span class="k">Body</span>
+        <textarea asp-for="Body" rows="6" required></textarea></div>
+    <div class="field">
+        <input type="checkbox" asp-for="Featured" /> <span class="k">Featured on the home banner</span></div>
+    <p class="muted">Ticking this clears the featured flag on the item currently on the home banner (CON-013).</p>
+    <div class="chips">
+        <a class="btn btn-ghost" asp-page="/News">Cancel</a>
+        <button type="submit" class="btn btn-primary">@(Model.IsEdit ? "Save changes" : "Publish")</button>
+    </div>
+</div></form>

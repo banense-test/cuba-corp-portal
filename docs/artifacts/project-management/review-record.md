@@ -355,27 +355,28 @@ The review rests on the artifacts of the phase — Vision, Use-Case Model, Suppl
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
 
-Moderation round 2 of at most 3 of the LCA milestone review. This block records the moderation of the lenses' inspections — not an inspection of its own. No finding is recorded, closed or re-worded here; no inspection is recorded here; no question is put to the stakeholder here.
+<!-- review: Elaboration I1 -->
+
+Moderation round 3 of at most 3 of the LCA milestone review — the closing round. This block records the moderation of the lenses' inspections, not an inspection of its own: no finding is recorded, closed or re-worded here, no inspection is recorded here, and no question is put to the stakeholder here.
 
 #### What this round verifies
 
 | Question the moderation asks | How it was checked | Outcome |
 |---|---|---|
-| Does the artifact's own text defeat a Pass or a NotApplicable verdict? | Each executed lens's artifacts read against every verdict recorded on them | 1 — the Test Evaluation Summary repeats a count of High risks as one; concern 3 raised |
-| Does the artifact contradict an artifact that declares an element it cites? | `model_query_traces` on the elements the inspected artifacts cite | None — the trace claims recorded by the lenses hold (`CLS-001` returns no link, confirming `Design Model#F1`; `R001` and `R004` return 3 and 4 links) |
-| Does a value the artifact repeats differ from the one its owner gives? | Read against the declaring artifact | 1 in this round (concern 3); 2 in round 1, both upheld |
-| Does an open finding hold against what the artifact shows? | Every open finding read against the artifact it was recorded on | None questioned — all 24 hold |
+| Does the artifact's own text defeat a Pass or a NotApplicable verdict? | Each executed lens's inspected artifacts read against every verdict recorded on them | None — the three defeats found in rounds 1 and 2 were answered upheld by the Reviewer lens and its three findings are in the ledger |
+| Does the artifact contradict an artifact that declares an element it cites? | `model_get_upstream` on the elements the inspected artifacts cite | None — `CLS-001` and `CLS-012` return no link, confirming `Design Model#F1` |
+| Does a value the artifact repeats differ from the one its owner gives? | Read against the declaring artifact | None new this round: the Risk List's Scoring record carries two High risks, R008 (16) and R003 (15), and the three artifacts that repeated the count as one now carry their findings |
+| Does an open finding hold against what the artifact shows? | Every open finding read against the artifact it was recorded on | None questioned — all 25 hold |
 
 #### Inputs consulted this round
 
 | Input | What it settled |
 |---|---|
-| `read_artifact_inspections` | Every verdict of the three lenses on every point, and the concerns of round 1 with the lens's answer to each |
-| `read_artifact_findings`, read per artifact | The ledger: 24 open records — 0 Critical, 8 Major, 16 Minor — each with its criterion and no resolution object |
-| `get_inspection_checklist` on the Software Architecture Document, Design Model, Use-Case Model, Development Case, Iteration Plan, Test Evaluation Summary, Iteration Assessment, Test Case, Vision, Risk List, Supplementary Specification, Change Request | The question each verdict answers — a Pass can only be checked against the question it asks |
-| `read_artifact` on all 12 artifacts the Reviewer lens inspected and the 3 the Management Reviewer lens inspected | The text every verdict rests on |
-| `model_query_traces(CLS-001)` | No trace link returned — `Design Model#F1` holds |
-| `model_query_traces(R001)`, `model_query_traces(R004)` | 3 and 4 registered `DependsOn` links — the Risk List's own trace chain holds |
+| `read_artifact_inspections` | Every verdict of the three lenses on every point, and the three concerns with the lens's answers |
+| `read_artifact_findings`, read per artifact for all 13 registered artifacts | The ledger: 25 open records — 0 Critical, 8 Major, 17 Minor — each with its criterion and no resolution object |
+| `get_inspection_checklist` on the Test Evaluation Summary | The question `IARI-COPY` asks — the point concern 3 was answered on |
+| `read_artifact` on the Test Evaluation Summary, the Iteration Plan, the Risk List, the Vision, the Iteration Assessment | The text the verdicts and the open findings rest on |
+| `model_get_upstream(CLS-001)`, `model_get_upstream(CLS-012)` | No trace link returned — `Design Model#F1` holds |
 | The Work Order's lens participation and inspection coverage | Reviewer EXECUTED, 11 of 11 assigned artifacts; Business Reviewer EXECUTED, nothing to inspect; Management Reviewer EXECUTED, 3 of 3 assigned artifacts |
 
 #### Lens participation as this round records it
@@ -383,7 +384,7 @@ Moderation round 2 of at most 3 of the LCA milestone review. This block records 
 | Lens | Participation | Coverage |
 |---|---|---|
 | Technical / Reviewer | EXECUTED | 11 of 11 assigned artifacts inspected, every point answered |
-| Business / BusinessReviewer | EXECUTED — nothing to inspect | 0 of 0; Business Modeling INACTIVE (`business-process-led = false`, Development Case) — recorded as INACTIVE, did not evaluate this review, never as an approval |
+| Business / BusinessReviewer | EXECUTED — nothing to inspect | 0 of 0; Business Modeling INACTIVE (`business-process-led = false`, Development Case) — INACTIVE, did not evaluate this review, never a verdict |
 | Management / ManagementReviewer | EXECUTED | 3 of 3 assigned artifacts inspected, every point answered |
 
 ### Code Reviewer lens

@@ -4,7 +4,7 @@ namespace CubaCorpPortal.Platform;
 /// The derived state of one employee's clocking day (CLS-020, CON-006):
 /// at most one pair per employee per calendar date, never crossing midnight.
 /// </summary>
-enum DayState
+public enum DayState
 {
     None,
     Open,

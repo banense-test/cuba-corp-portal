@@ -1,3 +1,5 @@
+using CubaCorpPortal.Platform;
+
 namespace CubaCorpPortal.Clocking;
 
 /// <summary>CLS-024 MonthReport - one calendar month in Europe/Madrid and its ordered rows.</summary>

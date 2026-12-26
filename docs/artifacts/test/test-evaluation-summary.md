@@ -365,24 +365,38 @@ end note
 ```
 
 ## Defects and Incidents
-
-No defect has been raised: no test has executed, and the SCM issue tracker holds no issue. The defect data of this section is the tracker itself and the CI signal, read this iteration.
+The defect data of this section is the issue tracker and the CI signal, read this iteration. No test has executed, so no defect has been raised by a failing measure; the records below are what the tracker and the code review hold. The tracker is the authority for the state of each issue.
 
 | Source of defect data | Observed | Consequence for the mission |
 |---|---|---|
-| SCM issue tracker, all states | No issue recorded. | No defect, no change request and no incident is carried into the LCO milestone. |
-| CI pipeline `.github/workflows/ci.yml` | Run 51852932669 on `main` reports success. The pipeline's job Test exits non-zero when `tests/` holds no project file, so the job ran against at least one test project. | The build-and-test route is live before the first use-case test exists; no CI change is requested to run one. |
-| Test execution results | None: no test of the portal's requirements has run. | No pass rate, no defect density and no coverage figure is claimed for this iteration. |
+| SCM issue tracker — `Issue #4`, labels `nature:defect, severity:minor` | A malformed commit wrote three stray paths to `main`: `" .github/workflows/ci.yml"`, `"github/workflows/ci.yml"`, `"files"`. None is a path GitHub reads as a workflow; `.github/workflows/ci.yml` is unchanged | No consequence for a measure: no workflow reads the stray paths and no test depends on them. A defect of the repository, not of the product |
+| SCM issue tracker — `Issue #2`, labels `change-request, severity:major, nature:defect, impact:local` | The solution-sync step in `.github/workflows/ci.yml` cannot add the six-project `ProjectReference` layout the SAD Implementation View names: `dotnet sln add` pulls a referenced project in transitively and then refuses it under `set -euo pipefail` | Bears directly on the mission: it is the path the Implementer named as the remedy for `Implementation Model#F1`, which is what blocks the six-project layout the architecture measures are organized by. The change request is on the Integrator's path, not on a test |
+| SCM issue tracker — `Issue #5`, labels `iteration-close` | The iteration-close PR `iteration/E1 → main` was refused: no commit reached `iteration/E1`. The one mechanism PR #1 is under change request; `iteration/E1` is identical to `main` and has no CI run of its own | No executable architecture reached the integration line. Every architecture measure is not taken and no baseline is tagged at this close |
+| CI build of this project — `.github/workflows/ci.yml` | Run 51934064508 on `main` at `77c3f76fc5c6f92dcb555cee2b23120972e7c8d1`: success | The build-and-test route is live: the job Test discovers and runs the test projects it finds. A green build of a host that serves no declared function is not a quality signal for the mission |
+| Code review — `Implementation Model#F1` to `#F7` | Seven findings recorded against PR #1 by the Code Reviewer lens: four Major (`#F1` layout, `#F2` untested store and entry points, `#F3` no entry point reaching the correction, own-month or editorial operations, `#F4` no OIDC handler) and three Minor (`#F5`, `#F6`, `#F7`) | The four Major findings ARE the reason the measures are not taken. `Implementation Model#F2` names the store and entry-point tests the mission requires; `#F3` and `#F4` name the missing product paths. The Code Reviewer states these are the Implementer's rework on PR #1 |
+| Test execution results | None: no measure of the architecture milestone has executed | No pass rate, no defect density and no coverage figure is claimed for this iteration |
+
+### What the review findings mean for the measures
+
+The measures below are the ones the mission binds; the finding that blocks each is the evidence the mission rests on.
+
+| Measure | The finding that blocks it | What re-opens it |
+|---|---|---|
+| Replayed press records one row (R003) | `Implementation Model#F2` — `ClockingDayStore.AppendAsync`'s `ON CONFLICT` path is untested and `PassThroughPortalStore.Session` throws rather than reaching SQL; `Implementation Model#F3` — no route reaches the clocking operation | A test against PostgreSQL 18 asserting one row for a replayed pressId; the entry point the Design Model names |
+| Audited write rollback (R005) | `Implementation Model#F2` — `RecordingAuditedWrite.Fail` is declared and never asserted, so the rollback has no test; `Implementation Model#F3` — no route reaches the editorial or correction operations | A test that an audit row failing to write leaves the audited record unchanged, over a path the product takes |
+| Export contract (R004) | `Implementation Model#F3` — no route reaches `IMonthReport` | The export entry point, then a contract test on the CSV text |
+| Directory page load (R006) | `Implementation Model#F3` — no route reaches `IPersonLookup`; `Implementation Model#F4` — no OIDC handler, so no request is served | The directory entry point, then an end-to-end measurement in Chrome or Edge |
+| Live LDAP read (R001) | `Implementation Model#F3`, `#F4` — the directory read has no entry point and no session | The live read exercised across the three offices once the path is integrated |
 
 ```plantuml
 @startuml
-title Defect lifecycle - from a failing test to a closed change request, labels of docs/CONTRIBUTING.md
+title Defect lifecycle - from a failing measure to a closed change request, labels of docs/CONTRIBUTING.md
 
 hide empty methods
 
-[*] --> Signal : a test fails or CI is red
-state "Observed signal\na failing test, a red CI run" as Signal
-Signal --> New : Tester raises the issue with\nchange-request, nature:defect, severity:blocker|major|minor|trivial
+[*] --> Signal : a measure fails or CI is red
+state "Observed signal\na failing measure, a red CI run" as Signal
+Signal --> New : raised in the issue tracker with\nchange-request, nature:defect, severity:blocker|major|minor|trivial
 state "cr:new" as New
 New --> Logged : Change Control Manager triages
 state "cr:logged\npriority set by urgency, never derived from severity" as Logged
@@ -413,7 +427,7 @@ end note
 @enduml
 ```
 
-Regression is mandatory in every iteration: the set is every test the suite holds, and the CI job Test runs every test project on every push and pull request on all five branch families, so a regression is visible on the branch that caused it. An iteration that omits it accumulates defect debt no later test recovers.
+Regression is mandatory in every iteration: the set is every test the suite holds, and the CI job Test runs every test project on every push and pull request on all five branch families, so a regression is visible on the branch that caused it. No regression was observed in this iteration: no run executed a measure the suite holds.
 
 ## Conclusions
 

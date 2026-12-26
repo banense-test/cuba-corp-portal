@@ -226,7 +226,7 @@ end note
 **Where the mechanism boundary sits.** Every audited write reaches the store through `IAuditedWrite`; every clocking write through `IClockDay`; every store access through `IPortalStore`. A path that opens a connection and writes directly bypasses the mechanism and is a design defect — no such path is declared in this architecture. The Designer refines these contracts into design classes in the Design Model; the invariants above are the store's, not the caller's, and stay so through that refinement.
 
 ## Use-Case View
-The use cases that force an architectural decision, and the decision each forces. This is the prioritization the Project Manager plans Elaboration planning from. Volatility is the Use-Case Model's assessment, carried unchanged: the three **High** use cases are the ones the decomposition rests on and the ones realized below.
+The use cases that force an architectural decision, and the decision each forces. This is the prioritization the Project Manager plans the iteration from. Volatility is the Use-Case Model's assessment, carried unchanged: the three **High** use cases are the ones the decomposition rests on and the ones realized below.
 
 | UC | Volatility | Forced decision | Architecture element it validates | Risk carried |
 |---|---|---|---|---|
@@ -238,7 +238,7 @@ The use cases that force an architectural decision, and the decision each forces
 
 UC-002, UC-005 – UC-008 and UC-011 are Volatility Low and force no architectural decision: they run on the subsystems the five above fix, and they are detailed without touching the structure defined here.
 
-**Confrontation order for the measures, as the Risk List states it:** R003 first (UC-001), then R006 and R001 on the directory read path (UC-010), then R004 (UC-003) and R005 (UC-004). The Risk List owns that order and the score of every risk; it carries two High risks at this milestone — R008 (P4 × I4 = 16) and R003 (P3 × I5 = 15). R008 is a schedule exposure no use case carries and no element of this document answers: it precedes this order and opens Elaboration 2, with the rework of PR #1 (Issue #6) and the idempotent solution sync (Issue #2) as its avoidance. The five measures below run once the rework is merged.
+**Confrontation order for the measures, as the Risk List states it:** R003 first (UC-001), then R006 and R001 on the directory read path (UC-010), then R004 (UC-003) and R005 (UC-004). The Risk List owns that order and the score of every risk; it carries two High risks at this milestone — R008 (P4 × I4 = 16) and R003 (P3 × I5 = 15). R008 is a schedule exposure no use case carries and no element of this document answers: it precedes this order and opens Elaboration 2, with the rework of PR #1 (Issue #6) and the idempotent solution sync (Issue #2) as its avoidance. The measures below run once the rework is merged.
 
 **Two entry points into one export.** UC-003 is entered from the clocking report screen and — for a member of the HR AD group — from the `[Export CSV (HR)]` control in the header of the clocking-history card of the main clocking screen (UC-003 A4; UC-002 A4, mandated by `docs/inputs/employee-portal-design.html`). Both call `IMonthReport.exportCsv(month)` on COMP-003 for the month the control names — one implementation, one contract, no boundary change. The card's own table stays the employee's own current month through `IClockDay.ownMonth` on COMP-002 and is untouched by the control.
 
@@ -334,6 +334,129 @@ No view exists here without a scenario exercising it.
 | UC-003 — the export contract and the month boundary | COMP-003, COMP-005, COMP-009, COMP-008 | One read, one AD query, no transaction | Application host → Active Directory → the CSV to the browser | `CubaCorpPortal.Clocking` → `CubaCorpPortal.Directory` |
 
 The UC-003 realization covers both entry points of the export — the clocking report screen and the `[Export CSV (HR)]` control in the SCR-02 clocking-history card header (UC-003 A4, UC-002 A4) — and the second does not change the view: the same `IMonthReport.exportCsv(month)` on COMP-003 serves both, and the implementation mapping is unchanged.
+
+### UC-001 realization — the retried press records one row
+
+```plantuml
+@startuml
+title UC-001 - Clock in / out on the candidate architecture: the retried press records one row (R003)
+
+actor "Employee" as EMP
+participant "Portal Web Surface\nCOMP-001" as UI
+participant "Retry Buffer\nCOMP-001" as BUF
+participant "Clocking Record\nCOMP-002" as DAY
+participant "Audit Trail\nCOMP-006" as AUD
+database "Portal Data Store\nCOMP-008" as DB
+participant "Access Guard\nCOMP-007" as GUARD
+
+EMP -> UI : opens the main screen
+UI -> GUARD : ISessionIdentity
+GUARD --> UI : sAMAccountName + HR-group membership (CON-008, CON-011)
+UI -> DAY : IClockDay - today's status for this employee
+DAY -> DB : read the day's clocking row
+DB --> DAY : none, or the open clock-in
+DAY --> UI : no clocking / open pair / pair complete (CON-006)
+UI --> EMP : button Clock In, Clock Out, or the recorded pair
+
+== the press, and the network that is not there ==
+EMP -> UI : presses the button
+UI -> UI : generate one pressId for this press
+UI -> DAY : IClockDay - submit the press with pressId
+
+alt the request reaches the portal
+  DAY -> DB : insert keyed by (employee, workDate, pressId)
+  DB --> DAY : inserted, first time seen
+  DAY --> UI : confirmation + new state
+  UI --> EMP : confirmation
+else the request cannot reach the portal - offline retry, up to 5 minutes
+  UI -> BUF : hold the press (pressId, no server timestamp)
+  UI --> EMP : the press is held, not yet recorded
+  loop until delivered or 5 minutes elapsed
+    BUF -> DAY : IClockDay - replay the same pressId
+  end
+  alt replayed within 5 minutes
+    DAY -> DB : insert keyed by the same pressId
+    DB --> DAY : key already present - no second row (R003 avoided)
+    DAY --> UI : confirmation for the original press
+    UI --> EMP : confirmation
+  else past 5 minutes
+    BUF -> BUF : discard the held press
+    UI --> EMP : the press is not recorded; HR resolves it (UC-004)
+  end
+end
+
+note right of DB
+  The uniqueness of (adUserId, workDate, pressId) is an index
+  in the store, not a check in the caller: a second request
+  for the same press is rejected by the store even when two
+  requests are in flight at once.
+  The time recorded is the server's UTC time at the first
+  accepted request - never a time the browser supplies.
+  CON-010: a row is never updated in place, never deleted.
+end note
+
+note right of AUD
+  An HR correction (UC-004) appends a new clocking row and its
+  audit row in the same transaction through IAuditedWrite;
+  the original row stands.
+end note
+@enduml
+```
+
+### UC-010 realization — the live LDAP read inside the page-load budget
+
+```plantuml
+@startuml
+title UC-010 - Search the employee directory: the live LDAP read path fixed against NFR-002 (R001, R006)
+
+actor "Employee" as EMP
+participant "Portal Web Surface\nCOMP-001" as UI
+participant "Directory and Person Identity\nCOMP-005\nIPersonLookup" as DIR
+participant "Directory and Person Identity\nCOMP-005\nICategoryLink" as CAT
+database "Portal Data Store\nCOMP-008" as DB
+participant "Active Directory\nLDAP, read-only" as AD
+
+EMP -> UI : search by name, department or office
+UI -> DIR : IPersonLookup.search(term, department, office, category)
+DIR -> AD : one LDAP query, server-side filter, paged\nprojected to the six identity attributes only
+AD --> DIR : matching entries (may be partial: R001)
+
+alt Active Directory does not answer
+  DIR --> UI : directory unavailable
+  UI --> EMP : cannot read the directory now\nno local copy exists to fall back on (CON-002)
+else Active Directory answers
+  DIR -> CAT : ICategoryLink.forUserIds(matched ids)
+  CAT -> DB : select the category links for that id set
+  DB --> CAT : id -> category, or nothing
+  CAT --> DIR : category per user id, blank when absent (CON-009)
+  DIR --> UI : entry per person: six AD fields + category
+  UI --> EMP : the entries
+end
+
+note right of AD
+  Read-only. No write-back, no local copy, no cache of the
+  result (CON-002). The projection asks for exactly the six
+  fields the screen shows - name, job title, department,
+  office, email, extension - so the query stays inside the
+  page-load budget of NFR-002.
+end note
+
+note right of DIR
+  R006: the budget is the page load end to end, under 3 s,
+  including the clocking page script. The read path has one
+  hop to AD, one query per search, a paged result and no
+  per-entry lookup. Attribute completeness is R001 - an
+  empty attribute is an AD data question, never a reason to
+  keep a copy (CON-002).
+end note
+
+note right of DB
+  The local table holds the AD user id and the category,
+  two columns and nothing else (CON-016). The category
+  narrows the result set; it never decides access (CON-014).
+end note
+@enduml
+```
 
 ## Logical View
 Nine elements — five domain subsystems, two platform mechanisms, one delivery surface (with the browser-held retry buffer) — plus the two external systems the portal reads and never deploys. Each subsystem encapsulates one decision likely to change and every boundary between them is an interface: a caller depends on the interface and never on the implementation.

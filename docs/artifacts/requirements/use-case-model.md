@@ -8,7 +8,7 @@
 left to right direction
 skinparam packageStyle rectangle
 
-title Cuba Corp Portal - Use-Case Diagram (Elaboration, iteration 1)
+title Cuba Corp Portal - Use-Case Diagram
 
 actor "Employee" as EMP
 actor "HR staff" as HR

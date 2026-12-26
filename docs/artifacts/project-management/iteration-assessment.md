@@ -4,11 +4,11 @@
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
 
 ## Iteration Objectives Reached
-Elaboration iteration 1 is the first of the two iterations the phase plans. It confronts the architectural risks the Inception baseline named and produces the architecture baseline, the design and the executable architecture the Construction iterations build against. Two of the phase's four objectives are met and two are not.
+Elaboration iteration 2 is the second of the three iterations the phase plans, and the iteration the rework of PR #1 was meant to close. It carried R008's avoidance as its first work and produced no recorded measure: the rework did not reach the integration line. Two of the phase's four objectives are met and two are not.
 
 ```plantuml
 @startuml
-title Iteration objectives reached - Elaboration iteration 1: each objective and the evidence that closes it
+title Iteration objectives reached - Elaboration iteration 2: each objective and the evidence that closes it
 
 hide empty members
 skinparam classAttributeIconSize 0
@@ -20,53 +20,51 @@ package "Objectives the phase planned" {
   class "Develop Detailed Plan\nmet" as O4 <<objective>>
 }
 
-package "Evidence delivered in the iteration" {
-  class "Software Architecture Document\nnine elements, ten named interfaces, ADRs, views" as E_SAD <<artifact>>
-  class "Design Model\nCLS, INT-001 - INT-010, TBL-001 - TBL-004" as E_DM <<artifact>>
-  class "Use-Case Model\nUC-001 - UC-011 specified, one per declared FR" as E_UCM <<artifact>>
-  class "Supplementary Specification\nNFR thresholds with their unit of measure" as E_SS <<artifact>>
-  class "Test Case\none bound to each of the five measures" as E_TC <<artifact>>
-  class "Implementation Model\nPR #1 - under change request, Issue #6" as E_IM <<artifact>>
+package "Evidence read at this close" {
+  class "Implementation Model\nPR #1 CHANGES_REQUESTED, review 6514958609\nImplementation Model#F2, #F8 Major" as E_IM <<artifact>>
   class "Test Evaluation Summary\nfive measures bound, none taken" as E_TES <<artifact>>
-  class "Iteration Plan\nroadmap, fine plan, exit criteria E1 - E11" as E_IP <<artifact>>
-  class "Risk List\nre-scored at this close, R008 raised" as E_RL <<artifact>>
-  class "Review Record\nImplementation Model#F1 - #F7" as E_RR <<artifact>>
+  class "Test Case\nevery measure bound to a case" as E_TC <<artifact>>
+  class "Use-Case Model\nUC-001 - UC-011 specified, SCR-02 row" as E_UCM <<artifact>>
+  class "Supplementary Specification\nNFR thresholds with their unit" as E_SS <<artifact>>
+  class "Iteration Plan\nroadmap, fine plan, exit criteria E1 - E10" as E_IP <<artifact>>
+  class "Risk List\nR008 re-scored 20, R009 raised" as E_RL <<artifact>>
+  class "Change Request\nIssue #6, #10, #11, #4, #12" as E_CR <<artifact>>
 }
 
-O1 --> E_SAD
-O1 --> E_DM
 O1 --> E_IM
-O2 --> E_TC
+O1 --> E_CR
 O2 --> E_TES
+O2 --> E_TC
 O2 --> E_RL
 O3 --> E_UCM
 O3 --> E_SS
 O4 --> E_IP
 O4 --> E_RL
-E_IM --> E_RR
 
 note bottom of O1
-  Baselined on the documents only. The executable architecture did
-  not reach the integration line: PR #1 is under change request,
-  the iteration-close PR iteration/E1 -> main was refused (Issue #5),
-  and no baseline is tagged. Exit criteria E3 and E7 are not met.
+  The rework did not reach the integration line: PR #1 stands
+  CHANGES_REQUESTED on Implementation Model#F8 (the press key is
+  minted per request and carried by no screen) and #F2 (NewsStore,
+  CategoryLinkRepository and the Pages layer untested); the
+  six-project layout is deferred under Issue #2 (Implementation
+  Model#F1); Issue #6 is open; iteration/E1 carries no CI run.
 end note
 
 note bottom of O2
-  Every one of the five architecture measures is recorded NOT TAKEN
-  in the Test Evaluation Summary. A design mechanism named is not
-  a risk retired: R003, R005, R004, R006 and R001 stay at the score
-  they held, and R008 is raised at this close.
+  Every one of the five architecture measures is again recorded
+  NOT TAKEN in the Test Evaluation Summary. R003, R005, R004,
+  R006 and R001 keep the score they held; R008 is re-scored
+  upward to P5 x I4 = 20 and R009 is raised.
 end note
 @enduml
 ```
 
 | Objective | Verdict | Evidence |
 |---|---|---|
-| Establish Architecture Baseline | Not met | The Software Architecture Document carries nine elements behind ten named interfaces, the architecture decisions and the five views, and the Design Model carries the design classes, the interface contracts and the four stored records. The criterion the plan set closes this objective on the Architecture Baseline Gate verdict on the iteration-close PR; that PR was refused, `iteration/E1` carries no commit ahead of `main` (Issue #5), and no verdict exists. The build of this project is green on `main` (run 51941776330, commit `db667416066f23d71161a748e0a7b2cebdc4865b`) against a host that serves no declared function. |
-| Address High-Risk Elements | Not met | Every one of the five architecture measures is recorded not taken in the Test Evaluation Summary: no product path reaches the mechanism under test (`Implementation Model#F3`, `#F4`), and the store and the entry points carry no test of their own (`Implementation Model#F2`). R003, R005, R004, R006 and R001 stay at the score they held; the iteration retired no risk, and R008 is raised at this close. |
-| Refine Requirements | Met | Use-Case Model — all eleven use cases specified: trigger, precondition, postcondition, numbered main flow, the alternative and exception path tables, the rules the flow carries and the acceptance criteria, each tracing to its declared FR; the screen inventory and the eleven UI interaction flows. Supplementary Specification — the NFR-002 thresholds stated end to end with their unit of measure, the availability window of NFR-003 bounded to its declared hours, the NFR-004 pin bounded to the major version. |
-| Develop Detailed Plan | Met | Iteration Plan — the coarse roadmap with the milestone sequence, the agent role profile and the Construction schedule baselined; this iteration's fine plan with the critical chain, twenty-two work items with owners and exit criteria, the confrontation order and the rule it follows; the next iteration's entry boundary. Risk List — re-scored at this close, with R008 raised and its mitigation, contingency and trigger. |
+| Establish Architecture Baseline | Not met | The Software Architecture Document holds nine components behind ten named interfaces, the architecture decisions and the views, and the Design Model carries the design classes, the interface contracts and the four stored records — and the baseline is not certified: no Architecture Baseline Gate verdict exists, `iteration/E1` carries no CI run, and no baseline is tagged. The build of this project is green on `main` at run 51961594495, commit `b36ad169c0eea6864f05ba83baf6c4228110a6a1`. |
+| Address High-Risk Elements | Not met | Every one of the five architecture measures is again recorded not taken in the Test Evaluation Summary. On the integration line the product path does not carry the mechanism: `Implementation Model#F8` records that the press key is minted per request and carried by no screen; `Implementation Model#F2` that `NewsStore`, `CategoryLinkRepository` and the Pages layer carry no test and the export contract is asserted against the in-memory fake only; `Issue #10` that the PostgreSQL integration cases report Skipped in CI. R003, R005, R004, R006 and R001 keep the score they held; R008 is re-scored upward and R009 is raised at this close. |
+| Refine Requirements | Met | Use-Case Model — the eleven use-case specifications, each sourced to its declared FR, with the screen inventory and the UI interaction flows; Supplementary Specification — the NFR-002 thresholds end to end with their unit of measure, NFR-003 bounded to its declared hours, NFR-004 pinned to the major version with the patch floating. One defect is recorded against the screen inventory (`Use-Case Model#F1`). |
+| Develop Detailed Plan | Met | Iteration Plan — the coarse roadmap holding three Elaboration iterations, this iteration's fine plan with its critical chain, the confrontation order and the rule it follows, and the boundary fixed for Elaboration 3 restated against the Risk List as it stands (`R008` first with the work its avoidance names, then `R009`, then the mechanism measures). Risk List — re-scored at this close on the record: R008 to P5 × I4 = 20, R009 raised, no risk retired. |
 
 ### The seven objectives the Iteration Plan stated
 
@@ -152,6 +150,19 @@ end note
 | 5 | Leave a working build environment behind | Met | `.github/workflows/ci.yml`, run 51853637796 on `main`, build status success |
 | 6 | Declare how the portal reaches the estate Infrastructure operates | Met | The Deployment Manager's strategy document is registered in the Development Case's tool reference table (`docs/DEPLOYMENT_STRATEGY.md`, owner Deployment Manager) and the SAD's Deployment View fixes the topology |
 | 7 | Declare the branching and baseline scheme | Met | The Configuration Manager's branching strategy document is registered in the same table (`docs/BRANCHING_STRATEGY.md`, owner Configuration Manager) |
+
+### The six objectives the Iteration Plan stated
+
+| # | Objective the plan stated | Verdict | Evidence |
+|---|---|---|---|
+| 1 | Remove the cause of R008 and make the six-project layout the architecture fixes build | Not met | The Integrator's stage landed: the solution sync is idempotent on `main` at `744b1e1` (Test Evaluation Summary). The Implementer's did not: `PR #1` stands CHANGES_REQUESTED (review 6514958609) with `Implementation Model#F8` (the press key minted per request, carried by no screen) and `#F2` (the untested repositories, Pages layer and export contract) against it; the six-project layout is deferred under `Issue #2` (`Implementation Model#F1`); `Issue #6` is open and names the blocker. |
+| 2 | Measure the five architecture risks against a running product | Not met | Test Evaluation Summary — all five measures bound with their acceptance thresholds and all five recorded not taken; no product path on the integration line reaches any of the five mechanisms. |
+| 3 | Re-score the Risk List on the recorded measure and on nothing else | Met | Risk List — Risk score movement: R008 re-scored from P4 × I4 = 16 to P5 × I4 = 20 because its trigger fired a second time; R009 raised at P3 × I3 = 9; R003, R005, R004, R006, R001, R007 and R002 hold the score they held; no risk retired. |
+| 4 | Certify the architecture baseline and prove the architecture | Not met | No Architecture Baseline Gate verdict on an iteration-close PR; `iteration/E1` carries no CI run; no baseline tag. The architecture stands proven on the documents and not by a recorded measure. |
+| 5 | Correct what the Elaboration 1 review recorded against the design, the architecture and the test artifacts | Not met | The corrections are in the artifacts — the `Realizes` edges of `CLS-001` and `CLS-012` are in the trace tree, the plan's next-iteration boundary and its blocking row are restated, the stale High-risk counts are cited from the Risk List — and the closure is not recorded: the finding records stand at this assessment and are listed under Rework Required. |
+| 6 | Keep this plan and the risk record current against what the iteration proves | Met | Iteration Plan — the boundary for Elaboration 3 restated against the Risk List as it stands; Risk List — re-scored at this close with R009 raised and R008 moved upward. |
+
+No use case is delivered to an employee in this iteration: Elaboration produces the architecture baseline, the design and the proven architecture, not a released slice of the portal.
 
 ## Adherence to Plan
 Variance is what the plan committed against what the iteration delivered. Five variances are recorded, each with its root cause and the adjustment it forces in Elaboration 2.

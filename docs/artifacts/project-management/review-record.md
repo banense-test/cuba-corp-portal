@@ -1709,6 +1709,49 @@ No question is put to the stakeholder by this lens: no Critical finding is open.
 
 **Moderation round 2 of at most 3: CLOSED — the review is satisfactory. Milestone: NOT ACHIEVED.**
 
+| Question the moderation answers | Verdict |
+|---|---|
+| Did each executed lens conduct its inspection to the standard the process sets? | Yes — Reviewer 11 of 11 assigned artifacts, Management Reviewer 3 of 3, every point of every list answered with a verdict and its evidence; Business Modeling INACTIVE, nothing to inspect |
+| Does every Pass verdict hold against the artifact's own text? | Yes — four Pass verdicts were defeated in round 1 and each lens re-recorded the point Fail naming the finding it recorded; no verdict is defeated in round 2 |
+| Does every open finding hold against the artifact it was recorded on? | Yes — 21 open records (0 Critical, 6 Major, 14 Minor, 1 Info); the two checked against their sources in this round hold |
+| Is the review satisfactory? | Yes — four concerns raised, four answered and upheld, none without an answer |
+| Is the LCA milestone achieved? | No — six open Major findings stand, 0 of the 5 architecture measures were taken, and the iteration-close PR integrates no productive code |
+| Is anything escalated to the stakeholder? | No — no Critical finding is open |
+
+```plantuml
+@startuml
+title Moderation round 2 of at most 3 - LCA milestone review, Elaboration iteration 2
+
+start
+
+partition "Read what round 1 left" {
+  :read_artifact_inspections - the four concerns of round 1, each with its lens's answer;
+  :read_artifact_findings - 21 records open: 0 Critical, 6 Major, 14 Minor, 1 Info on 10 artifacts;
+}
+
+partition "Verify the re-inspections against the artifacts" {
+  :read the Test Evaluation Summary, the Iteration Assessment, the Change Request status and the trace chain;
+  if (does the artifact's own text defeat a verdict the lens gave?) then (yes)
+    :raise_inspection_concern on that lens;
+  else (no)
+    :no concern raised this round;
+  endif
+  :each of the four upheld concerns carries the finding recorded for it;
+}
+
+partition "Close the round" {
+  :the review is satisfactory - 4 of 4 concerns answered and upheld, none without an answer;
+  :no Critical finding open - nothing escalates to the stakeholder, no question is put by this lens;
+  :six Major findings hold the LCA milestone - not achieved;
+  :record_milestone_auto_iterate, requiresIteration false;
+}
+
+stop
+@enduml
+```
+
+**Nothing in this record marks the milestone, the iteration or the phase as achieved.**
+
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->
 

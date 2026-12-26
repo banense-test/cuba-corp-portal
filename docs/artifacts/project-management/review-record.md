@@ -69,185 +69,77 @@
 
 ## Review Scope and Criteria
 ### Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+#### Review Scope and Criteria — Elaboration iteration 2, technical lens
 
-<!-- review: Elaboration I1 -->
-
-Review point: Lifecycle Milestone (LCA) — exit criteria. Whether the artifacts of Elaboration collectively satisfy the conditions for phase transition. Elaboration depth applies: both the Architecture Review and the Design Review are active, and the LCA review is the project's highest-stakes gate.
-
-Each of the eleven artifacts was inspected against the list `get_inspection_checklist` returns for it, every point answered from the artifact, from the artifacts that declare the elements it cites, and from the SCM tools. No point of a list is left without a verdict.
-
-| Input consulted | What it settled |
-|---|---|
-| Eleven artifacts registered for Elaboration (`list_artifacts`) | The universe of this review |
-| `get_trace_chain(rootLevel=Business)` — 44 roots, 500 nodes, TRUNCATED | Traceability of every element declared by the Use-Case Model, the Software Architecture Document, the Design Model, the Risk List and the Test Case; no «NO TRACE», no «SUSPECT», no «UNKNOWN LABEL» |
-| `read_artifact_findings(projectId)` and per artifact | The ledger: 9 prior findings of this lens, all open before this milestone; all 9 closed as Resolved |
-| `model_get_upstream` CLS-001, CLS-006, CLS-012, CLS-018, CLS-035; `model_query_traces` CLS-006 | The one trace gap — a declared Realizes row with no edge: the boundary/controller layer of the Design Model |
-| `scm_list_pull_requests(state=all)` | PR #1 (`feature/E1-R003-clocking-press` → `iteration/E1`), open; PR #3 (`chore/remove-stray-paths` → `main`), open |
-| `scm_get_pull_request_review_state` PR #1, PR #3 | PR #1 CHANGES_REQUESTED (Code Reviewer lens, 4 Major, 3 Minor); PR #3 NONE |
-| `scm_get_pull_request_diff` PR #3 | Two stray paths on `main`, no product code — repository maintenance under Issue #4 |
-| `scm_get_build_status` on `main` and on `iteration/E1` | `main` green — run 51941776330, commit db667416066f23d71161a748e0a7b2cebdc4865b; `iteration/E1` has no CI run of its own |
-| `scm_list_issues(state=all)` | Issues #6 (severity:blocker, priority:critical, cr:approved, assigned:implementer), #2 (severity:major, priority:high), #4 (severity:minor, priority:low), #5 (iteration-close) |
-| `read_artifact` on all eleven artifacts and on the Review Record, and on the Risk List again in the moderation round | The text every verdict rests on |
-| Milestone Facts (Work Order) | Declared requirements nothing traces to: none. Trace links awaiting review: none. |
+Eleven artifacts of the work order inspected, each against the inspection list the process returns for it; every point answered with a verdict. Prior findings of this lens reconciled first, in a state of their own, before any new defect was recorded.
 
 ```plantuml
 @startuml
-title Compliance matrix - inspection list points by verdict, LCA technical lens, Elaboration iteration 1
-
-hide empty members
-
-object "Software Architecture Document" as SAD
-object "Design Model" as DM
-object "Use-Case Model" as UCM
-object "Development Case" as DC
-object "Supplementary Specification" as SSP
-object "Vision" as VIS
-object "Risk List" as RSK
-object "Iteration Plan" as ITP
-object "Test Evaluation Summary" as TES
-object "Test Case" as TC
-object "Change Request" as CRQ
-
-SAD : points = 16
-SAD : Pass = 15
-SAD : Fail = 1  SAD-MECHANISMS -> F3
-SAD : NotApplicable = 0
-
-DM : points = 21
-DM : Pass = 15
-DM : Fail = 4
-DM :   IARI-TRACE -> F1 (Major)
-DM :   DSM-STATES -> F2
-DM :   DSM-REALIZED -> F3
-DM :   DSM-USED -> F4
-DM : NotApplicable = 2  DSM-CAPSULES, DSM-CAPSULE-BEHAVIOUR
-
-UCM : points = 29
-UCM : Pass = 19
-UCM : Fail = 1  IARI-COPY -> F1
-UCM : NotApplicable = 9  the BIZ- points
-
-DC : points = 13
-DC : Pass = 12
-DC : Fail = 1  IARI-COPY -> F1
-DC : NotApplicable = 0
-
-SSP : points = 10
-SSP : Pass = 10
-SSP : Fail = 0
-SSP : NotApplicable = 0
-
-VIS : points = 12
-VIS : Pass = 12
-VIS : Fail = 0
-VIS : NotApplicable = 0
-
-RSK : points = 11
-RSK : Pass = 10
-RSK : Fail = 0
-RSK : NotApplicable = 1  RSK-RETIRED
-
-ITP : points = 13
-ITP : Pass = 10
-ITP : Fail = 2
-ITP :   IARI-COPY -> F5 (Major)
-ITP :   ITP-RISKS -> F5
-ITP : NotApplicable = 1  ITP-ACCEPTANCE
-
-TES : points = 9
-TES : Pass = 6
-TES : Fail = 3
-TES :   TES-DEFECTS -> F2
-TES :   IARI-SCM -> F3
-TES :   IARI-COPY -> F4
-TES : NotApplicable = 0
-
-TC : points = 14
-TC : Pass = 14
-TC : Fail = 0
-TC : NotApplicable = 0
-
-CRQ : points = 12
-CRQ : Pass = 9
-CRQ : Fail = 0
-CRQ : NotApplicable = 3  CRQ-STAKEHOLDER, CRQ-VERIFIED, CRQ-RELEASE
-
-note bottom
-  TOTAL 160 points inspected across 11 artifacts
-  Pass 132 - Fail 12 - NotApplicable 16
-  Failing points: SAD SAD-MECHANISMS; Design Model IARI-TRACE, DSM-STATES,
-  DSM-REALIZED, DSM-USED; Use-Case Model IARI-COPY; Development Case
-  IARI-COPY; Iteration Plan IARI-COPY and ITP-RISKS;
-  Test Evaluation Summary TES-DEFECTS, IARI-SCM and IARI-COPY.
-  NotApplicable: 9 BIZ- points of the Use-Case Model (Business Modeling
-  INACTIVE), 2 capsule points (real-time-system = false),
-  RSK-RETIRED (no risk retired), ITP-ACCEPTANCE (no AC-NNN declared),
-  CRQ-STAKEHOLDER / CRQ-VERIFIED / CRQ-RELEASE (none applies yet).
-end note
-@enduml
-```
-
-#### SCM state disposed at this milestone
-
-```plantuml
-@startuml
-title SCM state and its disposition - LCA technical lens, Elaboration iteration 1
+title LCA compliance matrix - Elaboration iteration 2, Reviewer lens: every point of each inspection list answered
 
 hide empty members
 skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 
-object "PR #1\nfeature/E1-R003-clocking-press -> iteration/E1" as P1
-object "PR #3\nchore/remove-stray-paths -> main" as P3
-object "iteration-close PR\niteration/E1 -> main" as CLOSE
-object "Issue #6\nseverity:blocker, priority:critical" as I6
+package "Clean - every point Pass" {
+  class "Development Case\n13 points - 13 Pass" as A1 <<Pass>>
+  class "Vision\n12 points - 12 Pass" as A2 <<Pass>>
+  class "Supplementary Specification\n10 points - 10 Pass" as A4 <<Pass>>
+  class "Risk List\n11 points - 11 Pass" as A5 <<Pass>>
+  class "Design Model\n21 points - 19 Pass, 2 NotApplicable\n(capsule points, real-time-system = false)" as A9 <<Pass>>
+}
 
-P1 : state = OPEN, CHANGES_REQUESTED
-P1 : owner = Code Reviewer lens (4 Major, 3 Minor)
-P1 : DISPOSITION = in-flight, in scope, NOT flagged
-P1 : base is iteration/E1 - the evolutionary mechanism
+package "One failing point" {
+  class "Use-Case Model\n29 points - 19 Pass, 9 NotApplicable (BIZ-*)\nFAIL IARI-TRACE -> F2 Major" as A3 <<Fail>>
+  class "Iteration Plan\n13 points - 12 Pass\nFAIL IARI-COPY -> F7 Minor" as A6 <<Fail>>
+  class "Software Architecture Document\n16 points - 15 Pass\nFAIL IARI-COPY -> F5 Minor" as A7 <<Fail>>
+  class "Test Case\n14 points - 13 Pass\nFAIL IARI-COPY -> F2 Minor" as A10 <<Fail>>
+}
 
-P3 : state = OPEN, review state NONE
-P3 : two stray paths on main, no product code
-P3 : DISPOSITION = left open; repository maintenance
-P3 : scheduled to Elaboration 2 by Issue #4 CCB decision
+package "Several failing points" {
+  class "Test Evaluation Summary\n9 points - 6 Pass\nFAIL IARI-COPY -> F5, IARI-SCM -> F3, TES-DEFECTS -> F6" as A8 <<Fail>>
+  class "Change Request\n12 points - 9 Pass, 1 NotApplicable (CRQ-RELEASE)\nFAIL IARI-SCM and CRQ-OPEN -> F1 Major" as A11 <<Fail>>
+}
 
-CLOSE : state = DOES NOT EXIST (Issue #5)
-CLOSE : repository refused: no commits between main and iteration/E1
-CLOSE : DISPOSITION = Major finding Implementation Model#F1
-CLOSE : criterion exit-criterion-unmet
-
-I6 : raised by the Tester's Architecture Test Execution
-I6 : the product serves no declared function
-I6 : 0 of 5 architecture measures taken; 55 of 55 TC Blocked
-
-P1 --> CLOSE : never merged, so iteration/E1 carries no commit
-P3 --> I6 : unrelated
-I6 --> CLOSE : blocks the architecture measures the phase binds
-
-note bottom of P1
-  scm_get_pull_request_review_state(1) = CHANGES_REQUESTED.
-  The evolutionary architectural mechanism is legitimate Elaboration work:
-  a PR based on iteration/E1 is IN-SCOPE and the CodeReviewer lens
-  already holds it. Not flagged by this lens, and not merged.
-end note
-
-note bottom of CLOSE
-  No iteration-close PR was opened for iteration/E1: iteration/E1 is
-  identical to main, has no CI run of its own, no baseline is tagged.
-  Recorded as a Major finding against the Implementation Model,
-  criterion exit-criterion-unmet.
-end note
-
-note bottom of P3
-  No scm-phase-discipline issue: no product code, no Construction-scope
-  work, no bypass of the integration line. Left open to its scheduled
-  stage; a comment recording the inspection is posted on the PR.
+note bottom
+  11 of 11 artifacts of the Work Order inspected at this milestone.
+  145 points answered: 123 Pass, 1 NotApplicable-block of 12, 10 Fail.
+  Each Fail names the finding recorded for it.
+  A point that fails nowhere records a finding: what shows an artifact was
+  reviewed is its recorded inspection.
 end note
 @enduml
 ```
+
+| Artifact inspected | Points | Pass | NotApplicable | Fail |
+|---|---|---|---|---|
+| Development Case | 13 | 13 | 0 | 0 |
+| Vision | 12 | 12 | 0 | 0 |
+| Use-Case Model | 29 | 19 | 9 (BIZ-*, Business Modeling INACTIVE) | 1 — IARI-TRACE (Use-Case Model#F2) |
+| Supplementary Specification | 10 | 10 | 0 | 0 |
+| Risk List | 11 | 11 | 0 | 0 |
+| Iteration Plan | 13 | 12 | 0 | 1 — IARI-COPY (Iteration Plan#F7) |
+| Software Architecture Document | 16 | 15 | 0 | 1 — IARI-COPY (Software Architecture Document#F5) |
+| Test Evaluation Summary | 9 | 6 | 0 | 3 — IARI-COPY (F5), IARI-SCM (F3), TES-DEFECTS (F6) |
+| Design Model | 21 | 19 | 2 (DSM-CAPSULES, DSM-CAPSULE-BEHAVIOUR) | 0 |
+| Test Case | 14 | 13 | 0 | 1 — IARI-COPY (Test Case#F2) |
+| Change Request | 12 | 9 | 1 (CRQ-RELEASE — Elaboration, no release gate) | 2 — IARI-SCM, CRQ-OPEN (Change Request#F1) |
+
+**Upstream artifacts read before the verdicts:** the Use-Case Model, the Supplementary Specification, the Software Architecture Document, the Design Model, the Risk List, the Test Case, the Test Evaluation Summary, the Change Request ledger — and the SCM state: four pull requests (`PR #9` open, `iteration/E2` → `main`, CHANGES_REQUESTED; `PR #1` open, `feature/E1-R003-clocking-press` → `iteration/E1`, CHANGES_REQUESTED; `PR #8` and `PR #3` closed), nine issues, `main` at run 51961594495, commit `b36ad169`, success. The trace tree was read at root level Business: no declared requirement and no use case is «NO TRACE»; two links stand «SUSPECT» (SEQ-002 → UC-003, SEQ-008 → UC-002), recorded as Use-Case Model#F2.
+
+**What this lens inspects and what it does not.** This is the technical lens at a lifecycle milestone: it judges whether the artifacts collectively satisfy the LCA exit criteria and whether the artifacts a role builds on are sound and consistent. It gives no verdict to a pull request — `PR #9` is the Software Architect's to gate and the Integrator to deliver, and the sanction to proceed is the Management Reviewer's with the stakeholder.
+
+| What is assessed | Where it is read |
+|---|---|
+| Does the architecture still agree with the Use-Case Model and with itself | Software Architecture Document — §Logical View, §Use-Case View, §Design Mechanisms, §Data View, §Traceability; Use-Case Survey volatility |
+| Does the design realize every declared use case, on the contracts the architecture fixed | Design Model — Use-Case Realizations, Interface Contracts, Persistent Data Classes, Boundary Classes and Navigation Map, Traceability |
+| Is the trace chain intact | `get_trace_chain(rootLevel=Business)` read against every declared `Realizes` / `Tests` / `Specifies` row |
+| Do the artifacts state the score the risk owner holds | Risk List Scoring record read against every artifact that repeats an exposure |
+| Do the facts an artifact states about the repository match the tools | `scm_list_pull_requests`, `scm_list_issues`, `scm_get_build_status`, `scm_get_pull_request_review_state(9)` |
+| Was the use-case model derived from the declared scope only | Use-Case Survey Source column, Traceability table against FR-001 – FR-011 |
+| Is the iteration delivered | the SCM state: the iteration-close PR of `iteration/E2` and whether a baseline is tagged |
 
 ### Management Reviewer lens
 <!-- review: Elaboration I1 -->

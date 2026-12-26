@@ -21,13 +21,15 @@
 
 - Phase: Inception
 - Status: Draft
-- Milestone Target: LCO (end of Inception) — not yet achieved
+- Milestone Target: LCO (end of Inception)
 
 - Lens: Management Reviewer — project management lens, LCO milestone review
 - Artifacts inspected at this milestone: Vision, Risk List, Iteration Plan (3 of 3)
 - Findings recorded by this lens at this milestone: 5 — 0 Critical, 0 Major, 5 Minor
 - Prior findings of this lens reconciled at this milestone: none; no finding of this lens predates this review
-- Sanction: not put to the stakeholder at this review — the single question follows a satisfactory moderation by the Review Coordinator
+- Stakeholder confirmation: CONFIRMED
+- Stakeholder sanction: GRANTED
+- Stakeholder acceptance: "Yes" — scope and objectives accepted. "Yes" — sanction to advance past the Lifecycle Objectives milestone granted, put with the verdict Conditional Go and the 0 Critical / 2 Major findings open at this milestone. "We can fix and close currently findings in elaboration."
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->

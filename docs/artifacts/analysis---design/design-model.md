@@ -1259,7 +1259,6 @@ Each of the eleven declared use cases has a sequence diagram. The four architect
 | UC-011 Assign or clear worker category | Low | SEQ-006 | CLS-004, CLS-015, CLS-028, CLS-026, CLS-031, CLS-035, CLS-030, CLS-032 |
 
 ## Design Packages and Classes
-
 ### Package COMP-002 Clocking Record and COMP-003 Clocking Report
 
 ```plantuml
@@ -1668,16 +1667,11 @@ package "COMP-006 Audit Trail - offers IAuditedWrite" {
 package "COMP-008 Portal Data Store - the transactional handle" {
 
   interface "IPortalStore" as IPORTAL {
-    + inTransaction(work : Action) : void
-    + commit() : void
-    + rollback() : void
+    + inTransaction<TResult>(work : Func<IPortalSession, TResult>) : TResult
   }
 
   class "CLS-039 PortalDataStore" as C039 <<repository>> {
-    + inTransaction(work : Action) : void
-    + commit() : void
-    + rollback() : void
-    + the invariants are indexes in this store
+    + inTransaction<TResult>(work : Func<IPortalSession, TResult>) : TResult
   }
 }
 
@@ -1742,8 +1736,12 @@ end note
 
 note bottom of C039
   Holds the invariants a race could break: the unique key on
-  (AdUserId, WorkDate, PressId), the unique key on (AdUserId, WorkDate)
-  for the day's pair, and the partial unique index over IsFeatured.
+  (AdUserId, WorkDate, PressId), the two partial unique indexes over
+  source = employee for the day's pair (at most one open and one
+  completed employee row per day, CON-006) - HR-appended rows are
+  unbounded by design (CON-010) - and the partial unique index over
+  IsFeatured. inTransaction opens, commits and rolls back the unit of
+  work; no caller commits by hand (NFR-001, R005).
   NFR-004: PostgreSQL 18, explicit parameterised SQL.
 end note
 @enduml

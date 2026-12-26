@@ -76,6 +76,8 @@
 
 <!-- review: Elaboration I1 -->
 
+<!-- review: Elaboration I1 -->
+
 Review point: Lifecycle Milestone (LCA) — exit criteria. Whether the artifacts of Elaboration collectively satisfy the conditions for phase transition. Elaboration depth applies: both the Architecture Review and the Design Review are active, and the LCA review is the project's highest-stakes gate.
 
 Each of the eleven artifacts was inspected against the list `get_inspection_checklist` returns for it, every point answered from the artifact, from the artifacts that declare the elements it cites, and from the SCM tools. No point of a list is left without a verdict.
@@ -91,7 +93,7 @@ Each of the eleven artifacts was inspected against the list `get_inspection_chec
 | `scm_get_pull_request_diff` PR #3 | Two stray paths on `main`, no product code — repository maintenance under Issue #4 |
 | `scm_get_build_status` on `main` and on `iteration/E1` | `main` green — run 51941776330, commit db667416066f23d71161a748e0a7b2cebdc4865b; `iteration/E1` has no CI run of its own |
 | `scm_list_issues(state=all)` | Issues #6 (severity:blocker, priority:critical, cr:approved, assigned:implementer), #2 (severity:major, priority:high), #4 (severity:minor, priority:low), #5 (iteration-close) |
-| `read_artifact` on all eleven artifacts and on the Review Record | The text every verdict rests on |
+| `read_artifact` on all eleven artifacts and on the Review Record, and on the Risk List again in the moderation round | The text every verdict rests on |
 | Milestone Facts (Work Order) | Declared requirements nothing traces to: none. Trace links awaiting review: none. |
 
 ```plantuml
@@ -159,10 +161,11 @@ ITP :   ITP-RISKS -> F5
 ITP : NotApplicable = 1  ITP-ACCEPTANCE
 
 TES : points = 9
-TES : Pass = 7
-TES : Fail = 2
+TES : Pass = 6
+TES : Fail = 3
 TES :   TES-DEFECTS -> F2
 TES :   IARI-SCM -> F3
+TES :   IARI-COPY -> F4
 TES : NotApplicable = 0
 
 TC : points = 14
@@ -177,11 +180,11 @@ CRQ : NotApplicable = 3  CRQ-STAKEHOLDER, CRQ-VERIFIED, CRQ-RELEASE
 
 note bottom
   TOTAL 160 points inspected across 11 artifacts
-  Pass 133 - Fail 11 - NotApplicable 16
+  Pass 132 - Fail 12 - NotApplicable 16
   Failing points: SAD SAD-MECHANISMS; Design Model IARI-TRACE, DSM-STATES,
   DSM-REALIZED, DSM-USED; Use-Case Model IARI-COPY; Development Case
   IARI-COPY; Iteration Plan IARI-COPY and ITP-RISKS;
-  Test Evaluation Summary TES-DEFECTS and IARI-SCM.
+  Test Evaluation Summary TES-DEFECTS, IARI-SCM and IARI-COPY.
   NotApplicable: 9 BIZ- points of the Use-Case Model (Business Modeling
   INACTIVE), 2 capsule points (real-time-system = false),
   RSK-RETIRED (no risk retired), ITP-ACCEPTANCE (no AC-NNN declared),

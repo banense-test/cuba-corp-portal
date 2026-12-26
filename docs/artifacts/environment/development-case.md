@@ -435,6 +435,21 @@ No artifact primary ownership is reassigned, no role is merged, and no role is a
 | All other roles | At baseline | Roster and per-artifact ownership as given by the baseline. |
 
 Contributors per project artifact: as the baseline's ownership rule assigns. The one project-specific contributor statement: the Development Case is authored by the Process Engineer, and the guideline content it points at is authored by the role that owns each referenced file — `docs/CONTRIBUTING.md` by the Process Engineer, `docs/BRANCHING_STRATEGY.md` by the Configuration Manager, `docs/DEPLOYMENT_STRATEGY.md` by the Deployment Manager, `.github/workflows/` and `.editorconfig` by the Integrator.
+
+### Co-authored artifacts in Elaboration — written by section, never by whole replace
+
+Primary ownership stays as the baseline assigns it. Where an artifact is co-authored, each contributor writes only its own section through the section parameter, so no collaborator's section is replaced.
+
+| Artifact | Section | Contributing role |
+|---|---|---|
+| Design Model | Domain Model, Use-Case Realizations, Design Packages and Classes, Interface Contracts | Designer |
+| Design Model | Persistent Data Classes | Database Designer |
+| Design Model | Boundary Classes and Navigation Map | User Interface Designer |
+| Design Model | Traceability table | Designer |
+| Design Model | no section — real-time-system = false | Capsule Designer takes no stage |
+
+The Design Model carries no Capsule section on this project: real-time-system = false, so the Capsule Designer owns no section and takes no stage. A contributor that replaces the whole document rather than its own section overwrites another role's work — the section parameter is the rule, not a convenience.
+
 ## Guidelines and Procedures
 ### Measurement policy
 

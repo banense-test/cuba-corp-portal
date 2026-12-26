@@ -243,13 +243,43 @@ No approved CR changes the architecture baseline: `Issue #6`, `Issue #10` and `I
 | `Issue #7` | 2026-12-26 | A terminal review decision now exists for `PR #3`: APPROVED (review 6514958701), Review Record, Code Reviewer lens |
 
 ## Decisions and Status
-
 Open change requests and the role that executes each. Every role reads this table to find the change request that names it.
+
+```plantuml
+@startuml
+title Open change requests by executor role - what each role reads in the ledger
+
+skinparam componentStyle rectangle
+
+package "Implementer - one open" {
+  component "Issue #6\nwire the OIDC client CON-003 provides and\nexpose the entry points the Design Model names\npriority:critical" as I6
+}
+package "Integrator - three open" {
+  component "Issue #10\nPostgreSQL 18 service and CUBA_PORTAL_TEST_POSTGRES\nin the CI test job\npriority:high" as I10
+  component "Issue #11\nrecord the pull-request review state at every merge\npriority:high" as I11
+  component "Issue #4\nstray path on main - the inert-path recording closes it\npriority:low" as I4
+}
+package "Configuration Manager - one open" {
+  component "Issue #12\nrecord the inert path in docs/BRANCHING_STRATEGY.md\nsection 1 and section 5\npriority:low" as I12
+}
+
+I12 --> I4 : the recording is the condition\nthat closes Issue #4
+
+note bottom
+  Five open change requests, one executor each.
+  Issue #6 and Issue #4 crossed the Elaboration 1 close.
+  No change request waits on the Software Architect.
+end note
+@enduml
+```
 
 | Issue | Artifact § section | Owner role | Change required |
 |---|---|---|---|
-| `Issue #6` | `Implementation Model` — the sources on `PR #1`; Software Architecture Document §Implementation View (OIDC client), Design Model §Boundary Classes and Navigation Map and §Interface Contracts (entry points) | Implementer | Wire the OIDC client CON-003 already provides and expose the entry points the Design Model names, so the five architecture measures can run against a product that serves its declared function |
-| `Issue #2` | `.github/workflows/ci.yml` — the solution-sync step only; Software Architecture Document §Implementation View recorded against it | Integrator | Make the solution sync idempotent: skip a project already in the solution, tolerate a refusal only when the project is present afterwards, fail the job when it is still absent |
-| `Issue #4` | `main` branch tree — the path whose directory name begins with a space; `docs/BRANCHING_STRATEGY.md` if the path cannot be removed | Integrator | Remove the stray path, or record it as inert in `docs/BRANCHING_STRATEGY.md` under a change request the Configuration Manager raises at its Baseline Identification Scheme stage |
+| `Issue #6` | Implementation Model — the sources on `PR #1`; Software Architecture Document §Implementation View (OIDC client); Design Model §Boundary Classes and Navigation Map and §Interface Contracts (entry points) | Implementer | Wire the OIDC client CON-003 already provides, expose the entry points the Design Model names, have the clocking card generate and post the press key of R003, ship the tests `Implementation Model#F2` names, so the five architecture measures can run against a product that serves its declared function |
+| `Issue #10` | `.github/workflows/ci.yml` — the `test` job only | Integrator | Provision a PostgreSQL 18 service in the `test` job and export `CUBA_PORTAL_TEST_POSTGRES` so the seven integration cases execute instead of reporting Skipped |
+| `Issue #11` | every merge the Integrator performs — the iteration-close pull request `PR #9` and the merge of `PR #1` | Integrator | Record the pull-request review state at the merge and merge nothing whose review state is not APPROVED |
+| `Issue #12` | `docs/BRANCHING_STRATEGY.md` §1 (component diagram note plus one table row) and §5 | Configuration Manager | Record the path whose directory name begins with a space as an inert path, not a configuration item, and state that an inert path is a recorded fact of the repository, never a naming violation |
+| `Issue #4` | `main` branch tree — the path whose directory name begins with a space | Integrator | Remove the stray path; where no removal path exists, the item closes on the inert-path recording `Issue #12` carries |
 
-No change request is deferred, rejected or complete. Nothing in this register is awaiting the Software Architect, and no approved change request is without an executor.
+No change request is deferred or rejected. Nothing in this register is awaiting the Software Architect, and no approved change request is without an executor. Every open row above is the work of the role it names in the next Elaboration iteration.
+

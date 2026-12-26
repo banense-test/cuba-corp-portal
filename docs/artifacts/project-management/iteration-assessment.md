@@ -68,6 +68,8 @@ end note
 
 ### The seven objectives the Iteration Plan stated
 
+Four of the seven objectives are met (1, 3, 6, 7) and three are not met (2, 4, 5).
+
 | # | Objective the plan stated | Verdict | Evidence |
 |---|---|---|---|
 | 1 | Confront the one High risk at design level (R003) | Met | Design Model — the press key `CLS-022`, the store unique index `ux_clocking_press`, `INT-001 press` returning the stored row; a Test Case bound to UC-001 A1. The measure itself is not taken (see objective 2). |
@@ -75,10 +77,8 @@ end note
 | 3 | Detail all eleven declared use cases to the depth a Construction team builds from | Met | Use-Case Model — the eleven use-case specifications; Supplementary Specification — the NFR thresholds |
 | 4 | Baseline the architecture | Not met | The Architecture Baseline Gate on the iteration-close PR did not run; the iteration-close PR was refused (Issue #5) |
 | 5 | Put the executable architecture in the SCM | Not met | PR #1 is under change request (Issue #6) with four Major findings of the Code Reviewer lens open against it (`Implementation Model#F1` – `#F4`); `iteration/E1` is identical to `main` |
-| 6 | Close what the LCO milestone left | Not met | `Software Architecture Document#F1` and `Test Evaluation Summary#F1` are corrected in the artifacts' content and remain open: closure is the Reviewer lens's act and no resolution is recorded |
+| 6 | Close what the LCO milestone left | Met | The ledger holds both findings the LCO milestone left as Resolved, each closed by the Reviewer lens in Elaboration iteration 1 — `Software Architecture Document#F1` (2026-12-26T12:03:20Z) and `Test Evaluation Summary#F1` (2026-12-26T12:03:21Z). The Minor findings the LCO milestone left are closed, and no finding the LCO milestone left stands open |
 | 7 | Keep this plan and the risk record current against what the iteration proves | Met | Risk List — Risk score movement and the R008 entry; Iteration Plan — Evaluation Criteria and the confrontation order restated by the rule it follows |
-
-No use case is delivered to an employee in this iteration: Elaboration produces the architecture baseline, the design and the executable architecture, not a released slice of the portal.
 
 ### Inception iteration 1 — the closed record of the previous iteration
 

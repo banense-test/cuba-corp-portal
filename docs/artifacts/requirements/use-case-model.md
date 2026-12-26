@@ -427,6 +427,118 @@ stop
 @enduml
 ```
 
+### UC-004 — Correct or insert a clocking
+
+**Primary actor:** HR staff. **Source:** FR-009. **Priority:** Must. **Volatility:** Low.
+
+**Trigger:** an employee asks HR (outside the portal) to fix a day, or HR finds a day to correct while reviewing the month.
+**Precondition:** the actor is a member of the HR AD group (CON-011); the corporate network is reachable (CON-007).
+**Postcondition:** the day carries the corrected or inserted clocking as a newly appended record; every earlier record of that day is still present and unaltered (CON-010); an audit entry names who, when, the previous value and the free-text reason (NFR-001); Corrected becomes `Y` for that day in the monthly export (FR-005).
+
+**Main flow**
+
+1. HR opens one employee's clocking for one calendar day.
+2. The system shows the recorded pair as it stands, or shows the day with no clocking when HR is about to insert.
+3. HR enters the corrected or inserted times for that day and a free-text reason.
+4. The system appends a new clocking record for the day — the original is never overwritten in place and never deleted (CON-010).
+5. The system writes the audit entry in the same database transaction as the clocking row: who, when, the previous value and the free-text reason (NFR-001).
+6. The system confirms the change and the day carries Corrected = `Y`.
+
+**Alternatives and exception paths**
+
+| Path | Condition | Outcome |
+|---|---|---|
+| A1 | The free-text reason is missing or blank | The change is refused. A reason is part of every correction and every insertion (FR-009) |
+| A2 | The values break the shape of a day — a second pair, a pair crossing midnight, or a time outside the day | Refused; nothing is written (CON-006) |
+| A3 | A clock-out is missing and HR inserts one | The appended record closes the pair; the day then exports its ClockOut and HoursWorked (FR-005) |
+| A4 | Two HR members correct the same day | Both records append; none is lost. The last appended record is the effective one and the audit trail holds both with their reasons |
+| EX1 | The actor is not a member of the HR AD group | The correction screen is not offered — there is no self-service correction screen (FR-009, CON-011) |
+| EX2 | The audit row cannot be written | The transaction rolls back: the clocking row does not land without its audit row (R005) |
+| EX3 | The store is unavailable | Nothing is written; the attempt is reported; the day is unchanged |
+
+**Rules the flow carries**
+
+- Immutability: the original record is never overwritten in place and never deleted — a correction appends (CON-010).
+- Shape of a day: at most one clocking pair per employee per calendar day; a pair never crosses midnight (CON-006).
+- Audit: this is the only audited write that keeps a previous value and a free-text reason (NFR-001). No in-portal audit view screen exists — the trail is read directly from the database.
+- Time: entered and displayed in Europe/Madrid, stored in UTC (CON-004).
+
+**Acceptance criteria**
+
+- Given a day recorded with a clock-in and no clock-out, when HR enters the clock-out with a reason, then a new record is appended, the earlier record is still present unaltered, and the day exports its ClockOut and HoursWorked with Corrected = `Y`.
+- Given HR enters corrected times with no reason, when the change is submitted, then it is refused and nothing is written.
+- Given HR enters a clock-out that falls on the following calendar date, when the change is submitted, then it is refused (CON-006).
+- Given HR corrects a day, when the audit is read from the database, then the entry carries who, when, the previous value and the free-text reason.
+- Given an employee (not in the HR AD group) opens their own clocking view, when they look for a correction action, then none exists (FR-009).
+
+**Risk carried:** R005 — an audited write path that bypasses the audit row; the mitigation is the single audited-write transaction of step 5.
+
+```plantuml
+@startuml
+title FCU-004 - Correct or insert a clocking (UC-004)
+
+|HR staff|
+start
+:Open one employee's clocking for one calendar day;
+
+|Portal|
+if (actor in the HR AD group? CON-011) then (no)
+  :EX1 - not offered. No self-service correction\nscreen exists for the employee (FR-009);
+  stop
+else (yes)
+endif
+if (the day already holds a clocking?) then (yes)
+  :show the recorded pair as it stands;
+else (no)
+  :show the day with no clocking - HR will insert;
+endif
+
+|HR staff|
+:enter the corrected or inserted times\nand a free-text reason;
+
+|Portal|
+if (a free-text reason is given?) then (no)
+  :A1 - refuse the change (FR-009):\na reason is part of every correction\nand every insertion;
+  stop
+else (yes)
+endif
+if (the values respect CON-006 - at most one pair,\nnever crossing midnight, both inside the date?) then (no)
+  :A2 - refuse the change; nothing is written (CON-006);
+  stop
+else (yes)
+endif
+
+|Portal|
+:open one database transaction;
+:append a NEW clocking row for the day - the original\nis never overwritten in place and never deleted (CON-010);
+:append the audit row in the SAME transaction -\nwho, when, the previous value, the free-text reason (NFR-001);
+if (both rows written?) then (no)
+  :EX2 - roll back. An audited write never lands\nwithout its audit row (R005);
+  stop
+else (yes)
+endif
+:commit;
+
+|Portal|
+:confirm the change; the day carries Corrected = Y\nin the monthly export (FR-005);
+note right
+  A3 - a missing clock-out is closed by the appended row:
+  the day then exports its ClockOut and HoursWorked.
+  A4 - two HR members correcting the same day: both rows
+  append, none is lost, and the last appended row is the
+  effective one; the audit trail holds both with their reasons.
+  EX3 - the store is unavailable: nothing is written and the
+  attempt is reported; the day is unchanged.
+  No in-portal audit view screen exists - the trail is read
+  directly from the database (NFR-001).
+end note
+
+|HR staff|
+:see the change confirmed;
+stop
+@enduml
+```
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |

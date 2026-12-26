@@ -1392,9 +1392,11 @@ end note
 ### Reviewer lens
 <!-- review: Elaboration I2 -->
 
+<!-- review: Elaboration I2 -->
+
 #### Disposition — Elaboration iteration 2, technical lens
 
-**Verdict: Approved with Changes — the LCA milestone is NOT achieved.** No Critical finding; three Major and seven Minor findings of this lens stand at this milestone. This lens marks no milestone, iteration or phase as achieved.
+**Verdict: Approved with Changes — the LCA milestone is NOT achieved.** No Critical finding; three Major and ten Minor findings of this lens stand at this milestone. This lens marks no milestone, iteration or phase as achieved.
 
 | Question the LCA asks of the technical lens | Verdict |
 |---|---|
@@ -1403,6 +1405,7 @@ end note
 | Is the trace chain intact? | Yes on the SAD, the Risk List, the Test Case and the Design Model; two links into the Use-Case Model stand «SUSPECT» (Use-Case Model#F2) — no declared requirement and no use case is «NO TRACE» |
 | Do the artifacts state the score the risk owner holds, and one order, one build | No — four artifacts still repeat R008 at 16 where the Risk List holds 20; the SAD gives two confrontation orders; the Test Evaluation Summary cites a superseded CI run |
 | Does the ledger every role reads name every open change request | No — Issue #13 (`cr:logged`, `severity:major`, `priority:high`) is absent from the Change Request register and from "Decisions and Status" (Change Request#F1) |
+| Does any line but Document Control date an artifact to another iteration | No — three artifacts defeat IARI-DOC on their own text: the Test Evaluation Summary body and coverage header say Elaboration 1 (Test Evaluation Summary#F7), the Use-Case Diagram title says iteration 1 (Use-Case Model#F3), the organization-baseline title says Elaboration 1 (Development Case#F2) |
 | Is the iteration delivered | No — `PR #9` (`iteration/E2` → `main`) is OPEN and CHANGES_REQUESTED by the Architecture Baseline Gate; it integrates no productive code; no baseline is tagged (Implementation Model#F1) |
 | Are the architecture measures taken | No — 0 of 5; 57 of 57 test cases Blocked; `Issue #6` is a `severity:blocker`, `priority:critical` defect; the store measures report Skipped in CI (`Issue #10`) |
 | Are the significant risks retired | No — R003, R005, R004, R006, R001 stand at the score they held; R008 re-scored to P5 × I4 = 20, High; R009 raised at P3 × I3 = 9, Significant |
@@ -1420,10 +1423,11 @@ package "Verdict of the technical lens" {
   class "Approved with Changes" as V <<verdict>> {
     critical = 0
     major = 3
-    minor = 7
+    minor = 10
     priorClosed = 13 Resolved
     priorReRecorded = 2
     inspected = 11 of 11 artifacts
+    moderation = round 1 concerns upheld, all three
     milestone = NOT achieved
   }
 }
@@ -1447,15 +1451,17 @@ package "The three Major findings" {
   }
 }
 
-package "The seven Minor findings - the owner's next turn" {
+package "The ten Minor findings - the owner's next turn" {
   class "Software Architecture Document#F5, #F6" as N1 <<Minor>>
   class "Iteration Plan#F7" as N2 <<Minor>>
-  class "Test Evaluation Summary#F3, #F5, #F6" as N3 <<Minor>>
+  class "Test Evaluation Summary#F3, #F5, #F6, #F7" as N3 <<Minor>>
   class "Test Case#F2" as N4 <<Minor>>
+  class "Use-Case Model#F3\nIARI-DOC: diagram title dates it to iteration 1" as N5 <<Minor>>
+  class "Development Case#F2\nIARI-DOC: baseline diagram titled Elaboration 1" as N6 <<Minor>>
 }
 
 package "Clean on this lens" {
-  class "Design Model, Supplementary Specification, Vision, Risk List, Development Case" as C <<clean>> {
+  class "Design Model, Supplementary Specification, Vision, Risk List" as C <<clean>> {
     points = all Pass
     note = Design Model 19 Pass, 2 NotApplicable (capsules)
   }
@@ -1468,6 +1474,8 @@ N1 --> V : does not hold
 N2 --> V : does not hold
 N3 --> V : does not hold
 N4 --> V : does not hold
+N5 --> V : does not hold
+N6 --> V : does not hold
 C --> V : no finding
 
 note bottom of V
@@ -1479,12 +1487,14 @@ end note
 @enduml
 ```
 
+**Moderation round 1 — what this lens answered.** The Review Coordinator raised three concerns on this lens's inspections, all on the `IARI-DOC` point; each was verified in the artifact and upheld: the point now reads Fail naming the finding recorded for it, and the concern is answered with that key. No finding of this lens was questioned, so none was withdrawn.
+
 **What this lens tells the milestone.**
 
 - **The baseline holds on paper and not in the SCM.** The architecture baseline is complete and internally consistent — the decomposition agrees with the Use-Case Model, every boundary is an interface, the store holds every invariant a race could break, and the design realizations cover all eleven use cases with their declared paths. What the LCA requires beyond the documents is an *architecture proven*: `PR #9` integrates a skeleton, the Architecture Baseline Gate requests changes, no baseline is tagged and the five measures have no subject to run against.
 - **Nothing about the baseline documents requires a scope decision.** No Critical finding is open, no `[SCOPE_QUESTION]` stands, so this lens puts no question to the stakeholder and recommends no scope change. Declared scope is neither cut nor deferred; the remedy for a phase that cannot close is another Elaboration iteration (R008's contingency, already planned as Elaboration 3 in the Iteration Plan).
 - **The rework is bounded and named.** `Implementation Model#F8` (the press key the clocking card must carry into a retry — Coverage Gaps rank 1, exposure 15), `Implementation Model#F2` (the `NewsStore`, `CategoryLinkRepository`, Pages-layer and PostgreSQL export tests), `Issue #10` (the PostgreSQL 18 service in the CI `test` job) and `Issue #13` (the productive branch on the `iteration/E2` integration line) are the four items between this milestone and a measurable architecture.
-- **Five artifacts are clean on this lens and carry no finding:** Design Model, Supplementary Specification, Vision, Risk List and Development Case — every point of their lists Pass; their content is what the next role builds on.
+- **Four artifacts are clean on this lens and carry no finding:** Design Model, Supplementary Specification, Vision and Risk List — every point of their lists Pass; their content is what the next role builds on.
 - **This lens's own findings close at its next turn**, on the corrected content, or are recorded again under their key.
 
 ### Business Reviewer lens

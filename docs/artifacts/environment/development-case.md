@@ -330,12 +330,11 @@ Deltas over the baseline's artifact set:
 | Version policy | Enterprise version policy recorded for this project: `.NET` framework pin `net10.0`, governing the `nuget` registry (declared in the mandatory design input and constrained by CON-005); `PostgreSQL` pin `18` (NFR-004, major pinned, patch floats). The Software Architect anchors both in the SAD; the pins govern over the registry "latest". |
 
 ## Optional Artifact Triggers
-
-Verdicts for the six OPTIONAL artifacts, DC §5.2. **None fires** in this project.
+Verdicts for the six OPTIONAL artifacts, DC §5.2, re-evaluated at the open of Elaboration 1. **None fires** in any phase. The verdicts recorded here are the ones in force for this iteration: a trigger whose condition does not hold is not fired, and no optional artifact is produced and none is expected by a plan, an exit criterion or a finding.
 
 ```plantuml
 @startuml
-title Optional artifact triggers - verdict per DC 5.2, Inception
+title Optional artifact triggers re-evaluated at the Elaboration 1 open - verdict per artifact, DC 5.2
 
 hide empty members
 
@@ -344,12 +343,14 @@ class "Glossary" as O1 <<OPTIONAL>> {
 }
 class "Architectural Proof-of-Concept" as O2 <<OPTIONAL>> {
   verdict = NOT TRIGGERED
+  phase condition = Elaboration - MET
 }
 class "Data Model" as O3 <<OPTIONAL>> {
   verdict = NOT TRIGGERED
 }
 class "Deployment Model" as O4 <<OPTIONAL>> {
   verdict = NOT TRIGGERED
+  phase condition = Elaboration - MET
 }
 class "User-Interface Prototype" as O5 <<OPTIONAL>> {
   verdict = NOT TRIGGERED
@@ -360,54 +361,67 @@ class "Test Plan" as O6 <<OPTIONAL>> {
 
 note right of O1
   No specialist, regulated or legal vocabulary needing
-  stakeholder-validated definitions. The vocabulary is fixed
-  by CON-001 (four worker categories), CON-006 (clocking pair)
-  and CON-008 (EmployeeId = sAMAccountName); terms are defined
+  stakeholder-validated definitions: the vocabulary is fixed by
+  CON-001 (four worker categories), CON-006 (the clocking pair)
+  and CON-008 (EmployeeId = sAMAccountName). Terms are defined
   where they are used, in the Supplementary Specification.
 end note
 
 note right of O2
-  The trigger requires the Elaboration phase AND a technical
-  risk needing empirical validation. Inception: the phase
-  condition does not hold. Re-evaluated at Prepare Environment
-  for the first Elaboration iteration, where R001 is a candidate.
+  The phase condition holds in Elaboration. The second condition
+  - at least one technical risk requiring empirical validation
+  (Risk List) - does not: each of R003, R005, R001, R006 and R004
+  has its cause removed by a mechanism the architecture fixes
+  (the press key in the store, the one audited-write mechanism,
+  the projected live LDAP query, the export contract), and the
+  measure that confirms each is the Tester's Architecture Test
+  Execution. No risk needs a prototype branch to be decided.
 end note
 
 note right of O3
-  Not data-centric and no migration in scope: the directory data
-  has one home in Active Directory (CON-002), the portal stores
-  AD user id -> worker category only (CON-016), and the entities
-  the declared scope carries - news item, clocking, clocking
-  correction, audit record, category link - are far below ten.
-  The schema lives in the Design Model.
+  Four stored records - clocking record, audit record, news item,
+  worker-category link - far below ten entities; no migration in
+  scope; the person contributes two columns and nothing else
+  (CON-016). Persistence lives in the Design Model: the Database
+  Designer's stage refines the Data View of the SAD into
+  persistent data classes. No separate Data Model artifact.
 end note
 
 note right of O4
-  One .NET application on the estate Infrastructure runs (CON-005)
-  and one PostgreSQL 18 on that estate (NFR-004), reachable only
+  The phase condition holds; no distributed or multi-node topology
+  does. One application node and one PostgreSQL 18 node on the
+  estate Infrastructure runs (CON-005, NFR-004), reachable only
   from the corporate network (CON-007); the three offices are
-  network locations, not deployment nodes. No distributed or
-  multi-node topology and no multi-environment complexity.
-  Deployment is a section of the SAD.
+  network locations, one timezone (CON-004). Deployment is the
+  Deployment View section of the SAD.
 end note
 
 note right of O5
-  The visual layer is already fixed by the mandatory stakeholder
-  input docs/inputs/employee-portal-design.html (layout, components,
-  states, palette, typography, the three views). Boundary classes
+  The visual layer is fixed by the mandatory stakeholder input
+  docs/inputs/employee-portal-design.html - layout, components,
+  states, palette, typography, the three views. Boundary classes
   and the navigation map in the Design Model follow it; no
-  prototype is needed to obtain a validation the input already gave.
+  prototype is needed to obtain a validation the input gave.
 end note
 
 note right of O6
-  No formal delivery, no regulatory audit and no contractual test
-  reporting: NFR-001 states no external compliance regime applies
+  No formal delivery, no regulatory audit, no contractual test
+  reporting - NFR-001 states no external compliance regime applies
   and no retention period is mandated. Test scope per iteration is
-  set by the Iteration Plan; the Test Evaluation Summary is written
-  once there is something to record.
+  set by the Iteration Plan; the Test Evaluation Summary carries
+  the Evaluation Mission and the testability verdicts.
 end note
 @enduml
 ```
+
+| Optional artifact | Verdict | The fact it is judged on | Where it lives instead |
+|---|---|---|---|
+| Glossary | NOT TRIGGERED | No specialist, regulated or legal vocabulary; terms are fixed by CON-001, CON-006, CON-008 | Supplementary Specification, where each term is defined |
+| Architectural Proof-of-Concept | NOT TRIGGERED | Elaboration phase condition MET; no technical risk requires empirical validation — every cause has a design mechanism and a Tester measure | Software Architecture Document §Design Mechanisms and §Quality (risk retirement disposition, mode `analysis-only`) |
+| Data Model | NOT TRIGGERED | Four stored records, no migration in scope; a person contributes two columns (CON-016) | Design Model — persistent data classes, the Database Designer's stage |
+| Deployment Model | NOT TRIGGERED | Elaboration phase condition MET; one application node and one PostgreSQL 18 node inside the corporate network (CON-005, NFR-004, CON-007) | Software Architecture Document §Deployment View |
+| User-Interface Prototype | NOT TRIGGERED | The visual layer is fixed by the mandatory stakeholder input `docs/inputs/employee-portal-design.html` | Design Model §Boundary Classes and Navigation Map, following that input |
+| Test Plan | NOT TRIGGERED | No formal delivery, no regulatory audit, no contractual test reporting (NFR-001) | Iteration Plan — per-iteration test scope; Test Evaluation Summary — Evaluation Mission |
 
 ## Roles and Ownership
 

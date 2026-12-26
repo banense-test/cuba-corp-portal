@@ -195,7 +195,7 @@ end note
 @enduml
 ```
 
-**State of every case at this stage.** All 55 cases are Designed. None is Scripted by this stage — implementation of the test code is the Tester's and the Implementer's, and Implementation Model#F2 records the store, surface and clock tests the branch still owes. Every case that needs a product entry point is Blocked until the entry points the Design Model names exist: Implementation Model#F3 records that no route reaches `CorrectAsync` (TC-007 – TC-012), `OwnMonthAsync` (TC-045 – TC-047), `IMonthReport` (TC-013 – TC-020) or any `INewsEditorial` operation (TC-032 – TC-041), and Implementation Model#F4 records that no OIDC handler is registered, so no request is served at all (TC-048 and every case behind it). A blocked case is not a failed measure.
+**State of every case.** Every case is Blocked at the smoke gate of Elaboration iteration 1, each with its blocker named; the verdict per case and the tally are in Test Case Catalog — Execution findings. A blocked case is not a failed measure.
 
 ### The order the measures are run
 

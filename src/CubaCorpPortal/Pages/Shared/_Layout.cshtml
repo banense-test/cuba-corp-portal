@@ -1,0 +1,46 @@
+@inject ISessionIdentity Identity
+@{
+    var actor = Identity.Current();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Employee Portal, Cuba Corp</title>
+    <link rel="stylesheet" href="~/site.css" />
+</head>
+<body>
+<header class="topbar">
+    <div class="container">
+        <div class="brand"><span class="logo">CC</span> Employee Portal &middot; Cuba Corp</div>
+        <div class="userchip">
+            <span class="avatar">@actor.SamAccountName.Substring(0, 1).ToUpperInvariant()</span>
+            <span>@actor.SamAccountName</span>
+            <a class="logout" asp-page="/Session" asp-page-handler="SignOut">Sign out</a>
+        </div>
+    </div>
+</header>
+<div class="container">
+    <div class="shell">
+        <nav class="nav" aria-label="Main navigation">
+            <a asp-page="/Index">Home</a>
+            <a asp-page="/Clocking">Clock In/Out</a>
+            <a asp-page="/News">News</a>
+            <a asp-page="/Directory">Directory</a>
+            @if (actor.IsHr)
+            {
+                <div class="sep"></div>
+                <div class="role-tag">HR Administrator</div>
+                <a asp-page="/PublishNews">Publish news</a>
+                <a asp-page="/Report">Clocking report</a>
+                <a asp-page="/Directory" asp-route-manage="true">Worker categories</a>
+            }
+        </nav>
+        <main>
+            @RenderBody()
+        </main>
+    </div>
+</div>
+</body>
+</html>

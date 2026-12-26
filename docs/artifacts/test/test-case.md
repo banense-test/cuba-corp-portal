@@ -279,6 +279,160 @@ endlegend
 
 No test case asserts BG-001, BG-002 or BG-003: adoption and HR time are outcomes of use, and no figure of them is declared that a test could hold.
 
+### Coverage matrix — declared requirements to the registered test cases
+
+Read from the trace graph of the 70 Tests edges the Test Designer registered. Every one of UC-001 – UC-011 and NFR-001 – NFR-004 carries at least one `TC-NNN`; the eight cases of TC-048 – TC-055 carry no use case and bind a declared constraint or NFR directly. No `TC-NNN` exists outside the declared scope. "Gap rank" is the rank of a test idea still uncovered in the enumeration of the Test Case Catalog.
+
+```plantuml
+@startuml
+title Coverage matrix - the eleven use cases, the four NFRs and the sixteen constraints against the 60 registered test cases
+
+hide empty members
+skinparam packageStyle rectangle
+
+package "Use cases, their FR and the TC-NNN that tests each - 52 of 60 cases" {
+  class "UC-001 Clock in / out\nFR-007" as U1 <<use case>>
+  class "UC-002 own clockings\nFR-004" as U2 <<use case>>
+  class "UC-003 export CSV\nFR-005" as U3 <<use case>>
+  class "UC-004 correct or insert\nFR-009" as U4 <<use case>>
+  class "UC-005 read news\nFR-008" as U5 <<use case>>
+  class "UC-006 publish news\nFR-011" as U6 <<use case>>
+  class "UC-007 edit news\nFR-003" as U7 <<use case>>
+  class "UC-008 unpublish news\nFR-001" as U8 <<use case>>
+  class "UC-009 feature news\nFR-010" as U9 <<use case>>
+  class "UC-010 directory search\nFR-006" as U10 <<use case>>
+  class "UC-011 worker category\nFR-002" as U11 <<use case>>
+
+  class "TC-001 .. TC-006\nTC-058, TC-059" as T1 <<test case>>
+  class "TC-045 .. TC-047, TC-057" as T2 <<test case>>
+  class "TC-013 .. TC-020, TC-056" as T3 <<test case>>
+  class "TC-007 .. TC-012, TC-060" as T4 <<test case>>
+  class "TC-042 .. TC-044" as T5 <<test case>>
+  class "TC-032 .. TC-033" as T6 <<test case>>
+  class "TC-034" as T7 <<test case>>
+  class "TC-035 .. TC-036" as T8 <<test case>>
+  class "TC-037 .. TC-041" as T9 <<test case>>
+  class "TC-021 .. TC-026" as T10 <<test case>>
+  class "TC-027 .. TC-031" as T11 <<test case>>
+}
+
+package "Cross-cutting - 8 cases bound to a declared constraint or NFR" {
+  class "TC-048 CON-003 OIDC session\nTC-049 CON-011 two levels\nTC-050 CON-014 category never decides\nTC-055 CON-015 browsers" as X1 <<test case>>
+  class "TC-051 NFR-002 clocking under 1 s\nTC-052 NFR-001 audit read from the store" as X2 <<test case>>
+  class "TC-053 NFR-004 major 18\nTC-054 NFR-003 availability window" as X3 <<test case>>
+}
+
+U1 --> T1
+U2 --> T2
+U3 --> T3
+U4 --> T4
+U5 --> T5
+U6 --> T6
+U7 --> T7
+U8 --> T8
+U9 --> T9
+U10 --> T10
+U11 --> T11
+
+class "CON with no Tests edge" as CG <<gap>>
+note bottom of CG
+  CON-001, CON-002, CON-004, CON-005, CON-006, CON-007,
+  CON-008, CON-009, CON-010, CON-012, CON-013, CON-016 carry
+  no Tests edge in the trace graph.
+  All but CON-005 and CON-007 are asserted inside a use-case
+  TC that cites them; those two stand in Coverage Gaps
+  (ranks 45 and 46).
+end note
+
+note right of X2
+  NFR-001 also reaches TC-010, TC-030, TC-032, TC-034,
+  TC-035, TC-037 and TC-060, each traced to its use case.
+end note
+
+note bottom of X3
+  Every UC-001 .. UC-011 is reached by at least one TC-NNN;
+  every FR-001 .. FR-011 refines exactly one UC-NNN.
+  No TC-NNN exists outside the declared scope.
+  TC-056 and TC-057 cover the second entry point into the
+  FR-005 export: the HR-only [Export CSV (HR)] control in
+  the SCR-02 clocking-history card header (UC-003 A4,
+  UC-002 A4).
+  TC-058 and TC-059 cover the screen path of the press key
+  and the browser-held retry (UC-001 A1, R003); TC-060 covers
+  the [Correct day] panel prefilled from the selected row
+  (UC-004, FR-009).
+end note
+@enduml
+```
+
+| Element | Kind | Volatility | Registered TC-NNN | Tests edge | What the registered cases do not yet assert |
+|---|---|---|---|---|---|
+| UC-001 | Use case | High | TC-001 – TC-006, TC-058, TC-059 | yes | A2 at screen level: no clocking button when a pair is already complete — the store refusal is TC-003, the rendered card is not asserted (gap rank 34) |
+| UC-002 | Use case | Low | TC-045 – TC-047, TC-057 | yes | EX3: a day holding more than one pair is shown as recorded, never silently dropped (gap rank 28) |
+| UC-003 | Use case | High | TC-013 – TC-020, TC-056 | yes | — |
+| UC-004 | Use case | Low | TC-007 – TC-012, TC-060 | yes | A4: two HR members correcting the same day at once, both rows appended, none lost (gap rank 8); EX3: the store unavailable during a correction (gap rank 29) |
+| UC-005 | Use case | Low | TC-042 – TC-044 | yes | EX2: the news cannot be read, no list and nothing from a client cache (gap rank 30); EX3: the featured item unpublished between the list and the banner (gap rank 35) |
+| UC-006 | Use case | Low | TC-032, TC-033 | yes | EX4: two HR members publishing with the featured flag at once — the publish path, not only the setFeatured path (gap rank 26) |
+| UC-007 | Use case | Low | TC-034 | yes | EX3: the item unpublished between the open and the save (gap rank 32) |
+| UC-008 | Use case | Low | TC-035, TC-036 | yes | A1: unpublishing the featured item clears the banner and promotes nothing (gap rank 23); EX4: unpublish of the featured item concurrent with another HR featuring it (gap rank 27) |
+| UC-009 | Use case | Low | TC-037 – TC-041 | yes | — |
+| UC-010 | Use case | High | TC-021 – TC-026 | yes | — |
+| UC-011 | Use case | Low | TC-027 – TC-031 | yes | EX2: the AD user id unresolved — the assign is refused (gap rank 33); EX4: two HR members setting a category for the same worker at once (gap rank 39) |
+| NFR-001 | Non-functional | — | TC-010, TC-011, TC-030, TC-032, TC-034, TC-035, TC-037, TC-052, TC-060 | yes | No case asserts that no audit row covers an employee field — the read-only side of CON-002 (gap rank 24) |
+| NFR-002 | Non-functional | — | TC-026, TC-051 | yes | Page load under 3 s is measured on the directory page only; the home, clocking-history and news views are not measured (gap rank 25) |
+| NFR-003 | Non-functional | — | TC-054 | yes | — |
+| NFR-004 | Non-functional | — | TC-053 | yes | No case asserts that a skipped store-backed measure fails the CI run instead of reporting green (gap rank 10) |
+| CON-001 | Constraint | — | asserted inside TC-029 | no | — |
+| CON-002 | Constraint | — | asserted inside TC-024, TC-031, TC-060 | no | — |
+| CON-003 | Constraint | — | TC-048 | yes | — |
+| CON-004 | Constraint | — | asserted inside TC-005, TC-014, TC-016 | no | — |
+| CON-005 | Constraint | — | none | no | The product runs as a .NET application on the internal Windows Server estate (gap rank 45) |
+| CON-006 | Constraint | — | asserted inside TC-003, TC-005, TC-009, TC-058, TC-059 | no | — |
+| CON-007 | Constraint | — | none | no | The portal answers only from the internal corporate network (gap rank 46) |
+| CON-008 | Constraint | — | asserted inside TC-018, TC-045 | no | — |
+| CON-009 | Constraint | — | asserted inside TC-018, TC-023, TC-028 | no | — |
+| CON-010 | Constraint | — | asserted inside TC-007, TC-011, TC-035, TC-060 | no | — |
+| CON-011 | Constraint | — | TC-049, TC-057, asserted inside TC-012, TC-020, TC-031, TC-036 | yes | — |
+| CON-012 | Constraint | — | asserted inside TC-035 | no | — |
+| CON-013 | Constraint | — | asserted inside TC-038, TC-039, TC-041 | no | — |
+| CON-014 | Constraint | — | TC-050 | yes | — |
+| CON-015 | Constraint | — | TC-055 | yes | — |
+| CON-016 | Constraint | — | asserted inside TC-027 | no | — |
+
+Twelve declared constraints are asserted inside a use-case case and carry no `Tests` edge of their own. The assertion is what counts for coverage; recording the edge for those twelve is the trace graph's to do — no test case is minted for it.
+
+### Coverage Gaps
+
+Test ideas no registered `TC-NNN` covers, addressed to the Test Designer to turn into a `TC-NNN`. The rank is the idea's position in the enumeration of the Test Case Catalog, so an idea and its gap carry one number. No gap below is dropped, and none is closed by a registered case that merely touches the same use case.
+
+| Rank | Idea — the failure it exposes | Targets | Quality dimension | Exposure | Why no registered case covers it |
+|---|---|---|---|---|---|
+| 8 | Two HR members correct the same day concurrently and one appended record, or its audit row, is lost | UC-004 A4, CON-010, NFR-001 | Reliability | 10 | TC-007 – TC-011 and TC-060 are single-actor; no case runs two concurrent corrections |
+| 10 | A store-backed measure reports Skipped and the CI run is recorded green, so a regression in the press key, the audit rollback or the export contract passes the gate unnoticed | NFR-004, R003, R005, R004 | Reliability | 9 | The CI test job provisions a `postgres:18` service container and exports `CUBA_PORTAL_TEST_POSTGRES` (`Issue #10`, `Issue #19`), so the integration cases execute with 0 Skipped; no case asserts that a case which skips again fails the run instead of reporting green |
+| 23 | Unpublishing the featured item leaves the banner rendering, or promotes another item into the banner | UC-008 A1, CON-013 | Functionality | 9 | TC-035 asserts the state and the row; TC-039 asserts an explicitly cleared flag; neither reads the banner after an unpublish |
+| 24 | An audit row is written for an employee field — the read-only side of the AD boundary | NFR-001, CON-002 | Functionality | 9 | TC-011 reads the audit rows of the five audited writes only |
+| 25 | A page other than the directory — home, clocking history, news — is at or above 3 seconds end to end | NFR-002 | Performance | 9 | TC-026 measures the directory page only; TC-051 measures the clocking press |
+| 26 | Two HR members publish with the featured flag at the same moment and both items end up featured | UC-006 EX4, CON-013 | Reliability | 9 | TC-040 exercises the concurrency on the setFeatured path, not on the publish path |
+| 27 | An item is unpublished while another HR member features it: the item ends unpublished and featured | UC-008 EX4, CON-013 | Reliability | 8 | No case crosses the unpublish and the setFeatured paths in one transaction pair |
+| 28 | A day holding more than one pair is silently dropped from the employee's own history instead of being shown as recorded | UC-002 EX3 | Functionality | 7 | TC-045 – TC-047 and TC-057 read a well-formed month |
+| 29 | The store is unavailable during a correction: the attempt is silent, or the day changes | UC-004 EX3 | Reliability | 7 | TC-010 makes the audit write fail, not the store |
+| 30 | The news cannot be read: a list or a stale list is served from a client cache | UC-005 EX2 | Reliability | 7 | TC-042 – TC-044 read a healthy store; no case makes the read fail |
+| 32 | The item is unpublished between the open and the save and the save overwrites the unpublished item | UC-007 EX3, CON-012 | Functionality | 6 | TC-034 asserts an edit of an item already unpublished; the interleaving is not asserted |
+| 33 | The AD user id could not be resolved for the entry and the category is still written | UC-011 EX2, CON-016 | Functionality | 6 | TC-027 – TC-030 resolve the id from the entry |
+| 34 | The main screen offers a clocking button when a pair is already complete for the day | UC-001 A2, CON-006 | Usability | 6 | TC-003 asserts the store refusal; the rendered card is not asserted |
+| 35 | The featured item is unpublished between the list and the banner and the banner still renders it | UC-005 EX3 | Functionality | 6 | No case interleaves the unpublish with the read |
+| 39 | Two HR members set a category for the same worker at the same moment and the trail holds one change | UC-011 EX4, NFR-001 | Reliability | 5 | TC-027 – TC-030 are single-actor |
+| 45 | The product does not run as a .NET application on the internal Windows Server estate | CON-005 | Functionality | 4 | TC-053 reads the PostgreSQL version only |
+| 46 | The portal answers a request from outside the internal corporate network | CON-007 | Reliability | 4 | TC-054 probes inside the window from the corporate network only |
+
+Seventeen ideas carry no registered `TC-NNN`. The ideas of ranks 1, 4 and 5 became TC-058, TC-059 and TC-060 in this pass: the press key that reaches the screen (`Implementation Model#F8` closed), the browser-held retry (`clocking-press.js` holds the key in the session and re-presents the press inside the five-minute window), and the `[Correct day]` panel opened from the selected row (`Implementation Model#F9` closed). Rank 10 was raised by the evidence the Elaboration 2 increment produced (`Implementation Model#F10`).
+
+The highest exposure no registered case covers is 10: rank 8, two HR members correcting the same day concurrently and one appended record lost. The exposure-15 ideas of R003 now each carry a registered case — TC-001, TC-002, TC-004, TC-058 and TC-059 for the replayed press and the screen path that posts the key; the gap of rank 1 no longer stands.
+
+R008 (P5 × I4 = 20, High), as the Risk List scores it, is a schedule risk no test confronts; its avoidance and its re-scoring are recorded in "What no test confronts" above.
+
+NFR-003 declares "fault tolerance within the corporate network" with no figure behind it: no failover measure, no node count and no recovery time is declared, so TC-054 asserts only that the portal answers at both edges of the declared window and asserts nothing about tolerance. No number is invented to fill the absence.
+
 ## Test Case Catalog
 Every case names the failure it is designed to expose first, then the expectation that would disprove the implementation. A case with a plausible failure scenario in mind is a test; a case without one is a confirmation.
 

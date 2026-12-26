@@ -3160,7 +3160,7 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | CLS-001 | UC-001, FR-007 | Realizes | — |
-| CLS-002 | UC-002, FR-004 | Realizes | — |
+| CLS-002 | UC-002, UC-003, FR-004 | Realizes | — |
 | CLS-003 | UC-005, FR-008 | Realizes | — |
 | CLS-004 | UC-010, FR-006 | Realizes | — |
 | CLS-005 | UC-006, FR-011 | Realizes | — |
@@ -3171,7 +3171,7 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | CLS-010 | UC-007, FR-003 | Realizes | — |
 | CLS-011 | UC-004, UC-005, UC-006, UC-007, UC-010 | Realizes | — |
 | CLS-012 | UC-001 | Realizes | — |
-| CLS-013 | UC-002 | Realizes | — |
+| CLS-013 | UC-002, UC-003 | Realizes | — |
 | CLS-014 | UC-005, UC-009 | Realizes | — |
 | CLS-015 | UC-010, UC-011 | Realizes | — |
 | CLS-016 | UC-006, UC-007, UC-008, UC-009 | Realizes | — |
@@ -3257,4 +3257,3 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | TBL-002 | CLS-034 | Specifies | — |
 | TBL-003 | CLS-038 | Specifies | — |
 | TBL-004 | CLS-028, CLS-027 | Specifies | — |
-

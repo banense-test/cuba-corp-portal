@@ -1857,36 +1857,67 @@ end note
 None. Each executed lens's inspected artifacts were read again against the verdicts recorded on them — the Reviewer lens's eleven and the Management Reviewer lens's three — and no Pass or NotApplicable verdict read this round is defeated by the artifact's own text, no artifact contradicts one that declares an element it cites, no repeated value differs from the one its owner gives, and no open finding is shown false. The review is therefore moderated satisfactory.
 
 ### Code Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+Closure of this lens's prior findings preceded the recording of the four findings of this hand-off: six were closed as Resolved through `resolve_artifact_finding`, one (`#F2`) was left open and re-recorded under its own `findingKey`. Findings of the other lenses are not touched here — each is closed only by the lens that recorded it.
 
-`read_artifact_findings(projectId)` returns no finding with `reviewerRole == CodeReviewer`: this is the lens's first code review of the cycle, so it closes no prior finding and re-records none under a `findingKey`. The seven findings above are new and all open. Findings of the `Reviewer` and `ManagementReviewer` lenses are not touched — each is closed only by the lens that recorded it.
+```plantuml
+@startuml
+title Finding closure state - Code Reviewer lens, Elaboration iteration 2
 
-| Finding | Severity | Owner to act | Order |
-|---|---|---|---|
-| Implementation Model#F4 | Major | Implementer | First — with no OIDC handler the product serves no request, so nothing else can be exercised |
-| Implementation Model#F1 | Major | Implementer, with the Integrator on the CI path | Second — the project layout is the container the remaining rework lands in |
-| Implementation Model#F3 | Major | Implementer, with the Designer on the Design Model | Third — the entry points the Design Model names |
-| Implementation Model#F2 | Major | Implementer | Fourth — the store, surface and clock tests the fixed layout and surface make placeable |
-| Implementation Model#F5 | Minor | Implementer | In the owner's next turn, after the four Major findings |
-| Implementation Model#F6 | Minor | Implementer | In the owner's next turn, after the four Major findings |
-| Implementation Model#F7 | Minor | Implementer, with the Designer on the Design Model | In the owner's next turn, after the four Major findings |
+hide empty members
 
-The four Major findings are held open against PR #1 and the PR carries no approval. Under `docs/CONTRIBUTING.md` §5 a review that finds a defect records a finding against the artifact it concerns, and the artifact's owner reworks it in its next turn.
+package "Prior findings of this lens - 7, reconciled" {
+  class "Closed Resolved - 6" as CLOSED <<closure>> {
+    f1 = Implementation Model#F1 design-divergence
+    f1 = now DEFERRED under Issue #2
+    f3 = Implementation Model#F3 design-divergence
+    f4 = Implementation Model#F4 design-divergence
+    f5 = Implementation Model#F5 contained-defect
+    f6 = Implementation Model#F6 contained-defect
+    f7 = Implementation Model#F7 contained-defect
+  }
+  class "Left open - 1, re-recorded" as OPEN <<open>> {
+    f2 = Implementation Model#F2 untested-delivery
+    f2 = same findingKey, occurrence count risen
+  }
+}
 
-What the Code Reviewer verifies when the branch is handed off again:
+package "Recorded at this hand-off - 4" {
+  class "Major - 2" as NEW1 <<Major>> {
+    f2 = untested-delivery (persisting)
+    f8 = design-divergence (new)
+  }
+  class "Minor - 1, Info - 1" as NEW2 <<minor>> {
+    f9 = contained-defect
+    f10 = observation
+  }
+}
 
-| Finding | What re-opens the gate |
-|---|---|
-| Implementation Model#F1 | Six projects under `src/` per SAD §Implementation View, `ProjectReference` between them, Npgsql and the LDAP client referenced by `CubaCorpPortal.Platform` alone — or a Change Request on `.github/workflows/ci.yml` with the SAD and §4 updated in the same chain — or a `[DEFERRED — …]` marker |
-| Implementation Model#F2 | A test against PostgreSQL 18 for the replayed press (R003) and the audited write's rollback (R005), entry-point tests for the HR guard and the unauthenticated refusal, and a test of `CorporateClock.TodayInMadrid` — or a `[DEFERRED — …]` marker naming the Test Case |
-| Implementation Model#F3 | Routes to `CorrectAsync`, `OwnMonthAsync` and `INewsEditorial`, or the Design Model recording the deferral, or the Design Model matching the minimal-API surface |
-| Implementation Model#F5 | `EditAsync` refusing or excluding an Unpublished item |
-| Implementation Model#F6 | One answer for an unparseable category across both endpoints |
-| Implementation Model#F7 | The INT-009 row and the code in one statement |
+CLOSED --> NEW1 : closure precedes recording
+OPEN --> NEW1 : re-recorded under its findingKey
+NEW1 --> NEW2 : a Major holds PR #1, a Minor does not
 
-The mechanism discipline the PR already satisfies is not re-litigated at the next hand-off: the interface seams, the store-held invariants, the immutable clocking row, the absence of a news delete path, the clock as the one owner of UTC and Europe/Madrid, and the read-only LDAP boundary all passed and stay passed.
+note bottom
+  7 reconciled: 6 Resolved, 1 left open and re-recorded.
+  4 findings stand on the Implementation Model: 0 Critical,
+  2 Major, 1 Minor, 1 Info.
+  PR #1 CHANGES REQUESTED (review 6514958609); PR #3 APPROVED.
+  No Critical finding is open, so nothing escalates.
+end note
+@enduml
+```
+
+| Finding | Severity | Criterion | Owner to act | Order |
+|---|---|---|---|---|
+| Implementation Model#F8 | Major | `design-divergence` | Implementer | First — the press key of R003 must reach the product path: the clocking card generates and posts the `pressId` and `OnPostPressAsync` passes it unchanged |
+| Implementation Model#F2 | Major | `untested-delivery` | Implementer | Second — the `NewsStore` and `CategoryLinkRepository` integration tests, the Pages layer compiled into the test project with page-handler guard tests, and the export contract asserted against PostgreSQL |
+| Implementation Model#F9 | Minor | `contained-defect` | Implementer | In the owner's next turn, after the two Major findings — the `[Correct day]` control per row and the panel prefilled from it |
+| Implementation Model#F10 | Info | `observation` | Integrator, Tester | Provision PostgreSQL 18 in the CI test job and export `CUBA_PORTAL_TEST_POSTGRES` so the measures execute instead of skipping |
+
+The deferral of `Implementation Model#F1` is tracked by the approved change request Issue #2 (the idempotent solution sync, assigned to the Integrator); the `[DEFERRED — …]` marker in both csproj files names it and stands until it lands.
+
+No action cuts or defers declared scope: the clocking retry of the Scope Statement is built, not deferred — `Implementation Model#F8` records that it is not there yet.
 
 ### Business Reviewer lens
 <!-- review: Elaboration I1 -->

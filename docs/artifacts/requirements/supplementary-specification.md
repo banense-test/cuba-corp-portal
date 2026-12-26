@@ -3,23 +3,7 @@
 - Status: Draft
 - Milestone Target: end of Elaboration — not yet achieved
 ## Functionality
-### Audit trail (NFR-001 — Mandatory traceability)
-
-| Object of the audit | What is recorded | Rule |
-|---|---|---|
-| News publication (UC-006) | Author + timestamp | Every publication, no exception (NFR-001, FR-011). |
-| News edit (UC-007) | Author + timestamp | Every edit audited exactly like the original publication, so the trail shows what an item said when people read it (FR-003, NFR-001). |
-| News unpublish (UC-008) | Author + timestamp | Every unpublish (FR-001, NFR-001). |
-| Featured flag change | Author + timestamp | Setting or clearing the featured flag, including where it is set while publishing or editing (FR-010, NFR-001). |
-| Worker-category change (UC-011) | Author + timestamp | Assign or clear, both audited (FR-002, NFR-001). |
-| Clocking correction or insertion by HR (UC-004) | Who, when, the previous value, a free-text reason | Only a clocking correction keeps a previous value and a reason (FR-009, NFR-001). |
-
-| Aspect | Requirement |
-|---|---|
-| Location | Written for compliance, read directly from the database by whoever needs it. No in-portal audit view screen exists and building one is out of scope (NFR-001). |
-| Retention | No external compliance regime applies and no retention period is mandated; HR or Infrastructure read it ad hoc (NFR-001). |
-| Employee fields | Read-only from Active Directory — there is nothing to audit there (NFR-001, CON-002). |
-| Completeness | Every audited write carries its entry: a publication, edit, unpublish, featured-flag change, category change, and each HR clocking correction or insertion (NFR-001). No path may write one of these records without its entry (R005). |
+Scope: the non-functional requirements and the cross-cutting constraints of the Cuba Corp Portal, at the level Elaboration fixes them. Declared figures are copied exactly from NFR-001..NFR-004 and CON-001..CON-016; where the declared scope states no figure, the entry says so and no threshold is invented. Each constraint is bound to the use cases of the Use-Case Model that depend on it.
 
 ### Cross-cutting constraints — never use cases
 

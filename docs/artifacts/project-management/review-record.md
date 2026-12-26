@@ -51,14 +51,14 @@
 | Milestone Target | LCA (end of Elaboration) — not yet achieved |
 | Review event | LCA milestone review, Elaboration iteration 3 |
 | Work order date | 2026-12-26 |
-| Moderation round | 1 of at most 3 — OPEN |
+| Moderation round | 2 of at most 3 — CLOSED, satisfactory |
 | Milestone verdict | not achieved |
 
-- Lens participation in this review: Technical/Reviewer EXECUTED; Business/BusinessReviewer EXECUTED (nothing to inspect); Management/ManagementReviewer EXECUTED. No lens is INACTIVE in this review.
+- Lens participation in this review: Technical/Reviewer EXECUTED; Business/BusinessReviewer INACTIVE — did not evaluate this review (nothing to inspect); Management/ManagementReviewer EXECUTED.
 - Inspection coverage in this review: Reviewer inspected 11 of 11 of its artifacts; Business Reviewer had nothing to inspect; Management Reviewer inspected 3 of 3 of its artifacts.
-- Concerns raised by this moderation: 3 — all kind CopiesMatchTheirOwner, all on the Reviewer lens, all on the Test Evaluation Summary; no answer recorded yet.
-- Findings open at this milestone: 15 records — 0 Critical, 2 Major, 11 Minor, 2 Info.
-- Milestone verdict: not achieved — no Critical finding is open, so nothing escalates to the stakeholder; two open Major findings stand in front of the sanction.
+- Concerns raised by this moderation: 3, all `CopiesMatchTheirOwner` on the Reviewer lens's inspection of the Test Evaluation Summary, all raised in round 1 — 3 upheld, 0 dismissed, 0 without an answer. Round 2 raised 0.
+- Findings open at this milestone: 16 records on 8 artifacts — 0 Critical, 2 Major, 12 Minor, 2 Info.
+- Milestone verdict: not achieved — no Critical finding is open, so nothing escalates to the stakeholder; two open Major findings (`Implementation Model#F1`, `Use-Case Model#F4`) stand in front of the sanction.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I3 -->

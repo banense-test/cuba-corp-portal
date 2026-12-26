@@ -319,9 +319,13 @@ The Use-Case Model was read to verify the absence rather than assumed from the I
 ### Reviewer lens
 <!-- review: Elaboration I3 -->
 
+<!-- review: Elaboration I3 -->
+
 #### Findings — Elaboration iteration 3, technical lens
 
-Eight findings of this lens stand at this milestone: 0 Critical, 2 Major, 6 Minor. Two of them are prior findings recorded again under their `findingKey` (Test Evaluation Summary#F3 Minor; Implementation Model#F1 Major); six are new — Use-Case Model#F4 (Major) and Development Case#F3, Software Architecture Document#F7, Iteration Plan#F8, Test Evaluation Summary#F8, Risk List#F2 (Minor). Thirteen prior findings of this lens were disposed in the reconciliation state before any new defect was recorded: eleven closed as Resolved on the corrected text, two recorded again.
+Nine findings of this lens stand at this milestone: 0 Critical, 2 Major, 7 Minor. Two of them are prior findings recorded again under their `findingKey` (Test Evaluation Summary#F3 Minor; Implementation Model#F1 Major); seven are new — Use-Case Model#F4 (Major) and Development Case#F3, Software Architecture Document#F7, Iteration Plan#F8, Test Evaluation Summary#F8, Risk List#F2, Test Evaluation Summary#F9 (Minor). Thirteen prior findings of this lens were disposed in the reconciliation state before any new defect was recorded: eleven closed as Resolved on the corrected text, two recorded again.
+
+Test Evaluation Summary#F9 was recorded when the Review Coordinator's three concerns on the IARI-COPY point of that artifact were upheld: the defect table repeated Issue #13, Issue #19 and Issue #11 as open or parked where the tracker and the Change Request ledger, which own their state, record all three `cr:complete`. The point was re-recorded Fail naming that finding.
 
 ```plantuml
 @startuml
@@ -336,9 +340,10 @@ package "Major - 2 open at this milestone" {
   class "Implementation Model#F1\nexit-criterion-unmet\nPR #17 CHANGES_REQUESTED,\niteration/E3 CI red (Issue #16, #21)" as M2 <<Major>>
 }
 
-package "Minor - 6 open at this milestone" {
+package "Minor - 7 open at this milestone" {
   class "Test Evaluation Summary#F3\ncontained-defect (re-recorded)\nrun 52006393640 / 12 failed vs\nrun 52007323998 / 10 failed" as N1 <<Minor>>
   class "Test Evaluation Summary#F8\ncontained-defect\nIssue #21 omitted from\nDefects and Incidents" as N2 <<Minor>>
+  class "Test Evaluation Summary#F9\ncontained-defect\nIssue #13, #19, #11, #20 repeated\nas open where the tracker holds\nall four cr:complete" as N7 <<Minor>>
   class "Software Architecture Document#F7\ncontained-defect\nR009 stated as open cause;\nclosed Impl Model#F2 #F3 #F4 cited" as N3 <<Minor>>
   class "Iteration Plan#F8\ncontained-defect\nreadiness: no gate verdict exists;\nIssue #13 and #10 named blockers" as N4 <<Minor>>
   class "Development Case#F3\ncontained-defect\nR009 stated as open in two lines" as N5 <<Minor>>
@@ -378,7 +383,7 @@ note bottom of M2
 end note
 
 note bottom of N3
-  Five Minor findings share one root: an artifact restates a
+  Six Minor findings share one root: an artifact restates a
   status or a build fact another owner holds. The owner of the
   record is the Risk List, the issue tracker and the build status.
 end note
@@ -419,6 +424,7 @@ Iteration Plan#F7 is closed as Resolved: the gantt note and the Stretch 4 note n
 
 - **Test Evaluation Summary#F3** (Minor, `contained-defect`, recorded again) — the summary still cites superseded CI runs: the test-infrastructure diagram names "main at run 51961594495 / commit b36ad169" as "the head of main the repository reports" and "iteration/E3 at run 52006393640 / commit b83e3182 — failure — 135 executed, 12 failed, 0 skipped", and "Regression scope" and the "Defects and Incidents" CI row repeat run 52006393640. The repository now reports `main` at run 52011246058 (commit 9022f6c3, success) and `iteration/E3` at run 52007323998 (commit 30386a52, failure, 10 of 135 failing) — the run the Test Case records as the build under test and Issue #21 cites. *Remediation:* restate the CI evidence against the builds the tools report now, in the test-infrastructure diagram, in "Regression scope" and in the CI row of "Defects and Incidents", so the summary and the Test Case cite one build and one failure count; attribute the 12-failed figure to Issue #16's record rather than presenting it as the branch's current state.
 - **Test Evaluation Summary#F8** (Minor, `contained-defect`) — "Defects and Incidents" omits an open `nature:defect` issue: Issue #21 (`severity:major`, `priority:critical`, `cr:approved`, `assigned:implementer`), the integration classes `TRUNCATE` the one shared PostgreSQL 18 database — the defect the current red run 52007323998 names (10 of 135 fail, `PostgresNewsStoreTests.ux_news_featured_refuses_a_second_featured_row_at_the_store`). §Conclusions attributes the failures to "the integration fixture" but the defects table a milestone reader checks does not carry the issue that records that cause, while Issue #16 alone is listed. *Remediation:* add Issue #21 with its labels and its consequence, and restate the Issue #16 row so the two read as the pair the tracker holds.
+- **Test Evaluation Summary#F9** (Minor, `contained-defect`) — "Defects and Incidents" repeats the state of three change requests as the superseded state the tracker no longer holds, while opening with the claim that "The tracker is the authority for the state of each issue, and it is read here, never summarised": Issue #13 carries `cr:logged` and "it stays open in the tracker" where the tracker holds it closed `cr:complete` (superseded by PR #14); Issue #19 carries the parked gate label `needs-architect-review` where the tracker removes it and records `cr:complete` with `architect:concurs`; Issue #11 carries `cr:approved, assigned:integrator` where the tracker records `cr:complete` with no executor, honoured at the PR #14 merge. Issue #20 is listed among the issues presented as open although the tracker closes it `cr:complete`, and the label sets of Issue #16, Issue #18 and Issue #15 are quoted short of the labels the tracker holds. *Remediation:* restate every row from `scm_list_issues(state=open)`, carry only the issues the tracker reports open (Issue #16, #21, #6, #10, #18, #15, #12, #4), reduce Issue #13, #19, #11 and #20 to a one-line closed record each, quote the full label set of every row kept, and add the Issue #21 row the open tracker holds.
 
 Test Evaluation Summary#F5, #F6 and #F7 are closed as Resolved: R008 is stated at P5 × I4 = 20 in every place, Issue #13 and Issue #12 are in "Defects and Incidents", and no line of the body dates the artifact to another iteration. The mission verdict holds: the Evaluation Mission is not met, all five architecture measures are bound and none taken, the blocker is named (Issue #16 in this run, Issue #6 still open for `main`), and no pass rate or coverage figure is claimed.
 

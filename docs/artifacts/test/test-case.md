@@ -746,6 +746,80 @@ stop
 | TC-058 | The clocking card mints a fresh press key per request, so a retried press is recorded as a second row — the key exists in the store and in the API and never reaches the employee's screen | Acceptance, browser and store | Session D7 (data set D5); open the clocking card in Chrome and in Edge; press Clock In; drop the response; submit the press again inside the 5-minute window; read the store | Both submissions carry the SAME `pressId`; exactly one `TBL-001` row exists for `(ad_user_id, work_date, press_id)` after both; the card shows one confirmation. Fail if the second submission carries a different key, or two rows exist | `clocking-press.js` on SCR-01 posts the key to `OnPostPressAsync(Guid pressId)`; `ux_clocking_press`; `SELECT count(*) FROM clocking_record WHERE clock_in_utc >= <today> AND source = 'Employee'`; INT-001 `press`; R003, CON-006, CON-010 |
 | TC-059 | The browser-held retry the declared scope includes is not built: a press whose response is lost is never re-presented and the day is left with no clocking | Acceptance, browser and store | Session D7 (data set D5); press with the request path failing, then restore it inside the 5-minute window; separately, let the window elapse with the path still failing | Inside the window: the card re-presents the held press with the same key and exactly one row lands. Past the window: the held key is abandoned, nothing is recorded and nothing is claimed — the card states the window elapsed. Fail if a press is never re-presented, if it lands twice, or if anything is confirmed past the window | `clocking-press.js` (`sessionStorage`, `WINDOW_MS = 5 min`); the card's state line and the row count; UC-001 A1, FR-007, R003 |
 
+### UC-004 — Correct or insert a clocking (TC-007 – TC-012, TC-060), with the shared audited-write workflow
+
+```plantuml
+@startuml
+title Adversarial test workflow - the audited write, the three ways NFR-001 can be lost (TC-007 .. TC-012, TC-027 .. TC-041, TC-060)
+
+|Test harness|
+start
+:open a session as an HR group member (CON-011);
+
+|Audit Trail mechanism|
+:TC-007 - HR corrects a day's clock-out with a free-text reason;
+if (a NEW clocking row is appended, the earlier row is\nunmodified, and exactly one audit row carries\nwho, when, previous value and reason?) then (yes)
+  :PASS - CON-010, NFR-001;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-008 - HR submits a correction with a blank reason;
+if (refused and nothing written?) then (yes)
+  :PASS - a reason is part of every correction (FR-009);
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-009 - HR submits a clock-out on the following calendar date,\nand a second pair for one day;
+if (both refused by the write, nothing written?) then (yes)
+  :PASS - CON-006 at the boundary;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-010 - make the audit row fail to write, then retry the correction;
+if (the clocking row did NOT land and the day is unchanged?) then (yes)
+  :PASS - R005 avoided: both rows commit or neither;
+else (no)
+  :FAIL - the clocking landed without its audit row;
+  stop
+endif
+:TC-011 - read the audit table directly as a database client;
+if (each of the five audited writes leaves exactly one row, and only\nthe clocking correction row carries previous_value and reason?) then (yes)
+  :PASS - NFR-001; no in-portal audit screen exists;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-012 - attempt a correction from an employee session (not HR);
+if (the correction is not offered and the write is refused?) then (yes)
+  :PASS - CON-011;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-027 .. TC-041, TC-060 - the same four questions asked of the\nnews and category audited writes and of the correction panel;
+if (one audit row per write, rollback on a failed audit row,\nHR-only, invariant held under concurrency?) then (yes)
+  :PASS;
+else (no)
+  :FAIL;
+  stop
+endif
+stop
+@enduml
+```
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-007 | A correction overwrites the original record instead of appending | Integration, PostgreSQL 18 | Session D6 (HR); D2 has clock-in 08:00 local and no clock-out; HR corrects with clock-out 16:15 local and reason "forgot to clock out" | A NEW `TBL-001` row appended with `source = HrCorrection`, carrying the reason and the previous value; the earlier row unchanged in every column; one `TBL-002` row with who, when, previous value and reason. Fail if the earlier row changed or was deleted | INT-001 `correct`; INT-007 `append`; read both rows and the audit row; CON-010, NFR-001 |
+| TC-008 | A correction with no reason is accepted | Integration | Same day; submit reason `""` and reason `"   "` | Both refused; no clocking row and no audit row written. Fail if any row lands | Entry point form/API; `ck_clocking_hr_reason`; FR-009 A1 |
+| TC-009 | The day shape is broken by the correction | Integration | HR enters a clock-out falling on the following calendar date; then a second pair for the same day | Both refused, nothing written. Fail if either lands | Two separate submissions; CON-006; INT-010 `toUtc(local, date)` |
+| TC-010 | The clocking row lands without its audit row | Integration | Audit write forced to fail (`RecordingAuditedWrite.Fail`); retry the correction | The transaction rolled back: no new clocking row, no audit row, the day unchanged. Fail if the clocking row exists | Row counts on `TBL-001` and `TBL-002` before and after; R005; NFR-001 |
+| TC-011 | The audit trail misses a write or records the wrong fields | Integration, database read | Perform each of the five audited writes of NFR-001 once: publish, edit, unpublish, worker-category change, clocking correction | Exactly one `TBL-002` row per write; only the clocking correction row carries `previous_value` and `reason`; the news and category rows carry who and when only. Fail if any write is unrepresented or a previous value appears elsewhere | Direct SQL read of `audit_record` with the index `ix_audit_subject`; NFR-001 |
+| TC-012 | An employee corrects their own clocking | System | Session D7 (not HR) on SCR-02 and SCR-06 | No correction action on any screen; a direct request is refused. Fail if any path succeeds | Rendered-control absence check (FR-009); entry-point refusal; CON-011 |
+| TC-060 | The HR correction panel opens keyed by a free-typed AD user id or shows no recorded-as-it-stands values, so HR corrects the wrong employee's day or audits a previous value that never was | Integration, PostgreSQL 18 and screen | Session D6 (HR) on SCR-06; D2 holds clock-in recorded, no clock-out; HR selects D2's day row and presses `[Correct day]`; then enters a clock-out with a free-text reason and submits | The panel opens on D2's day, prefilled with the recorded values (clock-in set, clock-out empty) and offers no free-typed AD user id; after submit one `TBL-001` row is appended and the `TBL-002` row's `previous_value` equals the value the panel showed. Fail if the panel opens on another day, empty, or accepts a typed id; fail if the audited previous value is not the recorded one | FR-009; CON-010; NFR-001; INT-001 `correct`; read the appended row and the audit row against what the panel rendered |
+
 ## Test Data
 No test data holds private personal information: the seeded directory carries the six corporate fields only (FR-006). Every integration case seeds its own data and rolls back or truncates, so a case never depends on another case's leftovers.
 

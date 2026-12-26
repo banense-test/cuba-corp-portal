@@ -501,7 +501,7 @@ end note
 
 ### Use-case realization — UC-003 Export monthly clocking report (SEQ-002)
 
-`CLS-023`, `CLS-024`, `CLS-025`, `CLS-026`, `CLS-028`, `CLS-031` and `CLS-032` are the design classes `ACL-007`, `ACL-008`, `ACL-009`, `ACL-011`, `ACL-013`, `ACL-016` and `ACL-017` become.
+`CLS-023`, `CLS-024`, `CLS-025`, `CLS-026`, `CLS-028`, `CLS-031` and `CLS-032` are the design classes `ACL-007`, `ACL-008`, `ACL-009`, `ACL-011`, `ACL-013`, `ACL-016` and `ACL-017` become. The `ClockIn` and `ClockOut` cells are rendered by `toLocal` of INT-010 — the stored UTC instant turned into the Europe/Madrid wall-clock time the export states (CON-004).
 
 ```plantuml
 @startuml
@@ -555,6 +555,8 @@ else Active Directory answers
   SVC -> DB : select the month's clockings with the Corrected flag per day
   DB --> SVC : rows
   loop one ReportRow per employee per day that has a clocking
+    SVC -> CLK : toLocal(clockInUtc), toLocal(clockOutUtc)\n- the ClockIn and ClockOut cells (CON-004)
+    CLK --> SVC : the recorded instants in Europe/Madrid wall-clock time
     alt the clock-out is recorded
       SVC -> RPT : Row(EmployeeId, FullName, WorkerCategory, Date, ClockIn,\nClockOut, HoursWorked, Corrected)
       RPT --> SVC : ClockOut HH:mm, HoursWorked decimal two places\nfrom the recorded times, not the minute-rounded display

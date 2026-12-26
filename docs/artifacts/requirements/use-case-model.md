@@ -1150,13 +1150,15 @@ The flow diagram of each use case (FCU-NNN) states the behaviour and its rules; 
 | Screen | Reached from | Use cases that render on it |
 |---|---|---|
 | SCR-01 Home | sidebar `Home` | UC-001 (clocking card), UC-005 (featured banner + link) |
-| SCR-02 Clocking history | sidebar `Clock In/Out` | UC-002 |
+| SCR-02 Clocking history | sidebar `Clock In/Out` | UC-002; and the export of UC-003, through the HR-only `[Export CSV (HR)]` control in the card header, for the month the card names |
 | SCR-03 News | sidebar `News`, or `View all news` on SCR-01 | UC-005, and the HR-only actions of UC-007, UC-008, UC-009 |
 | SCR-04 Directory | sidebar `Directory` | UC-010, and the HR-only action of UC-011 |
 | SCR-05 Publish news | sidebar HR block `Publish news` | UC-006 |
 | SCR-06 Clocking report | sidebar HR block `Clocking report` | UC-003, and the HR-only action of UC-004 |
 
 The sidebar exposes the four employee entries to everyone and the three HR entries only to a member of the HR AD group (CON-011). No screen exists for permissions, for audit, or for a news archive — none is in scope.
+
+SCR-06 Clocking report is the primary screen of UC-003, because it is the one showing the cross-employee month table the export comes from. SCR-02 carries a second entry point into that same export: the mandatory design input renders `[Export CSV (HR)]` in the header of the clocking-history card, visible to a member of the HR AD group only. It exports the month the card names — one calendar month, all employees, the eight columns of FR-005 — and it changes nothing about what the card's own table shows, which stays the employee's own clockings for the current month (UC-002).
 
 ```plantuml
 @startuml
@@ -1213,6 +1215,11 @@ note right
   employee asks HR outside the portal. No month other
   than the current one is offered, and no other
   employee appears in this table.
+  HR only - the card header carries the
+  [Export CSV (HR)] control, a second entry point
+  into UC-003's export of the month this card
+  names (UC-003 A4). No HR control renders for
+  anybody else (CON-011).
 end note
 
 |Employee|
@@ -1251,6 +1258,11 @@ note right
   never a zero. A day with no clocking produces no row
   at all. Corrected = Y on a day HR corrected or
   inserted a clocking (FR-005).
+  A4 - the same export is reachable from the header of
+  SCR-02 Clocking history through the HR-only
+  [Export CSV (HR)] control: one calendar month, all
+  employees, the same eight columns, for the month
+  the card names. SCR-06 remains the primary screen.
 end note
 
 |HR staff|

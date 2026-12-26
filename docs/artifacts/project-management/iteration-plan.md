@@ -348,24 +348,6 @@ Declared scope coverage: FR-001 – FR-011 all realized by a use case, 1:1, with
 
 No `AC-NNN` acceptance criterion is declared in this work order, so this layer is empty: no criterion is invented here.
 
-### This iteration's exit criteria — Elaboration 1
-
-Each criterion names where it is evidenced and the check that decides it. No column states the status of another role's artifact: that is the registry's to hold and the milestone review's to inspect.
-
-| # | Exit criterion | Where it is evidenced | How it is judged |
-|---|---|---|---|
-| E1 | All eleven declared use cases are specified to the depth a Construction team builds from: trigger, preconditions, main flow, alternative flows and postconditions, each tracing to its FR | Use-Case Model — the use-case specifications; Supplementary Specification | Every UC-001 – UC-011 carries its flows; no use case and no requirement sits outside the declared scope |
-| E2 | Every NFR threshold is stated with its unit of measure and the behaviour it rules out | Supplementary Specification — the NFR thresholds of NFR-001 – NFR-004 | The two NFR-002 thresholds are stated end to end as the employee experiences them, not as a server figure |
-| E3 | The architecture baseline holds: nine components behind ten named interfaces, the architecture decisions, the views, and the invariants the store holds | Software Architecture Document — Logical, Process, Deployment, Implementation and Data Views; Design Mechanisms | The Architecture Baseline Gate verdict on the iteration-close PR; every element derives from a declared requirement or constraint |
-| E4 | The design fixes the decisions the architecture left to design level: the appended clocking record (CON-010), the replayed press recording one row (R003), the single audited-write mechanism (NFR-001, R005), the export contract (FR-005, R004), the live read-only directory read (CON-002, R006), the two-column link (CON-016), the two authorization levels (CON-011) and the store-held invariants (CON-006, CON-013) | Design Model — Design Overview, Interface Contracts, Design Packages and Classes | Each decision names the class, the interface contract and the risk or constraint it answers; no class crosses a subsystem boundary except through an interface |
-| E5 | The persistence design carries the four stored records, their constraints and indexes, and no table for an employee | Design Model — Persistent Data Classes | CON-006, CON-010, CON-013 and R003 are held by an index or a constraint of the store, not by a check in a caller |
-| E6 | The user interface is realized against the mandatory design input: six screens, the navigation topology, the boundary classes, the UI patterns and the usability criteria | Design Model — Boundary Classes and Navigation Map | Every screen is reachable from Home; no control the declared constraints forbid appears; the visual layer follows `docs/inputs/employee-portal-design.html` |
-| E7 | The executable architecture is in the SCM and builds through the declared pipeline | Implementation Model in the SCM; the architecture build; the code review of the architectural mechanism | The build is green on the integration line and no mechanism the architecture forbids is used |
-| E8 | Each risk this iteration confronts is measured, or its measure is named and the risk stays open in the Risk List with the stage that takes it; no risk is retired without the measure that retired it | Risk List — Risk score movement; Test Case; Test Evaluation Summary | R003, R005, R004, R006 and R001 each carry a test case that measures it and a recorded result |
-| E9 | Every finding recorded at the LCO milestone is closed by the lens that raised it, or re-recorded under its finding key with the defect that still stands | Review Record — Findings, Resolutions and Actions | `Software Architecture Document#F1` and `Test Evaluation Summary#F1` are closed by the Reviewer lens; a Minor finding stays with its owner |
-| E10 | No optional artifact is produced whose trigger is recorded NOT FIRED, and the Development Case's exit checkpoint holds | Development Case — Optional Artifact Triggers, Guidelines and Procedures | None of the six OPTIONAL artifacts was produced; each discipline of the phase ran its stages at the canonical intensity |
-| E11 | The iteration closes with its own record, written before the milestone review reads it | Iteration Assessment | Written after the Integrator merges the iteration-close PR and tags its baseline |
-
 ### LCA readiness assessment — Project Manager
 
 | Question the milestone asks | Answer | Basis |
@@ -377,7 +359,7 @@ Each criterion names where it is evidenced and the check that decides it. No col
 | Is anything blocking? | Yes — Issue #6 (`severity:blocker`, `priority:critical`, no entry point of the running product serves a declared function: `Implementation Model#F3`, `#F4`), with `Issue #2` on the solution sync, which refuses the six-project layout. Neither is a stakeholder gate: CON-003 keeps the OIDC client credentials with the development team and the AD read is read-only (CON-002), so the blocker is the team's own rework and its remedy is another iteration | The issue tracker; Test Case — the smoke gate records Fail with the 55 cases Blocked and names Issue #6; Test Evaluation Summary — the Evaluation Mission is not met |
 | Is the milestone achieved? | Not yet | LCA is the milestone of the end of Elaboration. The milestone is not achieved and is not marked as such here; this iteration produces the evidence the review that decides it reads. |
 
-### This iteration's exit criteria — Elaboration 2
+### This iteration's exit criteria
 
 Each criterion names where it is evidenced and the check that decides it. No column states the status of another role's artifact: that is the registry's to hold and the milestone review's to inspect. A criterion that rests on a measure closes on a recorded result and on nothing else — never on a design decision, a bound Test Case or a green build.
 

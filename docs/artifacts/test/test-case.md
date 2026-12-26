@@ -1220,6 +1220,32 @@ No test data holds private personal information: the seeded directory carries th
 | X-5MIN — the retry window | The browser-held press at the 5-minute boundary | TC-006 |
 | M-TWO — two employees in one month | Two employees with clockings in the same current month, both visible to the HR session, only one of them the session employee in the non-HR case | TC-056, TC-057 |
 
+### Input values and the expectation each one fixes
+
+| Input | Expected value | Test case | Declared source |
+|---|---|---|---|
+| Clock-in 08:00 local, clock-out 16:15 local | `HoursWorked = 8.25` | TC-016 | FR-005 |
+| Clock-in 08:00:40 local, clock-out 16:15:10 local | `HoursWorked = 8.24`, computed from the recorded instants, not from the minute-rounded 08:00–16:15 | TC-016 | FR-005 |
+| Date `2026-06-22` | Written as `2026-06-22` — ISO 8601 | TC-013 | FR-005 |
+| Clock-in `08:02`, clock-out `17:03` | Written `08:02` and `17:03` — 24-hour `HH:mm`, no seconds | TC-013 | FR-005 |
+| 00:00:30 Madrid on the first day of the month | Inside the month — row present | TC-014 | FR-005, CON-004 |
+| 23:59:59 Madrid on the last day of the month | Inside the month — row present | TC-014 | FR-005, CON-004 |
+| 23:59:59 Madrid on the day before the first | Outside the month — no row | TC-014 | FR-005, CON-004 |
+| 00:00:00 Madrid on the first day of the next month | Outside the month — no row | TC-014 | FR-005, CON-004 |
+| A day with a clock-in and no clock-out | `ClockOut` and `HoursWorked` empty; the row still exported | TC-015 | FR-005, CON-006 |
+| A calendar day with no clocking | No row at all | TC-017 | FR-005 |
+| Worker with no category | `WorkerCategory` blank in the CSV and blank in the directory | TC-018, TC-023 | CON-009 |
+| `Seasonal` as a worker category | Refused — the list is closed at four values | TC-029 | CON-001 |
+| `Finance` as a news category | Refused — the news list is the four in use | TC-033 | FR-011 |
+| Press at 23:58 Madrid with the clock advanced past midnight | Day incomplete; `clock_out_utc` NULL; empty cells on export | TC-005 | CON-006 |
+| A press replayed with the same `pressId` | One row; `clock_in_utc` unchanged | TC-001, TC-002, TC-004 | R003, UC-001 A1 |
+| A correction with reason `""` or `"   "` | Refused; nothing written | TC-008 | FR-009 |
+| A clock-out falling on the following calendar date | Refused; CON-006 bounds a pair to one date | TC-009 | CON-006 |
+| `EmployeeId` for a session whose `sAMAccountName` is known | Written exactly as the session claim, no mapping | TC-018 | CON-008 |
+| An HR session on SCR-02 over a month with two employees' clockings, `[Export CSV (HR)]` in the card header pressed | The CSV carries every employee who clocked in that month, not the session employee's own rows, and matches the SCR-06 export for the same month cell for cell | TC-056 | FR-005, UC-003 A4 |
+| A non-HR session on SCR-02 | The `[Export CSV (HR)]` control is not rendered; the table shows only the session employee's own rows of the current month | TC-057 | CON-011, FR-004, UC-002 A4 |
+| An HR session on SCR-02 | The control renders; the table beneath it still shows the session employee's own rows of the current month only | TC-057 | CON-011, FR-004 |
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |

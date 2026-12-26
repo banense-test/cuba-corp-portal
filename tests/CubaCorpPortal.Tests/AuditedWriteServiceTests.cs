@@ -1,4 +1,5 @@
 using CubaCorpPortal.Audit;
+using CubaCorpPortal.Tests.Fakes;
 using Xunit;
 
 namespace CubaCorpPortal.Tests;

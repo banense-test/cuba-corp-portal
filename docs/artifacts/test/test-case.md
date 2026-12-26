@@ -1200,7 +1200,6 @@ stop
 | TC-057 | The HR-only export control on the SCR-02 card header renders for a non-HR employee, or the card's table widens to other employees on the HR path | System | Session D7 and session D6 on SCR-02; two employees hold clockings in the current month | The control renders for D6 only; for D7 no export is reachable from the screen; the table beneath stays the session employee's own rows of the current month for both. Fail if the control renders for D7 or another employee's row appears | Rendered-control absence check per session; INT-001 `ownMonth`; UC-002 A4; CON-011, FR-004 |
 
 ## Test Data
-
 No test data holds private personal information: the seeded directory carries the six corporate fields only (FR-006). Every integration case seeds its own data and rolls back or truncates, so a case never depends on another case's leftovers.
 
 ### Data sets
@@ -1212,12 +1211,13 @@ No test data holds private personal information: the seeded directory carries th
 | D3 — employee with no category | No `TBL-004` row for the worker | TC-018, TC-023, TC-027, TC-028, TC-050 |
 | D4 — employee with an empty AD attribute | One of the six attributes empty in its office | TC-022 |
 | D5 — employee with no clockings | No `TBL-001` rows | TC-042 |
-| D6 — HR group member session | Session carrying HR AD group membership | TC-007 – TC-011, TC-013 – TC-020, TC-027 – TC-030, TC-032 – TC-041 |
-| D7 — non-HR employee session | Session with no HR group membership | TC-001 – TC-006, TC-012, TC-020, TC-024 – TC-026, TC-031, TC-044 – TC-045, TC-048 – TC-051 |
-| M-JUN — month fixture | A calendar month entirely inside one Europe/Madrid offset, seeded with complete days, an open day, a corrected day, a weekend with no clocking, and the date `2026-06-22` | TC-013, TC-015 – TC-018 |
+| D6 — HR group member session | Session carrying HR AD group membership | TC-007 – TC-011, TC-013 – TC-020, TC-027 – TC-030, TC-032 – TC-041, TC-056, TC-057 |
+| D7 — non-HR employee session | Session with no HR group membership | TC-001 – TC-006, TC-012, TC-020, TC-024 – TC-026, TC-031, TC-044 – TC-045, TC-048 – TC-051, TC-057 |
+| M-JUN — month fixture | A calendar month entirely inside one Europe/Madrid offset, seeded with complete days, an open day, a corrected day, a weekend with no clocking, and the date `2026-06-22` | TC-013, TC-015 – TC-018, TC-056 |
 | M-DST — offset-change month | A calendar month containing the Europe/Madrid offset change, seeded at both month edges | TC-014 |
 | A-FAIL — failing audit write | The audit insert forced to fail through `RecordingAuditedWrite.Fail` | TC-010, TC-030, TC-036 |
 | X-5MIN — the retry window | The browser-held press at the 5-minute boundary | TC-006 |
+| M-TWO — two employees in one month | Two employees with clockings in the same current month, both visible to the HR session, only one of them the session employee in the non-HR case | TC-056, TC-057 |
 
 ### Input values and the expectation each one fixes
 
@@ -1241,6 +1241,9 @@ No test data holds private personal information: the seeded directory carries th
 | A correction with reason `""` or `"   "` | Refused; nothing written | TC-008 | FR-009 |
 | A clock-out falling on the following calendar date | Refused; CON-006 bounds a pair to one date | TC-009 | CON-006 |
 | `EmployeeId` for a session whose `sAMAccountName` is known | Written exactly as the session claim, no mapping | TC-018 | CON-008 |
+| An HR session on SCR-02 over a month with two employees' clockings, `[Export CSV (HR)]` in the card header pressed | The CSV carries every employee who clocked in that month, not the session employee's own rows, and matches the SCR-06 export for the same month cell for cell | TC-056 | FR-005, UC-003 A4 |
+| A non-HR session on SCR-02 | The `[Export CSV (HR)]` control is not rendered; the table shows only the session employee's own rows of the current month | TC-057 | CON-011, FR-004, UC-002 A4 |
+| An HR session on SCR-02 | The control renders; the table beneath it still shows the session employee's own rows of the current month only | TC-057 | CON-011, FR-004 |
 
 ### Where the data must come from a real system
 
@@ -1248,7 +1251,7 @@ No test data holds private personal information: the seeded directory carries th
 |---|---|---|---|
 | The store, with the declared indexes | A real PostgreSQL 18 with `V001__baseline.sql` applied | every integration case | CON-006, CON-010, CON-013 and the press key are held by indexes; an in-memory store cannot be violated at the same place a race violates it |
 | The six directory fields and their real gaps | The live read-only LDAP path to the three offices | TC-021, TC-022, TC-025 | R001 is a question about what Active Directory holds, not about the portal; a fixture would answer the wrong question |
-| The authenticated session | The registered Keycloak OIDC client, credentials with the development team | TC-048, TC-049 | The two authorization levels are read from AD group membership at sign-in (CON-011); a stubbed session proves nothing about that read |
+| The authenticated session | The registered Keycloak OIDC client, credentials with the development team | TC-048, TC-049, TC-057 | The two authorization levels are read from AD group membership at sign-in (CON-011); a stubbed session proves nothing about that read, and the control's visibility to HR is one of its consequences |
 | The end-to-end timings | Chrome and Edge on the corporate network | TC-026, TC-051, TC-055 | NFR-002 is measured as the employee experiences it, including the clocking page's script; a server-side stopwatch is the engineering target, not the check |
 
 ## Traceability

@@ -4,8 +4,7 @@
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
 
 ## Test Scope
-
-The test cases of this artifact verify the eleven declared use cases (UC-001 – UC-011) and the four declared non-functional requirements (NFR-001 – NFR-004) against the Elaboration 1 design baseline: the nine elements of the Software Architecture Document, the ten interface contracts INT-001 – INT-010, the design classes CLS-018 – CLS-039 and the four tables TBL-001 – TBL-004 of the Design Model.
+The test cases of this artifact verify the eleven declared use cases (UC-001 – UC-011) and the four declared non-functional requirements (NFR-001 – NFR-004) against the Elaboration 1 design baseline: the nine elements of the Software Architecture Document, the ten interface contracts INT-001 – INT-010, the design classes and controllers of the Design Model, and its four stored records TBL-001 – TBL-004.
 
 The Test Plan artifact is not produced: its Development Case §5.2 trigger (formal delivery / regulatory audit / contractual test reporting) is recorded NOT FIRED. Per-iteration test scope is the Iteration Plan's — work item 14 for this stage — and the Evaluation Mission is the Test Evaluation Summary's.
 
@@ -58,7 +57,7 @@ package "CI - .github/workflows/ci.yml, Integrator" {
 }
 
 package "tests/ - xunit.v3 Microsoft.Testing.Platform executables, run with dotnet run" {
-  component "CubaCorpPortal.Tests\nTC-001 .. TC-017" as SUITE
+  component "CubaCorpPortal.Tests\nTC-001 .. TC-055" as SUITE
   component "PostgresFixture\na real PostgreSQL 18, schema V001__baseline.sql" as PGFIX <<driver>>
   component "FakePersonDirectory\nIPersonLookup stub - six fields per office" as LDAPSTUB <<stub>>
   component "TestSessionDriver\nISessionIdentity - employee and HR principals" as SESS <<driver>>
@@ -99,7 +98,7 @@ note right of PGFIX
 end note
 
 note bottom of LDAPSTUB
-  TC-009, TC-010 and TC-011 run against the real directory:
+  TC-021, TC-022 and TC-025 run against the real directory:
   R001 and R006 are confronted only there (CON-002).
 end note
 @enduml

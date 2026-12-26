@@ -5,7 +5,6 @@
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
 
 ## Change Request Log
-
 The change request register is the SCM issue tracker. One change request is one issue for its whole lifecycle: triage, impact analysis, CCB disposition, verification and closure are label transitions on that same issue, never a second issue. Labels carry the machine-filterable state; the issue body carries the record. This document is the ledger every role reads to find the change request that names it.
 
 ```plantuml
@@ -132,10 +131,16 @@ IA --> IA : architectural impact needs the Software Architect before approval
 | Issue | Change request | Nature | Severity | Priority | Impact | State | Executor |
 |---|---|---|---|---|---|---|---|
 | `Issue #6` | Architectural prototype serves no declared function — architecture test execution blocked | defect | blocker | critical | cross-cutting | `cr:approved` | `assigned:implementer` |
-| `Issue #2` | Solution sync in `.github/workflows/ci.yml` cannot add the six-project `ProjectReference` layout | defect | major | high | local | `cr:approved` | `assigned:integrator` |
+| `Issue #10` | Provision a PostgreSQL 18 service in the CI test job so the integration measures run instead of skipping | defect | minor | high | local | `cr:approved` | `assigned:integrator` |
+| `Issue #11` | Self-audit: a pull request was merged with review state NONE in Elaboration iteration 2 | defect | minor | high | local | `cr:approved` | `assigned:integrator` |
+| `Issue #12` | Record the inert stray path in `docs/BRANCHING_STRATEGY.md` §1 and §5 | defect | minor | low | local | `cr:approved` | `assigned:configuration-manager` |
 | `Issue #4` | Stray path whose directory name begins with a space cannot be removed from `main` | defect | minor | low | local | `cr:approved` | `assigned:integrator` |
+| `Issue #2` | Solution sync in `.github/workflows/ci.yml` cannot add the six-project `ProjectReference` layout | defect | major | high | local | `cr:complete` | `assigned:integrator` |
+| `Issue #7` | Self-audit: no terminal review decision on `PR #3` in Elaboration iteration 1 | defect | minor | low | local | `cr:complete` | no executor — no work outstanding |
 
-`Issue #5` carries the `iteration-close` label: it is the integration outcome record of the iteration, not a change request, and it stands outside this register.
+`Issue #5` carries the `iteration-close` label: it is the integration outcome record of an iteration, not a change request, and it stands outside this register. `PR #9` is the open iteration-close pull request of Elaboration iteration 2.
+
+`Issue #2` and `Issue #7` are closed: each carries a closure record in its own body naming the evidence it closed against. Five change requests are open, each with one executor.
 
 ### Register metrics
 
@@ -143,20 +148,22 @@ Computed from the issue tracker by label filter on 2026-12-26.
 
 | Metric | Value | Filter |
 |---|---|---|
-| Change requests registered | 3 | `change-request` |
-| Open | 3 | `change-request` + state open |
-| Closed | 0 | `change-request` + state closed |
-| By state | `cr:approved` 3 | `cr:approved` |
-| By executor | `assigned:implementer` 1, `assigned:integrator` 2 | `assigned:*` |
-| By priority | critical 1, high 1, low 1 | `priority:*` |
-| By severity | blocker 1, major 1, minor 1 | `severity:*` |
-| By impact | cross-cutting 1, local 2 | `impact:*` |
+| Change requests registered | 7 | `change-request` |
+| Open | 5 | `change-request` + state open |
+| Closed | 2 | `change-request` + state closed |
+| By state, open | `cr:approved` 5 | `cr:approved` |
+| By state, closed this iteration | `cr:complete` 2 | `cr:complete` |
+| By executor, open | `assigned:integrator` 3, `assigned:implementer` 1, `assigned:configuration-manager` 1 | `assigned:*` |
+| By priority, open | critical 1, high 2, low 2 | `priority:*` |
+| By severity, open | blocker 1, minor 4 | `severity:*` |
+| By nature, open | defect 5 | `nature:*` |
+| By impact, open | cross-cutting 1, local 4 | `impact:*` |
 | Parked for the Architect | 0 | `needs-architect-review` |
 | Deferred | 0 | `cr:deferred-next-iteration` |
 | Rejected | 0 | `cr:rejected` |
 | Approved without an executor | 0 | `cr:approved` where no `assigned:*` is present |
 
-No aging figure is recorded: one iteration is in flight, no Elaboration iteration has closed, and no CR has been open across an iteration boundary. Every approved CR is one whose linked work is in flight or in the implementer's queue, so the two `priority:high` and `priority:critical` items are the ones the next iteration opens on.
+Two change requests, `Issue #6` and `Issue #4`, crossed the Elaboration 1 close and are carried into this iteration; the other three were raised in this iteration. No aging figure in days is recorded: the unit this project measures is tokens and elapsed time, and neither is attributable per change request before its implementing turn runs.
 
 ## Impact Analysis
 

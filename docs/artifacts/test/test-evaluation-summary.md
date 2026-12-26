@@ -3,8 +3,7 @@
 - Status: Draft
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
 ## Test Scope
-
-The Development Case records the Test Plan trigger as not fired (no formal delivery, no regulatory audit, no contractual test reporting; NFR-001 states no external compliance regime applies). Per-iteration testing scope is therefore carried here, in the Evaluation Mission.
+The Development Case records the Test Plan trigger as not fired (no formal delivery, no regulatory audit, no contractual test reporting; NFR-001 states no external compliance regime applies). Per-iteration testing scope is therefore carried here, in the Evaluation Mission. The Iteration Plan sets the per-iteration test scope of Elaboration 1 and is the owner of the schedule; this section states the mission that scope serves and what would close it.
 
 ### Evaluation Mission — Inception iteration 1
 
@@ -58,6 +57,132 @@ partition "Transition 1 - release acceptance" {
 - not a 100 % pass rate and not zero defects;
 :failing test or CI signal routes to the change-request issue lifecycle;
 stop
+@enduml
+```
+
+### Evaluation Mission — Elaboration iteration 1
+
+| Element of the mission | Statement |
+|---|---|
+| Purpose | Measure the five risks the candidate architecture confronts by design — R003, R005, R004, R006, R001 — against the executable architecture, so that the LCA milestone can decide whether the architecture baseline is proven rather than merely stated. |
+| Focus | The five mechanism measures of the architecture milestone: a replayed press records one row (R003), each audited write carries its audit row and an audit row that cannot be written rolls the write back (R005), the FR-005 export contract and the Europe/Madrid month boundary (R004), the directory page load measured end to end against NFR-002 (R006), and the live LDAP read across the three offices (R001). |
+| Acceptable outcome | Each of the five measures is executed against the executable architecture and its observed result is recorded, or the measure is recorded as not taken with the element the product does not reach and the stage that takes it in Elaboration 2. A risk is retired only where its measure holds. No pass rate, no coverage percentage and no zero-defect criterion is part of the acceptable outcome: the declared scope gives none. |
+| Scope in | Test execution against the mechanisms the Design Model fixes (D2, D3, D4, D5, D8); the acceptance threshold of each measure; the test resources each measure needs; the regression set; the route from a failed measure to a change request. |
+| Scope out | Any measure of BG-001 and BG-003 (adoption, measured after first release and confronted by no test); the queue time of R007 (measured in the Iteration Assessment); an in-portal audit view screen (excluded by NFR-001); a test of any control the declared constraints forbid to exist. |
+| Monitoring | The SCM issue tracker is the only source of defect data for this artifact; the CI build of this project is the quality signal; the mission is re-stated at the open of every iteration against the increment that iteration produces. |
+
+### Test types and the acceptance threshold each measure must meet
+
+Each threshold is copied from the declared requirement it tests; none is invented here. Where the declared scope states no figure, the entry says so.
+
+| Measure | Test type | Acceptance threshold | Declared source |
+|---|---|---|---|
+| R003 — the replayed press | Integration against a real PostgreSQL 18, two requests carrying the same `pressId` | One `ClockingRecord` row exists for the (adUserId, workDate, pressId) key, not two; a press on a complete day is refused | FR-007, CON-006, CON-010, UC-001 A1 |
+| R005 — the audited write | Integration against PostgreSQL 18, one case per audited operation of NFR-001, plus a case where the audit row cannot be written | Exactly one audit row exists per audited write; the clocking correction row carries who, when, the previous value and a free-text reason, and no other audit row carries a previous value; a failed audit row leaves the audited record unchanged | NFR-001, CON-010, FR-009 |
+| R004 — the export contract | Contract test on the exact CSV text | The eight columns in the FR-005 order; the month bounded 00:00 first day to 23:59:59 last day, Europe/Madrid; ClockOut and HoursWorked empty — never zero — for a missing clock-out; HoursWorked from the recorded times, two decimals; Corrected Y where HR touched the day; no row for a day with no clocking; EmployeeId as sAMAccountName from the session | FR-005, CON-004, CON-008, CON-009 |
+| R006 — the directory page load | End-to-end measurement in Chrome or Edge on the corporate network | The page displayed and usable under 3 seconds, from the browser's request, including the clocking page's script; a clock in/out answer under 1 second. Server response time is the engineering target, not the check | NFR-002, CON-015 |
+| R001 — the live directory read | Live read-only LDAP read across the three offices | The attributes AD actually holds are recorded per office; an attribute AD holds empty is shown empty, never filled from a local copy and never hidden | FR-006, CON-002, CON-014 |
+
+### Test configurations the mission requires
+
+No separate test environment is declared. Each configuration below is the one the architecture places the element in (SAD Deployment View); none is invented.
+
+| Configuration | What it is | Confines the measure to | Constraint |
+|---|---|---|---|
+| PostgreSQL 18, major pinned | A PostgreSQL 18 instance the tests can reach | The three invariants held by the store (CON-006, CON-010, CON-013) and the press key (R003) | NFR-004. No in-memory substitute holds a store-level invariant |
+| Keycloak OIDC client, already registered | The registered client whose credentials the development team holds | The two authorization levels (CON-011) and the session identity (CON-008) | CON-003. Login is testable from day one; no request to Infrastructure |
+| Read-only Active Directory path | LDAP read to the three offices | R001 and R006, which are confronted only against the real directory | CON-002. No write-back, no local copy |
+| Corporate browser on the corporate network | Chrome or Edge on the estate the portal runs on | The NFR-002 end-to-end measurements | CON-015, CON-007, CON-005 |
+| An injected time source | A clock the test controls | The Europe/Madrid month boundary (FR-005) and the midnight rule (CON-006) | CON-004, one timezone. Neither can be asserted with the wall clock |
+
+### Regression scope
+
+Regression is mandatory in every iteration and is not traded against new-feature effort. The set is every test the suite holds: the CI job Test runs every test project under `tests/` on every push and pull request on all five branch families, so a regression is visible on the branch that caused it. In Elaboration 1 the set is the tests the executable architecture carries; an iteration that omits the re-run accumulates defect debt that no later test recovers.
+
+### Metrics the mission uses
+
+The two currencies the project measures are tokens and elapsed time, reported apart and never added. No test-effort or coverage percentage is stated: the declared scope gives none, no phase-level test figure has been measured, and the only measured actual is the closed Inception phase (1 iteration, 1.1 h agent time, 10.0 h stakeholder queue, 23,546,362 tokens, 18 agent runs, 10 artifacts). Test effort is therefore not sized in this artifact until a test execution exists to size it from.
+
+| Metric | What it reports | Evidence source |
+|---|---|---|
+| Measures taken against measures bound | How many of the five architecture measures have an observed result | Test Case; Test Summary below |
+| Risk retired on its measure | The re-score of R003, R005, R004, R006, R001 | Risk List — Risk score movement |
+| Defects raised | Counted by severity from the issue tracker only, never from anywhere else | SCM issue tracker |
+| CI build of this project | The quality signal of the branch that carries the increment | `.github/workflows/ci.yml` build status |
+| Regressions | Tests that passed in a prior run and fail now, on the branch that caused them | CI job Test |
+
+```plantuml
+@startuml
+title Elaboration test workflow - the Evaluation Mission of Elaboration iteration 1 and the gate it sets
+
+start
+partition "Elaboration 1 - Test stretch, after the Implementation stretch of the discipline order" {
+  :Test Designer - one test case per measure of the architecture milestone:\nR003, R005, R004, R006, R001;
+  :Tester - the architecture test execution against the built product;
+  if (does a product path reach the mechanism under test?) then (no)
+    :the measure is NOT TAKEN - recorded with the element\nthe product does not reach (Implementation Model#F3, #F4);
+  else (yes)
+    :run the measure against the store, the audit path,\nthe clock boundary, the live directory read\nand the corporate browser;
+    :record pass or fail with the observed value;
+  endif
+  :Test Analyst - coverage of the declared requirements by the measures,\nand the risk each measure leaves unaddressed;
+}
+partition "The gate the mission sets" {
+  if (does each of R003, R005, R004, R006, R001 carry a recorded result?) then (yes)
+    :re-score the risk on its measure - retired where the measure holds;
+  else (no)
+    :the risk stays open in the Risk List with the stage that takes it;
+    :no clocking write, no directory read, no export and no audited write\nis implemented ahead of the measure that confirms its decision;
+  endif
+}
+partition "Elaboration 2 - the measures this iteration leaves open" {
+  :the Test stretch runs the same sequence against the increment Elaboration 2 produces;
+  :regression - every test the suite holds, re-run on every push and pull request;
+}
+stop
+
+legend right
+The Evaluation Mission of the iteration is met when every risk the architecture
+confronts carries a recorded measure, or a named stage that takes it - not when a
+pass rate is reached. No pass rate, no coverage percentage and no zero-defect
+criterion is stated: the declared scope gives none.
+endlegend
+@enduml
+```
+
+```plantuml
+@startuml
+title Measure lifecycle - from a risk bound to a test to a risk re-scored on its recorded result
+
+hide empty methods
+
+[*] --> Bound : Evaluation Mission names the risk and the measure
+state "Bound\nrisk has a named test and a named element under test" as Bound
+Bound --> Blocked : the product path the mechanism needs is not integrated
+state "Blocked\nno product entry point reaches the mechanism\nImplementation Model#F3, #F4" as Blocked
+Blocked --> Bound : the path is integrated and handed off again
+Bound --> Taken : the test executes against the built product
+state "Taken\npass or fail recorded with the observed value" as Taken
+Taken --> Retired : the measure holds - the risk is re-scored in the Risk List
+state "Retired\nrisk re-scored on the evidence of the measure" as Retired
+Taken --> Open : the measure fails
+state "Open\nrisk stays in the Risk List with the stage that takes the measure" as Open
+Open --> Bound : fix merged, measure re-run
+Retired --> [*]
+Open --> [*]
+
+note right of Blocked
+  A measure NOT taken is not a measure passed.
+  No risk is retired by a design mechanism,
+  by a green build, or by a test that exercises
+  code the product cannot reach.
+end note
+
+note bottom of Open
+  A failed measure is a Change Request routed through
+  the issue tracker - the only source of defect data
+  for this artifact.
+end note
 @enduml
 ```
 

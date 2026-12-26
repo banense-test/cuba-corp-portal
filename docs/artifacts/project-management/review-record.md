@@ -28,8 +28,6 @@
 
 <!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I2 -->
-
 - Phase: Elaboration
 - Status: Draft
 - Milestone Target: LCA (end of Elaboration) — not yet achieved
@@ -40,8 +38,10 @@
 - Findings recorded by this lens at this milestone: 4 — 0 Critical, 1 Major, 3 Minor
 - Prior findings of this lens reconciled at this milestone: 3 — closed as Resolved 3, Deferred 0, Rejected 0, re-recorded 0
 - Moderation round 1: 1 concern on this lens's inspection — `Iteration Assessment` point `ITA-OBJECTIVES` — answered and upheld with `Iteration Assessment#F3`; the point re-recorded Fail naming it
-- Verdict recommended: NO-GO — the LCA milestone is not sanctioned at Elaboration 2; Elaboration iterates (Elaboration 3)
-- Stakeholder sanction: not asked at this review — no Critical finding is open; the Review Coordinator moderates first and the Management Reviewer puts the milestone question once the review is satisfactory
+- Verdict recorded: NO-GO — the LCA milestone is not sanctioned at Elaboration 2; Elaboration iterates (Elaboration 3)
+- Stakeholder confirmation: CONFIRMED — the stakeholder accepted the restated Elaboration plan of record (Elaboration 3 as the iteration R008's avoidance adds to the phase, scope unchanged)
+- Stakeholder sanction: REFUSED — the LCA sanction was not granted; the direction recorded is to fix and close the Major findings
+- `record_milestone_auto_iterate`: requiresIteration = true
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->

@@ -1,11 +1,7 @@
 ## Document Control
-
-- Phase: Inception
+- Phase: Elaboration
 - Status: Draft
-- Milestone Target: LCO (end of Inception) — not yet achieved
-
-Scope: the non-functional requirements and the cross-cutting constraints of the Cuba Corp Portal, at the level Inception fixes them. Declared figures are copied exactly from NFR-001..NFR-004 and CON-001..CON-016; where the declared scope states no figure, the entry says so and no threshold is invented.
-
+- Milestone Target: end of Elaboration — not yet achieved
 ## Functionality
 
 ### Audit trail (NFR-001 — Mandatory traceability)

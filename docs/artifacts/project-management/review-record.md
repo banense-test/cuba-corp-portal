@@ -261,30 +261,6 @@ stop
 | Does an open finding hold against what the artifact and what it cites show? | `read_artifact(Change Request, section="Decisions and Status")` against the tracker; `get_trace_chain(rootId=UC-003, maxDepth=4)` | Both hold — `Issue #13` absent from the ledger's five open rows (`Change Request#F1`); `SEQ-002` still «SUSPECT → System Analyst» (`Use-Case Model#F2`) |
 | Were the round-1 concerns answered? | `read_artifact_inspections` — every verdict, and each concern with its answer | Yes — 4 of 4 answered and upheld, each naming the finding recorded for it |
 
-#### The consolidated finding ledger — this milestone
-
-Copied from `read_artifact_findings`: 17 open records on 10 artifacts — 0 Critical, 5 Major, 11 Minor, 1 Info. No finding is added, closed or re-worded in this block.
-
-| Artifact | findingKey | Lens | Severity | Criterion |
-|---|---|---|---|---|
-| Implementation Model | F1 | Reviewer | Major | `exit-criterion-unmet` |
-| Implementation Model | F2 | Code Reviewer | Major | `untested-delivery` |
-| Implementation Model | F8 | Code Reviewer | Major | `design-divergence` |
-| Use-Case Model | F2 | Reviewer | Major | `trace-gap` |
-| Change Request | F1 | Reviewer | Major | `consumed-defect` |
-| Software Architecture Document | F5 | Reviewer | Minor | `contained-defect` |
-| Software Architecture Document | F6 | Reviewer | Minor | `contained-defect` |
-| Risk List | F2 | Management Reviewer | Minor | `contained-defect` |
-| Iteration Plan | F7 | Reviewer | Minor | `contained-defect` |
-| Iteration Plan | F6 | Management Reviewer | Minor | `contained-defect` |
-| Test Evaluation Summary | F3 | Reviewer | Minor | `contained-defect` |
-| Test Evaluation Summary | F5 | Reviewer | Minor | `contained-defect` |
-| Test Evaluation Summary | F6 | Reviewer | Minor | `contained-defect` |
-| Iteration Assessment | F2 | Management Reviewer | Minor | `contained-defect` |
-| Test Case | F2 | Reviewer | Minor | `contained-defect` |
-| Implementation Model | F9 | Code Reviewer | Minor | `contained-defect` |
-| Implementation Model | F10 | Code Reviewer | Info | `observation` |
-
 #### Review effectiveness — this review event
 
 | Measure | This review (LCA, Elaboration iteration 2) |

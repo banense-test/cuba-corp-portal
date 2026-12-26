@@ -1895,7 +1895,9 @@ end note
 
 <!-- review: Elaboration I1 -->
 
-**Approved with Changes — the LCA milestone is NOT achieved.** No Critical finding; three Major findings open (Implementation Model#F1, Design Model#F1, Iteration Plan#F5) and eleven Minor findings; nine prior findings of this lens closed as Resolved.
+<!-- review: Elaboration I1 -->
+
+**Approved with Changes — the LCA milestone is NOT achieved.** No Critical finding; three Major findings open (Implementation Model#F1, Design Model#F1, Iteration Plan#F5) and twelve Minor findings; nine prior findings of this lens closed as Resolved.
 
 | Question the LCA asks of the technical lens | Verdict |
 |---|---|
@@ -1920,7 +1922,7 @@ package "LCA technical lens verdict" {
   class "Approved with Changes" as V <<verdict>> {
     critical = 0
     major = 3 open
-    minor = 11 open
+    minor = 12 open
     prior = 9 closed as Resolved
     milestone = NOT achieved
   }
@@ -1946,11 +1948,11 @@ package "What holds the LCA sanction - 3 Major findings" {
 }
 
 package "What does not hold the milestone" {
-  class "11 Minor findings" as MINOR <<Minor>> {
+  class "12 Minor findings" as MINOR <<Minor>> {
     design = Design Model#F2, #F3, #F4
     sad = Software Architecture Document#F3, #F4
     testCase = Test Case#F1
-    test = Test Evaluation Summary#F2, #F3
+    test = Test Evaluation Summary#F2, #F3, #F4
     tailoring = Development Case#F1
     useCase = Use-Case Model#F1
     plan = Iteration Plan#F6
@@ -1984,11 +1986,11 @@ end note
 |---|---|---|
 | Vision#F1, Risk List#F1, Iteration Plan#F1–#F4, Software Architecture Document#F1–#F2, Test Evaluation Summary#F1 | Major 2, Minor 7 | closed by this lens — Resolved 9 |
 | Implementation Model#F1, Design Model#F1, Iteration Plan#F5 | Major 3 | open |
-| Design Model#F2–#F4, SAD#F3–#F4, Test Case#F1, Test Evaluation Summary#F2–#F3, Development Case#F1, Use-Case Model#F1, Iteration Plan#F6 | Minor 11 | open |
+| Design Model#F2–#F4, SAD#F3–#F4, Test Case#F1, Test Evaluation Summary#F2–#F4, Development Case#F1, Use-Case Model#F1, Iteration Plan#F6 | Minor 12 | open |
 
-Findings closed by this lens at this milestone: 9. Findings recorded: 14. Inspections recorded: 11 of 11 artifacts; two of them (Software Architecture Document, Test Case) recorded again in the moderation round.
+Findings closed by this lens at this milestone: 9. Findings recorded: 15. Inspections recorded: 11 of 11 artifacts; three of them (Software Architecture Document, Test Case, Test Evaluation Summary) recorded again in the moderation round.
 
-**The moderation round — both concerns upheld.** The Review Coordinator challenged two `IARI-COPY` verdicts that had been recorded Pass. Both challenges hold against the text: the Software Architecture Document's press-key ADR calls R003 "the one High risk", and the Test Case's coverage-map note says "every idea of the one High risk carries a registered case", while the Risk List — which owns the score — carries two High risks at this milestone, R008 (P4 × I4 = 16) heading its Scoring record and R003 (P3 × I5 = 15) below it. `Software Architecture Document#F4` and `Test Case#F1` are recorded for the two defects, each a Minor (`contained-defect`, no remediation outside its own artifact), the inspection of both artifacts is recorded again with `IARI-COPY` failing on those keys, and both concerns are answered upheld.
+**The moderation round — all three concerns upheld.** The Review Coordinator challenged three `IARI-COPY` verdicts that had been recorded Pass. Each challenge holds against the text: the Software Architecture Document's press-key ADR calls R003 "the one High risk", the Test Case's coverage-map note says "every idea of the one High risk carries a registered case", and the Test Evaluation Summary's Conclusions name "R003 (UC-001, COMP-002, the one High risk)" while its "Testing risks" table enumerates only R002 and R007. The Risk List — which owns the score — carries two High risks at this milestone: R008 (P4 × I4 = 16), heading its Scoring record, and R003 (P3 × I5 = 15). `Software Architecture Document#F4`, `Test Case#F1` and `Test Evaluation Summary#F4` are recorded for the three defects, each a Minor (`contained-defect`, no remediation outside its own artifact), the inspection of each artifact is recorded again with `IARI-COPY` failing on that key, and each concern is answered upheld. On the Test Evaluation Summary the summary's own mission is unaffected: the five mechanism measures, their thresholds and the verdict that none was taken stand as recorded.
 
 **The one thing that decides the LCA.** The architecture baseline and the design hold — the partition agrees with the Use-Case Model, every boundary is an interface, and the four stored records carry every invariant a race could break. What does not hold is that the architecture is *proven*: no architecture measure has run, because no product entry point serves a declared function and the iteration-close PR was never opened. `Implementation Model#F1` is the defect that records it, and the rework of PR #1 (Issue #6) with the idempotent solution sync (Issue #2) is what re-opens the five measures — before Elaboration 2 can be planned without its top risk, which `Iteration Plan#F5` records.
 

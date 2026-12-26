@@ -1290,12 +1290,13 @@ The concern was verified against the ledger, not against memory: Software Archit
 
 | Item | State at this round | Who answers |
 |---|---|---|
-| Concern 1 — Test Evaluation Summary, IARI-DOC (Reviewer) | Raised; no answer recorded | Reviewer lens |
-| Concern 2 — Use-Case Model, IARI-DOC (Reviewer) | Raised; no answer recorded | Reviewer lens |
-| Concern 3 — Development Case, IARI-DOC (Reviewer) | Raised; no answer recorded | Reviewer lens |
-| Concern 4 — Iteration Assessment, ITA-OBJECTIVES (Management Reviewer) | Raised; no answer recorded | Management Reviewer lens |
+| Concern 1 — Test Evaluation Summary, IARI-DOC (Reviewer) | Answered — upheld, point re-recorded Fail | Reviewer lens — Test Evaluation Summary#F7 |
+| Concern 2 — Use-Case Model, IARI-DOC (Reviewer) | Answered — upheld, point re-recorded Fail | Reviewer lens — Use-Case Model#F3 |
+| Concern 3 — Development Case, IARI-DOC (Reviewer) | Answered — upheld, point re-recorded Fail | Reviewer lens — Development Case#F2 |
+| Concern 4 — Iteration Assessment, ITA-OBJECTIVES (Management Reviewer) | Answered — upheld, point re-recorded Fail | Management Reviewer — Iteration Assessment#F3 |
+| Concerns raised in round 2 | None — every verdict read against the artifact it was recorded on holds | — |
 
-A lens answers each concern upheld — with the finding it records for it — or dismissed, with its reason. A concern still without an answer after the second call leaves the review unsatisfactory, and the phase iterates without asking the stakeholder.
+Every concern raised in this review is answered. No concern is left without an answer after the second call, so the review closes moderated satisfactory. What stands in front of the milestone is the findings themselves, not the moderation.
 
 #### The five open Major findings — what stands in front of the sanction
 
@@ -1315,7 +1316,24 @@ Recorded, each within the artifact it sits in; they hold no milestone but the on
 
 #### No question is put to the stakeholder by this lens
 
-No Critical finding is open, so nothing escalates. The moderation is not yet satisfactory — four concerns await their answers — so the sanction question is not put at this round. The Management Reviewer asks the stakeholder once, when the review is satisfactory; an open Critical holds the phase without asking anyone.
+No Critical finding is open, so nothing escalates. The review closes moderated satisfactory, so the sanction question is the Management Reviewer's to put — and no Major finding standing permits it. The sanction is asked once the review is satisfactory and the findings that hold the milestone are cleared; an open Critical holds the phase without asking anyone.
+
+#### The six open Major findings — what stands in front of the sanction
+
+| Finding | Lens | Owner | What it holds |
+|---|---|---|---|
+| Implementation Model#F1 | Reviewer | Implementer, Integrator | `PR #9` (`iteration/E2` → `main`) is open and CHANGES_REQUESTED by the Architecture Baseline Gate; it integrates no productive code; no baseline is tagged |
+| Implementation Model#F2 | Code Reviewer | Implementer | `NewsStore`, `CategoryLinkRepository` and the Razor Pages layer untested; the FR-005 export contract asserted against the in-memory fake only |
+| Implementation Model#F8 | Code Reviewer | Implementer | `IndexModel.OnPostPressAsync` mints `Guid.NewGuid()` per press; no screen carries the `pressId`, so R003's key is not on the product path |
+| Use-Case Model#F2 | Reviewer | System Analyst | `SEQ-002 → UC-003` and `SEQ-008 → UC-002` stand `SUSPECT → System Analyst` in the trace tree |
+| Change Request#F1 | Reviewer | Change Control Manager | The register omits `Issue #13` (`cr:logged`, `severity:major`, `priority:high`) from the register and from "Decisions and Status" |
+| Iteration Assessment#F3 | Management Reviewer | Project Manager | Row 6 of "The seven objectives the Iteration Plan stated" reads Not met on `Software Architecture Document#F1` and `Test Evaluation Summary#F1`, which the ledger holds Resolved |
+
+A Major finding holds the milestone while it stands. These six, together with 0 of the 5 architecture measures taken (Test Evaluation Summary) and an iteration-close PR integrating no productive code, are why the LCA is not achieved.
+
+#### The fourteen open Minor findings and the one Info
+
+Recorded, each within the artifact it sits in; they hold no milestone but the one that closes the cycle, and their owners fix them in their next turn after the Critical and Major findings. `Implementation Model#F10` is an observation the Integrator and the Tester may use — the PostgreSQL integration cases report Skipped in CI (`Issue #10`).
 
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->

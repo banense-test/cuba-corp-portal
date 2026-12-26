@@ -140,47 +140,62 @@ end note
 **SCM state at this review.** PR #14 (`feature/E3-R003-clocking-press` → `iteration/E3`) is merged with review state APPROVED (Code Reviewer, review 6516640719): the productive code of this iteration is on the integration line, and `Implementation Model#F8`, `#F2` and `#9` are closed. PR #17 (`iteration/E3` → `main`), the Elaboration 3 iteration-close pull request, is OPEN and CHANGES_REQUESTED by the Software Architect's Architecture Baseline Gate. `iteration/E3` is CI-red at run 52007323998 (135 executed, 10 failed, 0 skipped — Issue #21, Issue #16). `main` is green at run 52011246058 over a host that serves no declared function (Issue #6). PR #9 and PR #1 stand open with no terminal review decision (Issue #15). No pull request was created or merged by this lens, and no review decision was posted on any pull request at this milestone.
 
 ### Management Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+#### Review scope and criteria — LCA milestone, Elaboration iteration 3, project management lens
 
-- Phase: Elaboration
-- Status: Draft
-- Milestone Target: LCA (end of Elaboration) — not yet achieved
+Review type: Lifecycle Milestone Review (LCA) — exit-criteria lens, not feasibility and not completion. The three project management artifacts the Work Order assigns this lens were inspected, each against the list `get_inspection_checklist` returns for it: 32 points, 28 Pass, 3 Fail, 1 NotApplicable. Every Fail names the finding recorded for it.
 
-- Review event: LCA milestone review, Elaboration iteration 2, project management lens (Management Reviewer)
-- Work order date: 2026-12-26
-- Review type: Lifecycle Milestone Review (LCA) — exit-criteria lens, not feasibility and not completion
+```plantuml
+@startuml
+title Compliance matrix - inspection points per artifact, Management Reviewer lens, LCA milestone, Elaboration iteration 3
 
-**Artifacts inspected, each against its own inspection list (`get_inspection_checklist`):**
+hide empty members
+skinparam classAttributeIconSize 0
 
-| Artifact | Points | Pass | Fail | NotApplicable |
-|---|---|---|---|---|
-| Risk List | 11 | 10 | 1 (IARI-COPY — Risk List#F2) | 0 |
-| Iteration Plan | 13 | 12 | 1 (IARI-COPY — Iteration Plan#F6) | 1 (ITP-ACCEPTANCE — no AC-NNN declared) |
-| Iteration Assessment | 8 | 6 | 2 (ITA-OBJECTIVES and IARI-COPY — Iteration Assessment#F3) | 0 |
+package "Artifacts inspected - 3 of 3 of the lens's assignment" {
+  class "Risk List\n11 points | 10 Pass 1 Fail\nFail: IARI-COPY -> Risk List#F3" as A1 <<inspected>>
+  class "Iteration Plan\n13 points | 11 Pass 1 Fail 1 NotApplicable\nFail: IARI-COPY -> Iteration Plan#F7\nNA: ITP-ACCEPTANCE (no AC-NNN declared)" as A2 <<inspected>>
+  class "Iteration Assessment\n8 points | 7 Pass 1 Fail\nFail: IARI-COPY -> Iteration Assessment#F4" as A3 <<inspected>>
+}
 
-**Moderation round 1 — concern 1 on `ITA-OBJECTIVES`, upheld.** The Review Coordinator questioned the Verdict recorded on the Iteration Assessment's `ITA-OBJECTIVES` point, quoting the evidence of row 6 of "The seven objectives the Iteration Plan stated". The finding ledger was read for both findings that row names: `Software Architecture Document#F1` and `Test Evaluation Summary#F1` each carry a resolution with status **Resolved**, recorded by the Reviewer in Elaboration iteration 1. The concern holds — row 6's "Not met" rests on a status no finding entry carries. The finding `Iteration Assessment#F3` (Major, `consumed-defect`) was recorded for it, the `ITA-OBJECTIVES` and `IARI-COPY` points re-recorded Fail naming it, and the concern answered with its key.
+class "Total points answered: 32\nPass 28 | Fail 3 | NotApplicable 1\nFindings of this lens: 0 Critical, 0 Major, 3 Minor" as TOT <<total>>
 
-**Upstream artifacts read to judge them:** the Risk List, the Iteration Plan and the Iteration Assessment in full — the three artifacts this lens owns the inspection of at this milestone — with the Iteration Assessment's exit-criteria record, the Risk List's Scoring record and the Iteration Plan's readiness assessment read against one another, and the trace graph read with `model_query_traces` for R001 – R009. The finding ledger was read for the Iteration Assessment, the Software Architecture Document, the Test Evaluation Summary and the project's open findings, to verify the statuses the Iteration Assessment states.
+A1 --> TOT
+A2 --> TOT
+A3 --> TOT
 
-**Criteria applied at this review:**
+note bottom
+  All three Fail points are one root: an artifact restates a state
+  another owner holds. No point fails on the risk scale, the scoring,
+  the strategies, the owners, the roadmap, the exit criteria, the
+  spend policy or the assessment's own record of the iteration.
+end note
+@enduml
+```
+
+**Upstream and record read to judge them:** the Risk List, Iteration Plan and Iteration Assessment in full, read against one another (the Scoring record against the plan's confrontation order, the readiness assessment against the assessment's exit criteria); the finding ledger in full (`read_artifact_findings` over all artifacts — 9 records open, 2 Major, 6 Minor, 1 Info); `model_query_traces` for R001 – R009 (all nine hang with the 26 `DependsOn` edges the Traceability table declares). The Work Order's Milestone Facts — 8 trace links awaiting review (System Analyst), no declared requirement untraced, 11 artifacts written since the prior milestone review — were read as the record, not taken from any artifact's text.
+
+**Criteria applied at this LCA.**
 
 | Criterion | What it asks at the LCA |
 |---|---|
 | Architecture stability | Is the architecture baselined, certified and stable enough to build on? |
-| Risk retirement | Have the high-magnitude technical risks a decreasing trend line on evidence — a recorded measure, not a design decision that names a mechanism? |
-| Iteration objective traceability | Does the Iteration Assessment evaluate the iteration against the objectives the Iteration Plan stated, not against what happened to be delivered? |
-| Plan feasibility | Is the plan of record sized in the two currencies the system measures, with no token box the project did not declare, and no declared scope cut or deferred against one? |
-| Milestone criteria coverage | Is every LCA exit criterion answered with a pass or fail and the evidence that decides it? |
-| Stakeholder acceptability | Obtained by asking the stakeholder at the sanction, once the review is satisfactory — not recorded as a defect when unasked |
-| Verdict clarity | An unambiguous verdict: Go, No-Go or Conditional with its conditions |
+| Risk retirement | Have the high-magnitude technical risks a decreasing trend line on evidence — a recorded measure, not a design decision naming a mechanism? |
+| Iteration objective traceability | Does the Iteration Assessment evaluate the iteration against the objectives the Iteration Plan stated? |
+| Plan feasibility | Is the plan sized in the two currencies the system measures, with no token box the project did not declare, and no declared scope cut or deferred against one? |
+| Milestone criteria coverage | Is every exit criterion answered with a pass or fail and the evidence that decides it? |
+| Conditional verdict enforcement | Were the conditions of the prior No-Go of Elaboration 2 resolved on the record? |
+| Stakeholder acceptability | Obtained by asking the stakeholder at the sanction — not recorded as a defect while unasked |
+| Verdict clarity | An unambiguous verdict: Go, No-Go, or Conditional with its conditions |
 
-**Entry state verified before reviewing:** all thirteen artifacts are registered at Elaboration, Draft; the three management artifacts read at this milestone are the current ones — the Iteration Assessment written by the Project Manager at the iteration close, the Risk List re-scored at that close, and the Iteration Plan restated for Elaboration 3. No artifact read at this review was a placeholder.
+**Entry state verified before reviewing:** the three management artifacts are registered at Elaboration, Draft, and each carries Document Control at this phase and the LCA milestone target marked not yet achieved. The Iteration Assessment read at this close was written by the Project Manager before the review, the Risk List re-scored at the Elaboration 3 close, the Iteration Plan restated for this iteration. No artifact read was a placeholder.
 
-**What this lens did not review:** the technical artifacts carry the technical and code-review lenses' inspections (eleven artifacts, Reviewer; the Implementation Model, Code Reviewer); Business Modeling is INACTIVE (`business-process-led = false`) and was inspected by no lens.
+**What this lens did not review:** the technical artifacts carry the Reviewer and Code Reviewer lenses' inspections; the Development Case, Vision, Use-Case Model, Supplementary Specification, Software Architecture Document, Test Evaluation Summary, Design Model, Test Case and Change Request were read here only as upstream to judge the three management artifacts against them. Business Modeling is INACTIVE (`business-process-led = false`).
+
+**Prior state carried into this review — the Elaboration 2 No-Go and its conditions.** The stakeholder refused the LCA sanction at Elaboration 2 with the direction to fix and close the Major findings. Six Major findings stood then; two stand now: `Iteration Assessment#F3` was the one this lens owned and it is closed as Resolved at this milestone, and `Implementation Model#F1`, `#F2`, `#F8`, `Use-Case Model#F2`, `Change Request#F1` were closed or replaced by the lenses that recorded them. What remains open at this milestone is recorded in the Findings block of this lens's record and in the Review Coordinator's ledger.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->

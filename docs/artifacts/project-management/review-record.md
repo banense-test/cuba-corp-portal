@@ -1633,6 +1633,56 @@ What the Code Reviewer verifies when the branch is handed off again:
 
 The mechanism discipline the PR already satisfies is not re-litigated at the next hand-off: the interface seams, the store-held invariants, the immutable clocking row, the absence of a news delete path, the clock as the one owner of UTC and Europe/Madrid, and the read-only LDAP boundary all passed and stay passed.
 
+### Business Reviewer lens
+<!-- review: Elaboration I1 -->
+
+No prior finding of this lens is open and none was closed at this milestone: `read_artifact_findings` returns no entry with `reviewerRole == BusinessReviewer`. The Business Reviewer lens has taken no closure step, and the Inception INACTIVE disposition is sustained, not re-issued as a finding.
+
+| Action this lens leaves for another role | Owner | Reason |
+|---|---|---|
+| None | — | No business modeling element exists that any role builds on, so no derivation gap can be named for the Requirements discipline. System use case derivation runs from the declared requirements through UC-001 – UC-011, not through a business model |
+
+```plantuml
+@startuml
+title Finding closure state - Business Reviewer lens, LCA milestone, Elaboration iteration 1
+
+hide empty members
+
+package "Prior findings of this lens" {
+  class "Open before this milestone - 0" as PRIOR <<none>> {
+    ledger = no finding with reviewerRole BusinessReviewer
+    atAnyPhase = verified by read_artifact_findings
+  }
+}
+package "Closure at this milestone" {
+  class "Resolved - 0" as RES <<none>>
+  class "Deferred - 0" as DEF <<none>>
+  class "Rejected - 0" as REJ <<none>>
+  class "Re-recorded under findingKey - 0" as RER <<none>>
+}
+package "This milestone" {
+  class "New findings - 0" as NEW <<none>> {
+    record_artifact_finding calls = 0
+    resolve_artifact_finding calls = 0
+    record_artifact_inspection calls = 0
+  }
+}
+
+PRIOR --> RES : nothing to close
+PRIOR --> DEF : nothing to defer
+PRIOR --> REJ : nothing to reject
+PRIOR --> RER : nothing to re-record
+NEW --> PRIOR : nothing added
+
+note bottom
+  The closure state is empty because the lens has never raised a
+  finding: Business Modeling has been INACTIVE since the classification
+  was recorded. Findings of the other lenses stay open on their own
+  ledgers and are not affected by this block.
+end note
+@enduml
+```
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Elaboration I1 -->

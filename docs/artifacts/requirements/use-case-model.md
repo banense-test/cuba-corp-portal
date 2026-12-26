@@ -227,7 +227,7 @@ stop
 | A1 | A day with no clocking | No row is produced — weekends, holidays, sick days and days before the employee joined produce nothing. The portal records clockings, not absences |
 | A2 | The employee has no worker category | WorkerCategory is blank on every row of that employee; no default is invented (CON-009) |
 | A3 | Active Directory cannot be read | The export is not produced. FullName is AD data and the portal holds no local copy to fall back on (CON-002). The same refusal reaches both entry points |
-| A4 | The export is entered from SCR-02 Clocking history instead of SCR-06 | The HR-only `[Export CSV (HR)]` control in the clocking-history card header runs this same export over the month the card names — one calendar month, all employees, the same eight columns, the same Europe/Madrid month boundary. The HR AD group check is made on the press and not only by hiding the control (CON-011). SCR-06 remains the primary screen because it is the one showing the cross-employee month table the export comes from |
+| A4 | The export is entered from SCR-02 Clocking history instead of SCR-06 | The HR-only `[Export CSV (HR)]` control in the clocking-history card header runs this same export over the month the card names. It is main flow steps 2 to 8 verbatim — the month bound, FullName and the worker category resolved, the eight columns in order, the Europe/Madrid month boundary, empty-never-zero. Step 1 is the one step not repeated: the cross-employee month table is SCR-06's, and the SCR-02 card keeps showing the employee's own clockings for the current month before and after the press. The HR AD group check is made on the press and not only by hiding the control (CON-011). SCR-06 remains the primary screen because it is the one showing the cross-employee month table the export comes from |
 | EX1 | The actor is not a member of the HR AD group | The export is refused at either entry point (CON-011); nothing is produced |
 
 **Column contract:** EmployeeId is the AD `sAMAccountName` read from the authenticated session and written as-is — no mapping table (CON-008). Date is ISO 8601 (`2026-06-22`). The eight columns and their order are verbatim FR-005 and are not re-orderable by the implementation. **Risk:** R004 (the export contract is the artefact HR's habit will want changed first).
@@ -271,6 +271,34 @@ partition "one row per employee per day that has at least one clocking" {
 }
 :write one line per row with the columns in this order:\nEmployeeId (sAMAccountName from the session, CON-008),\nFullName, WorkerCategory (blank when none, CON-009),\nDate (ISO 8601), ClockIn, ClockOut, HoursWorked, Corrected;
 :return the CSV to HR;
+stop
+@enduml
+```
+
+```plantuml
+@startuml
+title FCU-003-A4 - the second entry point: the SCR-02 card header control runs the same export (UC-003 A4, UC-002 A4)
+
+|HR staff|
+start
+:press [Export CSV (HR)] on the header of the\nSCR-02 clocking-history card (UC-002 A4);
+
+|Portal|
+if (the actor is in the HR AD group? CON-011) then (no)
+  :EX1 - refuse. Hiding the control is not the check;\nthe check is made again here. Nothing is produced;
+  stop
+else (yes)
+endif
+:the month exported is the month the card names -\nbound 00:00 first day to 23:59:59 last day, Europe/Madrid;
+:continue at main flow step 3 -\nFullName from AD, the category link, one row per\nemployee per day, the eight columns in order,\nempty-never-zero, Corrected = Y where HR touched the day;
+note right
+  Steps 1 and 2 are not repeated: the cross-employee month
+  table is SCR-06's, and the card keeps showing the
+  employee's own clockings for the current month.
+  One export, two entry points - the content does not vary
+  with the entry point. SCR-06 remains the primary screen.
+end note
+:return the same CSV to HR;
 stop
 @enduml
 ```

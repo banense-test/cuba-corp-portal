@@ -9,9 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The only project that references Npgsql: no subsystem opens its own connection
-         (SAD Implementation View, docs/CONTRIBUTING.md part 4). -->
+    <!-- The only project that references Npgsql and the LDAP client, so no subsystem
+         opens its own connection or reaches Active Directory behind the Directory
+         boundary (SAD Implementation View, docs/CONTRIBUTING.md part 4). -->
     <PackageReference Include="Npgsql" Version="11.0.0" />
+    <PackageReference Include="System.DirectoryServices.Protocols" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>

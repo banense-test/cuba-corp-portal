@@ -531,6 +531,59 @@ end note
 
 **Entry criteria.** CI green and the tree loaded; the PR has a traceability trailer; the diff was read module by module against the SAD and the Design Model. No `[SCOPE_QUESTION]` arises: every element the diff adds traces to a declared requirement through UC-001, UC-003, UC-004, UC-010 or UC-011, and nothing in it addresses an undeclared functional area.
 
+### Business Reviewer lens
+<!-- review: Elaboration I1 -->
+
+Review point: Lifecycle Milestone (LCA) — business modeling lens. The question this lens asks of the phase: does the business model, where the project has one, give a sound, traceable and unambiguous foundation for the Requirements discipline to derive system use cases from?
+
+**Scenario assessment.** The Business Modeling scenario of this engagement is *no business model* — recorded, not inferred: the Process Engineer's DC §4 classification at LCA states `business-process-led = false`. The declared scope realises eleven functional requirements into three discrete employee self-service areas (clock in/out with HR correction and monthly CSV export; HR news publication consumed read-only; employee directory read from Active Directory); no business process is modelled, automated end to end or optimised. Business Modeling is therefore INACTIVE at every intensity of the canonical matrix, and the Business Process Analyst takes no stage in any phase.
+
+| Input consulted | What it settled |
+|---|---|
+| `get_dc_classification(projectId)` | `isBusinessProcessLed: false`, `isRealTimeSystem: false`, classified 2026-12-25T21:21:09Z — the recorded classification this lens is bound by, not a claim it re-tests |
+| `list_artifacts(projectId)` — 13 artifacts | No Business Modeling artifact is registered; no Use-Case Model business section is due this phase |
+| Development Case — Disciplines and Intensity, Roles and Ownership, Optional Artifact Triggers | Business Modeling INACTIVE with its reason; the Business Process Analyst takes no stage; Glossary NOT TRIGGERED (no specialist vocabulary to validate — terms fixed by CON-001, CON-006, CON-008) |
+| Use-Case Model (read in full) | Business Modeling content = 0: actors are the system actors Employee and HR staff plus the external systems Active Directory and Keycloak; UC-001 – UC-011 map 1:1 to FR-001 – FR-011; FCU-001 – FCU-011 are system-level activity flows. No business actor, business worker, business entity or business use case stereotype appears |
+| `read_artifact_findings(projectId)` | No finding carries `reviewerRole == BusinessReviewer` — nothing of this lens to reconcile and none raised |
+| Work Order — "Your Inspection at this Milestone" | 0 artifacts assigned to this lens, 0 still without its inspection, 0 already inspected — no inspection list is owed and none is recorded |
+
+```plantuml
+@startuml
+title Business Reviewer lens - LCA milestone review, Elaboration iteration 1
+
+object "DC section 4 classification" as DC4
+object "Development Case" as DC
+object "Use-Case Model" as UCM
+object "Supplementary Specification" as SSP
+object "Finding ledger" as LED
+
+DC4 : isBusinessProcessLed = false
+DC4 : isRealTimeSystem = false
+DC4 : classified 2026-12-25T21:21:09Z
+
+DC : Business Modeling INACTIVE with its reason
+DC : BusinessProcessAnalyst takes no stage, any phase
+DC : Glossary NOT TRIGGERED
+
+UCM : business sections = 0
+UCM : UC-001 .. UC-011, 1:1 to FR-001 .. FR-011
+UCM : FCU-001 .. FCU-011 system activity flows
+
+SSP : CON-001 .. CON-016 carried as constraints
+SSP : no business rule document to audit
+
+LED : findings with reviewerRole BusinessReviewer = 0
+LED : nothing to close, nothing re-recorded
+
+DC4 --> DC : governs the tailoring
+DC --> UCM : Business Modeling content absent by rule
+DC --> SSP : business constraints live here
+DC4 --> LED : no lens finding to reconcile
+@enduml
+```
+
+The Use-Case Model was read to verify the absence rather than assumed from the Inception record: a project recorded not business-process-led that nonetheless produced business-level sections would carry the defect of an unrecorded tailoring change. It carries none.
+
 ## Findings
 ### Reviewer lens
 <!-- review: Elaboration I1 -->

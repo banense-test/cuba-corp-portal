@@ -269,49 +269,66 @@ stop
 
 ### UC-010 — Search employee directory
 
-**Primary actor:** Employee. **Source:** FR-006. **Priority:** Must. **Volatility:** Medium.
+**Primary actor:** Employee. **Source:** FR-006. **Priority:** Must. **Volatility:** High.
 
-**Trigger:** the employee enters a name, department or office in the directory search.
-**Precondition:** an authenticated session (CON-003); the corporate network (CON-007).
-**Postcondition:** matching entries are shown with their fields; nothing in AD or locally is changed.
+**Trigger:** the employee enters a name, a department or an office in the directory search.
+**Precondition:** an authenticated OIDC session (CON-003); the corporate network (CON-007).
+**Postcondition:** the matching entries are shown with their fields; nothing in Active Directory and nothing locally has been changed.
 
 **Main flow**
+
 1. The employee enters a search term — a name, a department or an office.
-2. The system reads Active Directory over LDAP for the matching users.
-3. The system resolves each worker's category from the local AD user id → category link (CON-016).
-4. The system shows, per entry: name, job title, department, office, email, extension phone number and worker category.
-5. The employee opens an entry's detail.
+2. The employee may narrow the result by worker category (CON-014).
+3. The system reads Active Directory over LDAP for the matching users (CON-002).
+4. The system resolves each worker's category from the local AD user id → category link (CON-016).
+5. The system shows, per entry: name, job title, department, office, email, extension phone number and worker category.
+6. The employee opens an entry's detail — the same fields, read live from AD.
 
-**Rules the flow carries:** the six AD-sourced fields are read-only in the portal — no edit form, no local copy (CON-002); corporate data only, no private personal information; an employee with no category still appears, that column blank (CON-009); the category is descriptive and never drives access control (CON-014).
+**A1 — no user matches:** the system states that no employee matches; nothing is written.
 
-**Risk this UC carries:** R001 — if the LDAP attributes are not consistently filled across the three offices, the directory shows gaps.
+**A2 — Active Directory cannot be read:** the system tells the employee the directory cannot be read now. There is no local copy to fall back on (CON-002) — no cache, no snapshot.
+
+**A3 — an employee has no category:** the employee is still listed, with that column blank (CON-009). No default is invented.
+
+**A4 — the actor is HR:** the entry additionally offers the category assign or clear action (UC-011, FR-002).
+
+**Rules the flow carries:** the six AD-sourced fields are read-only in the portal — no edit form, no local copy, no write-back (CON-002); corporate data only, no private personal information; the category is descriptive and never drives access control (CON-014). **Risk:** R001 — the LDAP attributes may not be filled consistently across the three offices, in which case the directory shows the field empty; the portal neither fills it nor hides the entry. **Risk:** R006 — the live LDAP read on every search, with no cache, against NFR-002's 3-second page load.
 
 ```plantuml
 @startuml
 title FCU-010 - Search employee directory (UC-010)
 
 start
-:employee enters a name,\na department or an office;
-:query Active Directory over LDAP,\nread-only (CON-002);
+:Employee enters a search term - a name,\na department or an office (FR-006);
+:optionally narrows the result by worker category (CON-014);
+:query Active Directory over LDAP, read-only (CON-002);
 if (Active Directory answers?) then (no)
-  :report that the directory\ncannot be read now;\nno local copy exists to fall back on (CON-002);
+  :tell the employee the directory cannot be read now;\nno local copy exists to fall back on (CON-002);
+  stop
+else (yes)
+endif
+if (any user matches?) then (no)
+  :show that no employee matches;\nnothing is written anywhere;
   stop
 else (yes)
 endif
 :for each matching user, resolve the worker category\nfrom the local link AD user id to category (CON-016);
-:show per entry: name, job title, department,\noffice, email, extension phone, worker category;
+:show per entry: name, job title, department, office,\nemail, extension phone, worker category;
 note right
   The six AD-sourced fields are read-only:
-  no edit form, no local copy (CON-002).
-  An employee with no category is listed
-  with that column blank (CON-009).
-  Corporate data only - no private
-  personal information.
-  R001: attribute completeness over
-  the three offices is the risk.
+  no edit form, no local copy (CON-002, CON-016).
+  An employee with no category is listed with
+  that column blank (CON-009).
+  A field AD holds empty is shown empty: the portal
+  neither fills it nor hides the entry (R001).
+  Corporate data only - no private personal information.
 end note
+if (the actor belongs to the HR AD group?) then (yes)
+  :the entry additionally offers the category\nassign or clear action (UC-011, FR-002);
+else (no)
+endif
 if (the employee opens an entry?) then (yes)
-  :show the entry detail;
+  :show the entry detail - the same fields,\nread live from AD;
 else (no)
 endif
 stop
@@ -544,6 +561,219 @@ endif
 note right
   Featuring is a manual flag HR sets: never automatic,
   no criteria, no dates, no promotion rule (FR-010).
+end note
+stop
+@enduml
+```
+
+### UC-007 — Edit published news
+
+**Primary actor:** HR staff. **Source:** FR-003. **Priority:** Must. **Volatility:** Low.
+
+**Trigger:** HR opens a published item for editing.
+**Precondition:** the actor is a member of the HR AD group (CON-011); the item is published.
+**Postcondition:** the item carries the edited title, body, date or category and stays published; the audit trail holds the edit exactly as it holds the publication (NFR-001).
+
+**Main flow**
+
+1. HR opens a published item for editing.
+2. The system shows the item as it stands — title, body, date, category and featured flag.
+3. HR changes what needs correcting. HR may change the featured flag here too (FR-010).
+4. The system saves the change; the item stays published — a typo does not force a republish (FR-003).
+5. The system writes the audit entry — who and when, exactly as the publication is audited (NFR-001).
+6. The system shows the edited item.
+
+**A1 — a required field is emptied:** title, body, date and one of the four categories must all be present; the change is refused and nothing is written.
+
+**A2 — the featured flag is set on this item:** the previously featured item is un-featured in the same change — at most one item featured at any moment, wherever the change comes from (CON-013).
+
+**A3 — the item is unpublished:** an unpublished item is not reachable — there is no archive screen. HR does not edit it; it stays hidden and kept for the audit trail (CON-012).
+
+**Audit contract:** the edit records who and when, so the trail shows what the item said when people read it (FR-003, NFR-001). The item is never deleted (CON-012).
+
+```plantuml
+@startuml
+title FCU-007 - Edit published news (UC-007)
+
+start
+:HR opens a published item for editing;
+if (the actor is in the HR AD group?) then (no)
+  :editing is not offered (CON-011);
+  stop
+else (yes)
+endif
+if (the item is published?) then (no)
+  :the item is hidden from the news list and no\narchive screen exists to reach it;
+  stop
+else (yes)
+endif
+:show the item as it stands - title, body, date,\ncategory and featured flag;
+:HR changes what needs correcting;\nHR may change the featured flag here too (FR-010);
+if (title, body, date and one category are all present?) then (no)
+  :the change is refused and nothing is written;
+  stop
+else (yes)
+endif
+if (the featured flag is set on this item now?) then (yes)
+  :clear the flag on the previously featured item (CON-013);
+else (no)
+endif
+:save the change - the item stays published,\nthe edit does not force a republish (FR-003);
+:write the audit entry - who and when, exactly\nas the publication is audited (NFR-001);
+:show the edited item;
+stop
+@enduml
+```
+
+### UC-008 — Unpublish news
+
+**Primary actor:** HR staff. **Source:** FR-001. **Priority:** Must. **Volatility:** Low.
+
+**Trigger:** HR asks to unpublish a published item.
+**Precondition:** the actor is a member of the HR AD group (CON-011); the item is published.
+**Postcondition:** the item is unpublished and hidden from every employee, the record is kept, and an audit entry holds the author and timestamp (CON-012, NFR-001); if the item was featured, no item is featured.
+
+**Main flow**
+
+1. HR opens a published item.
+2. HR requests that the item be unpublished.
+3. When the item is featured, the system clears the featured flag — the banner disappears and no other item is promoted in its place (CON-013).
+4. The system sets the item to unpublished and **keeps the record** — a news item is never deleted (CON-012).
+5. The system writes the audit entry: author and timestamp (NFR-001).
+6. The system shows the item as no longer published.
+
+**A1 — the item was the featured one:** the banner disappears and no other item takes its place; if HR wants a banner again, HR flags one (CON-013).
+
+**A2 — HR wants the item back:** it cannot be un-deleted, because it was never deleted. There is no archive screen and no undelete action in scope.
+
+**Consequence for employees:** the item no longer appears in the newest-first list (UC-005). The record stays for the audit trail — that is why deletion is excluded (FR-001).
+
+```plantuml
+@startuml
+title FCU-008 - Unpublish news (UC-008)
+
+start
+:HR opens a published item;
+if (the actor is in the HR AD group?) then (no)
+  :unpublishing is not offered (CON-011);
+  stop
+else (yes)
+endif
+:HR requests that the item be unpublished;
+if (the item is currently featured?) then (yes)
+  :clear the featured flag - the banner disappears\nand no other item is promoted in its place (CON-013);
+else (no)
+endif
+:set the item to unpublished;\nthe record is kept - it is never deleted (CON-012);
+:write the audit entry - author and timestamp (NFR-001);
+:show the item as no longer published;
+note right
+  Employees no longer see the item (UC-005).
+  There is no archive screen: an unpublished item
+  is out of the newest-first list.
+end note
+stop
+@enduml
+```
+
+### UC-009 — Feature or unfeature news
+
+**Primary actor:** HR staff. **Source:** FR-010. **Priority:** Must. **Volatility:** Low.
+
+**Trigger:** HR sets or clears the featured flag on a published item.
+**Precondition:** the actor is a member of the HR AD group (CON-011); the item is published.
+**Postcondition:** at most one item is featured; the flag is what HR set and nothing else (CON-013, NFR-001).
+
+**Main flow**
+
+1. HR opens a published item and sets or clears the featured flag.
+2. When setting the flag, the system clears it on the previously featured item, if there is one (CON-013).
+3. The system sets the flag on this item; the item shows in the banner at the top of the news view (UC-005).
+4. The system writes the audit entry — who and when (NFR-001).
+
+**A1 — HR clears the flag and no other item is featured:** no banner appears until HR flags an item (CON-013).
+
+**A2 — HR unpublishes the featured item:** the flag is cleared with the unpublish and no item is promoted in its place (UC-008, CON-013).
+
+**A3 — the same flag can be set while publishing or while editing:** UC-006 and UC-007 carry it; the invariant is the same wherever the change comes from (CON-013).
+
+**Never automatic:** no criteria, no dates, no expiry on the banner, no most-recent and no most-read promotion — HR flags an item and HR unflags it (FR-010, CON-013). The "at most one featured" rule is an invariant of the system, not a convention of the publishing form.
+
+```plantuml
+@startuml
+title FCU-009 - Feature or unfeature news (UC-009)
+
+start
+:HR opens a published item and sets or clears\nthe featured flag;
+if (the actor is in the HR AD group?) then (no)
+  :the flag is not offered (CON-011);
+  stop
+else (yes)
+endif
+if (the flag is being set?) then (yes)
+  :clear the featured flag on the previously\nfeatured item, if there is one (CON-013);
+  :set the featured flag on this item;
+  :the item shows in the banner at the top of the news view (UC-005);
+else (no - clearing the flag)
+  :clear the flag on this item;
+  :no banner appears until HR flags an item (CON-013);
+endif
+:write the audit entry - who and when (NFR-001);
+stop
+@enduml
+```
+
+### UC-011 — Assign or clear worker category
+
+**Primary actor:** HR staff. **Source:** FR-002. **Priority:** Must. **Volatility:** Low.
+
+**Trigger:** HR opens an employee entry in the directory and assigns or clears the category.
+**Precondition:** the actor is a member of the HR AD group (CON-011).
+**Postcondition:** the link AD user id → category holds the chosen category or holds none; an audit entry records who and when (NFR-001); nothing in Active Directory has changed (CON-002).
+
+**Main flow**
+
+1. HR opens an employee entry in the directory screen (UC-010).
+2. The system shows the employee's current category, or nothing where none is assigned (CON-009).
+3. HR picks one of the four categories — Full-time, Part-time, Contractor, Intern — or clears it (CON-001).
+4. The system writes the link AD user id → category, and nothing else about the person (CON-016).
+5. The system writes the audit entry — who and when (NFR-001).
+6. The system shows the directory entry with the new category.
+
+**A1 — HR clears the category:** the link is cleared; the employee remains listed with the column blank in the directory and in the CSV export, and no default is invented (CON-009).
+
+**A2 — HR asks for a fifth category:** the list is closed and is not configurable — no screen creates or renames a category; a fifth value needs a Change Request (CON-001).
+
+**The only write the portal makes about a person:** the table holds the AD user id and the category, two columns and nothing else (CON-016). A wrong job title is fixed in Active Directory, not here (CON-002). The category is descriptive only — shown and filtered in the directory, a column of the CSV export, nowhere else; it never drives access control (CON-014). **Risk:** R005 (an audited write path that bypasses the audit entry).
+
+```plantuml
+@startuml
+title FCU-011 - Assign or clear worker category (UC-011)
+
+start
+:HR opens an employee entry in the directory (UC-010);
+if (the actor is in the HR AD group?) then (no)
+  :the category action is not offered (CON-011);
+  stop
+else (yes)
+endif
+:show the employee's current category, or nothing\nwhen none is assigned (CON-009);
+:HR picks one of the four categories or clears it -\nFull-time, Part-time, Contractor, Intern (CON-001);
+if (the choice is one of the four, or clear?) then (no)
+  :refuse - the list is closed and is extended\nonly by a Change Request (CON-001);
+  stop
+else (yes)
+endif
+:write the link AD user id to category, and nothing\nelse about the person (CON-016);
+:write the audit entry - who and when (NFR-001);
+:show the directory entry with the new category;
+note right
+  The category is descriptive only: shown and filtered
+  in the directory, a column of the CSV export,
+  nowhere else - it never drives access control (CON-014).
+  Clearing leaves the employee listed with the column
+  blank; no default is invented (CON-009).
+  Active Directory is not modified (CON-002).
 end note
 stop
 @enduml

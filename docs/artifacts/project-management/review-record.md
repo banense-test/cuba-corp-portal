@@ -891,6 +891,34 @@ Two checks against their sources confirmed that an open finding still holds:
 | `Change Request` — "Decisions and Status" read against the tracker: does the ledger's omission that `Change Request#F1` records still stand? | `read_artifact(Change Request, section="Decisions and Status")` | Five open rows — `Issue #6`, `#10`, `#11`, `#12`, `#4`; `Issue #13` absent. `Change Request#F1` holds |
 | `get_trace_chain(UC-003)` — do the two links `Use-Case Model#F2` records still stand unreviewed? | `get_trace_chain(rootId=UC-003, maxDepth=4)` | `SEQ-002 (Logical/Sequence) [Realizes] «SUSPECT → System Analyst»`. `Use-Case Model#F2` holds |
 
+#### The consolidated finding ledger — this milestone
+
+Copied from `read_artifact_findings`: 21 open records on 10 artifacts — 0 Critical, 6 Major, 14 Minor, 1 Info. No finding is added, closed or re-worded in this block.
+
+| Artifact | findingKey | Lens | Severity | Criterion |
+|---|---|---|---|---|
+| Implementation Model | F1 | Reviewer | Major | `exit-criterion-unmet` |
+| Implementation Model | F2 | Code Reviewer | Major | `untested-delivery` |
+| Implementation Model | F8 | Code Reviewer | Major | `design-divergence` |
+| Use-Case Model | F2 | Reviewer | Major | `trace-gap` |
+| Change Request | F1 | Reviewer | Major | `consumed-defect` |
+| Iteration Assessment | F3 | Management Reviewer | Major | `consumed-defect` |
+| Software Architecture Document | F5 | Reviewer | Minor | `contained-defect` |
+| Software Architecture Document | F6 | Reviewer | Minor | `contained-defect` |
+| Risk List | F2 | Management Reviewer | Minor | `contained-defect` |
+| Iteration Plan | F7 | Reviewer | Minor | `contained-defect` |
+| Iteration Plan | F6 | Management Reviewer | Minor | `contained-defect` |
+| Test Evaluation Summary | F3 | Reviewer | Minor | `contained-defect` |
+| Test Evaluation Summary | F5 | Reviewer | Minor | `contained-defect` |
+| Test Evaluation Summary | F6 | Reviewer | Minor | `contained-defect` |
+| Test Evaluation Summary | F7 | Reviewer | Minor | `contained-defect` |
+| Iteration Assessment | F2 | Management Reviewer | Minor | `contained-defect` |
+| Test Case | F2 | Reviewer | Minor | `contained-defect` |
+| Development Case | F2 | Reviewer | Minor | `contained-defect` |
+| Use-Case Model | F3 | Reviewer | Minor | `contained-defect` |
+| Implementation Model | F9 | Code Reviewer | Minor | `contained-defect` |
+| Implementation Model | F10 | Code Reviewer | Info | `observation` |
+
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->
 

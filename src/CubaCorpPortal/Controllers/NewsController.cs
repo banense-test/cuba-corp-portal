@@ -4,24 +4,22 @@ using CubaCorpPortal.Platform;
 namespace CubaCorpPortal.Controllers;
 
 /// <summary>
-/// CLS-014 NewsController - UC-005 (the newest-first feed, the category filter and the
-/// featured banner) and the featured flag of UC-009. Read-only for employees: no comment, no
-/// reaction, no archive (FR-008). The flag is never set by a rule (CON-013, FR-010).
+/// CLS-014 NewsController - UC-005: the newest-first feed, the category filter and the
+/// featured banner. Read-only for employees: no comment, no reaction, no archive (FR-008),
+/// and zero or one featured item (CON-013). The editorial actions of news - publish, edit,
+/// unpublish and feature - are CLS-016 PublishNewsController's.
 /// </summary>
 public sealed class NewsController
 {
     private readonly ISessionIdentity _session;
     private readonly INewsFeed _feed;
-    private readonly INewsEditorial _editorial;
 
-    public NewsController(ISessionIdentity session, INewsFeed feed, INewsEditorial editorial)
+    public NewsController(ISessionIdentity session, INewsFeed feed)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(feed);
-        ArgumentNullException.ThrowIfNull(editorial);
         _session = session;
         _feed = feed;
-        _editorial = editorial;
     }
 
     /// <summary>Published items only, newest first, optionally narrowed to one category.</summary>
@@ -43,16 +41,6 @@ public sealed class NewsController
     {
         _session.Current();
         return _feed.ReadAsync(newsItemId, ct);
-    }
-
-    /// <summary>HR sets or clears the featured flag; featuring one un-features the previous one.</summary>
-    public Task<NewsItem> SetFeaturedAsync(Guid newsItemId, bool flag, CancellationToken ct = default)
-    {
-        var actor = _session.Current();
-        if (!actor.IsHr)
-            throw new HrRequiredException("Featuring a news item");
-
-        return _editorial.SetFeaturedAsync(newsItemId, flag, actor.AdUserId, ct);
     }
 
     /// <summary>

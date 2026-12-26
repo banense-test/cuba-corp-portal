@@ -1,4 +1,5 @@
 using System.Globalization;
+using CubaCorpPortal.Audit;
 using CubaCorpPortal.Authentication;
 using CubaCorpPortal.Clocking;
 using CubaCorpPortal.Controllers;
@@ -211,11 +212,6 @@ app.MapGet("/api/news/{newsItemId:guid}", async (
     Guid newsItemId, NewsController news, CancellationToken ct) =>
     Results.Ok(await news.ReadAsync(newsItemId, ct)));
 
-// CLS-014 UC-009: HR features or unfeatures an item. Featuring one un-features the previous one.
-app.MapPut("/api/news/{newsItemId:guid}/featured", async (
-    Guid newsItemId, FeaturedRequest request, NewsController news, CancellationToken ct) =>
-    Results.Ok(await news.SetFeaturedAsync(newsItemId, request.Featured, ct)));
-
 // ------------------------------------------------------------ CLS-016 UC-006..UC-009
 app.MapPost("/api/news", async (
     NewsRequest request, PublishNewsController publish, CancellationToken ct) =>
@@ -240,7 +236,8 @@ app.MapPost("/api/news/{newsItemId:guid}/unpublish", async (
     Guid newsItemId, PublishNewsController publish, CancellationToken ct) =>
     Results.Ok(await publish.UnpublishAsync(newsItemId, ct)));
 
-app.MapPut("/api/news/{newsItemId:guid}/featured/editorial", async (
+// CLS-016 UC-009: HR sets or clears the featured flag; featuring one un-features the previous one.
+app.MapPut("/api/news/{newsItemId:guid}/featured", async (
     Guid newsItemId, FeaturedRequest request, PublishNewsController publish, CancellationToken ct) =>
     Results.Ok(await publish.SetFeaturedAsync(newsItemId, request.Featured, ct)));
 

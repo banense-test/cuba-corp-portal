@@ -1845,6 +1845,10 @@ end note
 No design class exists that is not reachable from an analysis class above, and every analysis class above has at least one design class. Package dependencies run from the web surface inward and never the reverse; every one crosses an interface.
 
 ## Interface Contracts
+The ten subsystem-boundary interfaces the architecture baselined, restated at the design level: each operation's signature, its precondition and what it guarantees afterwards. An interface here is a compile-time contract — a caller outside the offering subsystem may reach it and no other member of that subsystem.
+
+`INT-001` – `INT-010` number the ten contracts; they are the interfaces the Software Architecture Document named as `IClockDay`, `IMonthReport`, `INewsFeed`, `INewsEditorial`, `IPersonLookup`, `ICategoryLink`, `IAuditedWrite`, `ISessionIdentity`, `IPortalStore` and `ICorporateClock`.
+
 ```plantuml
 @startuml
 title Interface contracts - the ten subsystem boundary interfaces and the class of each subsystem that implements one
@@ -1916,9 +1920,10 @@ note bottom of I7
 end note
 
 note bottom of I9
-  One unit of work per audited write: the transaction opens,
-  commits and rolls back inside inTransaction(work). No caller
-  holds a commit or a rollback of its own.
+  One unit of work per audited write: inTransaction(work) opens
+  the transaction, commits when the work returns and rolls back
+  when it throws. The begin, commit and rollback steps a
+  realization draws are the boundaries of this one call.
 end note
 
 note bottom of I10
@@ -1929,10 +1934,6 @@ note bottom of I10
 end note
 @enduml
 ```
-
-The ten subsystem-boundary interfaces the architecture baselined, restated at the design level: each operation's signature, its precondition and what it guarantees afterwards. An interface here is a compile-time contract — a caller outside the offering subsystem may reach it and no other member of that subsystem.
-
-`INT-001` – `INT-010` number the ten contracts; they are the interfaces the Software Architecture Document named as `IClockDay`, `IMonthReport`, `INewsFeed`, `INewsEditorial`, `IPersonLookup`, `ICategoryLink`, `IAuditedWrite`, `ISessionIdentity`, `IPortalStore` and `ICorporateClock`.
 
 ### Interface contracts — operations, preconditions, postconditions
 
@@ -1959,7 +1960,7 @@ The ten subsystem-boundary interfaces the architecture baselined, restated at th
 | INT-006 `ICategoryLink` | `clear(adUserId, actorAdUserId) : void` | `actorAdUserId` in the HR AD group | The link row is removed and one audit row is written in the same transaction; no default value is substituted (CON-009) |
 | INT-007 `IAuditedWrite` | `append(entry : AuditEntry) : AuditEntry` | the caller holds an open `IPortalStore` transaction | Exactly one audit row is inserted in that transaction; on failure the caller's transaction rolls back — the audited write does not land. The only way an audit row is written (NFR-001, R005) |
 | INT-008 `ISessionIdentity` | `current() : SessionIdentity` | an authenticated OIDC session exists (CON-003) | Returns `AdUserId`, `sAMAccountName` and `IsHr` as resolved at sign-in from AD group membership; the identity is never read from a request parameter (CON-008, CON-011) |
-| INT-009 `IPortalStore` | `inTransaction(work) : TResult` — the work receives the open session | — | One unit of work over the four stored records: the transaction opens on entry, commits when the work returns and rolls back when it throws, so no caller commits or rolls back by hand and an audited write and its audit row commit or neither does (NFR-001, R005). The invariants are indexes in the store: the unique key on (AdUserId, WorkDate, PressId), the day-pair key, and the partial unique index over `IsFeatured`. A violation is refused, not repaired (CON-006, CON-013, R003) |
+| INT-009 `IPortalStore` | `inTransaction(work) : TResult` — the work is handed the open `IPortalSession` | — | One unit of work over the four stored records: the transaction opens when `inTransaction` is entered, commits when the work returns and rolls back when it throws — the `begin transaction`, `commit` and `rollback` steps a realization draws are the three boundaries of this one call, and the caller supplies only the work. Inside the unit of work the store is reached through the `IPortalSession` it is handed; no caller holds a connection, a commit or a rollback of its own (NFR-001, R005). The invariants are indexes in the store: the unique key on (AdUserId, WorkDate, PressId), the day-pair key, and the partial unique index over `IsFeatured`. A violation is refused, not repaired (CON-006, CON-013, R003) |
 | INT-010 `ICorporateClock` | `utcNow() : DateTimeOffset`, `todayInMadrid() : DateOnly`, `monthBoundary(month) : DateRange`, `toUtc(local, date) : DateTimeOffset`, `toLocal(instant) : DateTime` | — | Every date and instant the portal stores or displays comes through this contract: UTC at the store, the Europe/Madrid calendar date and month boundary at the edges (CON-004). `toLocal` is the display conversion — the UTC instant turned into the Europe/Madrid wall-clock time a screen or an export cell renders, reached by SEQ-002, SEQ-007 and SEQ-008. No class calls a date function or a timezone conversion directly |
 
 ### Where each interface is called from

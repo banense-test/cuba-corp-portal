@@ -423,6 +423,20 @@ No architecture measure has been taken in this iteration and no defect has been 
 | Code review | `PR #1` CHANGES REQUESTED (review 6514958609): `Implementation Model#F2` (Major) and `#F8` (Major) open; `#F9` (Minor) and `#10` (Info) recorded. `PR #3` APPROVED (review 6514958701), repository maintenance only | Two Major findings hold the merge; they are the Implementer's rework |
 
 No pass rate, no defect count and no coverage percentage is stated for this iteration: the declared scope gives none and none was measured.
+
+### Inception iteration 1 — the closed record of the previous iteration
+
+No test of the portal's requirements executed in Inception and no defect was raised. The route a test enters existed and was green.
+
+| Item | Observation | Consequence |
+|---|---|---|
+| Test execution | None. The Test Evaluation Summary stated that no test executed and claimed no pass rate, no defect count and no coverage figure | No quality claim was made about the product; the LCO milestone judged the test effort's viability, not a delivered increment |
+| Testability | 15 declared requirements (FR-001 – FR-011, NFR-001 – NFR-004) carried a testability verdict; all 15 testable, FR-006 conditionally on R001 | Every declared requirement had the evidence named that would close it and the component it exercises |
+| Risk-to-test binding | R003, R004, R005, R006 and R001 each bound to a named test and to the component under test; R002 and R007 bound to no test | Elaboration 1 opened with the five risk-confronting tests named, R003 first |
+| Build and CI | `.github/workflows/ci.yml`, run 51853637796 on `main` at `887ec5ac88822f5bf0d02f8e3131fe39ae803696` — success; and the pipeline declared by the Integrator from run 51852932669, success at `642458897323a1d3d8c084c1d13e5a89abe50474` on `main` | The build-and-test route worked before the first use-case test existed; no CI change was requested to run one |
+| Regression set | No test existed yet, so no regression set was claimed | The regression obligation was stated in the Test Evaluation Summary: every test the suite holds, re-run each iteration |
+| Findings open at that assessment | None. `read_artifact_findings` returned no finding on any artifact at the Inception close | Nothing open to rework at that close; the milestone review that followed recorded its own findings |
+
 ## External Changes
 | Item | Change this iteration | Effect on the plan |
 |---|---|---|

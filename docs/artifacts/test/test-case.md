@@ -1,0 +1,817 @@
+## Document Control
+- Phase: Elaboration
+- Status: Draft
+- Milestone Target: LCA (end of Elaboration) — not yet achieved
+
+## Test Scope
+
+The test cases of this artifact verify the eleven declared use cases (UC-001 – UC-011) and the four declared non-functional requirements (NFR-001 – NFR-004) against the Elaboration 1 design baseline: the nine elements of the Software Architecture Document, the ten interface contracts INT-001 – INT-010, the design classes CLS-018 – CLS-039 and the four tables TBL-001 – TBL-004 of the Design Model.
+
+The Test Plan artifact is not produced: its Development Case §5.2 trigger (formal delivery / regulatory audit / contractual test reporting) is recorded NOT FIRED. Per-iteration test scope is the Iteration Plan's — work item 14 for this stage — and the Evaluation Mission is the Test Evaluation Summary's.
+
+### Measurable testing goals by quality dimension
+
+Each goal is a threshold copied from the declared requirement it tests; none is invented. Where the declared scope gives no figure, the entry says so.
+
+| Dimension | Measurable goal | Declared source | Test cases |
+|---|---|---|---|
+| Functionality | Each of the eleven declared use cases carries at least one executable test case, and every one of FR-001 – FR-011 is reached by the case that verifies it | FR-001 – FR-011; UC-001 – UC-011 | TC-001 – TC-047 |
+| Functionality | The FR-005 export carries the eight declared columns in the declared order, one calendar month bounded 00:00 first day to 23:59:59 last day Europe/Madrid | FR-005, CON-004 | TC-013, TC-014 |
+| Functionality | A day whose clock-out is missing exports ClockOut and HoursWorked empty, never zero, and the row is still exported | FR-005, CON-006 | TC-015 |
+| Functionality | A day with no clocking produces no row | FR-005 | TC-017 |
+| Functionality | Worker category is one of the four declared values or absent; no default value is invented | CON-001, CON-009 | TC-018, TC-023, TC-028, TC-029 |
+| Reliability | A press replayed with the same pressId records exactly one clocking row, including two requests in flight at once | FR-007, CON-006, CON-010, UC-001 A1, R003 | TC-001, TC-002, TC-004 |
+| Reliability | Each of the five audited writes of NFR-001 leaves exactly one audit row; an audit row that cannot be written leaves the audited record unchanged | NFR-001, CON-010, R005 | TC-010, TC-011, TC-030, TC-036 |
+| Reliability | A clocking row is never updated in place and never deleted; a correction appends | CON-010 | TC-007, TC-011, TC-035 |
+| Reliability | At most one news item is featured at every instant, wherever the flag is set | CON-013 | TC-038, TC-040, TC-041 |
+| Reliability | Unpublishing hides an item and keeps the record; no delete path exists | CON-012 | TC-035, TC-052 |
+| Reliability | The portal answers at both edges of the declared availability window; no 24/7 criterion is asserted | NFR-003 | TC-054 |
+| Performance | Page load under 3 seconds end to end, including the clocking page's script, in Chrome and in Edge on the corporate network | NFR-002 | TC-026 |
+| Performance | Clock in / clock out answers under 1 second end to end, from the press to the confirmation | NFR-002 | TC-051 |
+| Usability | Target browsers are current Chrome and Edge; the six screens are keyboard-only usable at AA contrast with targets at least 40 px; no control the declared constraints forbid exists | CON-015; mandatory design input docs/inputs/employee-portal-design.html | TC-055 |
+| Usability | The two-level authorization and the read-only directory surface are visible in the screen, not only in the entry point | CON-011, CON-002 | TC-024, TC-031, TC-049 |
+
+### Test levels and what each level is allowed to decide
+
+| Level | Runs where | What it decides | Cases at this level |
+|---|---|---|---|
+| Unit | xunit.v3 test project under `tests/`, no I/O | A rule that holds without a store: the report-row composition, the closed category list, the month boundary derived through INT-010 | the rule half of TC-014, TC-016 |
+| Integration against PostgreSQL 18 | The same test project, against a real PostgreSQL 18 with `V001__baseline.sql` applied | The invariants the store holds — CON-006, CON-010, CON-013, CON-016 — and the press key of R003. No in-memory substitute holds a store-level invariant | TC-001 – TC-003, TC-005, TC-007 – TC-011, TC-027 – TC-030, TC-032, TC-034 – TC-035, TC-037 – TC-040, TC-052, TC-053 |
+| Integration against live Active Directory | The read-only LDAP path to the three offices | R001 and R006, which are confronted only against the real directory | TC-021, TC-022, TC-025 |
+| System / entry point | Through the product's own entry points behind an OIDC session | The two-level authorization, the session refusal, the read-only screens, the export contract as HR reads it | TC-006, TC-012, TC-013, TC-015, TC-017 – TC-020, TC-024, TC-026, TC-031, TC-033, TC-036, TC-041 – TC-049, TC-054 |
+| Acceptance-style end-to-end measurement | In Chrome and in Edge on the corporate network | NFR-002 end to end as the employee experiences it; the usability criteria of the design input | TC-051, TC-055 |
+| Contract | The exact CSV text of the export | The FR-005 column contract | TC-013 – TC-018 |
+
+A test at a level above never substitutes for the level below: a passing entry-point test does not show the store held the invariant, and a passing store test does not show the employee saw the right answer.
+
+### Test automation architecture
+
+```plantuml
+@startuml
+skinparam componentStyle rectangle
+
+title Test automation architecture - xunit.v3 MTP executables, the substitutes, and the real systems the measures need
+
+package "CI - .github/workflows/ci.yml, Integrator" {
+  component "job build" as BUILD
+  component "job Test\ndiscovers every tests/**/*.csproj by name\nruns dotnet run --project" as CITEST
+}
+
+package "tests/ - xunit.v3 Microsoft.Testing.Platform executables, run with dotnet run" {
+  component "CubaCorpPortal.Tests\nTC-001 .. TC-017" as SUITE
+  component "PostgresFixture\na real PostgreSQL 18, schema V001__baseline.sql" as PGFIX <<driver>>
+  component "FakePersonDirectory\nIPersonLookup stub - six fields per office" as LDAPSTUB <<stub>>
+  component "TestSessionDriver\nISessionIdentity - employee and HR principals" as SESS <<driver>>
+  component "FixedClock\nICorporateClock - an injected instant" as CLOCK <<stub>>
+  component "RecordingAuditedWrite\nIAuditedWrite with a Fail switch" as AUDSTUB <<stub>>
+  component "BrowserMeasurementRig\nChrome or Edge on the corporate network" as BROWSER <<driver>>
+}
+
+package "Systems under test and the real external systems" {
+  component "CubaCorpPortal\nCOMP-001 Portal Web Surface" as PORTAL
+  database "PostgreSQL 18\nTBL-001 .. TBL-004" as DB
+  component "Keycloak\nexisting OIDC provider, already registered" as KC
+  component "Active Directory\nread-only LDAP, three offices" as AD
+}
+
+BUILD --> CITEST
+CITEST --> SUITE
+SUITE --> PGFIX
+SUITE --> SESS
+SUITE --> CLOCK
+SUITE --> AUDSTUB
+SUITE --> LDAPSTUB
+SUITE --> BROWSER
+PGFIX --> DB : INT-009, the real store
+SESS --> PORTAL
+CLOCK --> PORTAL
+AUDSTUB --> PORTAL
+LDAPSTUB --> PORTAL : stands in for LDAP only where LDAP is not the measure
+BROWSER --> PORTAL : NFR-002, end to end
+PORTAL --> DB
+PORTAL --> KC : OIDC sign-in
+PORTAL --> AD : live LDAP for R001 and R006
+
+note right of PGFIX
+  No in-memory stand-in for the store: CON-006, CON-010,
+  CON-013 and the press key of R003 are store constraints
+  and hold nowhere else.
+end note
+
+note bottom of LDAPSTUB
+  TC-009, TC-010 and TC-011 run against the real directory:
+  R001 and R006 are confronted only there (CON-002).
+end note
+@enduml
+```
+
+| Substitute or driver | Stands in for | Used by | Why it is legitimate there | Where it is NOT used |
+|---|---|---|---|---|
+| `PostgresFixture` — a real PostgreSQL 18 with `V001__baseline.sql` applied | Nothing — it is a driver, not a substitute | Every integration case | CON-006, CON-010, CON-013 and the press key are indexes of the store; an in-memory stand-in cannot hold them | never replaced by a fake |
+| `FakePersonDirectory` — `IPersonLookup` returning a fixed set of six fields per office | The LDAP read | TC-018, TC-023, TC-029 | The case is not about what AD holds: the fields are the fixed input, the behaviour under test is the link or the export | never for TC-021, TC-022, TC-025 — R001 and R006 are measured against the real directory (CON-002) |
+| `TestSessionDriver` — `ISessionIdentity` returning an employee or an HR principal | The OIDC session | every system-level case that is not itself about authentication | The identity is a precondition of the case, not its subject (CON-008, CON-011) | never for TC-048, which exercises the real Keycloak client (CON-003: the client is already registered and its credentials are with the development team) |
+| `FixedClock` — `ICorporateClock` at an injected instant | The wall clock | TC-005, TC-014, TC-041 | The Europe/Madrid month boundary and the midnight rule cannot be asserted with the wall clock (CON-004) | never in the NFR-002 measurements, which run against the real clock |
+| `RecordingAuditedWrite` — `IAuditedWrite` with a Fail switch | Nothing — it decorates the real mechanism | TC-010, TC-030, TC-036 | The switch forces the audit insert to fail, which is the only way to observe the rollback R005 promises | the pass path of every audited case runs the real mechanism |
+| `BrowserMeasurementRig` — Chrome and Edge on the corporate network | Nothing — it is the measurement | TC-026, TC-051, TC-055 | NFR-002 is measured end to end as the employee experiences it; a server-side stopwatch is the engineering target, not the check | — |
+
+Test runner and CI: xunit.v3 Microsoft.Testing.Platform executables run with `dotnet run --project <tests project>`; the VSTest path is rejected on the .NET 10 SDK and is not used. The CI job Test discovers every `tests/**/*.csproj` by name, so a new test project needs no manifest edit. Every case below is written to be re-run unchanged as a regression case from the iteration that first scripts it.
+
+### Test workflow — from a declared requirement to a recorded result
+
+```plantuml
+@startuml
+title Test workflow - from a declared requirement to a measure recorded, for Elaboration iteration 1
+
+start
+:Read the declared scope, the Use-Case Model, the Supplementary Specification\nthe Software Architecture Document and the Design Model;
+:Take one use case or one NFR and the risks bound to it\n(R003, R005, R004, R006, R001);
+:Choose the failing scenario first - what would make this claim false;
+:name the element under test - COMP-NNN, INT-NNN, CLS-NNN, TBL-NNN;
+partition "Test case design - TC-NNN" {
+  :State preconditions, input data, expected outcome,\npass/fail threshold copied from the declared requirement;
+  :Name the observable interface point - HTTP response, CSV text,\nstore row, audit row, browser measure;
+  :Assign the test level - unit, integration, system or acceptance;
+  :Declare the substitute the case needs, or the real system it requires;
+}
+if (a product entry point reaches the element under test?) then (no)
+  :the test case is DESIGNED and recorded\nwith the blocker named (Implementation Model#F3, #F4);
+  :the measure is NOT TAKEN - never recorded as passed;
+  stop
+else (yes)
+  :the test project carries the case,
+  run by dotnet run through the CI job Test;
+  :the Tester executes it against the built product;
+  if (the expected outcome holds?) then (yes)
+    :record Pass with the observed value;
+    :the risk is re-scored on its measure in the Risk List;
+  else (no)
+    :record Fail with the observed value;
+    :raise it in the issue tracker as change-request, nature:defect;
+  endif
+endif
+stop
+
+legend right
+A measure not taken is not a measure passed.
+A test over code no product path reaches proves
+nothing about the running portal.
+endlegend
+@enduml
+```
+
+```plantuml
+@startuml
+title Test case lifecycle - TC-NNN from Designed to a recorded result
+
+hide empty methods
+
+[*] --> Designed : Test Designer writes the case against the design baseline
+state "Designed\npreconditions, data, expected outcome, threshold, interface point" as Designed
+Designed --> Blocked : no product entry point reaches the element under test
+state "Blocked\nImplementation Model#F3, #F4 - not a failed measure" as Blocked
+Blocked --> Designed : the entry point is integrated, the case is re-handled
+Designed --> Scripted : the test project carries the case, CI job Test discovers it
+state "Scripted\nxunit.v3 MTP, run via dotnet run" as Scripted
+Scripted --> Executed : the Tester runs it against the built product
+state "Executed\nthe observed value is recorded" as Executed
+Executed --> Passed : the expected outcome holds and the threshold is met
+state "Passed\nrisk re-scored on its measure" as Passed
+Executed --> Failed : the expected outcome is contradicted
+state "Failed\nchange-request raised in the issue tracker" as Failed
+Failed --> Scripted : the fix is merged and the measure re-run
+Passed --> [*]
+Failed --> [*]
+Blocked --> [*]
+
+note right of Blocked
+  A blocked case still carries its threshold and its
+  blocker. It is the evidence a milestone reads to see
+  why a risk stays open.
+end note
+
+note bottom of Passed
+  No risk is retired by a design mechanism, by a green
+  build, or by a test over code the product cannot reach.
+end note
+@enduml
+```
+
+**State of every case at this stage.** All 55 cases are Designed. None is Scripted by this stage — implementation of the test code is the Tester's and the Implementer's, and Implementation Model#F2 records the store, surface and clock tests the branch still owes. Every case that needs a product entry point is Blocked until the entry points the Design Model names exist: Implementation Model#F3 records that no route reaches `CorrectAsync` (TC-007 – TC-012), `OwnMonthAsync` (TC-045 – TC-047), `IMonthReport` (TC-013 – TC-020) or any `INewsEditorial` operation (TC-032 – TC-041), and Implementation Model#F4 records that no OIDC handler is registered, so no request is served at all (TC-048 and every case behind it). A blocked case is not a failed measure.
+
+### The order the measures are run
+
+```plantuml
+@startuml
+title The order the measures are run - the architectural stage sequence, not exposure order
+
+start
+:TC-001, TC-002 - the replayed press records one row (R003);
+note right
+  UC-001, COMP-002, COMP-008. The one High risk.
+end note
+if (taken?) then (no)
+  :open in the Risk List, blocker named;
+  stop
+else (yes)
+endif
+
+:TC-026 - directory page load under 3 s end to end (R006);
+:TC-021, TC-025 - live LDAP read across the three offices (R001);
+note right
+  UC-010, COMP-005, COMP-001. R001 measures what AD holds,
+  never a product failure.
+end note
+
+:TC-013 .. TC-020 - the FR-005 export contract and the Madrid boundary (R004);
+note right
+  UC-003, COMP-003, COMP-009. Eight columns, empty not zero.
+end note
+
+:TC-007 .. TC-012, TC-027 .. TC-041 - the audited writes and their rollback (R005);
+note right
+  UC-004, UC-006 .. UC-009, UC-011, COMP-006. One audit row per
+  audited write; a failed audit row rolls the write back.
+end note
+
+:record each result with its observed value;
+if (the threshold holds?) then (yes)
+  :re-score the risk on its measure;
+else (no)
+  :change-request in the issue tracker; the risk stays open;
+endif
+stop
+
+legend right
+The order is the architectural stage sequence the Iteration Plan
+and the SAD Use-Case View fix - not exposure order: R005 (10) is
+measured after R004 (9).
+endlegend
+@enduml
+```
+
+### What no test confronts
+
+| Risk | Confronted by no test | Why |
+|---|---|---|
+| R002 (Moderate, exposure 6) | — | Digital clocking adoption is a behaviour of people after first release. Measured against BG-001 and BG-003 once the portal is in use; no test asserts it. |
+| R007 (Moderate, exposure 8) | — | Human queue time at a gate is measured in the Iteration Assessment, not by a test. |
+
+No test case asserts BG-001, BG-002 or BG-003: adoption and HR time are outcomes of use, and no figure of them is declared that a test could hold.
+
+## Test Case Catalog
+
+Every case names the failure it is designed to expose first, then the expectation that would disprove the implementation. A case with a plausible failure scenario in mind is a test; a case without one is a confirmation.
+
+```plantuml
+@startuml
+title Test coverage map - 55 test cases over the eleven declared use cases and the declared NFRs
+
+hide empty members
+skinparam packageStyle rectangle
+
+package "UC-001 Clock in / Clock out - Volatility High" {
+  class "TC-001 .. TC-006" as T1 <<test case>>
+  class "UC-001" as U1 <<use case>>
+  class "R003 exposure 15" as R3 <<risk>>
+  class "COMP-002, COMP-008\nINT-001 press, ux_clocking_press" as E1 <<element>>
+}
+
+package "UC-004 Correct or insert a clocking" {
+  class "TC-007 .. TC-012" as T4 <<test case>>
+  class "UC-004" as U4 <<use case>>
+  class "R005 exposure 10" as R5 <<risk>>
+  class "COMP-006, COMP-002\nINT-007 append, INT-001 correct" as E4 <<element>>
+}
+
+package "UC-003 Export monthly clocking report - Volatility High" {
+  class "TC-013 .. TC-020" as T3 <<test case>>
+  class "UC-003" as U3 <<use case>>
+  class "R004 exposure 9" as R4 <<risk>>
+  class "COMP-003, COMP-009\nINT-002 exportCsv, INT-010 monthBoundary" as E3 <<element>>
+}
+
+package "UC-010 Search employee directory - Volatility High" {
+  class "TC-021 .. TC-026" as T10 <<test case>>
+  class "UC-010" as U10 <<use case>>
+  class "R001 exposure 9\nR006 exposure 9" as R16 <<risk>>
+  class "COMP-005, COMP-001\nINT-005 search, INT-006 forUserIds" as E10 <<element>>
+}
+
+package "UC-011 Assign or clear worker category" {
+  class "TC-027 .. TC-031" as T11 <<test case>>
+  class "UC-011" as U11 <<use case>>
+  class "COMP-005, COMP-006\nINT-006 assign, TBL-004" as E11 <<element>>
+}
+
+package "UC-006, UC-007, UC-008 - the news write lifecycle" {
+  class "TC-032 .. TC-036" as T6 <<test case>>
+  class "UC-006 - UC-008" as U6 <<use case>>
+  class "COMP-004, COMP-006\nINT-004, TBL-003" as E6 <<element>>
+}
+
+package "UC-009 Feature or unfeature news" {
+  class "TC-037 .. TC-041" as T9 <<test case>>
+  class "UC-009" as U9 <<use case>>
+  class "COMP-004, COMP-008\nINT-004 setFeatured, ux_news_featured" as E9 <<element>>
+}
+
+package "UC-005 and UC-002 - the read-only views" {
+  class "TC-042 .. TC-044 news feed\nTC-045 .. TC-047 own month" as T52 <<test case>>
+  class "UC-005, UC-002" as U52 <<use case>>
+}
+
+package "Cross-cutting - session, authorization, performance, audit, store, availability, usability" {
+  class "TC-048 CON-003 session\nTC-049 CON-011 two levels\nTC-050 CON-014 category never decides access\nTC-051 NFR-002 clocking under 1 s\nTC-052 NFR-001 audit trail\nTC-053 NFR-004 major 18\nTC-054 NFR-003 availability window\nTC-055 CON-015 usability" as TX <<test case>>
+}
+
+T1 --> U1
+T4 --> U4
+T3 --> U3
+T10 --> U10
+T11 --> U11
+T6 --> U6
+T9 --> U9
+T52 --> U52
+U1 --> R3
+U4 --> R5
+U3 --> R4
+U10 --> R16
+T1 --> E1
+T4 --> E4
+T3 --> E3
+T10 --> E10
+T11 --> E11
+T6 --> E6
+T9 --> E9
+
+note right of T1
+  Every declared use case UC-001 .. UC-011 carries at
+  least one test case; no test case exists outside the
+  declared scope.
+end note
+
+note bottom of R3
+  R003, R005, R004, R006 and R001 are the five measures
+  the Evaluation Mission of Elaboration 1 binds.
+  R002 and R007 are confronted by no test.
+end note
+@enduml
+```
+
+### UC-001 — Clock in / Clock out (TC-001 – TC-006)
+
+```plantuml
+@startuml
+title Adversarial test workflow - UC-001 press, the four ways it can record the wrong thing (TC-001 .. TC-006)
+
+|Test harness|
+start
+:seed one employee, no clocking for today;
+:open a real PostgreSQL 18 session (NFR-004);
+:open a session as the employee (CON-003);
+
+|Store under test|
+:TC-001 - submit the SAME pressId twice, 30 s apart;
+if (exactly one row for (ad_user_id, work_date, press_id)?) then (yes)
+  :check the second answer returns the stored clocking,
+  not a new one (R003 holds);
+else (no)
+  :FAIL - two rows: CON-006 and CON-010 are unattainable;
+  stop
+endif
+:TC-002 - submit the SAME pressId from two requests in flight;
+if (exactly one row after both commits?) then (yes)
+  :PASS - the unique index serialised them;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-003 - close the pair, then press again on the same day;
+if (refused, and no second completed employee row?) then (yes)
+  :PASS - CON-006 holds at the store;
+else (no)
+  :FAIL - a day carried two pairs;
+  stop
+endif
+:TC-004 - replay the press at T+4 min with a client-supplied timestamp;
+if (the recorded clock_in_utc is the server UTC of the FIRST accepted request?) then (yes)
+  :PASS - a browser-supplied time is never trusted (CON-004);
+else (no)
+  :FAIL - the replay or the client wrote the time;
+  stop
+endif
+:TC-005 - inject 23:58 local press, let midnight pass, read the day;
+if (the day is incomplete and exports ClockOut and HoursWorked EMPTY?) then (yes)
+  :PASS - a pair never crosses midnight (CON-006);
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-006 - hold a press past the 5-minute window;
+if (nothing recorded and no confirmation claimed?) then (yes)
+  :PASS - the card never claims a clocking that did not land;
+else (no)
+  :FAIL - an unrecorded press was confirmed;
+  stop
+endif
+stop
+@enduml
+```
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-001 | A replay of a press is recorded twice — the response was lost and the browser sends the same press again | Integration, PostgreSQL 18 | Session D7 for the employee; no clocking today; submit pressId P, then submit P again 30 s later | Exactly one `TBL-001` row for `(ad_user_id, work_date, P)`; the second answer returns the stored clocking and creates none. Fail if two rows exist | `ux_clocking_press`; `SELECT count(*) FROM clocking_record WHERE press_id = P`; INT-001 `press` |
+| TC-002 | Two requests carrying the same pressId are in flight at once and both insert | Integration, concurrency | Two tasks issue the same pressId P concurrently | One row after both commits; one request reads back the stored row and no error reaches the employee. Fail if two rows exist or the employee sees a server error | `Task.WhenAll` over the press entry point; INT-009 transaction; INT-001 `press` |
+| TC-003 | A day gets a second pair — the employee presses again after a completed pair | Integration, PostgreSQL 18 | Day complete for D7 today; a press is submitted | Refused; no second employee-recorded completed row; the day still reads Complete. Fail if a second row lands or the status changes | `ux_clocking_day_complete`; INT-001 `press` and `status`; CON-006 |
+| TC-004 | The replay, or the browser, dictates the recorded time | Integration, injected clock | pressId P accepted at T0; replayed at T0+4 min carrying a client-supplied timestamp | `clock_in_utc` equals the server UTC of the first accepted request on both responses. Fail if the replay's arrival time or the client value is stored | Compare `clock_in_utc` to `FixedClock` at T0; CON-004 |
+| TC-005 | A pair crosses midnight and is exported as a closed day | Integration, injected clock | Press at 23:58 Europe/Madrid; advance the injected clock past midnight; read the day and the export row | The day is incomplete (`clock_out_utc` NULL); the exported row carries ClockOut and HoursWorked EMPTY. Fail if a closed pair spans two dates or a zero is exported | INT-010 `toUtc(local, date)`; `TBL-001` read; INT-002 `exportCsv`; CON-006 |
+| TC-006 | A press that never reached the portal is shown as confirmed | System, browser | Press the button with the request path to the portal failing; keep it failing past 5 minutes | Nothing is recorded and the card claims no clocking; the employee is told the press is not recorded. Fail if the confirmation renders | `BrowserMeasurementRig`, Chrome and Edge; row count afterwards; UC-001 A1 |
+
+### UC-004 — Correct or insert a clocking (TC-007 – TC-012), with the shared audited-write workflow
+
+```plantuml
+@startuml
+title Adversarial test workflow - the audited write, the three ways NFR-001 can be lost (TC-007 .. TC-012, TC-027 .. TC-041)
+
+|Test harness|
+start
+:open a session as an HR group member (CON-011);
+
+|Audit Trail mechanism|
+:TC-007 - HR corrects a day's clock-out with a free-text reason;
+if (a NEW clocking row is appended, the earlier row is\nunmodified, and exactly one audit row carries\nwho, when, previous value and reason?) then (yes)
+  :PASS - CON-010, NFR-001;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-008 - HR submits a correction with a blank reason;
+if (refused and nothing written?) then (yes)
+  :PASS - a reason is part of every correction (FR-009);
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-009 - HR submits a clock-out on the following calendar date,\nand a second pair for one day;
+if (both refused by the write, nothing written?) then (yes)
+  :PASS - CON-006 at the boundary;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-010 - make the audit row fail to write, then retry the correction;
+if (the clocking row did NOT land and the day is unchanged?) then (yes)
+  :PASS - R005 avoided: both rows commit or neither;
+else (no)
+  :FAIL - the clocking landed without its audit row;
+  stop
+endif
+:TC-011 - read the audit table directly as a database client;
+if (each of the five audited writes leaves exactly one row, and only\nthe clocking correction row carries previous_value and reason?) then (yes)
+  :PASS - NFR-001; no in-portal audit screen exists;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-012 - attempt a correction from an employee session (not HR);
+if (the correction is not offered and the write is refused?) then (yes)
+  :PASS - CON-011;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-027 .. TC-041 - the same four questions asked of the\nnews and category audited writes;
+if (one audit row per write, rollback on a failed audit row,\nHR-only, invariant held under concurrency?) then (yes)
+  :PASS;
+else (no)
+  :FAIL;
+  stop
+endif
+stop
+@enduml
+```
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-007 | A correction overwrites the original record instead of appending | Integration, PostgreSQL 18 | Session D6 (HR); D2 has clock-in 08:00 local and no clock-out; HR corrects with clock-out 16:15 local and reason "forgot to clock out" | A NEW `TBL-001` row appended with `source = HrCorrection`, carrying the reason and the previous value; the earlier row unchanged in every column; one `TBL-002` row with who, when, previous value and reason. Fail if the earlier row changed or was deleted | INT-001 `correct`; INT-007 `append`; read both rows and the audit row; CON-010, NFR-001 |
+| TC-008 | A correction with no reason is accepted | Integration | Same day; submit reason `""` and reason `"   "` | Both refused; no clocking row and no audit row written. Fail if any row lands | Entry point form/API; `ck_clocking_hr_reason`; FR-009 A1 |
+| TC-009 | The day shape is broken by the correction | Integration | HR enters a clock-out falling on the following calendar date; then a second pair for the same day | Both refused, nothing written. Fail if either lands | Two separate submissions; CON-006; INT-010 `toUtc(local, date)` |
+| TC-010 | The clocking row lands without its audit row | Integration | Audit write forced to fail (`RecordingAuditedWrite.Fail`); retry the correction | The transaction rolled back: no new clocking row, no audit row, the day unchanged. Fail if the clocking row exists | Row counts on `TBL-001` and `TBL-002` before and after; R005; NFR-001 |
+| TC-011 | The audit trail misses a write or records the wrong fields | Integration, database read | Perform each of the five audited writes of NFR-001 once: publish, edit, unpublish, worker-category change, clocking correction | Exactly one `TBL-002` row per write; only the clocking correction row carries `previous_value` and `reason`; the news and category rows carry who and when only. Fail if any write is unrepresented or a previous value appears elsewhere | Direct SQL read of `audit_record` with the index `ix_audit_subject`; NFR-001 |
+| TC-012 | An employee corrects their own clocking | System | Session D7 (not HR) on SCR-02 and SCR-06 | No correction action on any screen; a direct request is refused. Fail if any path succeeds | Rendered-control absence check (FR-009); entry-point refusal; CON-011 |
+
+### UC-003 — Export monthly clocking report (TC-013 – TC-020)
+
+```plantuml
+@startuml
+title Adversarial test workflow - UC-003 export, the five ways the CSV can lie (TC-013 .. TC-020)
+
+|Test harness|
+start
+:seed clockings across a month boundary with an injected clock;
+:open a session as an HR group member (CON-011);
+
+|Clocking Report|
+:TC-013 - read the CSV header and column order;
+if (EmployeeId, FullName, WorkerCategory, Date, ClockIn,\nClockOut, HoursWorked, Corrected - in that order?) then (yes)
+  :PASS - the FR-005 contract is verbatim;
+else (no)
+  :FAIL - the report HR reads is not the contract;
+  stop
+endif
+:TC-014 - place clockings either side of the Madrid month boundary\nincluding a DST change;
+if (00:00:00 on the first day and 23:59:59 on the last are IN,\nand the adjacent days are OUT?) then (yes)
+  :PASS - Europe/Madrid boundary (CON-004);
+else (no)
+  :FAIL - a UTC boundary was used;
+  stop
+endif
+:TC-015 - seed a day with a clock-in and no clock-out;
+if (ClockOut and HoursWorked are EMPTY and the row is still exported?) then (yes)
+  :PASS - empty means unknown, zero would be a lie;
+else (no)
+  :FAIL - a zero was written;
+  stop
+endif
+:TC-016 - seed 08:02 and 17:03 and read HoursWorked;
+if (the value is computed from the recorded instants to two decimals,\nnot from the minute-rounded display values?) then (yes)
+  :PASS;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-017 - seed a corrected day, and a day with no clocking;
+if (Corrected = Y on the first, N elsewhere, and NO row for the day\nwith no clocking?) then (yes)
+  :PASS - the portal records clockings, not absences;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-018 - seed an employee with no worker category;
+if (WorkerCategory is blank and the EmployeeId is the sAMAccountName\nwritten as-is?) then (yes)
+  :PASS - no default invented (CON-009), no mapping (CON-008);
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-019 - make Active Directory unreachable, request the export;
+if (the export is not produced and the reason states it?) then (yes)
+  :PASS - no partial CSV, no local copy (CON-002);
+else (no)
+  :FAIL - a CSV with invented or missing names;
+  stop
+endif
+:TC-020 - request the export as a non-HR session;
+if (refused?) then (yes)
+  :PASS - CON-011;
+else (no)
+  :FAIL;
+  stop
+endif
+stop
+@enduml
+```
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-013 | The column contract is reordered, renamed or extended | Contract | Session D6; month fixture M-JUN seeded | Header text is exactly `EmployeeId,FullName,WorkerCategory,Date,ClockIn,ClockOut,HoursWorked,Corrected`, eight columns, in that order. Fail on any deviation | Read the first line of the returned CSV; INT-002 `exportCsv`; FR-005 |
+| TC-014 | The month is bounded in UTC rather than Europe/Madrid | Contract, injected clock | Clockings at 00:00:30 Madrid on the first day, 23:59:59 Madrid on the last day, 23:59:59 on the day before the first, 00:00:00 on the first day of the next month; run once on M-JUN and once on M-DST (the month containing the offset change) | The first two produce rows, the last two produce none, on both fixtures and across the offset change. Fail if a day outside the Madrid month appears or a day inside is dropped | INT-010 `monthBoundary` and `toUtc`; row presence per date; CON-004 |
+| TC-015 | A missing clock-out exports as zero, or the row is dropped | Contract | D2 day with a clock-in and no clock-out, inside the month | ClockOut and HoursWorked are EMPTY and the row is still exported. Fail on `0`, `0.00`, a dash, or a missing row | Parse the CSV row; FR-005; CON-006 |
+| TC-016 | HoursWorked is computed from the minute-rounded display values | Contract | Row A: clock-in 08:00 local, clock-out 16:15 local. Row B: clock-in 08:00:40, clock-out 16:15:10 | Row A = `8.25`; row B = `8.24` — computed from the recorded instants, not from the minute-rounded 08:00–16:15 which would give `8.25`. Fail if row B reads `8.25` | Parse `HoursWorked`; INT-002; FR-005 |
+| TC-017 | Absent days produce rows, or the Corrected flag is wrong | Contract | One day HR corrected, one day untouched, one day with no clocking at all (weekend) | `Corrected = Y` on the corrected day, `N` on the untouched day, and NO row for the day without clockings. Fail if a row exists for the empty day or a flag is inverted | Count rows per date; FR-005 |
+| TC-018 | A worker with no category gets a default, or EmployeeId is not the network login | Contract | D3 worker with no `TBL-004` row and clockings in the month | `WorkerCategory` cell empty on every row of that worker; `EmployeeId` equals the session `sAMAccountName` character for character. Fail on any substituted value | Compare against the session claim; CON-008, CON-009 |
+| TC-019 | A CSV is produced without the AD names, or a partial one is | Contract, AD unavailable | The `FullName` resolution path made to fail for the export | The export is not produced at all; the view states it could not be produced; no file and no partial CSV. Fail if any CSV is returned | Entry-point response and file absence; INT-005 `resolveNames`; CON-002 |
+| TC-020 | A non-HR user exports the report | System | Session D7 (not HR); request the report and the export | The report is not offered and the request is refused. Fail if any rows are returned | Entry-point refusal and sidebar absence; CON-011 |
+
+### UC-010 — Search employee directory (TC-021 – TC-026)
+
+```plantuml
+@startuml
+title Adversarial test workflow - UC-010 directory search, the four ways the read can deceive (TC-021 .. TC-026)
+
+|Test harness|
+start
+:open a session as an employee (CON-003);
+:point IPersonLookup at the real three-office directory (CON-002);
+
+|Directory and Person Identity|
+:TC-021 - search by name, by department and by office;
+if (every matching entry carries the six AD fields\nplus the worker category?) then (yes)
+  :PASS - FR-006;
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-022 - pick a worker whose AD attribute is known empty (R001);
+if (the field renders EMPTY, the entry is still listed,\nand nothing is filled from a local copy?) then (yes)
+  :PASS - an AD data gap is recorded, never hidden;
+else (no)
+  :FAIL - the portal invented a value;
+  stop
+endif
+:TC-023 - pick a worker with no category row;
+if (the entry is listed with the category blank?) then (yes)
+  :PASS - no default value (CON-009);
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-024 - inspect the rendered entry for an edit form or save control;
+if (NO input exists on the six AD fields and no write path exists?) then (yes)
+  :PASS - read-only, no local copy (CON-002);
+else (no)
+  :FAIL - the portal can edit what AD owns;
+  stop
+endif
+:TC-025 - search with no match, then with AD unreachable;
+if (no-match states it plainly; unreachable states the directory\ncannot be read now with no stale result?) then (yes)
+  :PASS - no cache to fall back on (CON-002);
+else (no)
+  :FAIL;
+  stop
+endif
+:TC-026 - measure the directory page load in Chrome and in Edge\non the corporate network, from request to usable;
+if (under 3 seconds end to end, including the clocking script?) then (yes)
+  :PASS - NFR-002, R006;
+else (no)
+  :FAIL - the live read blew the budget;
+  stop
+endif
+stop
+@enduml
+```
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-021 | A search returns fewer than the six fields, or omits the category | Integration, live AD | Session D7; search by a name, by a department, and by an office | Every matching entry carries name, job title, department, office, email, extension and worker category. Fail if any field is absent from a matching entry or a non-matching user is returned | INT-005 `search`, INT-006 `forUserIds`; the real directory across the three offices; FR-006 |
+| TC-022 | An attribute AD holds empty is hidden, filled or renders the entry unusable | Integration, live AD | Data set D4 — a worker whose AD extension attribute is empty in its office | The field renders empty and the entry is still listed; nothing is filled from a local copy or a default. The observation is recorded as an AD data point for STK-004, never as a product failure | INT-005 `search`; R001; CON-002 |
+| TC-023 | A worker with no category is dropped from the list or given a default | Integration | Data set D3 — no `TBL-004` row | The entry is listed with the category column blank. Fail if it is missing from results or carries a value | INT-006 `forUserIds`; CON-009 |
+| TC-024 | The portal offers a way to edit what belongs to Active Directory | System | Session D7 on SCR-04 and on an entry detail | No input, no edit form and no save control exists on the six AD fields; no write path to AD exists in the code. Fail on any editable control or write call | Rendered-control absence check; the LDAP read boundary has no write operation; CON-002 |
+| TC-025 | A stale or empty answer is presented when the directory cannot serve one | System | Search with no match; then search with the LDAP path failing | No-match states plainly that no employee matches; unreachable states the directory cannot be read now and shows no entries. Fail if stale entries are shown | INT-005; UC-010 A1 and A2; CON-002 |
+| TC-026 | The live LDAP read blows the 3-second page load | Acceptance, browser | Session D7 on the corporate network; data set M-JUN-scale directory; measure Chrome and Edge | Directory page displayed and usable under 3 seconds, from the browser's request including the clocking page's script. Fail at or above 3 s | `BrowserMeasurementRig`; NFR-002; R006 |
+
+### UC-011 — Assign or clear worker category (TC-027 – TC-031)
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-027 | The category link stores more than two columns, or the write is unaudited | Integration, PostgreSQL 18 | Session D6; D3 with no category; HR assigns `Contractor` | `TBL-004` holds exactly `(ad_user_id, category) = (D3, Contractor)`; one `TBL-002` row with who and when; the directory card and the CSV WorkerCategory show `Contractor`. Fail if any other column is written or the audit row is missing | INT-006 `assign`; read `TBL-004` column list and the audit row; CON-016, NFR-001 |
+| TC-028 | Clearing a category substitutes a default value | Integration | Session D6; HR clears D3's category | The link row is deleted; the directory shows blank; the CSV shows blank; no default value appears anywhere. Fail if a value is substituted | INT-006 `clear`; `SELECT count(*) FROM worker_category_link WHERE ad_user_id = D3` = 0; CON-009 |
+| TC-029 | A fifth category is accepted | Integration | Session D6; HR submits `Seasonal` | Refused; the link unchanged; no audit row. Fail if accepted | `ck_worker_category`; INT-006 `assign`; CON-001 |
+| TC-030 | The category changes without its audit row | Integration | Audit write forced to fail; retry the assign | Rolled back: the link unchanged and no audit row. Fail if the link changed | Row count on `TBL-004` before and after; R005 |
+| TC-031 | An employee changes a category, or the portal writes to Active Directory | System | Session D7 for the refusal; then session D6 performs an assign and Active Directory is inspected | The employee is offered no category action and the write is refused; after the HR assign, Active Directory is unmodified — the boundary has no write operation. Fail on either | Rendered-control absence check; entry-point refusal; CON-011, CON-002 |
+
+### UC-006, UC-007, UC-008 — the news write lifecycle (TC-032 – TC-036)
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-032 | A publication is unsaved, unaudited, or appears out of order | Integration | Session D6; publish title, body, date, category `HR` | `TBL-003` row with `state = Published`, author and `published_at_utc`; one `TBL-002` row (Publish, author, timestamp); the item appears first in the newest-first feed. Fail if the audit row is missing or the order is wrong | INT-004 `publish`; INT-003 `list`; `ix_news_feed`; FR-011, NFR-001 |
+| TC-033 | An incomplete item or a category outside the four is published | Integration | Session D6; submit with an empty body, and separately with category `Finance` | Both refused; no `TBL-003` row and no `TBL-002` row written. Fail if either lands | `ck_news_body`, `ck_news_category`; FR-011; UC-006 A1, EX3 |
+| TC-034 | An edit forces a republish, or an unpublished item is editable | Integration | Session D6; correct the title of a published item; then attempt an edit on an `Unpublished` item | The item stays `Published` in the same row with one audit row (Edit, who, when); the edit of an unpublished item is refused and writes no audit row. Fail if the state changes or an unpublished item is edited | INT-004 `edit`; row state read; Implementation Model#F5; FR-003 |
+| TC-035 | Unpublishing deletes the record | Integration | Session D6; HR unpublishes a published item | `state = Unpublished`, the row still exists, the item is absent from the employee feed, one audit row (Unpublish). Fail if the row is gone or a delete statement exists in the store | Row presence; INT-003 `list`; absence of any delete path; CON-012, FR-001 |
+| TC-036 | A news write lands without its audit row, or a non-HR publishes | Integration and System | Audit write forced to fail on publish and on unpublish; then a non-HR session attempts a publish | Both writes rolled back with no row and no audit row; the non-HR publish is not offered and is refused. Fail if either lands | Row counts; entry-point refusal; R005, CON-011 |
+
+### UC-009 — Feature or unfeature news (TC-037 – TC-041)
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-037 | Featuring an item leaves no banner, or is unaudited | Integration | Session D6; a published item; HR sets the featured flag | `is_featured = true` on that row only; one `TBL-002` row (Feature, who, when); SCR-03 renders the banner with that item. Fail if the banner is absent or the audit row is missing | INT-004 `setFeatured`; INT-003 `featured`; NFR-001 |
+| TC-038 | Two items are featured at once through the editorial path | Integration | Item A featured; HR sets the flag on item B | Exactly one row with `is_featured = true` — B; A carries false; one audit row. Fail if two rows are featured | `ux_news_featured`; `SELECT count(*) FROM news_item WHERE is_featured` = 1; CON-013 |
+| TC-039 | Clearing the flag leaves a stale banner | Integration | HR clears the flag on the featured item | Zero featured rows; SCR-03 renders no banner. Fail if any banner appears | Count = 0; INT-003 `featured` returns nothing; CON-013 |
+| TC-040 | Two HR members feature different items at the same instant | Integration, concurrency | Two concurrent transactions each set the flag on a different item | Exactly one featured row after both commit; the partial unique index preserves the invariant. Fail if two rows are featured | `Task.WhenAll`; count = 1; CON-013 EX4 |
+| TC-041 | An unpublished item is featured, or a rule promotes one by itself | Integration, injected clock | HR attempts to feature an `Unpublished` item; then observe the feed across advanced injected clock values with no HR action | The flag is refused; and with no HR action no row becomes featured — no most-recent, no most-read, no date-based promotion. Fail if a flag is set or a row self-features | `ck_news_featured_published`; repeated reads under `FixedClock`; FR-010, CON-013 |
+
+### UC-005 and UC-002 — the read-only views (TC-042 – TC-047)
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-042 | An unpublished item appears, or the list order is wrong | System | Session D5; feed seeded with published items of mixed dates and one unpublished item | Only published items are listed, newest first by news date, with title, date, category and body. Fail if the unpublished item appears or the order is not newest first | INT-003 `list`; rendered list on SCR-03; FR-008 |
+| TC-043 | A bad filter silently returns everything, or the filter is wrong | System | Apply each of `General`, `HR`, `IT`, `Events`; then apply an unparseable value; then a category with no published item | Each filter narrows to that category, still newest first; an unparseable value is refused consistently with the directory filter; an empty result states that no news matches. Fail if a bad value returns the whole feed | Entry-point response for the filter; Implementation Model#F6; FR-008, UC-005 A2 |
+| TC-044 | Employees can comment, or a banner renders with nothing featured | System | Session D7 on SCR-03 and on an item; no item featured | No comment box, no reaction control and no archive screen; with no featured item no banner renders. Fail on any of them | Rendered-control absence check; FR-008, CON-013 |
+| TC-045 | Another employee's clockings are shown | System | Session D7; D2 has clockings in the same month | Only the session employee's rows appear; the read is keyed by the session identity and passing another id in the request changes nothing. Fail if any other employee's row appears | INT-001 `ownMonth`; request with a manipulated parameter; FR-004, CON-008 |
+| TC-046 | A missing clock-out is shown as zero | System | D2 has an open day in the current month | That day shows ClockOut and HoursWorked empty (a dash in the table), not zero. Fail if `0` renders | Rendered row on SCR-02; FR-004; CON-006 |
+| TC-047 | A previous month appears, or a partial month is presented as the month | System | Clockings in the previous month; then the store made unreadable | No previous-month line appears; when the store cannot be read the view states that history cannot be read now and shows no lines. Fail if a previous month renders or a partial month is shown as the month | INT-001 `ownMonth`; rendered view under both conditions; UC-002 A1, EX1 |
+
+### Cross-cutting — session, authorization, performance, audit, store, availability, usability (TC-048 – TC-055)
+
+| TC | Failure scenario it targets | Level | Preconditions and input data | Expected outcome and pass/fail criterion | Automation and observable interface point |
+|---|---|---|---|---|---|
+| TC-048 | An unauthenticated or expired request is served | System, real Keycloak client | No session; then an expired session; against every route | The request is rejected and the caller is returned to the Keycloak sign-in; nothing is read. Fail if any route answers with data. Blocked by Implementation Model#F4 | Request without a session against each route; CON-003 |
+| TC-049 | An employee reaches an HR action | System | Session D7 against session D6, across all six HR actions and the sidebar | Every HR action is offered only to the HR group and refused at the entry point otherwise; no permission screen exists. Fail if any HR action succeeds from D7 | Enumerate the reachable surface per session; direct calls; CON-011 |
+| TC-050 | The worker category is read as an access decision | System | Two employee sessions — one with category `Contractor`, one with none — compare reachable screens and allowed actions | Identical reachable surface and identical allowed actions. Fail if the category changes anything | Diff the reachable surface; CON-014 |
+| TC-051 | The clocking press is slow | Acceptance, browser | Session D7 on the corporate network; press in both states, repeated, in Chrome and in Edge | Press to confirmation under 1 second, end to end. Fail at or above 1 s. A retried press is not measured against the 1 s | `BrowserMeasurementRig`; NFR-002 |
+| TC-052 | The audit trail needs a screen, or is rewritable | Integration, database read | Read the trail with a database client; attempt an UPDATE and a DELETE on `audit_record` | The trail is readable directly with SQL; no in-portal audit view screen exists and none is built; `TBL-002` offers no update and no delete path, and no retention purge exists. Fail on any | Direct SQL; schema and entry-point inspection; NFR-001 |
+| TC-053 | The store is not PostgreSQL major 18 | Deployment check | Query the running server's version | The major version reports 18; a patch-level upgrade is not a failure. Fail on any other major | `SELECT version()`; NFR-004 |
+| TC-054 | The portal is unavailable inside the declared window | Acceptance, operational | Probe at 07:00 and up to 19:00 Monday–Friday from the corporate network | Clocking, news and directory each answer. No 24/7 criterion and no uptime figure is asserted | Probe at both window edges; NFR-003, CON-007 |
+| TC-055 | A forbidden control exists, or the visual layer departs from the design input | Usability, browser | Walk the six screens in Chrome and Edge, keyboard only, against docs/inputs/employee-portal-design.html | AA contrast, visible focus, targets at least 40 px, keyboard-only usable; and none of the forbidden controls exists: no edit form on the six directory fields, no self-service correction, no delete/archive/restore, no draft state, no permission screen, no audit screen, no second banner and no automatic feature rule. Fail on any | Manual and scripted walk; rendered-control enumeration; CON-015, CON-002, CON-011, CON-012, CON-013 |
+
+## Test Data
+
+No test data holds private personal information: the seeded directory carries the six corporate fields only (FR-006). Every integration case seeds its own data and rolls back or truncates, so a case never depends on another case's leftovers.
+
+### Data sets
+
+| Data set | Composition | Used by |
+|---|---|---|
+| D1 — employee with a complete day | Session for one employee; one employee-recorded pair today with `clock_out_utc` set | TC-001 – TC-004, TC-045 |
+| D2 — employee with an open day | Session for one employee; a clock-in today with `clock_out_utc` NULL | TC-005, TC-007, TC-015, TC-046 |
+| D3 — employee with no category | No `TBL-004` row for the worker | TC-018, TC-023, TC-027, TC-028, TC-050 |
+| D4 — employee with an empty AD attribute | One of the six attributes empty in its office | TC-022 |
+| D5 — employee with no clockings | No `TBL-001` rows | TC-042 |
+| D6 — HR group member session | Session carrying HR AD group membership | TC-007 – TC-011, TC-013 – TC-020, TC-027 – TC-030, TC-032 – TC-041 |
+| D7 — non-HR employee session | Session with no HR group membership | TC-001 – TC-006, TC-012, TC-020, TC-024 – TC-026, TC-031, TC-044 – TC-045, TC-048 – TC-051 |
+| M-JUN — month fixture | A calendar month entirely inside one Europe/Madrid offset, seeded with complete days, an open day, a corrected day, a weekend with no clocking, and the date `2026-06-22` | TC-013, TC-015 – TC-018 |
+| M-DST — offset-change month | A calendar month containing the Europe/Madrid offset change, seeded at both month edges | TC-014 |
+| A-FAIL — failing audit write | The audit insert forced to fail through `RecordingAuditedWrite.Fail` | TC-010, TC-030, TC-036 |
+| X-5MIN — the retry window | The browser-held press at the 5-minute boundary | TC-006 |
+
+### Input values and the expectation each one fixes
+
+| Input | Expected value | Test case | Declared source |
+|---|---|---|---|
+| Clock-in 08:00 local, clock-out 16:15 local | `HoursWorked = 8.25` | TC-016 | FR-005 |
+| Clock-in 08:00:40 local, clock-out 16:15:10 local | `HoursWorked = 8.24`, computed from the recorded instants, not from the minute-rounded 08:00–16:15 | TC-016 | FR-005 |
+| Date `2026-06-22` | Written as `2026-06-22` — ISO 8601 | TC-013 | FR-005 |
+| Clock-in `08:02`, clock-out `17:03` | Written `08:02` and `17:03` — 24-hour `HH:mm`, no seconds | TC-013 | FR-005 |
+| 00:00:30 Madrid on the first day of the month | Inside the month — row present | TC-014 | FR-005, CON-004 |
+| 23:59:59 Madrid on the last day of the month | Inside the month — row present | TC-014 | FR-005, CON-004 |
+| 23:59:59 Madrid on the day before the first | Outside the month — no row | TC-014 | FR-005, CON-004 |
+| 00:00:00 Madrid on the first day of the next month | Outside the month — no row | TC-014 | FR-005, CON-004 |
+| A day with a clock-in and no clock-out | `ClockOut` and `HoursWorked` empty; the row still exported | TC-015 | FR-005, CON-006 |
+| A calendar day with no clocking | No row at all | TC-017 | FR-005 |
+| Worker with no category | `WorkerCategory` blank in the CSV and blank in the directory | TC-018, TC-023 | CON-009 |
+| `Seasonal` as a worker category | Refused — the list is closed at four values | TC-029 | CON-001 |
+| `Finance` as a news category | Refused — the news list is the four in use | TC-033 | FR-011 |
+| Press at 23:58 Madrid with the clock advanced past midnight | Day incomplete; `clock_out_utc` NULL; empty cells on export | TC-005 | CON-006 |
+| A press replayed with the same `pressId` | One row; `clock_in_utc` unchanged | TC-001, TC-002, TC-004 | R003, UC-001 A1 |
+| A correction with reason `""` or `"   "` | Refused; nothing written | TC-008 | FR-009 |
+| A clock-out falling on the following calendar date | Refused; CON-006 bounds a pair to one date | TC-009 | CON-006 |
+| `EmployeeId` for a session whose `sAMAccountName` is known | Written exactly as the session claim, no mapping | TC-018 | CON-008 |
+
+### Where the data must come from a real system
+
+| Data | Source | Test cases | Why a fixture will not do |
+|---|---|---|---|
+| The store, with the declared indexes | A real PostgreSQL 18 with `V001__baseline.sql` applied | every integration case | CON-006, CON-010, CON-013 and the press key are held by indexes; an in-memory store cannot be violated at the same place a race violates it |
+| The six directory fields and their real gaps | The live read-only LDAP path to the three offices | TC-021, TC-022, TC-025 | R001 is a question about what Active Directory holds, not about the portal; a fixture would answer the wrong question |
+| The authenticated session | The registered Keycloak OIDC client, credentials with the development team | TC-048, TC-049 | The two authorization levels are read from AD group membership at sign-in (CON-011); a stubbed session proves nothing about that read |
+| The end-to-end timings | Chrome and Edge on the corporate network | TC-026, TC-051, TC-055 | NFR-002 is measured as the employee experiences it, including the clocking page's script; a server-side stopwatch is the engineering target, not the check |
+
+## Traceability
+
+| Element | Traces From | Link Type | Traces To |
+|---|---|---|---|
+| TC-001 | UC-001 | Tests | — |
+| TC-002 | UC-001 | Tests | — |
+| TC-003 | UC-001 | Tests | — |
+| TC-004 | UC-001 | Tests | — |
+| TC-005 | UC-001 | Tests | — |
+| TC-006 | UC-001 | Tests | — |
+| TC-007 | UC-004 | Tests | — |
+| TC-008 | UC-004 | Tests | — |
+| TC-009 | UC-004 | Tests | — |
+| TC-010 | UC-004, NFR-001 | Tests | — |
+| TC-011 | UC-004, NFR-001 | Tests | — |
+| TC-012 | UC-004 | Tests | — |
+| TC-013 | UC-003 | Tests | — |
+| TC-014 | UC-003 | Tests | — |
+| TC-015 | UC-003 | Tests | — |
+| TC-016 | UC-003 | Tests | — |
+| TC-017 | UC-003 | Tests | — |
+| TC-018 | UC-003 | Tests | — |
+| TC-019 | UC-003 | Tests | — |
+| TC-020 | UC-003 | Tests | — |
+| TC-021 | UC-010 | Tests | — |
+| TC-022 | UC-010 | Tests | — |
+| TC-023 | UC-010 | Tests | — |
+| TC-024 | UC-010 | Tests | — |
+| TC-025 | UC-010 | Tests | — |
+| TC-026 | UC-010, NFR-002 | Tests | — |
+| TC-027 | UC-011 | Tests | — |
+| TC-028 | UC-011 | Tests | — |
+| TC-029 | UC-011 | Tests | — |
+| TC-030 | UC-011, NFR-001 | Tests | — |
+| TC-031 | UC-011 | Tests | — |
+| TC-032 | UC-006, NFR-001 | Tests | — |
+| TC-033 | UC-006 | Tests | — |
+| TC-034 | UC-007, NFR-001 | Tests | — |
+| TC-035 | UC-008, NFR-001 | Tests | — |
+| TC-036 | UC-008 | Tests | — |
+| TC-037 | UC-009, NFR-001 | Tests | — |
+| TC-038 | UC-009 | Tests | — |
+| TC-039 | UC-009 | Tests | — |
+| TC-040 | UC-009 | Tests | — |
+| TC-041 | UC-009 | Tests | — |
+| TC-042 | UC-005 | Tests | — |
+| TC-043 | UC-005 | Tests | — |
+| TC-044 | UC-005 | Tests | — |
+| TC-045 | UC-002 | Tests | — |
+| TC-046 | UC-002 | Tests | — |
+| TC-047 | UC-002 | Tests | — |
+| TC-048 | CON-003 | Tests | — |
+| TC-049 | CON-011 | Tests | — |
+| TC-050 | CON-014 | Tests | — |
+| TC-051 | NFR-002 | Tests | — |
+| TC-052 | NFR-001 | Tests | — |
+| TC-053 | NFR-004 | Tests | — |
+| TC-054 | NFR-003 | Tests | — |
+| TC-055 | CON-015 | Tests | — |

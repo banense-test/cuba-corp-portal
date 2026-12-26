@@ -1271,52 +1271,51 @@ No concern is left without an answer, so the review closes moderated satisfactor
 No Critical finding is open, so nothing escalates. The review closes moderated satisfactory, so the sanction question is the Management Reviewer's to put — and no Major finding standing permits it. An open Critical holds the phase without asking anyone.
 
 ### Code Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-Closure of this lens's prior findings preceded the recording of the four findings of this hand-off: six were closed as Resolved through `resolve_artifact_finding`, one (`#F2`) was left open and re-recorded under its own `findingKey`. Findings of the other lenses are not touched here — each is closed only by the lens that recorded it.
+Closure of this lens's prior findings preceded the recording of the four findings of this hand-off: three were closed as Resolved through `resolve_artifact_finding`, one (`#F10`) was left open and re-recorded under its own `findingKey`. Findings of the other lenses are not touched here — each is closed only by the lens that recorded it.
 
 ```plantuml
 @startuml
-title Finding closure state - Code Reviewer lens, Elaboration iteration 2
+title Finding closure state - Code Reviewer lens, Elaboration iteration 3
 
 hide empty members
 
-package "Prior findings of this lens - 7, reconciled" {
-  class "Closed Resolved - 6" as CLOSED <<closure>> {
-    f1 = Implementation Model#F1 design-divergence
-    f1 = now DEFERRED under Issue #2
-    f3 = Implementation Model#F3 design-divergence
-    f4 = Implementation Model#F4 design-divergence
-    f5 = Implementation Model#F5 contained-defect
-    f6 = Implementation Model#F6 contained-defect
-    f7 = Implementation Model#F7 contained-defect
+package "Prior findings of this lens - 4, reconciled" {
+  class "Closed Resolved - 3" as CLOSED <<closure>> {
+    f8 = Implementation Model#F8 design-divergence
+    f8 = the client-held pressId on the clocking card
+    f2 = Implementation Model#F2 untested-delivery
+    f2 = NewsStore, CategoryLinkRepository, Pages layer
+    f9 = Implementation Model#F9 contained-defect
+    f9 = [Correct day] per row, panel prefilled
   }
   class "Left open - 1, re-recorded" as OPEN <<open>> {
-    f2 = Implementation Model#F2 untested-delivery
-    f2 = same findingKey, occurrence count risen
+    f10 = Implementation Model#F10 observation
+    f10 = same findingKey, still skips in CI
   }
 }
 
 package "Recorded at this hand-off - 4" {
-  class "Major - 2" as NEW1 <<Major>> {
-    f2 = untested-delivery (persisting)
-    f8 = design-divergence (new)
+  class "Major - 0" as NEW0 <<none>> {
+    no Major holds PR #14
   }
-  class "Minor - 1, Info - 1" as NEW2 <<minor>> {
-    f9 = contained-defect
-    f10 = observation
+  class "Minor - 2, Info - 2" as NEW1 <<minor>> {
+    f11 = contained-defect, [Worker categories] state
+    f13 = contained-defect, 400 for every fault
+    f10 = observation, re-recorded
+    f12 = observation, composition root untested
   }
 }
 
-CLOSED --> NEW1 : closure precedes recording
+CLOSED --> NEW0 : closure precedes recording
 OPEN --> NEW1 : re-recorded under its findingKey
-NEW1 --> NEW2 : a Major holds PR #1, a Minor does not
+NEW0 --> NEW1 : zero Major, PR #14 approved
 
 note bottom
-  7 reconciled: 6 Resolved, 1 left open and re-recorded.
-  4 findings stand on the Implementation Model: 0 Critical,
-  2 Major, 1 Minor, 1 Info.
-  PR #1 CHANGES REQUESTED (review 6514958609); PR #3 APPROVED.
+  4 reconciled: 3 Resolved, 1 left open and re-recorded.
+  PR #14 APPROVED (review 6516640719) - no Critical, no Major.
+  PR #1 superseded by PR #14 (Issue #13); supersession comment posted.
   No Critical finding is open, so nothing escalates.
 end note
 @enduml
@@ -1324,14 +1323,14 @@ end note
 
 | Finding | Severity | Criterion | Owner to act | Order |
 |---|---|---|---|---|
-| Implementation Model#F8 | Major | `design-divergence` | Implementer | First — the press key of R003 must reach the product path: the clocking card generates and posts the `pressId` and `OnPostPressAsync` passes it unchanged |
-| Implementation Model#F2 | Major | `untested-delivery` | Implementer | Second — the `NewsStore` and `CategoryLinkRepository` integration tests, the Pages layer compiled into the test project with page-handler guard tests, and the export contract asserted against PostgreSQL |
-| Implementation Model#F9 | Minor | `contained-defect` | Implementer | In the owner's next turn, after the two Major findings — the `[Correct day]` control per row and the panel prefilled from it |
-| Implementation Model#F10 | Info | `observation` | Integrator, Tester | Provision PostgreSQL 18 in the CI test job and export `CUBA_PORTAL_TEST_POSTGRES` so the measures execute instead of skipping |
+| Implementation Model#F11 | Minor | `contained-defect` | Implementer | In the owner's next turn — render the category-management state when `manage` is true, or state the single-state reading in the Design Model navigation map |
+| Implementation Model#F13 | Minor | `contained-defect` | Implementer | In the owner's next turn — give the precondition refusals a type of their own so the middleware maps only those to 400 |
+| Implementation Model#F10 | Info | `observation` | Integrator, Tester | Provision PostgreSQL 18 in the CI test job and export `CUBA_PORTAL_TEST_POSTGRES` (Issue #10) so the measures execute instead of skipping |
+| Implementation Model#F12 | Info | `observation` | Implementer, Deployment Manager | A registration test over the six `AddPortal*` extensions, and the two required configuration sections recorded in the deployment runbook |
 
-The deferral of `Implementation Model#F1` is tracked by the approved change request Issue #2 (the idempotent solution sync, assigned to the Integrator); the `[DEFERRED — …]` marker in both csproj files names it and stands until it lands.
+The deferral of `Implementation Model#F1` stands: the six-project layout the SAD §Implementation View maps is still not built, and both `src/CubaCorpPortal/CubaCorpPortal.csproj` and `tests/CubaCorpPortal.Tests/CubaCorpPortal.Tests.csproj` carry the `[DEFERRED — requires Integrator, Issue #2]` marker naming the approved change request that ends it. `Issue #2` closed `cr:complete` for the idempotent sync, but the csproj marker records that `dotnet sln add` on the regenerated `.slnx` still refuses a project whose `ProjectReference` chain names a project the solution already holds (CI run 51996279817), so the six ProjectReference projects remain unbuilt and the compile-time boundary is still not enforced — the marker is what keeps the divergence recorded rather than silent.
 
-No action cuts or defers declared scope: the clocking retry of the Scope Statement is built, not deferred — `Implementation Model#F8` records that it is not there yet.
+No action cuts or defers declared scope.
 
 ### Business Reviewer lens
 <!-- review: Elaboration I1 -->

@@ -882,202 +882,75 @@ No finding. 9 of 12 points Pass; 3 NotApplicable (no stakeholder rework, no CR c
 PR #1 (`feature/E1-R003-clocking-press` → `iteration/E1`) is the evolutionary architectural mechanism retiring R003 — legitimate Elaboration work based on the integration line. In scope, already held CHANGES_REQUESTED by the Code Reviewer lens, and not flagged here. PR #3 (`chore/remove-stray-paths` → `main`) removes two stray paths under approved Issue #4, carries no product code and no Construction-scope work; it was inspected and left open to its scheduled Elaboration 2 stage. No `scm-phase-discipline` finding.
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I1 -->
-
-#### LCO exit criteria
+This lens records three findings at this milestone: 0 Critical, 1 Major, 2 Minor. Five findings of this lens carried from the LCO milestone are closed as Resolved in this round.
 
 ```plantuml
 @startuml
-title LCO exit-criteria compliance table - Management Reviewer lens, Inception iteration 1
+title Defect distribution - Management Reviewer lens, LCA milestone, Elaboration iteration 1
 
 hide empty members
 skinparam classAttributeIconSize 0
 
-package "LCO exit criteria - the question the milestone asks" {
+object "Iteration Plan#F4" as F4
+object "Iteration Plan#F5" as F5
+object "Iteration Assessment#F1" as AF1
 
-  class "LCO-1\nScope agreed and bounded" as L1 <<criterion>> {
-    verdict = MET
-    evidence = Use-Case Model UC-001..UC-011, 1:1 to FR-001..FR-011
-    evidence = Vision «Not in scope» carries every declared exclusion
-  }
-
-  class "LCO-2\nRisks identified and classified" as L2 <<criterion>> {
-    verdict = MET
-    evidence = Risk List R001..R007 scored, magnitude = band of exposure
-    evidence = strategy, mitigation, contingency per risk
-    evidence = R001 accepted under the Riskpolicy grant of STK-003
-  }
-
-  class "LCO-3\nFeasibility - candidate architecture" as L3 <<criterion>> {
-    verdict = MET on the documents
-    evidence = SAD, nine COMP, six ADRs
-    evidence = answers CON-002, CON-003, CON-005, CON-016, NFR-002, NFR-004
-  }
-
-  class "LCO-4\nProcess recorded" as L4 <<criterion>> {
-    verdict = MET
-    evidence = Development Case - tailoring, six triggers not fired, version policy
-  }
-
-  class "LCO-5\nIteration closed with its own record" as L5 <<criterion>> {
-    verdict = MET
-    evidence = Iteration Assessment written before this review reads it
-  }
-
-  class "LCO-6\nHealth on four axes" as L6 <<criterion>> {
-    verdict = MET - three green, one amber
-    evidence = scope green, schedule green, cost green on the one legal currency
-    evidence = quality amber: two Major findings of the Reviewer lens open
-  }
-
-  class "Sanction gate" as GATE <<gate>> {
-    verdict = HELD
-    holds = Software Architecture Document#F1 Major
-    holds = Test Evaluation Summary#F1 Major
-    critical = none recorded in this phase
-    minor = five recorded by this lens, holding no milestone
-  }
+package "Major - 1, holds the milestone" {
+  object "major" as MAJ
+}
+package "Minor - 2" {
+  object "minor" as MIN
+}
+package "Critical - none recorded by this lens" {
+  object "critical" as CRIT
 }
 
-L1 --> GATE
-L2 --> GATE
-L3 --> GATE
-L4 --> GATE
-L5 --> GATE
-L6 --> GATE
+F4 : criterion = consumed-defect
+F4 : 'Next iteration plan' opens on R003 and omits R008
+F4 : (P4 x I4 = 16, High), which the Risk List says
+F4 : 'precedes that order and opens Elaboration 2'
 
-note bottom of GATE
-  Held, not failed. The candidate architecture exists and carries the
-  decisions the constraints force; the Reviewer lens's Major finding
-  questions the subsystem partition against the Use-Case Model, and a
-  second Major questions an unsourced figure. The sanction question is
-  put to the stakeholder once the review is moderated and those Major
-  findings are closed by the lens that raised them.
-end note
-@enduml
-```
+F5 : criterion = contained-defect
+F5 : LCA readiness answers 'No known blocker' while
+F5 : Issue #6 is severity:blocker, priority:critical
+F5 : and the smoke gate is Fail with 55 TC Blocked
 
-```plantuml
-@startuml
-title Project health state machine - Cuba Corp Portal at the LCO gate
+AF1 : criterion = contained-defect
+AF1 : Inception measurement block states 14,656,935 tokens,
+AF1 : 13 invocations, 8 artifacts - the recorded actual is
+AF1 : 23,546,362 tokens, 18 runs, 10 artifacts
 
-[*] --> Healthy : Inception 1 artifacts registered
-
-state "Healthy" as H
-state "At-Risk" as A
-state "Sanctioned - LCO passed" as S
-state "No-Go - Inception iterates" as N
-
-H --> A : a Major finding recorded at the milestone\nSoftware Architecture Document#F1\nTest Evaluation Summary#F1
-A --> S : Major findings closed by the lens that raised them,\nreview moderated satisfactory,\nstakeholder confirms and sanctions
-A --> N : a Critical finding recorded,\nor an exit criterion unmet
-
-S --> [*] : Elaboration opens
-N --> [*] : the phase iterates
-@enduml
-```
-
-| Axis | Verdict | Evidence |
-|---|---|---|
-| Scope | Green | 11 declared FRs realised 1:1 by UC-001 – UC-011; every declared exclusion carried under «Not in scope»; nothing in the model outside the declared scope; no `[DERIVED]` and no `[SCOPE_QUESTION]` outstanding |
-| Schedule | Green at the gate | One Inception iteration, six planned across the four phases; no date is projected and no duration is claimed by measurement; the roadmap's day labels are Iteration Plan#F3 |
-| Cost | Green on the one legal currency | No token budget is declared and none is quoted; no forecast exists before the first phase closes (Iteration Plan ITP-SPEND, Pass); the human gate is bounded as R007 at 14 days of queue time, never added to agent time |
-| Quality | Amber | Two Major findings of the Reviewer lens open at this milestone: Software Architecture Document#F1 (partition against no Volatility High use case), Test Evaluation Summary#F1 (unsourced test-effort share). Five Minor findings recorded by this lens |
-
-Scope, schedule and cost are green on the evidence; quality is amber and it is the axis that holds this milestone. A project green on three axes and amber on one is not a green project — the amber axis is named here and it is the one the sanction turns on.
-
-#### Vision
-
-**Vision#F1** — `contained-defect`, Minor. The Features table restates UC-001's volatility as Low against the Use-Case Model's Medium; the companion "Offline clocking retry" row is Medium. Remediation: carry UC-001's volatility unchanged, or drop the Volatility column and cite UC-001 — the Use-Case Model owns that value.
-
-The other 11 points Pass: all four STK-NNN and all sixteen CON-NNN are carried, FR-001 – FR-011 are each answered by a feature, every declared exclusion is under «Not in scope», and the four actors match the Use-Case Model's "Actors" under the same names.
-
-#### Risk List
-
-**Risk List#F1** — `contained-defect`, Minor. Risk Classification anchors its scale to "the IARI risk scale the Development Case cites (DC §9.10)"; the Development Case has no §9.10 and cites no risk scale. The List's own probability, impact and magnitude tables match the baseline scale and define none of their own. Remediation: cite the IARI risk scale directly and drop the anchor.
-
-Risk retirement verified against the IARI scale — every magnitude is the band of its exposure:
-
-```plantuml
-@startuml
-title Risk status at LCO - Management Reviewer lens: magnitude, strategy, stage that confronts it
-
-hide empty members
-
-package "High - exposure 15-25" {
-  class "R003 - exposure 15\nAvoid" as R003 <<risk>> {
-    trend = no measure taken in Inception
-    confronted = Elaboration 1, Designer, Design Model
-    grant = none required - avoid
-    traces = UC-001, CON-006, COMP-002, COMP-008
-  }
-}
-
-package "Significant - exposure 9-12" {
-  class "R005 - exposure 10\nAvoid" as R005 <<risk>> {
-    trend = no measure taken in Inception
-    confronted = Elaboration 1, Designer, Design Model
-    traces = NFR-001, CON-010, COMP-006, COMP-008
-  }
-  class "R001 - exposure 9\nAccept, grant held" as R001 <<risk>> {
-    trend = no measure taken in Inception
-    confronted = Elaboration 1, Tester, Architecture Test Execution
-    grant = Riskpolicy, STK-003
-    traces = FR-006, UC-010, COMP-005
-  }
-  class "R004 - exposure 9\nAvoid" as R004 <<risk>> {
-    trend = no measure taken in Inception
-    confronted = Elaboration 1, Designer, Design Model
-    traces = FR-005, UC-003, COMP-003, COMP-009
-  }
-  class "R006 - exposure 9\nAvoid" as R006 <<risk>> {
-    trend = no measure taken in Inception
-    confronted = Elaboration 1, Software Architect, Architecture Baseline
-    traces = UC-010, NFR-002, COMP-005, COMP-001
-  }
-}
-
-package "Moderate - exposure 5-8" {
-  class "R007 - exposure 8\nAccept" as R007 <<risk>> {
-    trend = queue time at this gate 0:00:00
-    basis = human gate, ceiling 14 days then suspend
-    traces = BG-001
-  }
-  class "R002 - exposure 6\nAccept" as R002 <<risk>> {
-    trend = not measurable before the first release
-    grant = Riskpolicy, STK-003
-    traces = UC-001, BG-003, BG-001
-  }
-}
+MAJ --> F4
+MIN --> F5
+MIN --> AF1
 
 note bottom
-  Verified against the IARI scale: R003 3x5=15 High; R005 2x5=10,
-  R001, R004, R006 3x3=9 Significant; R007 2x4=8, R002 3x2=6 Moderate.
-  None is claimed retired, and none is retired: Inception identifies and
-  classifies. Every avoid names its phase, its role and what that stage
-  produces; every accept carries a mitigation and a contingency; every
-  risk names its owner; every declared trace edge is registered.
-  R003 - the one High risk - is confronted first, which is correct in
-  magnitude terms and is the order the Iteration Plan states.
+  Critical 0 - Major 1 - Minor 2 - Info 0 (this lens, this milestone)
+  Prior findings of this lens reconciled as Resolved: 5
+  (Vision#F1, Risk List#F1, Iteration Plan#F1, #F2, #F3)
+  Management artifacts inspected: Risk List 11/11 Pass,
+  Iteration Plan 11 of 13 Pass, Iteration Assessment 7 of 8 Pass
 end note
 @enduml
 ```
-
-All other 10 points Pass. R003 is the one High risk, avoided and confronted first; the grant R001 stands on is the Riskpolicy paragraph recorded for STK-003 and is cited, not re-asked; the two excluded classes (Keycloak/AD availability, and development-organization risks) carry the reason each does not apply.
 
 #### Iteration Plan
 
-**Iteration Plan#F1** — `contained-defect`, Minor. E2 calls the Software Architect's stage "still to run" and withholds the viability answer on that ground; E6 says "partly evidenced"; work item 6, the Test Manager Resources row and E8 call the Test Evaluation Summary unwritten. Both artifacts are registered. The stale E8 wording has already produced a "Not met" verdict in the Iteration Assessment although nothing is missing. Remediation: restate the status column, work item 6, the Resources row and E8 against what the artifacts now show; reword E8 to point at the item that genuinely has nothing to record — Change Request, none raised.
+**Iteration Plan#F4** — `consumed-defect`, **Major**. The boundary the plan fixes for Elaboration 2 does not name the highest-exposure risk the Risk List carries. "Next iteration plan" → "Risk confronted first" opens on R003 and lists R006, R001, R004, R005, then R007 and R002 — R008 (P4 × I4 = 16, High, raised at the Elaboration 1 close and highest in the Scoring record) is absent, while the Risk List states "R008 precedes that order and opens Elaboration 2" and names the rework of PR #1 (Issue #6) and the idempotent solution sync (Issue #2) as the first work of the next iteration. "What it must add" omits that rework too. The Software Architect, the Implementer and the Integrator plan Elaboration 2 from this row, and the plan of record and the risk record give two different first items for the next iteration. *Remediation:* restate "Next iteration plan" against the Risk List as it stands — R008 first, with the work its avoidance names (Issue #6, Issue #2), then the confrontation order of the mechanism measures (R003 → R006, R001 → R004 → R005); add the rework and the solution sync to "What it must add".
 
-**Iteration Plan#F2** — `contained-defect`, Minor. The Elaboration 1 confrontation order places R006 (9) and R004 (9) ahead of R005 (10) without declaring that the order follows the architectural stage sequence rather than exposure, while the Risk List's scoring record orders by exposure. Remediation: give one order across plan, Risk List and Software Architecture Document, and state the rule it follows.
+**Iteration Plan#F5** — `contained-defect`, Minor. The LCA readiness assessment answers "Is anything blocking?" with "No known blocker", while the issue tracker holds Issue #6 (`severity:blocker`, `priority:critical`), the Test Case records the smoke gate Fail with all 55 cases Blocked, and the Test Evaluation Summary answers the same question "Yes". At the milestone whose sanction turns on readiness, the plan states a blocking status its companion artifacts contradict. *Remediation:* restate the row against the tracker and the Test Evaluation Summary — the blocker is Issue #6 with Issue #2, and neither is a stakeholder gate, since CON-003 keeps the OIDC credentials with the development team and the AD read is read-only (CON-002).
 
-**Iteration Plan#F3** — `contained-defect`, Minor. The coarse-roadmap gantt labels all six bars "lasts 1 day" while its own note states no duration in days is claimed; no phase has closed, so no elapsed actual exists. Remediation: one ordinal tick per iteration and no day count in the label.
+#### Risk List
 
-The remaining 10 points Pass: seven objectives with the evidence that closes each; the four-milestone sequence and eleven work items with their owning roles; every work item a stage the IARI process runs in Inception; no exit criterion naming later-phase work; UC-001 – UC-011 named with the area each belongs to; no AC-NNN declared and none invented; the iteration's own exit criteria kept apart from the declared-criterion layer; no spend figure and no token box; both required diagrams present.
+No finding. 11 of 11 points Pass. Eight risks are scored on the IARI scale with a magnitude that is the band of the exposure (R008 16, R003 15, R005 10, R001/R004/R006 9, R007 8, R002 6); every risk names its owner role, its strategy, a mitigation and a contingency, and the stage that confronts it; R001 and R002 cite the Riskpolicy grant recorded for STK-003; no risk is retired and the List states it. **Risk List#F1** (Minor, Inception) is Resolved: the scale is cited directly to the IARI baseline.
 
-The plan's own record of what the iteration would deliver is sound in shape; the defects are in its status column, its ordering rule and one diagram label, and none changes what the iteration did.
+#### Iteration Assessment
+
+**Iteration Assessment#F1** — `contained-defect`, Minor. The accumulated record of the closed Inception phase states a spend, an elapsed time, an invocation count and an artifact count that differ from the measured actual of that phase and from a row of this same artifact: the block reads 14,656,935 tokens, 0:36:46.6272655 of agent time, 13 invocations, 8 artifacts and 0:00:00 of queue time, while the recorded actual is 23,546,362 tokens, 1.1 h of agent time, 18 agent runs, 10 artifacts and 10.0 h of stakeholder queue, and the "Measurement taken this iteration" table cites Inception as 23,546,362 tokens. *Remediation:* restate the Inception measurement block to the recorded actual in every place it appears.
+
+All other 7 points Pass: four phase objectives and seven iteration objectives each carry a met/not met verdict with the evidence; E1 – E11 each carry met or not met with the artifact or tool result; V1 – V5 each carry a root cause and an adjustment for Elaboration 2; every metric states the decision it serves; the milestone verdict is left to the review that follows.
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->

@@ -1181,9 +1181,9 @@ package "Quality - RED" {
     status = Red
     evidence = 0 of 5 architecture measures taken
     evidence = PR #1 CHANGES_REQUESTED (review 6514958609)
-    evidence = 5 Major findings open across lenses
+    evidence = 6 Major findings open across lenses
     finding = Implementation Model#F1,#F2,#F8; Use-Case Model#F2;
-               Change Request#F1
+               Change Request#F1; Iteration Assessment#F3
   }
 }
 
@@ -1216,15 +1216,16 @@ end note
 | Scope | Green | Eleven declared FRs realised 1:1 by UC-001 – UC-011; sixteen constraints, four NFR thresholds and three business goals carried; no element outside the declared scope; no declared scope cut or deferred |
 | Schedule | Red | R008 re-scored to P5 × I4 = 20 and the phase needs a third Elaboration iteration; 0 of 5 architecture measures taken; no Architecture Baseline Gate verdict and no baseline tag; E2, E3, E4, E5, E7, E8 of the iteration's exit criteria not met |
 | Cost | Amber | No token budget declared — no box, no cut. Elaboration 2 measured 52,106,813 tokens and 1:50:08 of agent time, below Elaboration 1's 64,100,372 and 3:22:40; Elaboration has not closed so no phase actual is quoted. The second clock was shorter and the milestone still did not move — the shortfall was one work item's output |
-| Quality | Red | 0 of 5 architecture measures taken; PR #1 CHANGES_REQUESTED (review 6514958609) with Implementation Model#F8 and #F2; five Major findings open across the Reviewer and Code Reviewer lenses (Implementation Model#F1, #F2, #F8; Use-Case Model#F2; Change Request#F1); the PostgreSQL integration cases report Skipped in CI (`Issue #10`) |
+| Quality | Red | 0 of 5 architecture measures taken; PR #1 CHANGES_REQUESTED (review 6514958609) with Implementation Model#F8 and #F2; six Major findings open across the Reviewer, Code Reviewer and Management Reviewer lenses (Implementation Model#F1, #F2, #F8; Use-Case Model#F2; Change Request#F1; Iteration Assessment#F3); the PostgreSQL integration cases report Skipped in CI (`Issue #10`) |
 
 #### Actions this review places on the owners
 
 | Action | Owner | Finding or criterion it answers |
 |---|---|---|
+| Restate row 6 of the seven objectives the Iteration Plan stated to Met on the ledger, and drop the sentence that no resolution is recorded; where the artifact counts objectives met against the plan, state four met (1, 3, 6, 7) and three not met (2, 4, 5) | Project Manager | Iteration Assessment#F3 |
+| Restate E8's evidence and V3 against what the artifacts hold: the corrections that landed, and that the R008 exposure is still 16 in four artifacts and the stale CI run still cited | Project Manager | Iteration Assessment#F2 |
 | Restate the roadmap gantt note and the Stretch 4 note to R008 at P5 × I4 = 20, or cite the Risk List without restating the exposure | Project Manager | Iteration Plan#F6 |
 | Restate "The grant this List cites" against the Scoring record — the three highest-exposure risks are R008, R003 and R005; R009 is Significant and avoided | Project Manager | Risk List#F2 |
-| Restate E8's evidence and V3 against what the artifacts hold: the corrections that landed, and that the R008 exposure is still 16 in four artifacts and the stale CI run still cited | Project Manager | Iteration Assessment#F2 |
 | Rework PR #1 on Implementation Model#F8 (the client-held `pressId` on the clocking card) and #F2 (`NewsStore`, `CategoryLinkRepository` and Pages-layer tests, the export contract against PostgreSQL), then re-review and merge | Implementer, then Code Reviewer, then Integrator | Implementation Model#F8, #F2 |
 | Provision the PostgreSQL 18 service in the CI test job and export `CUBA_PORTAL_TEST_POSTGRES` | Integrator | Issue #10, R009 |
 | Clear the two `SUSPECT` trace links SEQ-002 → UC-003 and SEQ-008 → UC-002 | System Analyst | Use-Case Model#F2 |
@@ -1241,6 +1242,14 @@ The LCA sanction rests on two exit criteria of the phase and neither is met on t
 2. **The high-magnitude risks are not retired.** 0 of 5 architecture measures taken; R008 re-scored upward to P5 × I4 = 20, R003 still 15, R005 10, R001, R004 and R006 at 9, R009 raised at 9; no risk retired and none moved down.
 
 Neither is a stakeholder gate: CON-003 keeps the OIDC client credentials with the development team and the AD read is read-only (CON-002), so the remedy is the team's own rework in Elaboration 3. No Critical finding is open on any artifact, so nothing escalates to the stakeholder.
+
+#### Moderation round 1 — concern on this lens's inspection
+
+| Artifact | Point | Quote the concern rests on | Disposition | Finding |
+|---|---|---|---|---|
+| Iteration Assessment | ITA-OBJECTIVES | "`Software Architecture Document#F1` and `Test Evaluation Summary#F1` are corrected in the artifacts' content and remain open: closure is the Reviewer lens's act and no resolution is recorded" (§Iteration Objectives Reached, the seven objectives the Iteration Plan stated, row 6) | Upheld — `read_artifact_findings` returns a resolution with status Resolved on both findings, recorded by the Reviewer in Elaboration iteration 1 | Iteration Assessment#F3 (Major, `consumed-defect`) |
+
+The concern was verified against the ledger, not against memory: Software Architecture Document#F1 carries a Resolved resolution dated 2026-12-26T12:03:20Z and Test Evaluation Summary#F1 one dated 2026-12-26T12:03:21Z, both with `resolverRole` Reviewer and phase Elaboration, iteration 1; no finding the LCO milestone left is listed open. The `ITA-OBJECTIVES` point and the `IARI-COPY` point were re-recorded Fail naming `Iteration Assessment#F3`, and the concern answered with its key. No earlier finding of this lens was questioned, so none was withdrawn.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->

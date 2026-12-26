@@ -5,72 +5,6 @@
 ## Test Scope
 The Development Case records the Test Plan trigger as not fired (no formal delivery, no regulatory audit, no contractual test reporting; NFR-001 states no external compliance regime applies). Per-iteration testing scope is therefore carried here, in the Evaluation Mission. The Iteration Plan sets the per-iteration test scope of Elaboration 1 and is the owner of the schedule; this section states the mission that scope serves and what would close it.
 
-### Evaluation Mission — Inception iteration 1
-
-| Element of the mission | Statement |
-|---|---|
-| Purpose | Establish whether every declared requirement of the Cuba Corp Portal can be tested, with what evidence, and on which declared constraint and element it turns — before any code exists, so the LCO milestone can judge the test effort's viability and Elaboration 1 opens with its risk-confronting tests already named. |
-| Focus | The five registered risks a test can confront — R003, R005, R004, R001, R006; the four NFR thresholds of NFR-001 – NFR-004; and the test infrastructure the first test is pushed into. |
-| Acceptable outcome | Every declared requirement (FR-001 – FR-011, NFR-001 – NFR-004) carries a testability verdict with the evidence that would close it and the architecture element it exercises; every risk a test can confront is bound to a named test and to the element under test; the infrastructure each test needs is named with the constraint it carries. No test executes in Inception, so no pass rate and no defect count is claimed. |
-| Scope in | Testability assessment of the declared requirements; the risk-to-test binding; the test infrastructure and the resources it needs; the route from a failing test to a change request; mandatory regression per iteration. |
-| Scope out | Any test execution; detailed acceptance thresholds (Elaboration); an in-portal audit view screen (excluded by NFR-001); the adoption measure of BG-001 and BG-003 (measured after first release, confronted by no test); the human gate queue time of R007 (measured in the Iteration Assessment). |
-| Monitoring | The SCM issue tracker is the only source of defect data for this artifact; the CI pipeline is the quality signal; the mission is re-stated at the open of every iteration against the increment that iteration produces. |
-
-```plantuml
-@startuml
-title Initial test workflow - the Evaluation Mission per phase, and what closes it
-
-start
-partition "Inception 1 - Evaluation Mission, no execution" {
-  :define the Evaluation Mission: objectives, scope, resources, monitoring;
-  :state, per declared requirement, whether it can be tested
-  and the evidence that closes it;
-  :confirm the test infrastructure the first test is pushed into
-  - .github/workflows/ci.yml job Test, xunit.v3 MTP executables under tests/;
-  if (every declared requirement carries a verdict?) then (yes)
-    :mission met - the milestone review reads it;
-  else (no)
-    :the gap is recorded and the milestone review reads it;
-  endif
-}
-partition "Elaboration 1 - architecture test execution, R003 first" {
-  :R003 - a replayed press with the same pressId records one row (UC-001 A1);
-  :R005 - each of the five audited writes carries its audit row;
-  :R004 - FR-005 contract: column order, Europe/Madrid boundary, empty-not-zero, Corrected;
-  :R001 - the live LDAP read against the three offices;
-  :R006 - the directory page load measured end to end against 3 s;
-}
-partition "Elaboration - use-case test cases" {
-  :test cases derived from the detailed use cases and the constraint each carries;
-  :the regression set is every test the suite holds, re-run each iteration;
-}
-partition "Construction 1 - 2 - use-case driven coverage" {
-  :every UC-001 - UC-011 has at least one test that passes;
-  :regression re-run on every merge into the integration line;
-  :NFR-002 measured end to end - page load under 3 s, clocking under 1 s;
-}
-partition "Transition 1 - release acceptance" {
-  :NFR-003 availability window and NFR-001 audit trail verified on the estate Infrastructure operates;
-  :no declared scope cut or deferred by a test result;
-}
-:exit criterion of every iteration: its Evaluation Mission is met
-- not a 100 % pass rate and not zero defects;
-:failing test or CI signal routes to the change-request issue lifecycle;
-stop
-@enduml
-```
-
-### Evaluation Mission — Elaboration iteration 1
-
-| Element of the mission | Statement |
-|---|---|
-| Purpose | Measure the five risks the candidate architecture confronts by design — R003, R005, R004, R006, R001 — against the executable architecture, so that the LCA milestone can decide whether the architecture baseline is proven rather than merely stated. |
-| Focus | The five mechanism measures of the architecture milestone: a replayed press records one row (R003), each audited write carries its audit row and an audit row that cannot be written rolls the write back (R005), the FR-005 export contract and the Europe/Madrid month boundary (R004), the directory page load measured end to end against NFR-002 (R006), and the live LDAP read across the three offices (R001). |
-| Acceptable outcome | Each of the five measures is executed against the executable architecture and its observed result is recorded, or the measure is recorded as not taken with the element the product does not reach and the stage that takes it in Elaboration 2. A risk is retired only where its measure holds. No pass rate, no coverage percentage and no zero-defect criterion is part of the acceptable outcome: the declared scope gives none. |
-| Scope in | Test execution against the mechanisms the Design Model fixes (D2, D3, D4, D5, D8); the acceptance threshold of each measure; the test resources each measure needs; the regression set; the route from a failed measure to a change request. |
-| Scope out | Any measure of BG-001 and BG-003 (adoption, measured after first release and confronted by no test); the queue time of R007 (measured in the Iteration Assessment); an in-portal audit view screen (excluded by NFR-001); a test of any control the declared constraints forbid to exist. |
-| Monitoring | The SCM issue tracker is the only source of defect data for this artifact; the CI build of this project is the quality signal; the mission is re-stated at the open of every iteration against the increment that iteration produces. |
-
 ### Test types and the acceptance threshold each measure must meet
 
 Each threshold is copied from the declared requirement it tests; none is invented here. Where the declared scope states no figure, the entry says so.
@@ -101,7 +35,7 @@ Regression is mandatory in every iteration and is not traded against new-feature
 
 ### Metrics the mission uses
 
-The two currencies the project measures are tokens and elapsed time, reported apart and never added. No test-effort or coverage percentage is stated: the declared scope gives none, no phase-level test figure has been measured, and the only measured actual is the closed Inception phase (1 iteration, 1.1 h agent time, 10.0 h stakeholder queue, 23,546,362 tokens, 18 agent runs, 10 artifacts). Test effort is therefore not sized in this artifact until a test execution exists to size it from.
+The two currencies the project measures are tokens and elapsed time, reported apart and never added. No test-effort or coverage percentage is stated: the declared scope gives none, no test figure has been measured, and the only measured actual is the closed Inception phase (1 iteration, 1.1 h agent time, 10.0 h stakeholder queue, 23,546,362 tokens, 18 agent runs, 10 artifacts). Test effort is therefore not sized in this artifact until a test execution exists to size it from.
 
 | Metric | What it reports | Evidence source |
 |---|---|---|
@@ -110,6 +44,19 @@ The two currencies the project measures are tokens and elapsed time, reported ap
 | Defects raised | Counted by severity from the issue tracker only, never from anywhere else | SCM issue tracker |
 | CI build of this project | The quality signal of the branch that carries the increment | `.github/workflows/ci.yml` build status |
 | Regressions | Tests that passed in a prior run and fail now, on the branch that caused them | CI job Test |
+
+### Evaluation Mission
+
+| Element of the mission | Statement |
+|---|---|
+| Purpose | Measure the five risks the candidate architecture confronts by design — R003, R005, R004, R006, R001 — against the executable architecture, so that the LCA milestone can decide whether the architecture baseline is proven rather than merely stated. |
+| Focus | The five mechanism measures of the architecture milestone: a replayed press records one row (R003), each audited write carries its audit row and an audit row that cannot be written rolls the write back (R005), the FR-005 export contract and the Europe/Madrid month boundary (R004), the directory page load measured end to end against NFR-002 (R006), and the live LDAP read across the three offices (R001). |
+| Acceptable outcome | Each of the five measures is executed against the executable architecture and its observed result is recorded, or the measure is recorded as not taken with the element the product does not reach and the stage that takes it in Elaboration 2. A risk is retired only where its measure holds. No pass rate, no coverage percentage and no zero-defect criterion is part of the acceptable outcome: the declared scope gives none. |
+| Scope in | Test execution against the mechanisms the Design Model fixes (D2, D3, D4, D5, D8); the acceptance threshold of each measure; the test configurations each measure needs; the regression set; the route from a failed measure to a change request. |
+| Scope out | Any measure of BG-001 and BG-003 (adoption, measured after first release and confronted by no test); the queue time of R007 (measured in the Iteration Assessment); an in-portal audit view screen (excluded by NFR-001); a test of any control the declared constraints forbid to exist. |
+| Monitoring | The SCM issue tracker is the only source of defect data for this artifact; the CI build of this project is the quality signal; the mission is re-stated at the open of every iteration against the increment that iteration produces. |
+
+### Test workflow and measure lifecycle
 
 ```plantuml
 @startuml

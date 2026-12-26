@@ -1570,29 +1570,61 @@ Five findings of this lens carried from the LCO milestone were closed as **Resol
 No action cuts or defers declared scope. The remedy for R008 is Elaboration 2, and a third Elaboration iteration if the measures are still not taken — never agent parallelism and never a scope cut.
 
 ### Review Coordinator lens
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Elaboration I1 -->
 
-Round 1 of the moderation closed with no concern raised and none to answer. This is the project's first review event, so there is no earlier round of mine to follow up on and no prior concern of mine that a lens answered or dismissed.
+Round 1 of this moderation is **open**. This is the project's second review event — the LCO review closed its moderation with no concern raised — so an earlier round of mine now exists, and this round raises the first concerns of the LCA review.
+
+#### Concerns raised in this round
+
+| Concern | Lens | Artifact | Kind | Point | The quote it rests on | Status |
+|---|---|---|---|---|---|---|
+| 1 | Reviewer | Software Architecture Document | `CopiesMatchTheirOwner` | §Architectural Goals and Constraints — ADR: the retried clocking press is idempotent by a press key held in the store | "R003 is the one High risk (P3 × I5 = 15)" | raised — awaiting the lens's answer |
+| 2 | Reviewer | Test Case | `CopiesMatchTheirOwner` | §Test Case Catalog — the legend note of the test coverage map diagram | "No gap sits at exposure 15, 12 or 11: every idea of the one High risk carries a registered case." | raised — awaiting the lens's answer |
+
+Both are set against the same owner: the Risk List, which at this milestone carries eight risks of which two are High — R008 (P4 × I4 = 16, High) raised at the Elaboration 1 close and heading its Scoring record, and R003 (P3 × I5 = 15, High). Each artifact repeats the count as one, and each was answered Pass on `IARI-COPY` — the point that asks whether a repeated value is the one its owner gives.
+
+The Reviewer lens is called again to answer both: **upheld**, with the finding it records for the defect; or **dismissed**, with its reason. Until both are answered the review is not yet moderated satisfactory, and the sanction question is not put to the stakeholder.
+
+#### Concerns answered from an earlier round
+
+None. The LCO review closed its moderation with no concern raised and nothing to answer.
+
+#### Concerns still unanswered after the second call
+
+None yet. The lens has been called once on these two. A concern still without an answer after its second call leaves the review unsatisfactory, and the phase iterates without asking the stakeholder.
+
+#### What holds without a concern
+
+| Verification | Outcome |
+|---|---|
+| Every Fail verdict names the finding that carries it | 14 Fail verdicts across the two inspecting lenses, each naming its `findingKey`; no Fail verdict stands without a finding and no finding stands without a Fail verdict |
+| Every NotApplicable verdict is one a recorded artifact fact supports | 16 NotApplicable points: the 9 `BIZ-` points of the Use-Case Model (Business Modeling INACTIVE), the 2 capsule points (real-time-system = false), `RSK-RETIRED` (no risk retired and the List states it), `ITP-ACCEPTANCE` (no `AC-NNN` declared), and the 3 `CRQ-` points that do not apply yet |
+| Every open finding holds against the artifact text | All 22 checked; none is shown false by the artifact or by the trace graph |
+| Trace claims recorded by the Reviewer lens | `model_get_upstream(CLS-001)` and `(CLS-012)` return no links, confirming Design Model#F1; `model_get_upstream(COMP-009)` returns five, confirming the architecture's chain holds |
+| The lens with nothing to inspect recorded that, not a verdict | Business Reviewer — Business Modeling INACTIVE, 0 inspections, 0 findings |
+
+#### Finding closure at this round
+
+**None.** `read_artifact_findings` returns no resolution object on any of the 22 findings. A finding is closed only by the lens that recorded it, and this round closes none: it adds no finding to any artifact and re-words none.
+
+#### Escalation state
 
 | Escalation item | This round |
 |---|---|
-| Concerns raised on a lens's inspection | 0 — every recorded verdict holds against the artifact it was recorded on |
-| Concerns answered by a lens | 0 — none was raised |
-| Concerns still unanswered after the second call | 0 |
 | Open Critical findings escalated to the stakeholder | 0 — none recorded in this phase |
-| Findings overdue against a deadline | 0 — no finding has a deadline yet; this round assigns none and sets none |
-| Non-compliance with review procedure | None — the Reviewer inspected 8 of 8 assigned artifacts, the Management Reviewer 3 of 3, and each recorded a verdict on every point of every list |
+| Findings overdue against a deadline | 0 — no finding carries a deadline; this round assigns none and sets none |
+| Non-compliance with review procedure | None — the Reviewer inspected 11 of 11 assigned artifacts, the Management Reviewer 3 of 3, and each recorded a verdict on every point of every list |
+| Concerns raised on a lens's inspection | 2 — both `CopiesMatchTheirOwner` on the Reviewer lens |
+| Concerns still unanswered after the second call | 0 |
 
-Finding closure at this round: **none** — `read_artifact_findings` returns no resolution object on any of the 14 findings, and a finding is closed only by the lens that recorded it. This round added no finding to any artifact and re-worded none.
+#### What the process does next
 
-What the process does next, in the order the milestone prescribes:
-
-1. The two Major findings of the Reviewer lens — Software Architecture Document#F1 and Test Evaluation Summary#F1 — are reworked by the owner named in the lens's block, and closed by the Reviewer lens in a later moderation round. A Major finding of a milestone review is not sanctioned while it stands.
-2. The Minor findings are the owners' work in their next turn, after the Critical and Major findings: two lenses recorded the same defect on the Vision and on the Risk List, and the Management Reviewer's F1 on the Iteration Plan subsumes the status-column defects the Reviewer lens recorded as F1 and F4.
-3. The Management Reviewer puts the sanction question to the stakeholder, once, only when no Major finding remains open.
-4. If the two Major findings are not closed in this cycle, the phase iterates on this review's record; no question is put to the stakeholder.
+1. The Reviewer lens answers both concerns — upheld with a finding, or dismissed with its reason.
+2. The round closes when it has; the review is then moderated satisfactory if no concern is left unanswered.
+3. The Management Reviewer puts the sanction question to the stakeholder, once, only when no Major finding remains open. Eight Major findings are open at this milestone, so that question is not put now.
+4. The Major findings are the owners' rework in their next turn, and each is closed by the lens that recorded it, in a later moderation round.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->

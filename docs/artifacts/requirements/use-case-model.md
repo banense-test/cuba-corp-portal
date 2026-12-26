@@ -134,6 +134,211 @@ All eleven use cases are specified at Elaboration depth. Each specification carr
 - The activity diagram carries swimlanes for the primary actor and the portal; the flow in the diagram and the numbered main flow state the same scenario.
 - Acceptance criteria are stated here, in the requirement, because none is declared as an `AC-NNN` in the work order — none is minted.
 - The activity diagram is the formal input to Analysis & Design: every step of a flow maps to an interaction the Designer can refine into a sequence diagram.
+
+### UC-001 — Clock in / Clock out
+
+**Primary actor:** Employee. **Source:** FR-007. **Priority:** Must. **Volatility:** High.
+
+**Trigger:** the employee opens the main screen.
+**Precondition:** an authenticated OIDC session (CON-003); the corporate network is reachable (CON-007); no clocking pair is completed for today (CON-006).
+**Postcondition:** today's clocking row exists in its new state — appended, never overwriting and never deleting an earlier row (CON-010); the status and the button label reflect the new state.
+
+**Main flow**
+
+1. The employee opens the main screen.
+2. The system shows Clock In when no pair is open for today, Clock Out when one is.
+3. The employee presses the button.
+4. The system records the exact press time in UTC against the employee and today's calendar date (CON-004).
+5. The system appends a new row; the day's earlier row is untouched (CON-010).
+6. The system shows the confirmation and the new status and button label (FR-007).
+
+**A1 — the network is unreachable when the button is pressed:** the browser holds the press and retries it for up to 5 minutes; delivered inside that window the clocking is recorded once and the confirmation shown; past it the press is no longer held. This is the only offline behaviour in scope — no PWA, no service worker, no installable app, no client cache.
+
+**A2 — a pair is already completed for today:** the screen shows the recorded pair and offers no clocking button for today (CON-006). A wrong or missing clocking of that day is HR's to correct or insert (UC-004).
+
+**A3 — a pair is still open at midnight:** the open clocking closes nothing — a pair never crosses midnight (CON-006), so the day is incomplete and follows the missing-clock-out rule: the row exports ClockOut and HoursWorked empty (UC-003).
+
+**Carried into the design:** a retried press must not create a second record when the first request did arrive (idempotency of the press). **Risk:** R003 (concurrent presses on the same employee and date), R002 (employees keeping Excel out of habit).
+
+```plantuml
+@startuml
+title FCU-001 - Clock in / Clock out (UC-001)
+
+start
+:Employee opens the main screen\nin an authenticated OIDC session (CON-003);
+if (a clocking pair is already completed today?) then (yes)
+  :show the day's recorded pair;\nno clocking button today (CON-006);
+  stop
+else (no)
+endif
+if (a pair is open for today?) then (no)
+  :button shows "Clock In";
+else (yes)
+  :button shows "Clock Out";
+  note right
+    A pair open at midnight closes nothing (CON-006):
+    the day is an incomplete day and follows the
+    missing-clock-out rule - the row exports ClockOut
+    and HoursWorked empty (UC-003).
+  end note
+endif
+:Employee presses the button;
+if (the request reaches the portal?) then (yes)
+  :record the exact press time in UTC (CON-004)\nagainst the employee and today's calendar date;
+  :write a new row - never overwriting\nand never deleting an earlier row (CON-010);
+  :show the confirmation and update\nthe status and the button label (FR-007);
+  stop
+else (no)
+  :the browser holds the press\nand retries it for up to 5 minutes;
+  if (the retry reaches the portal within 5 minutes?) then (yes)
+    :record the clocking once - a press whose first\nrequest did arrive is not recorded twice;
+    :show the confirmation;
+  else (no)
+    :the press is no longer held; nothing is recorded.\nA wrong or missing clocking of the day is HR's\nto correct or insert (UC-004);
+  endif
+endif
+stop
+@enduml
+```
+
+### UC-003 — Export monthly clocking report (CSV)
+
+**Primary actor:** HR staff. **Source:** FR-005. **Priority:** Must. **Volatility:** High.
+
+**Trigger:** HR opens the clocking report for a calendar month and requests the export.
+**Precondition:** the actor is a member of the HR AD group (CON-011).
+**Postcondition:** a CSV covering one calendar month has been produced with the declared columns; no clocking and no employee data has been changed.
+
+**Main flow**
+
+1. HR opens the clocking report for a calendar month and sees the month's clockings across all employees — one line per employee per day that has at least one clocking.
+2. HR requests the export of that month.
+3. The system bounds the month — 00:00 on the first day to 23:59:59 on the last day, Europe/Madrid (CON-004).
+4. The system resolves each employee's FullName from Active Directory over LDAP (CON-002) and groups the clockings by employee and calendar date.
+5. Per group it builds one row: ClockIn and ClockOut as 24-hour `HH:mm`; HoursWorked as decimal hours with two decimals computed from the recorded clocking times, not from the minute-rounded display values; Corrected = Y when HR corrected or inserted any clocking of that day, N otherwise.
+6. A day whose clock-out is missing exports ClockOut and HoursWorked **empty** — a zero would state the employee worked no hours, which is false — and the row is still exported (CON-006).
+7. The system writes the columns in this order: EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected.
+8. The system returns the CSV to HR.
+
+**A1 — a day with no clocking:** no row is produced — weekends, holidays, sick days and days before the employee joined produce nothing. The portal records clockings, not absences.
+
+**A2 — the employee has no worker category:** WorkerCategory is blank on every row of that employee; no default is invented (CON-009).
+
+**A3 — Active Directory cannot be read:** the export is not produced. FullName is AD data and the portal holds no local copy to fall back on (CON-002).
+
+**Column contract:** EmployeeId is the AD `sAMAccountName` read from the authenticated session and written as-is — no mapping table (CON-008). Date is ISO 8601 (`2026-06-22`). The eight columns and their order are verbatim FR-005 and are not re-orderable by the implementation. **Risk:** R004 (the export contract is the artefact HR's habit will want changed first).
+
+```plantuml
+@startuml
+title FCU-003 - Export monthly clocking report (UC-003)
+
+start
+:HR opens the clocking report for a calendar month;
+if (the actor is in the HR AD group?) then (no)
+  :the report is not offered (CON-011);
+  stop
+else (yes)
+endif
+:show the month's clockings across all employees -\none line per employee per day that has a clocking (FR-005);
+:HR requests the export of that month;
+:bound the month - 00:00 on the first day to\n23:59:59 on the last day, Europe/Madrid (CON-004);
+if (Active Directory answers the name lookup?) then (no)
+  :the export is not produced - FullName is AD data and\nthe portal holds no local copy to fall back on (CON-002);
+  stop
+else (yes)
+endif
+:resolve FullName per employee from AD over LDAP;\ngroup the clockings by employee and calendar date;
+partition "one row per employee per day that has at least one clocking" {
+  if (the day has at least one clocking?) then (no)
+    :no row - weekends, holidays, sick days and days\nbefore joining produce nothing\n(the portal records clockings, not absences);
+  else (yes)
+    if (the clock-out is present?) then (yes)
+      :ClockOut = HH:mm (24h, no seconds);\nHoursWorked = decimal hours, two decimals,\nfrom the recorded times and not from the\nminute-rounded display values;
+    else (no)
+      :ClockOut and HoursWorked EMPTY;\nthe row is still exported;
+      note right
+        Empty states the value is unknown.
+        A zero would state the employee
+        worked no hours, which is false.
+      end note
+    endif
+    :Corrected = Y if HR corrected or inserted\nany clocking of that day, else N;
+  endif
+}
+:write one line per row with the columns in this order:\nEmployeeId (sAMAccountName from the session, CON-008),\nFullName, WorkerCategory (blank when none, CON-009),\nDate (ISO 8601), ClockIn, ClockOut, HoursWorked, Corrected;
+:return the CSV to HR;
+stop
+@enduml
+```
+
+### UC-010 — Search employee directory
+
+**Primary actor:** Employee. **Source:** FR-006. **Priority:** Must. **Volatility:** High.
+
+**Trigger:** the employee enters a name, a department or an office in the directory search.
+**Precondition:** an authenticated OIDC session (CON-003); the corporate network (CON-007).
+**Postcondition:** the matching entries are shown with their fields; nothing in Active Directory and nothing locally has been changed.
+
+**Main flow**
+
+1. The employee enters a search term — a name, a department or an office.
+2. The employee may narrow the result by worker category (CON-014).
+3. The system reads Active Directory over LDAP for the matching users (CON-002).
+4. The system resolves each worker's category from the local AD user id → category link (CON-016).
+5. The system shows, per entry: name, job title, department, office, email, extension phone number and worker category.
+6. The employee opens an entry's detail — the same fields, read live from AD.
+
+**A1 — no user matches:** the system states that no employee matches; nothing is written.
+
+**A2 — Active Directory cannot be read:** the system tells the employee the directory cannot be read now. There is no local copy to fall back on (CON-002) — no cache, no snapshot.
+
+**A3 — an employee has no category:** the employee is still listed, with that column blank (CON-009). No default is invented.
+
+**A4 — the actor is HR:** the entry additionally offers the category assign or clear action (UC-011, FR-002).
+
+**Rules the flow carries:** the six AD-sourced fields are read-only in the portal — no edit form, no local copy, no write-back (CON-002); corporate data only, no private personal information; the category is descriptive and never drives access control (CON-014). **Risk:** R001 — the LDAP attributes may not be filled consistently across the three offices, in which case the directory shows the field empty; the portal neither fills it nor hides the entry. **Risk:** R006 — the live LDAP read on every search, with no cache, against NFR-002's 3-second page load.
+
+```plantuml
+@startuml
+title FCU-010 - Search employee directory (UC-010)
+
+start
+:Employee enters a search term - a name,\na department or an office (FR-006);
+:optionally narrows the result by worker category (CON-014);
+:query Active Directory over LDAP, read-only (CON-002);
+if (Active Directory answers?) then (no)
+  :tell the employee the directory cannot be read now;\nno local copy exists to fall back on (CON-002);
+  stop
+else (yes)
+endif
+if (any user matches?) then (no)
+  :show that no employee matches;\nnothing is written anywhere;
+  stop
+else (yes)
+endif
+:for each matching user, resolve the worker category\nfrom the local link AD user id to category (CON-016);
+:show per entry: name, job title, department, office,\nemail, extension phone, worker category;
+note right
+  The six AD-sourced fields are read-only:
+  no edit form, no local copy (CON-002, CON-016).
+  An employee with no category is listed with
+  that column blank (CON-009).
+  A field AD holds empty is shown empty: the portal
+  neither fills it nor hides the entry (R001).
+  Corporate data only - no private personal information.
+end note
+if (the actor belongs to the HR AD group?) then (yes)
+  :the entry additionally offers the category\nassign or clear action (UC-011, FR-002);
+else (no)
+endif
+if (the employee opens an entry?) then (yes)
+  :show the entry detail - the same fields,\nread live from AD;
+else (no)
+endif
+stop
+@enduml
+```
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |

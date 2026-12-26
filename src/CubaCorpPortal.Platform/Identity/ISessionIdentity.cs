@@ -16,10 +16,15 @@ public interface ISessionIdentity
     SessionIdentity Current();
 }
 
-/// <summary>The claim names the deployed Keycloak maps the AD identity to.</summary>
+/// <summary>
+/// The claim names the deployed Keycloak maps the AD identity to. CON-008 fixes the
+/// portal's employee identifier as the sAMAccountName - the only identifier guaranteed
+/// populated and unique in all three offices - so the AD user id the portal keys on is
+/// that login name.
+/// </summary>
 public sealed record SessionClaimsOptions
 {
-    public string AdUserIdClaim { get; init; } = "sub";
+    public string AdUserIdClaim { get; init; } = "preferred_username";
     public string SamAccountNameClaim { get; init; } = "preferred_username";
     public string HrGroupClaim { get; init; } = "groups";
     public string HrGroupValue { get; init; } = "hr";

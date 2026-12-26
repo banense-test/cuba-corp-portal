@@ -25,12 +25,23 @@ public interface IPortalStore
 /// </summary>
 public interface IPortalSession
 {
+    /// <summary>A write. Requires an open transaction: a write outside one is refused (R005).</summary>
     Task<int> ExecuteAsync(
         string sql,
         IReadOnlyDictionary<string, object?> parameters,
         CancellationToken ct = default);
 
+    /// <summary>A write that returns rows (INSERT ... RETURNING). Requires an open transaction.</summary>
     Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>> QueryAsync(
+        string sql,
+        IReadOnlyDictionary<string, object?> parameters,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// A read. Joins the open transaction when there is one; otherwise runs as its own read
+    /// on the store, so a page read needs no explicit transaction.
+    /// </summary>
+    Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>> ReadAsync(
         string sql,
         IReadOnlyDictionary<string, object?> parameters,
         CancellationToken ct = default);

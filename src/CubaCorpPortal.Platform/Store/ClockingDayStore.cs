@@ -1,3 +1,5 @@
+using Npgsql;
+
 namespace CubaCorpPortal.Platform;
 
 /// <summary>
@@ -24,7 +26,7 @@ public sealed class ClockingDayStore : IClockingDayStore
         DateOnly workDate,
         CancellationToken ct = default)
     {
-        var rows = await _session.QueryAsync(
+        var rows = await _session.ReadAsync(
             $"SELECT {SelectColumns} FROM clocking_record " +
             "WHERE ad_user_id = @ad_user_id AND work_date = @work_date " +
             "ORDER BY append_seq",
@@ -57,9 +59,7 @@ public sealed class ClockingDayStore : IClockingDayStore
             ["@reason"] = record.Reason
         };
 
-        // R003: the unique index on (ad_user_id, work_date, press_id) is the mechanism.
-        // A replay of the same press key conflicts and stores nothing.
-        const string insert = 
+        const string insert =
             "INSERT INTO clocking_record " +
             "(clocking_id, ad_user_id, work_date, press_id, clock_in_utc, clock_out_utc, " +
             " source, recorded_by, recorded_at_utc, previous_value, reason) " +
@@ -67,36 +67,47 @@ public sealed class ClockingDayStore : IClockingDayStore
             "(@clocking_id, @ad_user_id, @work_date, @press_id, @clock_in_utc, @clock_out_utc, " +
             " @source, @recorded_by, @recorded_at_utc, @previous_value, @reason) ";
 
-        if (record.PressId is not null)
+        try
         {
-            var inserted = await _session.QueryAsync(
-                insert + "ON CONFLICT (ad_user_id, work_date, press_id) WHERE press_id IS NOT NULL " +
-                $"DO NOTHING RETURNING {SelectColumns}",
-                parameters,
-                ct).ConfigureAwait(false);
+            if (record.PressId is not null)
+            {
+                // R003: the unique index on (ad_user_id, work_date, press_id) is the mechanism.
+                // A replay of the same press key conflicts and stores nothing.
+                var inserted = await _session.QueryAsync(
+                    insert + "ON CONFLICT (ad_user_id, work_date, press_id) WHERE press_id IS NOT NULL " +
+                    $"DO NOTHING RETURNING {SelectColumns}",
+                    parameters,
+                    ct).ConfigureAwait(false);
 
-            if (inserted.Count == 1)
-                return Map(inserted[0]);
+                if (inserted.Count == 1)
+                    return Map(inserted[0]);
 
-            var stored = await _session.QueryAsync(
-                $"SELECT {SelectColumns} FROM clocking_record " +
-                "WHERE ad_user_id = @ad_user_id AND work_date = @work_date AND press_id = @press_id",
-                parameters,
-                ct).ConfigureAwait(false);
+                var stored = await _session.QueryAsync(
+                    $"SELECT {SelectColumns} FROM clocking_record " +
+                    "WHERE ad_user_id = @ad_user_id AND work_date = @work_date AND press_id = @press_id",
+                    parameters,
+                    ct).ConfigureAwait(false);
 
-            if (stored.Count == 1)
-                return Map(stored[0]);
+                if (stored.Count == 1)
+                    return Map(stored[0]);
 
-            throw new InvalidOperationException("The clocking record was neither appended nor found.");
+                throw new InvalidOperationException("The clocking record was neither appended nor found.");
+            }
+
+            var row = await _session.QueryAsync(insert + $"RETURNING {SelectColumns}", parameters, ct)
+                .ConfigureAwait(false);
+
+            if (row.Count != 1)
+                throw new InvalidOperationException("The clocking record could not be appended.");
+
+            return Map(row[0]);
         }
-
-        var row = await _session.QueryAsync(insert + $"RETURNING {SelectColumns}", parameters, ct)
-            .ConfigureAwait(false);
-
-        if (row.Count != 1)
-            throw new InvalidOperationException("The clocking record could not be appended.");
-
-        return Map(row[0]);
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            // The day-pair partial unique indexes (ux_clocking_day_open, ux_clocking_day_complete)
+            // refuse a second employee row for the day: CON-006, held by the store.
+            throw new ClockingDayPairConflictException(ex.ConstraintName ?? "clocking_record", ex);
+        }
     }
 
     public async Task<IReadOnlyList<ClockingRecord>> LoadMonthAsync(
@@ -104,7 +115,7 @@ public sealed class ClockingDayStore : IClockingDayStore
         DateOnly toWorkDate,
         CancellationToken ct = default)
     {
-        var rows = await _session.QueryAsync(
+        var rows = await _session.ReadAsync(
             $"SELECT {SelectColumns} FROM clocking_record " +
             "WHERE work_date >= @from_work_date AND work_date <= @to_work_date " +
             "ORDER BY work_date, ad_user_id, append_seq",

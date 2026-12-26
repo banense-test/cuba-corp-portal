@@ -525,42 +525,53 @@ A convention is stated by its source and not by this document: where the archite
 
 ### Procedure: prepare the environment for an iteration
 
-The checkpoint recurs at the open of every iteration, not once at Inception.
+The checkpoint recurs at the open of every iteration, not once at Inception: it fixes the entry condition the process is ready under and the exit condition the phase hands the milestone review.
 
 ```plantuml
 @startuml
-title Prepare Environment for an Iteration - the recurring checkpoint before any phase starts work
+title Entry and exit checkpoint of an Elaboration iteration - what the Process Engineer confirms before work starts and before the milestone review
 
 start
-if (Development Case exists and carries this iteration's tailoring?) then (yes)
+partition "Entry - Prepare Environment for an Iteration" {
   :read the Development Case against the phase opening;
-  if (a trigger, a discipline, a risk or a tool reference changed since the last iteration?) then (yes)
-    :re-evaluate DC 5.2 optional triggers
-    record_optional_artifact_triggers;
-    :re-evaluate the version policy against the
-    stakeholder's declared Constraints
-    record_version_policy;
+  :re-evaluate the six DC 5.2 optional triggers;
+  :re-confirm the version policy against the declared Constraints;
+  if (a trigger, a discipline, a risk or a tool reference changed?) then (yes)
+    :record_optional_artifact_triggers - the full list of fired optionals;
     :upsert_artifact Development Case;
   else (no)
     :leave the Development Case as written;
   endif
-else (no)
-  :halt: no Development Case governs the work;
-  stop
-endif
-if (a stakeholder decision is needed for a
-version, a scope boundary or a risk this iteration carries?) then (yes)
-  :ask_stakeholder - one questionnaire, in this round;
-  note right
-    The round ends at the question; the answer
-    opens the next round.
-  end note
-else (no)
-endif
-:roles work their stage in the discipline order of the phase;
+  :the process is ready for the discipline order of the phase;
+}
+partition "During - Support Environment During an Iteration" {
+  :a process question is answered in the same iteration cycle;
+  :a blocking process question is put to the stakeholder once, the same round;
+  :a tailoring change enters only by an approved change request
+  assigned to the Process Engineer;
+}
+partition "Exit - what the phase hands the milestone review" {
+  :each active discipline of Elaboration ran its stages at the canonical
+  intensity - Requirements High, Analysis & Design Critical,
+  Implementation Medium, Test Medium, Deployment Low,
+  Configuration & Change Management Medium, Project Management Medium,
+  Environment Medium;
+  :every departure from the baseline the phase needed is in this
+  Development Case, with its reason;
+  :no optional artifact is produced whose trigger is recorded NOT FIRED;
+  :the milestone review runs Reviewer, Business Reviewer,
+  Management Reviewer, Review Coordinator - in that order;
+}
 stop
 @enduml
 ```
+
+| Checkpoint | What makes it pass |
+|---|---|
+| Entry — process ready | A Development Case exists and carries this iteration's tailoring; the six §5.2 triggers are recorded for this iteration; the version policy is re-confirmed against the declared Constraints |
+| Entry — plan consistent | The Iteration Plan names only stages the IARI process runs in this phase, each with its owning role, and no artifact a phase does not produce |
+| During | Process questions answered within the same iteration cycle; a blocking one escalated to the stakeholder in the round it arises |
+| Exit | Each active discipline ran its stages at the canonical intensity; every departure the phase needed is recorded with its reason; no NOT FIRED optional was produced |
 
 ### Procedure: process support during the iteration
 

@@ -269,17 +269,21 @@ end note
 | E11 — The iteration closes with its own record, written before the milestone review reads it | Met | This Iteration Assessment, written after the Integrator's iteration close and before the LCA milestone review that reads it |
 
 ## Test Results
-
-No test of the portal's requirements has executed in this iteration and no defect has been raised. The route a test enters exists and is green.
+No architecture measure has been taken in this iteration and no defect has been raised by a failing test. The Test Evaluation Summary records why, per measure, and what blocks each.
 
 | Item | Observation | Consequence |
 |---|---|---|
-| Test execution | None. The Test Evaluation Summary states that no test executed and claims no pass rate, no defect count and no coverage figure. | No quality claim is made about the product; the LCO milestone judges the test effort's viability, not a delivered increment. |
-| Testability | 15 declared requirements (FR-001 – FR-011, NFR-001 – NFR-004) carry a testability verdict in the Test Evaluation Summary; all 15 are testable, FR-006 conditionally on R001. | Every declared requirement has the evidence named that would close it and the component it exercises. |
-| Risk-to-test binding | R003, R004, R005, R006 and R001 are each bound to a named test and to the component under test; R002 and R007 are bound to no test. | Elaboration 1 opens with the five risk-confronting tests named, R003 first. |
-| Build and CI | `.github/workflows/ci.yml`, run 51853637796 on `main` at commit `887ec5ac88822f5bf0d02f8e3131fe39ae803696` — success; and the pipeline declared by the Integrator from run 51852932669, success at `642458897323a1d3d8c084c1d13e5a89abe50474` on `main`. | The build-and-test route works before the first use-case test exists; no CI change is requested to run one. |
-| Regression set | No test exists yet, so no regression set is claimed. | The Regression obligation is stated in the Test Evaluation Summary: every test the suite holds, re-run each iteration. |
-| Findings open at this assessment | None. `read_artifact_findings` returned no finding on any artifact. | Nothing open to rework here; the milestone review re-inspects every artifact and records its own. |
+| Test execution | None. Every one of the five architecture measures is recorded **not taken** in the Test Evaluation Summary. No pass rate, no defect density and no coverage figure is claimed | The LCA milestone judges the architecture on its documents and on the recorded reason no measure ran, not on a proven increment |
+| Measures taken against measures bound | 0 of 5 — the replayed press (R003), the audited write and its rollback (R005), the export contract and month boundary (R004), the directory page load (R006), the live LDAP read (R001) | None of the five risks moves; all five stay open at the score they held. A measure not taken is not a measure passed |
+| What blocks the measures | `Implementation Model#F3` — no entry point reaches the correction, own-month, export or editorial operations; `Implementation Model#F4` — no OIDC handler is registered, so no request is served at all; `Implementation Model#F2` — no test constructs the store and the entry points carry no test | Both are the Implementer's rework on PR #1 (Issue #6). Neither is a stakeholder gate: CON-003 keeps the OIDC credentials with the development team |
+| Testability of the declared requirements | All fifteen declared requirements carry a testability verdict in the Test Evaluation Summary; FR-006 is conditional on R001 | Every declared requirement has the element under test and the evidence that would close it recorded |
+| Test Cases | One Test Case is bound to each of the five measures, with its acceptance threshold copied from the declared requirement | The measures are bound and executable the moment a product path reaches their subject |
+| Build and CI | Build of this project: `.github/workflows/ci.yml`, run 51941776330 on `main`, commit `db667416066f23d71161a748e0a7b2cebdc4865b`, success | The build-and-test route is live. A green build of a host that serves no declared function is not a quality signal for the mission |
+| Iteration close | The iteration-close PR `iteration/E1 → main` was refused; no commit reached `iteration/E1` (Issue #5) | No baseline is tagged at this close and the Architecture Baseline Gate has nothing to sit on |
+| Issue tracker | `Issue #6` (the Implementation Model rework), `Issue #2` (the CI solution sync, which refuses the six-project layout), `Issue #4` (three stray paths on `main`, inert — no workflow reads them) | No issue is deferred, rejected or complete; each carries an owner role |
+| Regression set | No regression observed: no measure executed, so no test passed in a prior run and failed now | The obligation stands — the CI job Test runs every test project on every push and pull request |
+
+No pass rate, no defect count and no coverage percentage is stated for this iteration: the declared scope gives none and none was measured.
 
 ## External Changes
 

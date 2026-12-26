@@ -329,20 +329,20 @@ Concurrency is low by design: the discipline order in the critical chain is sequ
 
 Effort and spend are not quoted in any unit other than the two this project measures: tokens consumed and elapsed agent time, and days of human queue time at the gate — reported apart, never summed.
 ## Use Cases and Scenarios Addressed
-Elaboration 2 carries the five architecture measures against the use cases that carry the risks. Volatility is the Use-Case Model's, carried unchanged.
+Elaboration 3 carries the five architecture measures against the use cases that carry the risks. Volatility is the Use-Case Model's, carried unchanged.
 
-| UC | Area | Name | Volatility | Risk carried | What Elaboration 2 does with it |
+| UC | Area | Name | Volatility | Risk carried | What Elaboration 3 does with it |
 |---|---|---|---|---|---|
-| UC-001 | UC01 | Clock in / Clock out | High | R003, R002 | The replayed press measured: a second press with the same pressId records one row, against a product path that serves the press (R003's measure); the offline retry of A1 exercised in the browser |
-| UC-010 | UC03 | Search employee directory | High | R001, R006 | The live, projected, paged LDAP read exercised against the three offices, and the directory page load measured end to end against NFR-002's 3 s including the page script |
-| UC-003 | UC01 | Export monthly clocking report (CSV) | High | R004 | The export contract measured: the eight FR-005 columns in order, the Europe/Madrid month boundary, the empty-not-zero rule for a missing clock-out, `Corrected = Y` where HR touched the day; reachable from SCR-06 and from the [Export CSV (HR)] control on SCR-02 |
+| UC-001 | UC01 | Clock in / Clock out | High | R003, R002 | The replayed press measured: a second press with the same pressId records one row, against a product path that carries the key — the clocking card generates it and posts it unchanged (`Implementation Model#F8`); the offline retry of A1 exercised in the browser |
+| UC-010 | UC03 | Search employee directory | High | R001, R006 | The live, projected, paged LDAP read exercised against the three offices, and the directory page load measured end to end against NFR-002's 3 s including the page script; the two «SUSPECT» links SEQ-002 → UC-003 and SEQ-008 → UC-002 reviewed against the flows this model declares (`Use-Case Model#F2`) |
+| UC-003 | UC01 | Export monthly clocking report (CSV) | High | R004 | The export contract measured: the eight FR-005 columns in order, the Europe/Madrid month boundary, the empty-not-zero rule for a missing clock-out, `Corrected = Y` where HR touched the day; asserted against PostgreSQL 18, not the in-memory fake (`Implementation Model#F2`); reachable from SCR-06 and from the [Export CSV (HR)] control on SCR-02 |
 | UC-004 | UC01 | Correct or insert a clocking | Low | R005 | The audited write measured: the correction and its audit row commit or neither does, and a failed audit row rolls the write back |
-| UC-011 | UC03 | Assign or clear worker category | Low | R005 | The audited write measured: the category change yields its audit row, in two columns keyed by the AD user id (CON-016) |
-| UC-006 | UC02 | Publish news | Low | R005 | The audited write measured: publish with its audit row in the same transaction (NFR-001) |
-| UC-007 | UC02 | Edit published news | Low | R005 | The audited write measured; the built edit path enforces the published precondition `Implementation Model#F5` records as missing |
+| UC-011 | UC03 | Assign or clear worker category | Low | R005 | The audited write measured: the category change yields its audit row, in two columns keyed by the AD user id (CON-016); the `CategoryLinkRepository` test the measure needs (`Implementation Model#F2`) |
+| UC-006 | UC02 | Publish news | Low | R005 | The audited write measured: publish with its audit row in the same transaction (NFR-001); the `NewsStore` test the measure needs (`Implementation Model#F2`) |
+| UC-007 | UC02 | Edit published news | Low | R005 | The audited write measured; the built edit path enforces the published precondition |
 | UC-008 | UC02 | Unpublish news | Low | R005 | The audited write measured: the state change, the record staying, the featured flag cleared (CON-012, CON-013) |
 | UC-009 | UC02 | Feature or unfeature news | Low | — | Reached through the published entry points; at most one featured row held by the store (CON-013) |
-| UC-005 | UC02 | Read and filter news | Low | — | Reached through the published entry points; an unrecognised category refused as the directory filter refuses it (`Implementation Model#F6`) |
+| UC-005 | UC02 | Read and filter news | Low | — | Reached through the published entry points; an unrecognised category refused as the directory filter refuses it |
 | UC-002 | UC01 | View own clocking history (current month) | Low | — | Reached through the published entry points; the employee's own month read from the session identity only (CON-008) |
 
 Declared scope coverage: FR-001 – FR-011 all realized by a use case, 1:1, with no use case outside the declared scope and no cross-cutting mechanism (authentication, the offline retry, auditing) turned into a use case. No declared requirement is cut or deferred: the measures are taken against the declared behaviour as declared.

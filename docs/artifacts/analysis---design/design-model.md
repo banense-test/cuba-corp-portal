@@ -2498,7 +2498,7 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | CLS-015 | UC-010, UC-011 | Realizes | — |
 | CLS-016 | UC-006, UC-007, UC-008, UC-009 | Realizes | — |
 | CLS-017 | UC-003, UC-004 | Realizes | — |
-| CLS-018 | CON-003, CON-011 | Realizes | — |
+| CLS-018 | CON-003, CON-011 | Derives | — |
 | ACL-001 | UC-001 | Realizes | — |
 | ACL-002 | UC-001, UC-004 | Realizes | — |
 | ACL-003 | UC-001, UC-002, UC-004 | Realizes | — |
@@ -2527,15 +2527,27 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | SEQ-007 | UC-005 | Realizes | — |
 | SEQ-008 | UC-002 | Realizes | — |
 | CLS-019 | UC-001, UC-004 | Realizes | — |
+| CLS-019 | — | DependsOn | INT-005 |
+| CLS-019 | — | DependsOn | INT-007 |
+| CLS-019 | — | DependsOn | INT-009 |
+| CLS-019 | — | DependsOn | INT-010 |
 | CLS-020 | UC-001, UC-002, UC-004 | Realizes | — |
 | CLS-021 | UC-001, UC-004 | Realizes | — |
 | CLS-022 | UC-001 | Realizes | — |
 | CLS-023 | UC-003 | Realizes | — |
+| CLS-023 | — | DependsOn | INT-005 |
+| CLS-023 | — | DependsOn | INT-006 |
+| CLS-023 | — | DependsOn | INT-009 |
+| CLS-023 | — | DependsOn | INT-010 |
 | CLS-024 | UC-003 | Realizes | — |
 | CLS-025 | UC-003 | Realizes | — |
 | CLS-026 | UC-010, UC-003 | Realizes | — |
+| CLS-026 | — | DependsOn | INT-006 |
 | CLS-027 | UC-010 | Realizes | — |
 | CLS-028 | UC-011, UC-010, UC-003 | Realizes | — |
+| CLS-028 | — | DependsOn | INT-007 |
+| CLS-028 | — | DependsOn | INT-009 |
+| CLS-028 | — | DependsOn | INT-010 |
 | CLS-029 | UC-010, UC-011, UC-003 | Realizes | — |
 | CLS-030 | CON-003, CON-011 | Derives | — |
 | CLS-031 | UC-010, UC-003 | Realizes | — |
@@ -2543,36 +2555,24 @@ No task-completion time, error-rate ceiling, learning-curve maximum or usability
 | CLS-033 | CON-003, CON-008, CON-011 | Derives | — |
 | CLS-034 | NFR-001, CON-010 | Derives | — |
 | CLS-035 | UC-004, UC-006, UC-007, UC-008, UC-009, UC-011 | Realizes | — |
+| CLS-035 | — | DependsOn | INT-009 |
 | CLS-036 | UC-005, UC-009 | Realizes | — |
+| CLS-036 | — | DependsOn | INT-009 |
+| CLS-036 | — | DependsOn | INT-010 |
 | CLS-037 | UC-006, UC-007, UC-008, UC-009 | Realizes | — |
+| CLS-037 | — | DependsOn | INT-007 |
+| CLS-037 | — | DependsOn | INT-009 |
+| CLS-037 | — | DependsOn | INT-010 |
 | CLS-038 | UC-005, UC-006, UC-007, UC-008, UC-009 | Realizes | — |
 | CLS-039 | NFR-004 | Derives | — |
-| INT-001 | UC-001, UC-002, UC-004 | Derives | — |
-| INT-002 | UC-003 | Derives | — |
-| INT-003 | UC-005, UC-009 | Derives | — |
-| INT-004 | UC-006, UC-007, UC-008, UC-009 | Derives | — |
-| INT-005 | UC-010, UC-003 | Derives | — |
-| INT-006 | UC-011, UC-010, UC-003 | Derives | — |
+| INT-001 | UC-001, UC-002, UC-004 | Realizes | — |
+| INT-002 | UC-003 | Realizes | — |
+| INT-003 | UC-005 | Realizes | — |
+| INT-004 | UC-006, UC-007, UC-008, UC-009 | Realizes | — |
+| INT-005 | UC-010, UC-003 | Realizes | — |
+| INT-006 | UC-011, UC-010 | Realizes | — |
 | INT-007 | NFR-001, CON-010 | Derives | — |
 | INT-008 | CON-003, CON-011 | Derives | — |
 | INT-009 | NFR-004, CON-006, CON-013 | Derives | — |
 | INT-010 | CON-004 | Derives | — |
-| CLS-019 | — | DependsOn | INT-005 |
-| CLS-019 | — | DependsOn | INT-007 |
-| CLS-019 | — | DependsOn | INT-009 |
-| CLS-019 | — | DependsOn | INT-010 |
-| CLS-023 | — | DependsOn | INT-005 |
-| CLS-023 | — | DependsOn | INT-006 |
-| CLS-023 | — | DependsOn | INT-009 |
-| CLS-023 | — | DependsOn | INT-010 |
-| CLS-026 | — | DependsOn | INT-006 |
-| CLS-028 | — | DependsOn | INT-007 |
-| CLS-028 | — | DependsOn | INT-009 |
-| CLS-028 | — | DependsOn | INT-010 |
-| CLS-037 | — | DependsOn | INT-007 |
-| CLS-037 | — | DependsOn | INT-009 |
-| CLS-037 | — | DependsOn | INT-010 |
-| CLS-035 | — | DependsOn | INT-009 |
-| CLS-036 | — | DependsOn | INT-009 |
-| CLS-036 | — | DependsOn | INT-010 |
 

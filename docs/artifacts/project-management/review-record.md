@@ -88,7 +88,7 @@
 
 #### Review scope and criteria — LCA milestone, Elaboration iteration 3
 
-Eleven artifacts were inspected at this milestone, each against the inspection list `get_inspection_checklist` returns for it: 160 points, 145 Pass, 7 Fail, 12 NotApplicable. Every Fail names the finding recorded for it.
+Eleven artifacts were inspected at this milestone, each against the inspection list `get_inspection_checklist` returns for it: 160 points, 139 Pass, 8 Fail, 13 NotApplicable. Every Fail names the finding recorded for it.
 
 ```plantuml
 @startuml
@@ -100,7 +100,7 @@ skinparam classAttributeIconSize 0
 package "Artifacts inspected - 11 of 11, every point of its list answered" {
   class "Development Case\n13 points | 12 Pass 1 Fail\nFail: IARI-COPY -> #F3" as A1 <<inspected>>
   class "Vision\n12 points | 12 Pass 0 Fail\nno finding" as A2 <<inspected>>
-  class "Use-Case Model\n29 points | 21 Pass 8 NotApplicable 1 Fail\nFail: IARI-TRACE -> #F4\nNA: the nine BIZ- points (Business Modeling INACTIVE)" as A3 <<inspected>>
+  class "Use-Case Model\n29 points | 19 Pass 9 NotApplicable 1 Fail\nFail: IARI-TRACE -> #F4\nNA: the nine BIZ- points (Business Modeling INACTIVE)" as A3 <<inspected>>
   class "Supplementary Specification\n10 points | 10 Pass 0 Fail\nno finding" as A4 <<inspected>>
   class "Risk List\n11 points | 10 Pass 1 Fail\nFail: IARI-COPY -> #F2" as A5 <<inspected>>
   class "Iteration Plan\n13 points | 11 Pass 1 NotApplicable 1 Fail\nFail: IARI-COPY -> #F8\nNA: ITP-ACCEPTANCE (no AC-NNN declared)" as A6 <<inspected>>
@@ -111,7 +111,7 @@ package "Artifacts inspected - 11 of 11, every point of its list answered" {
   class "Change Request\n12 points | 11 Pass 1 NotApplicable 0 Fail\nNA: CRQ-RELEASE (no release gate in Elaboration)" as A11 <<inspected>>
 }
 
-class "Total points answered: 160\nPass 145 | Fail 7 | NotApplicable 12\nFindings open of this lens: 2 Major, 9 Minor, 0 Critical" as TOT <<total>>
+class "Total points answered: 160\nPass 139 | Fail 8 | NotApplicable 13\nFindings open of this lens: 2 Major, 6 Minor, 0 Critical" as TOT <<total>>
 
 A1 --> TOT
 A2 --> TOT
@@ -126,9 +126,10 @@ A10 --> TOT
 A11 --> TOT
 
 note bottom
-  One fail is one finding: Test Evaluation Summary#F3 answers both the
-  IARI-COPY and the IARI-SCM point, Test Evaluation Summary#F8 answers
-  TES-DEFECTS. Every Fail names the findingKey of the finding recorded.
+  The eight Fail points map to seven findings: Test Evaluation Summary#F3
+  answers both the IARI-COPY and the IARI-SCM point, Test Evaluation
+  Summary#F8 answers TES-DEFECTS, and the other six points map one to one.
+  Every Fail names the findingKey of the finding recorded for it.
 end note
 @enduml
 ```

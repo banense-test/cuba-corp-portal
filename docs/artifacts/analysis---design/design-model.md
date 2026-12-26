@@ -584,6 +584,8 @@ end note
 
 ### Use-case realization — UC-010 Search employee directory (SEQ-003)
 
+The live read path, read-only against Active Directory. UC-010 A4 — an HR actor's entry additionally offers the category assign or clear action — is carried here as the branch that hands the entry's resolved `adUserId` to the `[Worker category]` action of UC-011 (SEQ-006); the action is rendered on the card for a member of the HR AD group only, and the controller checks `actor.isHr` again on the write.
+
 ```plantuml
 @startuml
 title SEQ-003 - UC-010 Search employee directory: one live LDAP read inside the page-load budget (R001, R006)
@@ -591,6 +593,7 @@ title SEQ-003 - UC-010 Search employee directory: one live LDAP read inside the 
 actor "Employee" as EMP
 participant "CLS-004\nDirectoryPage" as PAGE
 participant "CLS-015\nDirectoryController" as CTRL
+participant "CLS-030\nSessionIdentityProvider\nISessionIdentity" as SES
 participant "CLS-026\nDirectoryQueryService\nIPersonLookup" as SVC
 participant "CLS-031\nLdapPersonDirectory" as LDAP
 participant "CLS-028\nCategoryLinkStore\nICategoryLink" as CAT
@@ -601,6 +604,8 @@ participant "Active Directory\nLDAP, read-only" as AD
 EMP -> PAGE : enters a term, department, office or category
 EMP -> PAGE : presses [Search]
 PAGE -> CTRL : search(criteria)
+CTRL -> SES : current() : SessionIdentity
+SES --> CTRL : actor (adUserId, sAMAccountName, isHr)
 CTRL -> SVC : search(term, department, office, category)
 SVC -> LDAP : search(term, department, office)
 LDAP -> AD : one LDAP query - server-side filter,\nprojected to the six attributes, paged (CON-002)
@@ -627,7 +632,19 @@ else Active Directory answers
   else entries match
     SVC --> CTRL : the list of DirectoryEntry
     CTRL --> PAGE : the cards
-    PAGE --> EMP : one card per person - six AD fields read-only + category
+    alt the actor belongs to the HR AD group - UC-010 A4
+      CTRL -> PAGE : render the [Worker category] action on each card,\ncarrying the entry's resolved adUserId (UC-011, FR-002)
+      PAGE --> EMP : one card per person - six AD fields read-only,\ncategory, and the one HR-only category action
+      note right of PAGE
+        UC-010 A4: an HR actor's entry additionally offers the
+        category assign or clear action. The action is rendered on
+        the card and the controller checks actor.isHr again on the
+        write - hiding the control is not the check (CON-011).
+      end note
+    else the actor is an employee
+      CTRL -> PAGE : no category action on any card
+      PAGE --> EMP : one card per person - six AD fields read-only + category
+    end
   end
 end
 

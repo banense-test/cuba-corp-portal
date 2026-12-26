@@ -166,6 +166,18 @@ title Cuba Corp Portal - features by area, declared requirement and priority
 | Feature or unfeature news | FR-010 | UC-009 | Must | At most one item is featured at any moment wherever the change comes from (CON-013); featuring one un-features the previous; with none featured the banner does not render. |
 | Search employee directory | FR-006 | UC-010 | Must | Search by name, department or office; each entry shows name, job title, department, office, email, extension and worker category; the six AD fields are read-only over LDAP; corporate data only. |
 | Assign or clear worker category | FR-002 | UC-011 | Must | HR assigns one of the four declared categories or clears it from the directory screen; the change is audited; category never drives access control (CON-014). |
+
+### Architecture-significant features
+
+These force architectural decisions; the Use-Case Model carries their volatility rating and the use cases that encapsulate them.
+
+| Feature | Why it forces an architectural decision |
+|---|---|
+| Clock in / clock out with offline retry (FR-007) | A browser-held retry of up to five minutes means a clocking may be flushed after a reload; the retry semantics and the idempotency of the press must be decided, not conventional. |
+| Export monthly clocking report (FR-005) | The exact column contract, the Europe/Madrid boundary, the empty-not-zero rule for a missing clock-out and the Corrected flag are a format the DB read must satisfy — this is where an implementation decision would silently corrupt HR's report. |
+| Search employee directory over LDAP (FR-006) | Every search reads Active Directory live, read-only, with no local copy (CON-002, CON-016); LDAP attribute availability across the three offices is the project's significant risk (R001). |
+| Auditing on every write (NFR-001) | Four different records — news publish, edit, unpublish, category change, clocking correction — carry an audit trail read directly from the database, with no in-portal view screen. |
+
 ## Assumptions and Dependencies
 
 | Item | Type | Statement | If it fails |
